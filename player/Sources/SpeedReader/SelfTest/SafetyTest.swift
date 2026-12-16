@@ -67,7 +67,8 @@ extension SelfTest {
         try? fm.createDirectory(at: other, withIntermediateDirectories: true)
         let files = (1...3).map { tinyEpub(title: "Safety Move \($0)", in: work, chapters: 150) }
         importer.add(files)
-        check("an import is running", await until(5) { importer.runningProcessID != nil })
+        // Once it has named its book it has already read where the library is.
+        check("an import is under way", await until(5) { importer.jobs.first?.bookID != nil && importer.jobs.first?.unfinished == true })
         let home = model.library.booksFolder
         model.useLibraryFolder(other)
         _ = await importerSettles(importer)

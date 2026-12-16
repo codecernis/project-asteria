@@ -101,13 +101,18 @@ final class Importer {
 
     /// On quit: nothing may outlive the app.
     func stopAll() {
-        onJobs = nil  // these rows aren't finished, only gone
+        paused = true
+        if let r = running {
+            r.process.terminate()
+            r.process.waitUntilExit()
+            // It may have finished just as the app quit. Then it's done, not to be asked about at the next launch.
+            let finished = r.process.terminationReason == .exit && r.process.terminationStatus == 0
+            if finished, let i = index(r.id) { jobs[i].state = .done }
+            runTool(["tidy"])?.waitUntilExit()
+        }
+        onJobs = nil  // the rest aren't finished, only gone
         jobs.removeAll()
-        guard let r = running else { return }
-        r.process.terminate()
-        r.process.waitUntilExit()
         running = nil
-        runTool(["tidy"])?.waitUntilExit()
     }
 
     /// Before the library folder changes: whatever isn't finished goes back in the queue, to be built in the new one.
