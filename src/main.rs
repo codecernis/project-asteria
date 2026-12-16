@@ -33,10 +33,12 @@ fn books_dir(flag: Option<&Path>) -> Result<PathBuf, String> {
         None => PathBuf::from(env::var_os("HOME").ok_or("HOME is not set")?).join("Library/Application Support/SpeedReader"),
     };
     let chosen = fs::read_to_string(home.join("library-folder")).unwrap_or_default();
-    Ok(match chosen.trim() {
-        "" => home.join("books"),
-        dir => PathBuf::from(dir),
-    })
+    match chosen.trim() {
+        "" => Ok(home.join("books")),
+        // Such as a drive that isn't plugged in. Don't quietly make a new one.
+        dir if !Path::new(dir).is_dir() => Err(format!("Can't find the library folder {dir}.")),
+        dir => Ok(PathBuf::from(dir)),
+    }
 }
 
 /// One porcelain line, out at once.

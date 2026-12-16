@@ -237,6 +237,19 @@ fn the_library_folder_file_is_followed() {
 }
 
 #[test]
+fn a_missing_library_folder_is_not_recreated() {
+    let dir = Dir::new("gone");
+    let home = dir.0.join("home");
+    let gone = dir.0.join("unplugged");
+    fs::create_dir_all(&home).unwrap();
+    fs::write(home.join("library-folder"), gone.to_str().unwrap()).unwrap();
+    let out = run(&home, &epub(&dir.0, &["<h1>One</h1><p>Hi.</p>"]));
+    assert_eq!(out.status.code(), Some(1));
+    assert!(err_text(&out).contains("Can't find the library folder"), "{}", err_text(&out));
+    assert!(!gone.exists());
+}
+
+#[test]
 fn books_flag_wins() {
     let dir = Dir::new("booksflag");
     let home = dir.0.join("home");
