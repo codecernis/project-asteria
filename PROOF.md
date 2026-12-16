@@ -20,7 +20,7 @@ v1.1, run on 2026-12-16 on kyle-osx (macOS 27.0.1) with `scripts/prove`, which y
 - [x] **The minimap's on/off state survives a quit.** [mapstate.txt](proof/mapstate.txt)
 - [x] **Recording:** [demo.mp4](proof/demo/demo.mp4), 32 seconds: playing with the map dimmed, pausing, `j`/`k`, a click, `l`/`h`, `m`, a status window.
 - [x] **README key table updated.**
-- [ ] **Tested on a real keyboard by Kyle.**
+- [x] **Tested on a real keyboard by Kyle** (2026-12-16: "They work").
 
 ## v1, run again
 
@@ -35,7 +35,7 @@ v1.1, run on 2026-12-16 on kyle-osx (macOS 27.0.1) with `scripts/prove`, which y
 
 ## What this doesn't show
 
-- **Nobody has used a real keyboard or mouse on v1.1 yet.** The tests send events through the app's own queue.
+- **Clicking and dragging the minimap with a real mouse hasn't been confirmed.** The tests send mouse events through the app's own queue.
 - **A few words appear one screen refresh late:** 6 of 482 at 300 wpm and 4 of 962 at 600. It doesn't add up over time. In earlier side-by-side runs it was 4 of 975 words with the minimap and 1 of 950 without, and the minimap added about 0.4 ms of work per word.
 - **Launch after a restart wasn't measured.** That needs a reboot.
 - **The recording was made by the app drawing its own window,** at about 22 frames a second. The app itself is smoother.
