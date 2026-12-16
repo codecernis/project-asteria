@@ -14,6 +14,8 @@ final class MinimapView: NSView {
     private var image: CGImage?
     private var imageScale: CGFloat = 0
     private var shown = 0
+    /// What the band and mark follow: `shown`, or the word before it while resting on a pause.
+    private var anchor = 0
 
     var current: Int {
         get { shown }
@@ -32,34 +34,53 @@ final class MinimapView: NSView {
     override var isOpaque: Bool { true }
 
     /// The mark as drawn, in view coordinates.
-    var markRects: [CGRect] { marks(of: shown).map { $0.offsetBy(dx: 0, dy: -offset) } }
+    var markRects: [CGRect] { marks(of: anchor).map { $0.offsetBy(dx: 0, dy: -offset) } }
 
     func show(_ chapter: Chapter?, current: Int) {
         self.chapter = chapter
         shown = current
+        anchor = resolve(current)
         offset = 0
         rebuild()
         scrollToCurrent()
         needsDisplay = true
     }
 
+    /// Pauses have no bars, so they borrow the nearest earlier word (or the first one).
+    private func resolve(_ token: Int) -> Int {
+        guard let tokens = chapter?.tokens, tokens.indices.contains(token), tokens[token].tag == .pause else {
+            return token
+        }
+        return tokens[...token].lastIndex { $0.tag != .pause } ?? tokens.firstIndex { $0.tag != .pause } ?? token
+    }
+
     private func move(to token: Int) {
         guard token != shown else { return }
-        let old = band(of: shown).offsetBy(dx: 0, dy: -offset)
         shown = token
+        let next = resolve(token)
+        guard next != anchor else { return }
+        let old = dirtyRect(for: anchor)
+        anchor = next
         let before = offset
         scrollToCurrent()
         if offset != before {
             needsDisplay = true
         } else {
             setNeedsDisplay(old)
-            setNeedsDisplay(band(of: token).offsetBy(dx: 0, dy: -offset))
+            setNeedsDisplay(dirtyRect(for: anchor))
         }
     }
 
-    private func band(of token: Int) -> CGRect {
+    /// The band as drawn: 1 pt taller than the paragraph's bars, in view coordinates.
+    private func bandRect(of token: Int) -> CGRect {
         let b = layout?.band(ofToken: token) ?? .zero
-        return b.isEmpty ? .zero : b
+        return b.isEmpty ? .zero : b.insetBy(dx: 0, dy: -1).offsetBy(dx: 0, dy: -offset)
+    }
+
+    /// Everything drawn for a token, in view coordinates: its band and its mark.
+    func dirtyRect(for token: Int) -> CGRect {
+        let t = resolve(token)
+        return marks(of: t).reduce(bandRect(of: t)) { $0.union($1.offsetBy(dx: 0, dy: -offset)) }
     }
 
     /// The mark: the token's bars grown by 1 pt, and at least 4 pt wide.
@@ -73,7 +94,7 @@ final class MinimapView: NSView {
 
     private func scrollToCurrent() {
         guard let layout else { offset = 0; return }
-        guard let y = layout.rects(ofToken: shown).first?.midY else { return }
+        guard let y = layout.rects(ofToken: anchor).first?.midY else { return }
         offset = MinimapLayout.scroll(
             from: offset, toShow: y, viewHeight: bounds.height, contentHeight: layout.height)
     }
@@ -154,10 +175,10 @@ final class MinimapView: NSView {
         context.setFillColor(Theme.mantle.cgColor)
         context.fill(bounds)
         guard let layout else { return }
-        let band = band(of: shown)
+        let band = bandRect(of: anchor)
         if !band.isEmpty {
-            context.setFillColor(Theme.surface.cgColor)
-            context.fill(band.offsetBy(dx: 0, dy: -offset))
+            context.setFillColor(Theme.overlay.withAlphaComponent(0.35).cgColor)
+            context.fill(band)
         }
         if let image {
             // The view is flipped, so a CGImage would come out upside down.
