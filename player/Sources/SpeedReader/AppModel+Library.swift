@@ -109,6 +109,8 @@ extension AppModel {
     /// from the last save: the reader's own position is the newer one.
     func imported(_ id: String) {
         let open = reader?.book.id == id
+        // Reading another book: listing the library now could hold up a word, and closing the book does it anyway.
+        if reader != nil, !open { return }
         let wasPlaying = reader?.playing ?? false
         if open { save() }
         reload()

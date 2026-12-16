@@ -21,7 +21,11 @@ extension SelfTest {
             print("needs --epubs with EPUBs, and a book to read")
             return false
         }
-        let before = model.books.count
+        // Counted on disk: the app doesn't list the library again until you go back to it.
+        func packs() -> Int {
+            ((try? FileManager.default.contentsOfDirectory(atPath: model.library.booksFolder.path)) ?? []).filter { !$0.hasPrefix(".") }.count
+        }
+        let before = packs()
         check("the library starts with one generated book, open to read", before == 1 && model.screen == .reader)
         importer.doneSeconds = 0.5
         reader.changeSpeed(by: 600 - reader.wpm, CACurrentMediaTime())
@@ -37,7 +41,7 @@ extension SelfTest {
             await wait(1)
             began = CACurrentMediaTime()
             importer.add(files)
-            _ = await until(300) { model.books.count >= before + files.count && importer.runningProcessID == nil }
+            _ = await until(300) { packs() >= before + files.count && importer.runningProcessID == nil }
             ended = CACurrentMediaTime()
         }
         let held = await measure(model, reader, for: 20, wpm: 600, true, until: { ended > 0 }, observe: { shown.append($0) })
@@ -46,7 +50,7 @@ extension SelfTest {
         print(String(format: "  imports ran %.1f s (from %.1f s into the read); %d of %d words fell inside them", ended - began, began - (shown.first ?? began), inside, shown.count))
         check("drift under 1% and the strip marked every word (above)", held)
         check("some words fell inside the import: \(inside)", inside > 0)
-        check("all \(files.count) were imported: \(model.books.count - before)", model.books.count == before + files.count)
+        check("all \(files.count) were imported: \(packs() - before)", packs() == before + files.count)
         check("none failed", !importer.jobs.contains { if case .failed = $0.state { true } else { false } })
         check("the book being read is still the one open and playing", model.reader === reader && reader.playing)
         return ok

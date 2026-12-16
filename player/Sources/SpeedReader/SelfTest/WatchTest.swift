@@ -118,7 +118,7 @@ extension SelfTest {
         model.refresh()
         let third = tinyEpub(title: "Watch Third", in: work)
         put(third, as: "third.epub")
-        check("a file arriving while reading is imported", await until(30) { model.books.contains { $0.title == "Watch Third" } })
+        check("a file arriving while reading is imported", await until(30) { model.library.books().contains { $0.title == "Watch Third" } })
         _ = await importerSettles(importer)
         check("reading was not disturbed", model.reader === reader && reader.playing && model.screen == .reader)
         put(fresh, as: "fresh once more.epub")
