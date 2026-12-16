@@ -226,6 +226,7 @@ fn the_library_folder_file_is_followed() {
     let home = dir.0.join("home");
     fs::create_dir_all(&home).unwrap();
     let shelf = dir.0.join("shelf");
+    fs::create_dir_all(&shelf).unwrap();
     fs::write(home.join("library-folder"), format!("{}\n", shelf.display())).unwrap();
     assert!(run(&home, &epub(&dir.0, &[CHAPTER])).status.success());
     assert_eq!(names(&shelf).len(), 1);
