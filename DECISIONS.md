@@ -13,7 +13,7 @@ Calls made by the builder. Kyle can overrule any of them.
 | A line counts as boilerplate if it repeats at the top or bottom of 25%+ of chapters | Catches "Read Comments", "Discord" and the translator's name without a hard-coded list. Sound effects mid-chapter are safe |
 | `…` splits glued words too, not just dashes | `Well…I` is as hard to flash as `Well—I`, and these books are full of it |
 | Closing author's notes are cut | They sit at the end of chapters and break the story. Every long cut was checked by hand: no story text is lost |
-| Book packs keep no pictures, and figure captions are dropped | A word flasher can't show them |
+| Book packs keep no pictures, and figure captions are dropped | A word flasher can't show them. **Changed in v1.2:** the cover is the one picture a pack keeps |
 | Card time is `60 / wpm × (6 + words)`, kept between 10 and 100 words | 2 to 20 seconds at 300 wpm, and it follows your speed |
 | Ramp-up starts 60% slower and eases to full speed over 2 seconds | Cards skip the ramp |
 | After a stall or sleep, reading carries on with the next word | Racing to catch up would skip text |
@@ -38,3 +38,25 @@ Calls made by the builder. Kyle can overrule any of them.
 | `j` / `k` skip the blank pauses between scenes | One press is always one visible step |
 | A held `j` / `k` saves your place when you let go | Saving on each repeat would write the file 30 times a second |
 | The map setting is an optional field in `progress.json` | Files from v1 still open with every place kept |
+
+## v1.2
+
+| Call | Why |
+| --- | --- |
+| Covers are made with macOS's `sips` | Two of Kyle's five books have WebP covers. `sips` reads them, so there's still nothing to download |
+| A guessed cover (the first picture in the text) must be at least 150 px on both sides | Otherwise a scene divider could become the cover |
+| v1 and v1.1 books get their cover when they're imported again, not through a "Fetch covers" button | They never saved where their EPUB is, so a button would have to ask for each file anyway |
+| Replace or Cancel is asked in a row in the library, not a pop-up | A watched folder can find a duplicate while you're reading. A pop-up would pause the book |
+| Books import one at a time, at low priority | Reading timing comes first, and each takes 1 to 3 seconds |
+| A deleted book's reading place is kept | Putting it back from the Trash, or importing it again, carries on where you were |
+| Re-import asks for the file when the original isn't known or has moved | It's the only way to give older books a cover and an Open With menu |
+| Space halves the speed the moment it goes down, not after 250 ms | It can't know yet if it's a tap. Slowing at once means a hold has no jump in it, and a tap stops sooner |
+| Holding the Space press that started playback does nothing extra | The brief gives the hold to "while playing", and starting slow would feel like lag |
+| A half-speed hold that runs into a status window runs its countdown at half speed | Holding the card open would need a key press you never made |
+| `]` past a chapter's last sentence goes into the next chapter | `[` already goes back into the one before |
+| A book opened in v1.1 keeps the v1.1 speed until you change it | It had one speed for everything |
+| The library folder's path is in a one-line text file, `library-folder` | The app and `kyle-cli book import` both read it, so they can't disagree |
+| If the chosen library folder is missing, nothing is created in its place | It may be on a drive that isn't plugged in |
+| In the chapter list, a number finds titles that say it before rows with that number | ORV's side story starts at chapter 553, and a prologue shifts every row by one |
+| Files already in a folder when you start watching it are left alone | Watching `~/Downloads` would otherwise ask about all five books at once |
+| The film captures the app's own windows with an old macOS call that Swift hides | Menus and sheets are separate windows. An app may film its own without screen recording permission |

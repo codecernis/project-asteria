@@ -3,11 +3,20 @@
 Not built, on purpose.
 
 - iPhone app, and syncing your place between devices
-- Hold a key to slow down; slow down on rare words; break reminders
+- Slow down on rare words
 - Two or three words at a time
-- Pause by itself when you switch to another app
 - Split run-together shouting (`TeethTeethTeeth…`) into words
 - Show volume names (Lord of Mysteries has them) in the library or chapter title
-- Import by dropping an EPUB on the window
 - A whole-book minimap, search, bookmarks, and a side-by-side text pane (out of scope for v1.1)
 - `j` / `k` to move through the library
+
+## Parked for v1.3
+
+- Break reminders
+- Themes from kyle-osx: Catppuccin, Everforest, Rosé Pine
+- At a chapter's end, choose between carrying on and stopping on a "Chapter done" card
+
+## Noticed while building v1.2
+
+- `kyle-cli book list` still looks in the default library folder only; it should read `library-folder`
+- Open an EPUB with Speed Reader from Finder or by dropping it on the Dock icon
