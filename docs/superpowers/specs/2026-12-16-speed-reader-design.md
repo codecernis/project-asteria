@@ -110,22 +110,22 @@ The app runs locally with ad-hoc signing. No Apple developer account is needed.
 Claude Code may only call this done when **every** item below is shown to pass, with evidence.
 
 **Compiler**
-- [ ] All 4 test books import without errors; import time is logged for each.
-- [ ] Unit tests: anchor index, timing formula, dash splitting, footnote removal, system-message and card detection.
-- [ ] A sample of 3 cleaned chapters per book is saved as readable text for Kyle to spot-check.
-- [ ] Re-importing a book after a cleaner change keeps a saved position within the same paragraph (test).
+- [x] All 4 test books import without errors; import time is logged for each.
+- [x] Unit tests: anchor index, timing formula, dash splitting, footnote removal, system-message and card detection.
+- [x] A sample of 3 cleaned chapters per book is saved as readable text for Kyle to spot-check.
+- [x] Re-importing a book after a cleaner change keeps a saved position within the same paragraph (test).
 
 **Player**
-- [ ] Cold launch to library in under 1 second (measured).
-- [ ] At 300 and 600 wpm over 2 minutes, measured word timing drifts less than 1% from the formula (test or log).
-- [ ] The anchor letter's x position is identical across 1,000 consecutive words (pixel check).
-- [ ] Every key in 5.2 works. A status window shows as a card and auto-advances.
-- [ ] Quitting and reopening resumes at the same word.
+- [x] Cold launch to library in under 1 second (measured).
+- [x] At 300 and 600 wpm over 2 minutes, measured word timing drifts less than 1% from the formula (test or log).
+- [x] The anchor letter's x position is identical across 1,000 consecutive words (pixel check).
+- [x] Every key in 5.2 works. A status window shows as a card and auto-advances.
+- [x] Quitting and reopening resumes at the same word.
 
 **Proof package for Kyle**
-- [ ] A short screen recording of reading, rewinding, pausing (context peek) and a status card.
-- [ ] Test results and the checklist above, ticked, in `PROOF.md`.
-- [ ] A 5-line "how to use it" in `README.md`.
+- [x] A short screen recording of reading, rewinding, pausing (context peek) and a status card.
+- [x] Test results and the checklist above, ticked, in `PROOF.md`.
+- [x] A 5-line "how to use it" in `README.md`.
 
 ## 8. Workflow rules for this pilot
 1. **Don't ask Kyle anything you can decide.** Make the call, note it in `DECISIONS.md`, and move on. Only ask about things that change what gets built and that this doc doesn't answer.

@@ -1,19 +1,19 @@
-Imported Circle of Inevitability in 1.75s
+Imported Circle of Inevitability in 1.70s
   1181 chapters, 2043804 words, 0 status windows
   removed author's notes: 85 words (longest: 59 in "Chapter 617: Transaction")
   samples in samples/circle-of-inevitability-accaff
-Imported I'm an Infinite Regressor, But I've Got Stories to Tell in 0.87s
+Imported I'm an Infinite Regressor, But I've Got Stories to Tell in 0.84s
   487 chapters, 1112388 words, 33 status windows
   removed repeated lines: Sinnoa
   samples in samples/im-an-infinite-regressor-but-ive-got-stories-to-8f94b0
-Imported Lord of the Mysteries in 2.23s
+Imported Lord of the Mysteries in 2.09s
   1436 chapters, 2739666 words, 0 status windows
   removed author's notes: 8055 words (longest: 2250 in "Chapter 1266: Light")
   samples in samples/lord-of-the-mysteries-b6587d
-Imported Omniscient Reader's Viewpoint [Sequel] in 0.88s
+Imported Omniscient Reader's Viewpoint [Sequel] in 0.86s
   517 chapters, 1177159 words, 318 status windows
   removed author's notes: 1008 words (longest: 181 in "1068 Episode 67. The World Serpent (6)")
   samples in samples/omniscient-readers-viewpoint-sequel-e94f99
-Imported Omniscient Reader's Viewpoint [Main Story] in 0.90s
+Imported Omniscient Reader's Viewpoint [Main Story] in 0.91s
   552 chapters, 1252535 words, 216 status windows
   samples in samples/omniscient-readers-viewpoint-main-story-185b2a

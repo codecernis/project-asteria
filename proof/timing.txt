@@ -1,1 +1,4 @@
-bash: line 1: 46375 Terminated: 15          "$app" --selftest timing --book lord --wpm 300 --seconds 120
+300 wpm: 501 words in 120.379 s, formula says 120.378 s, drift 0.0010%, worst single word 6.2 ms off
+PASS timing
+600 wpm: 967 words in 120.371 s, formula says 120.365 s, drift 0.0048%, worst single word 6.8 ms off
+PASS timing

@@ -31,25 +31,25 @@
 ### Task 1: Compiler core
 **Files:** `src/{lib,token,html,clean}.rs`
 **Produces:** `anchor_index(&str)->usize`, `length_factor(usize)->f64`, `pause_factor(&str,bool)->f64`, `html::blocks(&str)->Vec<Block>`, `clean::chapter(...)`, `token::tokenize(...)`
-- [ ] Failing tests for: every anchor and length boundary; each pause class, including punctuation inside closing quotes; `word—word` → 2 tokens; footnote asides, noterefs and `¹` gone; `[Skill Acquired]` → system; `「…」` → message; fieldset, `div.box` and plain `[Status]` + `Key: value` runs → one card; repeated edge lines removed, but a repeated "Bang!" mid-chapter kept.
-- [ ] Implement; `cargo test` passes; commit.
+- [x] Failing tests for: every anchor and length boundary; each pause class, including punctuation inside closing quotes; `word—word` → 2 tokens; footnote asides, noterefs and `¹` gone; `[Skill Acquired]` → system; `「…」` → message; fieldset, `div.box` and plain `[Status]` + `Key: value` runs → one card; repeated edge lines removed, but a repeated "Bang!" mid-chapter kept.
+- [x] Implement; `cargo test` passes; commit.
 
 ### Task 2: EPUB → pack, CLI, `kyle-cli book`
 **Files:** `src/{epub,pack,json,main}.rs`, `tests/import.rs`; config repo: `scripts/kyle_cli_book.py`, `scripts/kyle-cli`, `tests/test_book.py`, `KYLE-CLI.md`, `docs/STATUS.md`
-- [ ] Failing tests: a tiny EPUB imports; a bad file errors and leaves no pack; re-import replaces it cleanly.
-- [ ] Implement with `/usr/bin/unzip` into a temp folder, writing to a temp folder then renaming. Commands: `import <epub>... [--keep-notes]`, `list`, `sample <id> <chapter>...`.
-- [ ] Import all real books, log times, save 3 sample chapters each, read them and fix what's wrong; each fix gets a test.
+- [x] Failing tests: a tiny EPUB imports; a bad file errors and leaves no pack; re-import replaces it cleanly.
+- [x] Implement with `/usr/bin/unzip` into a temp folder, writing to a temp folder then renaming. Commands: `import <epub>... [--keep-notes]`, `list`, `sample <id> <chapter>...`.
+- [x] Import all real books, log times, save 3 sample chapters each, read them and fix what's wrong; each fix gets a test.
 
 ### Task 3: PlayerCore
 **Files:** `player/Package.swift`, `player/Sources/PlayerCore/{Pack,Position,Schedule,Reader}.swift`, `player/Tests/PlayerCoreTests/`
 **Produces:** `Library`, `Chapter`, `Position.resolve`, `Schedule` (a pure clock: `advance(to:)`), `Reader` (cursor, rewind, chapters, speed, card hold/skip, time left).
-- [ ] Failing tests: drift under 1% over a simulated 2 minutes at 300 and 600 with 60 and 120 Hz ticks; a stall rebases; ramp reaches 1.0 at 2 s; rewind; chapter jumps; card timing, skip and hold; a position survives a moved and an edited paragraph and a missing chapter.
-- [ ] Implement; tests pass; commit.
+- [x] Failing tests: drift under 1% over a simulated 2 minutes at 300 and 600 with 60 and 120 Hz ticks; a stall rebases; ramp reaches 1.0 at 2 s; rewind; chapter jumps; card timing, skip and hold; a position survives a moved and an edited paragraph and a missing chapter.
+- [x] Implement; tests pass; commit.
 
 ### Task 4: App
 **Files:** `player/Sources/SpeedReader/*.swift`, `scripts/{build-app,test}`
-- [ ] Library, reader, word view, context peek, card, keys, resume; `.app` bundle with ad-hoc signing.
-- [ ] Self-test modes on the real window: `--selftest timing|anchor|keys`, `--launch-log`.
+- [x] Library, reader, word view, context peek, card, keys, resume; `.app` bundle with ad-hoc signing.
+- [x] Self-test modes on the real window: `--selftest timing|anchor|keys`, `--launch-log`.
 
 ### Task 5: Proof
-- [ ] Every section 7 item measured; `PROOF.md`, `README.md`, recording; a fresh-eyes review of the diff.
+- [x] Every section 7 item measured; `PROOF.md`, `README.md`, recording; a fresh-eyes review of the diff.

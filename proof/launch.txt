@@ -1,10 +1,5 @@
-sandbox_extension_issue_file_to_process failed for /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.MX6cVkgVQE/Cold.app: 1 (Operation not permitted)
-cold launch to library on screen: 301 ms
-sandbox_extension_issue_file_to_process failed for /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.MX6cVkgVQE/Cold.app: 1 (Operation not permitted)
-warm launch to library on screen: 281 ms
-sandbox_extension_issue_file_to_process failed for /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.MX6cVkgVQE/Cold.app: 1 (Operation not permitted)
-warm launch to library on screen: 281 ms
-sandbox_extension_issue_file_to_process failed for /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.MX6cVkgVQE/Cold.app: 1 (Operation not permitted)
-warm launch to library on screen: 271 ms
-sandbox_extension_issue_file_to_process failed for /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.MX6cVkgVQE/Cold.app: 1 (Operation not permitted)
-warm launch to library on screen: 280 ms
+cold launch to library on screen: 385 ms
+warm launch to library on screen: 264 ms
+warm launch to library on screen: 283 ms
+warm launch to library on screen: 263 ms
+warm launch to library on screen: 263 ms

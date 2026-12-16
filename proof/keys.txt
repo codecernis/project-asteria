@@ -1,13 +1,15 @@
   ok   Space plays
+  ok   the screen is kept awake while reading
   ok   Space pauses
   ok   pausing shows the paragraph
+  ok   the screen may sleep again when paused
   ok   ← goes back a sentence
   ok   ↑ is +25 wpm
   ok   ↓ is -25 wpm
   ok   ] goes to the next chapter
   ok   [ goes to the previous chapter
   ok   status window shows as a card
-  ok   card moves on by itself (3.58 s, formula 3.60 s)
+  ok   card moves on by itself (3.59 s, formula 3.60 s)
   ok   back at the card
   ok   tapping Space skips the card
   ok   back at the card
