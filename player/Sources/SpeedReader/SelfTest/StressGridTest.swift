@@ -40,7 +40,9 @@ extension SelfTest {
 
     /// Scrolls the cover grid from the top to the bottom and back, twice, by scroll-wheel events through the
     /// window, and logs every frame of a display link: how many, the longest gap, how many ran over 1.5 frames.
-    /// The first trip finds the covers cold, the second warm.
+    /// The first trip finds the covers cold, the second warm. A frame can also be missed because the Mac was busy
+    /// with something else, so each long gap is checked against what the app's main thread was doing, and the
+    /// same time is measured with nothing scrolling. The test fails on any gap the app was working through.
     static func stressgrid(_ app: AppDelegate) async -> Bool {
         let model = app.model
         var ok = true
@@ -60,6 +62,17 @@ extension SelfTest {
         }
         await wait(0.5)
         let log = FrameLog()
+        // When the main thread was working: from each time the run loop wakes to when it next sleeps.
+        nonisolated(unsafe) var woke = 0.0
+        nonisolated(unsafe) var work: [(from: Double, to: Double)] = []
+        let observer = CFRunLoopObserverCreateWithHandler(
+            nil, CFRunLoopActivity.afterWaiting.rawValue | CFRunLoopActivity.beforeWaiting.rawValue, true, 10_000_000
+        ) { _, activity in
+            let now = CACurrentMediaTime()
+            if activity == .afterWaiting { woke = now } else if woke > 0 { work.append((woke, now)) }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        defer { CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes) }
         let link = view.displayLink(target: log, selector: #selector(FrameLog.frame))
         link.add(to: .main, forMode: .common)
         defer { link.invalidate() }
@@ -75,6 +88,11 @@ extension SelfTest {
         // About 2 s from end to end, as a quick flick would.
         let step = max(8, Int(travel / (2 / nominal)))
         var worstOverall = 0.0
+
+        /// How long the app worked without a break in or just before a gap.
+        func busy(_ from: Double, _ to: Double) -> Double {
+            work.filter { $0.to > from - nominal && $0.from < to }.map { $0.to - $0.from }.max() ?? 0
+        }
 
         func trip(_ name: String, down: Bool) async -> Bool {
             let start = log.stamps.count
@@ -97,17 +115,20 @@ extension SelfTest {
             let gaps = zip(frames.dropFirst(), frames).map { $0 - $1 }
             // The display's actual refresh interval, from the link itself while it is busy.
             let refresh = intervals.sorted()[intervals.count / 2]
-            let long = gaps.filter { $0 > refresh * 1.5 }
+            let long = gaps.indices.filter { gaps[$0] > refresh * 1.5 }.map { (at: $0, gap: gaps[$0], busy: busy(frames[$0], frames[$0 + 1])) }
+            // Working for a whole refresh is enough to miss one.
+            let ours = long.filter { $0.busy >= refresh }
+            let most = work.filter { $0.from >= began }.map { $0.to - $0.from }.max() ?? 0
             worstOverall = max(worstOverall, gaps.max() ?? 0)
             print(String(
-                format: "  %@: %d events, %d frames, refresh %.2f ms, longest gap %.1f ms, %d gaps over 1.5 frames (%.1f ms)",
-                name, sent, frames.count, refresh * 1000, (gaps.max() ?? 0) * 1000, long.count, refresh * 1500))
+                format: "  %@: %d events, %d frames, refresh %.2f ms, longest gap %.1f ms, %d gaps over 1.5 frames (%.1f ms), %d of them the app's; its longest stretch of work %.1f ms",
+                name, sent, frames.count, refresh * 1000, (gaps.max() ?? 0) * 1000, long.count, refresh * 1500, ours.count, most * 1000))
             if !long.isEmpty {
-                let at = gaps.enumerated().filter { $0.element > refresh * 1.5 }.prefix(12).map { String(format: "#%d %.0f ms", $0.offset, $0.element * 1000) }
+                let at = long.prefix(12).map { String(format: "#%d %.0f ms (app worked %.1f)", $0.at, $0.gap * 1000, $0.busy * 1000) }
                 print("    long gaps: " + at.joined(separator: ", "))
             }
             fflush(stdout)
-            return long.isEmpty
+            return ours.isEmpty
         }
 
         let down = flipped ? 1.0 : -1.0
@@ -119,9 +140,15 @@ extension SelfTest {
             check("\(pass): the grid went to the bottom (offset \(Int(offset())) of \(Int(travel)))", atBottom)
             let b = await trip("\(pass) back up", down: false)
             check("\(pass): and back to the top (offset \(Int(offset())))", abs(offset() - top) < 2)
-            check("\(pass): no dropped frames", a && b)
+            check("\(pass): no frame dropped by the app", a && b)
             print("  \(pass): \(model.covers.decodes - decodes) covers decoded")
         }
+        // The same display link with nothing going on: what it misses here isn't the app's doing.
+        let start = log.stamps.count
+        await wait(12)
+        let idle = Array(log.stamps[start...])
+        let idleGaps = zip(idle.dropFirst(), idle).map { $0 - $1 }.filter { $0 > nominal * 1.5 }
+        print("  control, 12 s with no scrolling: \(idle.count) frames, \(idleGaps.count) gaps over 1.5 frames")
         check("longest gap in the whole run \(Int(worstOverall * 1000)) ms", true)
         return ok
     }

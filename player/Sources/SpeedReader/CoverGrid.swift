@@ -24,12 +24,15 @@ struct CoverGrid: View {
             let count = max(1, Int((g.size.width + Self.gap) / (Self.cell + Self.gap)))
             ScrollViewReader { scroll in
                 ScrollView {
-                    LazyVGrid(
-                        columns: Array(repeating: GridItem(.fixed(Self.cell), spacing: Self.gap), count: count),
-                        alignment: .leading, spacing: Self.gap
-                    ) {
-                        ForEach(Array(model.books.enumerated()), id: \.element.id) { i, book in
-                            CoverCell(model: model, book: book, index: i).id(book.id)
+                    // Every row at once, not as each comes into view: that work landed in the middle of a scroll.
+                    // It costs about 1 ms a book when the library opens.
+                    VStack(alignment: .leading, spacing: Self.gap) {
+                        ForEach(Array(stride(from: 0, to: model.books.count, by: count)), id: \.self) { first in
+                            HStack(spacing: Self.gap) {
+                                ForEach(Array(model.books.enumerated())[first..<min(first + count, model.books.count)], id: \.element.id) { i, book in
+                                    CoverCell(model: model, book: book, index: i).id(book.id)
+                                }
+                            }
                         }
                     }
                     // One view for every click: one per cell made each new row drop a frame.
@@ -53,49 +56,64 @@ func progressLabel(_ fraction: Double) -> String {
     return fraction.formatted(.percent.precision(.fractionLength(fraction < 0.1 ? 1 : 0)))
 }
 
+/// One drawing for the whole cell. As a dozen small views, a row took longer to appear than a frame lasts.
 struct CoverCell: View {
     let model: AppModel
     let book: BookInfo
     let index: Int
 
+    private static let cover = CGRect(x: 0, y: 0, width: CoverGrid.cell, height: CoverGrid.cell * 1.5)
+
     var body: some View {
         let fraction = model.fraction(of: book)
-        VStack(alignment: .leading, spacing: 8) {
-            CoverArt(model: model, book: book)
-                .frame(width: CoverGrid.cell, height: CoverGrid.cell * 1.5)
-                .clipShape(.rect(cornerRadius: 6))
-                .overlay {
-                    if index == model.selected { RoundedRectangle(cornerRadius: 6).strokeBorder(Color(\.red), lineWidth: 2) }
+        let label = progressLabel(fraction)
+        let state = model.covers.slot(of: book.id).state
+        let picked = index == model.selected
+        Canvas { context, _ in
+            let shape = Path(roundedRect: Self.cover, cornerRadius: 6)
+            switch state {
+            case .ready(let image):
+                // Fills the space, cut off evenly at the sides or at the top and bottom.
+                let scale = max(Self.cover.width / image.size.width, Self.cover.height / image.size.height)
+                let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+                context.drawLayer { layer in
+                    layer.clip(to: shape)
+                    layer.draw(
+                        Image(nsImage: image),
+                        in: CGRect(x: Self.cover.midX - size.width / 2, y: Self.cover.midY - size.height / 2, width: size.width, height: size.height))
                 }
-            Text(book.title).font(.system(size: 14, design: .serif)).foregroundStyle(Color(\.text))
-                // A fixed two-line height: reservesSpace came out a little shorter than two real lines.
-                .lineLimit(2).frame(width: CoverGrid.cell, height: 36, alignment: .topLeading)
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color(\.overlay).opacity(0.35))
-                Rectangle().fill(Color(\.red)).frame(width: CoverGrid.cell * fraction)
+            case .unknown: context.fill(shape, with: .color(Color(\.mantle)))
+            case .none: break  // GeneratedCover, behind
             }
-            .frame(height: 3).clipShape(.capsule)
-            Text(progressLabel(fraction))
-                .font(.caption.monospacedDigit()).foregroundStyle(Color(fraction > 0 ? \.red : \.overlay)).frame(height: 16)
+            if picked {
+                context.stroke(Path(roundedRect: Self.cover.insetBy(dx: 1, dy: 1), cornerRadius: 5), with: .color(Color(\.red)), lineWidth: 2)
+            }
+            let title = Text(book.title).font(.system(size: 14, design: .serif)).foregroundStyle(Color(\.text))
+            context.draw(title, in: CGRect(x: 0, y: Self.cover.maxY + 8, width: CoverGrid.cell, height: 36))
+            let bar = CGRect(x: 0, y: Self.cover.maxY + 52, width: CoverGrid.cell, height: 3)
+            context.fill(Path(roundedRect: bar, cornerRadius: 1.5), with: .color(Color(\.overlay).opacity(0.35)))
+            if fraction > 0 {
+                var done = bar
+                done.size.width *= fraction
+                context.drawLayer { layer in
+                    layer.clip(to: Path(roundedRect: bar, cornerRadius: 1.5))
+                    layer.fill(Path(done), with: .color(Color(\.red)))
+                }
+            }
+            let progress = Text(label).font(.caption.monospacedDigit()).foregroundStyle(Color(fraction > 0 ? \.red : \.overlay))
+            context.draw(progress, at: CGPoint(x: 0, y: bar.maxY + 16), anchor: .leading)
         }
-        .frame(width: CoverGrid.cell, height: CoverGrid.cellHeight, alignment: .top)
+        .background(alignment: .top) {
+            if case .none = state {
+                GeneratedCover(title: book.title, id: book.id)
+                    .frame(width: CoverGrid.cell, height: CoverGrid.cell * 1.5).clipShape(.rect(cornerRadius: 6))
+            }
+        }
+        .frame(width: CoverGrid.cell, height: CoverGrid.cellHeight)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(book.title), \(progressLabel(fraction))")
+        .accessibilityLabel("\(book.title), \(label)")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { model.open(book) }
-    }
-}
-
-struct CoverArt: View {
-    let model: AppModel
-    let book: BookInfo
-
-    var body: some View {
-        switch model.covers.slot(of: book.id).state {
-        case .unknown: Color(\.mantle)
-        case .none: GeneratedCover(title: book.title, id: book.id)
-        case .ready(let image): Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
-        }
     }
 }
 
