@@ -80,16 +80,12 @@ extension SelfTest {
             let start = log.stamps.count
             let began = CACurrentMediaTime()
             var sent = 0
-            while CACurrentMediaTime() - began < 20 {
-                let before = offset()
-                // Positive wheel moves the content down the screen, so the view looks up.
+            // Until the far end (a stall in the app doesn't stop the events), or 30 s.
+            while CACurrentMediaTime() - began < 30 {
                 wheel(down ? -step : step, over: scroll, in: app.window)
                 sent += 1
                 await wait(nominal)
-                if abs(offset() - before) < 0.5, sent > 3 {
-                    // Not moving: at an end, or the events aren't reaching the view.
-                    break
-                }
+                if down ? offset() >= top + travel - 1 : offset() <= top + 1 { break }
             }
             await wait(0.3)
             let frames = Array(log.stamps[start...])
