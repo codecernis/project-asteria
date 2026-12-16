@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""Write test EPUBs for stress runs.   make-books DIR
+
+DIR gets many/book-01..50.epub, huge.epub and bad/ (five broken files).
+Standard library only. Same arguments, same bytes: everything random is seeded
+and every zip entry carries a fixed date. Refuses a DIR that isn't empty.
+"""
+import math
+import os
+import random
+import struct
+import sys
+import zipfile
+import zlib
+from xml.sax.saxutils import escape
+
+WORDS = """
+amber anchor apple arrow ash autumn bakery barrel basket beacon bell birch blanket bridge brook
+candle canyon castle cellar chapel cinder cliff clock cloud copper cottage crow crown dagger dawn
+delta door dragon dream dust eagle ember engine fable falcon feather fern field fire flint forest
+fox garden gate glass gold granite harbor hawk hearth hill horse island ivory jacket jewel kettle
+key kingdom ladder lake lamp leaf lantern letter lighthouse lion marble meadow mirror moon moss
+mountain needle night oak ocean orchard paper path pearl pillar pine pond quarry quill rabbit rain
+raven reef ribbon river road rope saddle sailor salt shadow shield silver smoke snow spark spear
+spire spring stable star stone storm stream summer sword table tavern thorn thunder tide tower
+trail tunnel valley velvet village violin wagon wall willow wind window winter wolf wood yard
+quiet silent bright dark ancient narrow wide heavy gentle sharp pale deep cold warm broken hidden
+golden hollow distant crooked patient restless tired eager strange familiar careful sudden slow
+swift steady proud humble clever stubborn lonely fierce rough smooth bitter sweet old young tall
+small large little long short high low
+walked ran turned looked waited listened carried opened closed climbed followed remembered
+whispered laughed answered asked wondered counted gathered lifted dropped pulled pushed crossed
+reached smiled frowned nodded shook stood sat knelt travelled wandered searched found lost kept
+held took gave brought sent told heard saw felt knew thought wanted needed decided began finished
+the a an and but or so yet then when while after before because though until across along over
+under behind beside between beyond through toward against above below near far into onto from
+with without about around inside outside
+he she they we it I you him her them us his their our its my your
+was were is are had has did could would should might must will can not never always often
+sometimes still again once twice already almost quite very more less most
+""".split()
+# Short words are common in real prose, so weight them toward the front.
+SHORT = [w for w in WORDS if len(w) <= 4]
+OPEN_FILL = ["the", "a", "and", "but", "then", "so", "when", "after", "she", "he", "they", "we", "it", "I"]
+
+NAMES = ["Mara", "Joren", "Elsbeth", "Tavish", "Ilse", "Corin", "Odette", "Bram", "Sunniva", "Teodor"]
+FIELDS = ["Name", "Level", "Class", "Strength", "Agility", "Stamina", "Insight", "Title"]
+SYSTEM_LINES = [
+    "[System message]", "[System message: a new quest is available]", "[Skill acquired]",
+    "[Level up]", "[System message: rest is advised]", "[Warning: the path ahead is unsafe]",
+]
+
+BOOKS = [  # (title, author)
+    ("The Cartographer's Daughter and the Long Road Through the Salt Marshes of Varenmoor", "Isolde Fenwick-Marlowe"),
+    ("Ember Road", "Tobias Quill"),
+    ("Ember and Ash", "Priya Ramanathan"),
+    ("Café des Étoiles Brisées", "Élodie Marchetti"),
+    ("The Lantern Keeper", "Hollis Brandt"),
+    ("Salt", "Nora Eklund"),
+    ("O'Malley's Last Winter", "Declan O'Connell"),
+    ("A Quiet Harbor for the Restless", "Wen Zhao"),
+    ("Thirteen Bells", "Margit Szabó"),
+    ("The Glass Orchard", "Anselm Rook"),
+    ("Where the River Forgets Its Name", "Imani Okafor"),
+    ("Midnight at the Copper Gate", "Lucas Ferreira"),
+    ("Dust and Velvet", "Sigrid Halvorsen"),
+    ("The Fox Who Counted Stars", "Kenji Watanabe"),
+    ("Hollow Crown", "Bridget Callahan"),
+    ("Brightwater", "Omar Haddad"),
+    ("Señor Alba's Clockwork Garden", "Inés Villarreal"),
+    ("The Winter Ledger", "Pavel Novák"),
+    ("An Atlas of Small Mercies", "Thea Lindqvist"),
+    ("Iron Tide", "Gareth Vance"),
+    ("The Stable Boy's Secret", "Rosalind Ashby"),
+    ("Paper Moons over Karthage", "Yusuf Demir"),
+    ("Moss", "Aiko Tanaka"),
+    ("The Last Violin of Oakhaven", "Dmitri Volkov"),
+    ("Thunder Over Quarry Hill", "Maeve Gallagher"),
+    ("Pearl Diver", "Lucía Fernández"),
+    ("The Crooked Spire", "Ezra Whitlock"),
+    ("Songs for a Sleeping Lighthouse", "Annelise Brandl"),
+    ("Falcon's Reach", "Marcus Thorne"),
+    ("The Willow Wagon", "Odile Renard"),
+    ("Cinder Valley", "Hamza Idrissi"),
+    ("What the Raven Remembered", "Fiona Mackay"),
+    ("Granite Heart", "Soren Lindgren"),
+    ("The Tavern at the End of Autumn", "Beatrix Holloway"),
+    ("Quill and Compass", "Arjun Mehta"),
+    ("Northern Lights Over the Orchard Wall", "Katarzyna Wójcik"),
+    ("The Silent Bell", "Ewan Strathmore"),
+    ("Ribbon of Smoke", "Mei-Ling Chen"),
+    ("A Winter of Wolves", "Torvald Berg"),
+    ("The Thornfield Inheritance", "Cordelia Pryce"),
+    ("Lamp and Lantern", "Rafael Ortiz"),
+    ("Silver Spring", "Helena Papadakis"),
+    ("The Pale Shield", "Idris Okonkwo"),
+    ("Marble Meadow", "Greta Albrecht"),
+    ("Beyond the Narrow Window", "Tomás Guerrero"),
+    ("The Sailor's Lament", "Ciarán Doyle"),
+    ("Starlight Cellar", "Noor Hassan"),
+    ("Oak and Iron", "Wilhelmina Hart"),
+    ("The Ninth Hearth", "Lars Mikkelsen"),
+    ("Dawn on the Hollow Reef", "Zainab Yusuf"),
+]
+
+
+def make_prose(rng, n):
+    """n words, as sentences that end in punctuation. Returns a list of paragraphs."""
+    paras = []
+    left = n
+    while left > 0:
+        size = min(left, rng.randrange(25, 110))
+        paras.append(" ".join(sentences(rng, size)))
+        left -= size
+    return paras
+
+
+def sentences(rng, n):
+    out = []
+    left = n
+    while left > 0:
+        size = min(left, rng.randrange(5, 22))
+        words = [rng.choice(OPEN_FILL if rng.random() < 0.3 else WORDS)]
+        for _ in range(size - 1):
+            words.append(rng.choice(SHORT) if rng.random() < 0.45 else rng.choice(WORDS))
+        if size > 8 and rng.random() < 0.5:
+            at = rng.randrange(3, size - 2)
+            words[at - 1] += ","
+        words[0] = words[0][0].upper() + words[0][1:]
+        end = rng.choices([".", ".", ".", "?", "!"], k=1)[0]
+        out.append(" ".join(words) + end)
+        left -= size
+    return out
+
+
+def dialogue(rng):
+    who = rng.choice(NAMES)
+    line = " ".join(sentences(rng, rng.randrange(6, 16)))
+    verb = rng.choice(["said", "asked", "whispered", "answered"])
+    return "“%s” %s %s." % (line, who, verb)
+
+
+def card(rng):
+    """A status window: marked up as a fieldset, or as plain lines after a [Status] line."""
+    rows = ["%s: %s" % (f, rng.choice(NAMES) if f in ("Name", "Title") else rng.randrange(1, 99)) for f in rng.sample(FIELDS, 4)]
+    if rng.random() < 0.5:
+        return "<fieldset>%s</fieldset>" % "".join("<p>%s</p>" % escape(r) for r in rows)
+    return "<p>[Status]</p>%s" % "".join("<p>%s</p>" % escape(r) for r in rows)
+
+
+def chapter_body(rng, words, title):
+    """Return (xhtml body, number of words in it), with `words` words of story text."""
+    parts = ["<h1>%s</h1>" % escape(title)]
+    left = words
+    while left > 0:
+        roll = rng.random()
+        if roll < 0.05:
+            parts.append("<p>%s</p>" % escape(rng.choice(SYSTEM_LINES)))
+        elif roll < 0.07:
+            parts.append(card(rng))
+        elif roll < 0.25:
+            line = dialogue(rng)
+            left -= len(line.split())
+            parts.append("<p>%s</p>" % escape(line))
+        elif roll < 0.28:
+            parts.append("<hr/>")
+        else:
+            size = min(left, rng.randrange(25, 110))
+            left -= size
+            parts.append("<p>%s</p>" % escape(" ".join(sentences(rng, size))))
+    return "".join(parts)
+
+
+# ---- pictures ----
+
+def png(width, height, rows):
+    def chunk(kind, data):
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + r for r in rows)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+
+
+def hsv(h, s, v):
+    h6 = (h % 1.0) * 6
+    i, f = int(h6), h6 - int(h6)
+    p, q, t = v * (1 - s), v * (1 - s * f), v * (1 - s * (1 - f))
+    r, g, b = [(v, t, p), (q, v, p), (p, v, t), (p, q, v), (t, p, v), (v, p, q)][i % 6]
+    return bytes((int(r * 255), int(g * 255), int(b * 255)))
+
+
+def cover_png(index):
+    """600x900: a vertical gradient with one shape. The shape cycles, the hue steps by the golden ratio."""
+    w, h = 600, 900
+    hue = (index * 0.618034) % 1.0
+    top, bottom = hsv(hue, 0.55, 0.95), hsv(hue + 0.08, 0.8, 0.35)
+    ink = hsv(hue + 0.5, 0.25, 0.97)
+    shape = index % 5
+    rows = []
+    for y in range(h):
+        t = y / (h - 1)
+        bg = bytes(int(top[k] + (bottom[k] - top[k]) * t) for k in range(3))
+        span = None  # (left, right) of the ink on this row
+        cy = 450
+        if shape == 0:  # disc
+            d = 190 ** 2 - (y - cy) ** 2
+            span = (300 - int(math.sqrt(d)), 300 + int(math.sqrt(d))) if d > 0 else None
+        elif shape == 1:  # diamond
+            r = 220 - abs(y - cy)
+            span = (300 - r, 300 + r) if r > 0 else None
+        elif shape == 2:  # bar across the middle
+            span = (60, 540) if 380 < y < 520 else None
+        elif shape == 3:  # triangle pointing up
+            if 250 < y < 700:
+                r = (y - 250) * 230 // 450
+                span = (300 - r, 300 + r)
+        else:  # frame
+            if 200 < y < 700:
+                edge = y < 240 or y > 660
+                span = (100, 500) if edge else None
+                if not edge:
+                    rows.append(bg * 100 + ink * 40 + bg * 320 + ink * 40 + bg * 100)
+                    continue
+        if span:
+            l, r = max(0, span[0]), min(w, span[1])
+            rows.append(bg * l + ink * (r - l) + bg * (w - r))
+        else:
+            rows.append(bg * w)
+    return png(w, h, rows)
+
+
+# ---- EPUB container ----
+
+DATE = (2020, 1, 1, 0, 0, 0)
+
+
+def zwrite(z, name, data, stored=False):
+    info = zipfile.ZipInfo(name, DATE)
+    info.compress_type = zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED
+    info.external_attr = 0o644 << 16
+    z.writestr(info, data)
+
+
+def build_epub(path, title, author, chapters, cover=None, extra=None):
+    """chapters: list of xhtml body strings. cover: PNG bytes or None."""
+    items = "".join('<item id="c%d" href="ch%03d.xhtml" media-type="application/xhtml+xml"/>' % (i, i) for i in range(len(chapters)))
+    refs = "".join('<itemref idref="c%d"/>' % i for i in range(len(chapters)))
+    meta, manifest = "", ""
+    if cover:
+        meta = '<meta name="cover" content="cover-img"/>'
+        manifest = '<item id="cover-img" href="cover.png" media-type="image/png" properties="cover-image"/>'
+    opf = ('<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">'
+           '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">%s</dc:identifier><dc:title>%s</dc:title>'
+           '<dc:creator>%s</dc:creator><dc:language>en</dc:language>%s</metadata><manifest>%s%s</manifest><spine>%s</spine></package>'
+           % (abs(hash_text(title)), escape(title), escape(author), meta, items, manifest, refs))
+    with zipfile.ZipFile(path, "w") as z:
+        zwrite(z, "mimetype", "application/epub+zip", stored=True)
+        zwrite(z, "META-INF/container.xml", '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+               '<rootfiles><rootfile full-path="OEBPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+        for name, data in (extra or {}).items():
+            zwrite(z, name, data)
+        zwrite(z, "OEBPS/book.opf", opf)
+        for i, body in enumerate(chapters):
+            zwrite(z, "OEBPS/ch%03d.xhtml" % i, '<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>x</title></head><body>%s</body></html>' % body)
+        if cover:
+            zwrite(z, "OEBPS/cover.png", cover, stored=True)
+
+
+def hash_text(s):
+    # Python's hash() is salted per run; this is not.
+    return zlib.crc32(s.encode("utf-8"))
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("usage: make-books DIR")
+    out = sys.argv[1]
+    if os.path.exists(out) and (not os.path.isdir(out) or os.listdir(out)):
+        sys.exit("make-books: %s exists and isn't empty" % out)
+    for sub in ("many", "bad"):
+        os.makedirs(os.path.join(out, sub), exist_ok=True)
+
+    for n, (title, author) in enumerate(BOOKS, 1):
+        rng = random.Random(1000 + n)
+        chapters = []
+        for c in range(1, 121):
+            ctitle = "Chapter %d" % c
+            chapters.append(chapter_body(rng, rng.randrange(300, 601), ctitle))
+        cover = None if n % 5 == 0 else cover_png(n)
+        build_epub(os.path.join(out, "many", "book-%02d.epub" % n), title, author, chapters, cover)
+
+    rng = random.Random(7)
+    huge = [chapter_body(rng, 400, "Chapter 1"), chapter_body(rng, 50000, "Chapter 2"), chapter_body(rng, 400, "Chapter 3")]
+    build_epub(os.path.join(out, "huge.epub"), "The Endless Chapter", "Ada Stone", huge, cover_png(3))
+
+    # bad/
+    rng = random.Random(99)
+    small = [chapter_body(rng, 400, "Chapter %d" % i) for i in range(1, 5)]
+    good = os.path.join(out, "bad", "corrupt.epub")
+    build_epub(good, "Cut Short", "Ada Stone", small)
+    with open(good, "rb") as f:
+        data = f.read()
+    with open(good, "wb") as f:
+        f.write(data[: len(data) // 2])
+
+    enc = ('<?xml version="1.0"?><encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#">'
+           + "".join('<EncryptedData xmlns="http://www.w3.org/2001/04/xmlenc#"><EncryptionMethod Algorithm="http://www.w3.org/2001/04/xmlenc#aes128-cbc"/>'
+                     '<CipherData><CipherReference URI="OEBPS/ch%03d.xhtml"/></CipherData></EncryptedData>' % i
+                     for i in range(len(small))) + "</encryption>")
+    build_epub(os.path.join(out, "bad", "drm.epub"), "Locked Away", "Ada Stone", small, extra={"META-INF/encryption.xml": enc})
+
+    empties = ["<h1>Part One</h1>", "<p>!</p>", "<hr/>", "<h1>Part Two</h1><p>&#160;</p>"]
+    build_epub(os.path.join(out, "bad", "no-text.epub"), "Nothing to Read", "Ada Stone", empties)
+
+    open(os.path.join(out, "bad", "empty.epub"), "wb").close()
+    with open(os.path.join(out, "bad", "not-an-epub.epub"), "w") as f:
+        f.write("This is only a text file with a new name.\n")
+
+
+if __name__ == "__main__":
+    main()
