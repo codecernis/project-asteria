@@ -6,3 +6,4 @@ target/
 samples/
 .build/
 dist/
+.superpowers/
