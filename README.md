@@ -30,7 +30,7 @@ Reads EPUB webnovels one word at a time, in a fast native Mac app.
 | --- | --- |
 | `scripts/test` | Runs the Rust and Swift tests |
 | `scripts/build-app --install` | Builds the app and puts it in `~/Applications` |
-| `scripts/prove` | Re-runs all the evidence in `PROOF.md` (about 12 minutes, opens the app) |
+| `scripts/prove` | Re-runs all the evidence in `PROOF.md` (about 6 minutes, opens the app) |
 
 - `src/` is the book compiler (Rust, no crates). `player/` is the app (SwiftUI and Core Text, no Xcode needed).
 - Books and reading places live in `~/Library/Application Support/SpeedReader/`.

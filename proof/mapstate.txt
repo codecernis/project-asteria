@@ -1,0 +1,13 @@
+  ok   it starts visible
+  ok   with no book open, toggling saves at once
+  ok   and toggling back saves again
+  ok   m hides it
+  ok   and writes that down
+  ok   without touching a reading place
+PASS mapstate
+  ok   it opens hidden
+  ok   with no strip on screen
+  ok   m shows it again
+  ok   on screen at 110 wide
+  ok   and writes that down
+PASS mapstate

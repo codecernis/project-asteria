@@ -1,0 +1,17 @@
+  ok   started in chapter 15 of 1436
+  ok   the strip is 110 wide and starts 28 below the top (height 572 of 1147)
+  ok   paused: opacity 1
+  ok   playing: opacity 0.4
+  ok   paused again: opacity 1
+  500 of 500 presses left the mark on the word, in view (31 scroll positions)
+  ok   every press left the mark on its word
+  20 of 20 clicks paused on the word under the pointer (13 scroll positions), 20 saved
+  ok   every click picked the word under it, paused
+  ok   every click's mouse up saved the place
+  drag: 10 of 10 points followed, offset 72.0 -> 15.0 after release
+  ok   a drag ends on the word under its last point
+  ok   the strip does not slide during the drag
+  ok   the mark is in view once the button is up
+  ok   the chapter image was drawn once, not again for any of that
+  ok   nothing spills above the strip when it's scrolled
+PASS minimap

@@ -6,10 +6,28 @@
   ok   ← goes back a sentence
   ok   ↑ is +25 wpm
   ok   ↓ is -25 wpm
-  ok   ] goes to the next chapter
-  ok   [ goes to the previous chapter
+  ok   l goes to the next chapter
+  ok   h goes to the previous chapter
+  ok   L goes to the next chapter
+  ok   H goes to the previous chapter
+  ok   k steps one word forward
+  ok   j steps one word back
+  ok   K steps one word forward
+  ok   J steps one word back
+  ok   k while playing pauses and steps one word
+  ok   j while playing pauses and steps one word
+  ok   j at the first word does nothing
+  ok   the last word is not the closing pause
+  ok   k at the last word does nothing
+  ok   [ and ] do nothing
+  ok   the map starts visible
+  ok   m hides the map
+  ok   M shows it again
+  ok   the word before the status window is a word
+  ok   k onto the status window shows it paused
+  ok   k again moves past it
   ok   status window shows as a card
-  ok   card moves on by itself (3.59 s, formula 3.60 s)
+  ok   card moves on by itself (3.60 s, formula 3.60 s)
   ok   back at the card
   ok   tapping Space skips the card
   ok   back at the card

@@ -1,4 +1,6 @@
-300 wpm: 501 words in 120.379 s, formula says 120.378 s, drift 0.0010%, worst single word 6.2 ms off
+300 wpm: 482 words in 120.046 s, formula says 120.044 s, drift 0.0013%, worst single word 8.0 ms off
+  minimap visible, mark on the word 482 of 482 times; work per word 3.99 ms typical, 9.88 ms worst; 6 late for their frame
 PASS timing
-600 wpm: 967 words in 120.371 s, formula says 120.365 s, drift 0.0048%, worst single word 6.8 ms off
+600 wpm: 962 words in 120.316 s, formula says 120.318 s, drift 0.0013%, worst single word 9.5 ms off
+  minimap visible, mark on the word 962 of 962 times; work per word 3.61 ms typical, 10.73 ms worst; 4 late for their frame
 PASS timing

@@ -1,46 +1,41 @@
 # Proof
 
-Run on 2026-12-16 on kyle-osx (macOS 27.0.1) with `scripts/prove`, which you can run again. Raw output is in `proof/`.
+v1.1, run on 2026-12-16 on kyle-osx (macOS 27.0.1) with `scripts/prove`, which you can run again (about 6 minutes). Raw output is in `proof/`.
 
-## Compiler
+## v1.1
 
-- [x] **All 4 test books import without errors, with times logged.** ORV Main Story was in the folder too, so it's included. [import.txt](proof/import.txt)
-
-  | Book | Time | Chapters | Status windows |
-  | --- | --- | --- | --- |
-  | Lord of Mysteries | 2.23 s | 1,436 | 0 |
-  | Circle of Inevitability | 1.75 s | 1,181 | 0 |
-  | I'm an Infinite Regressor | 0.87 s | 487 | 33 |
-  | ORV Side Story | 0.88 s | 517 | 318 |
-  | ORV Main Story | 0.90 s | 552 | 216 |
-
-- [x] **Unit tests** for the anchor index, timing formula, dash splitting, footnote removal, system messages and cards. 31 Rust and 20 Swift tests pass. [tests.txt](proof/tests.txt)
-- [x] **3 cleaned chapters per book saved as text** in `samples/`. Not committed, because it's the books' text.
-- [x] **A saved place survives a cleaner change.** 6,785 places saved with the cleaner off all landed in the same paragraph with it on. Another 105 were in text the cleaner removes or rewrites, so there was no same paragraph to find. [reimport.txt](proof/reimport.txt)
-
-## Player
-
-- [x] **Launch to library under 1 second:** 385 ms for a fresh copy, then 263 to 283 ms. The slowest seen all day was 636 ms, right after a build. [launch.txt](proof/launch.txt)
-- [x] **Drift under 1% over 2 minutes,** measured in the real window. [timing.txt](proof/timing.txt)
+- [x] **All v1 checks still pass.** They're listed below with fresh numbers.
+- [x] **Drift under 1% with the minimap visible,** over 2 minutes in the real window. [timing.txt](proof/timing.txt)
 
   | Speed | Words | Drift | Furthest any word was from the formula |
   | --- | --- | --- | --- |
-  | 300 wpm | 501 | 0.001% | 6.2 ms |
-  | 600 wpm | 967 | 0.005% | 6.8 ms |
+  | 300 wpm | 482 | 0.001% | 8.0 ms |
+  | 600 wpm | 962 | 0.001% | 9.5 ms |
 
-- [x] **The anchor stays at the same x for 1,000 words in a row:** within 0.02 of a point, measured from the drawn pixels. [anchor.txt](proof/anchor.txt)
-- [x] **Every key works, and a card shows and moves on by itself** (3.59 s, formula 3.60 s). [keys.txt](proof/keys.txt)
-- [x] **Quitting and reopening resumes at the same word,** even when quitting mid-read. [resume.txt](proof/resume.txt)
+- [x] **The anchor is fixed in each layout:** within 0.02 pt over 1,000 words, at x = 357 with the minimap and x = 403 without. [anchor.txt](proof/anchor.txt)
+- [x] **Keys:** `h j k l m`, Shift variants, `j`/`k` pausing playback, `j`/`k` stopping at chapter edges, `[`/`]` doing nothing. [keys.txt](proof/keys.txt)
+- [x] **The mark follows the word:** 500 of 500 random `j`/`k` steps. [minimap.txt](proof/minimap.txt)
+- [x] **Click to jump:** 20 of 20 clicks and 10 of 10 drag points landed on the word under the pointer. [minimap.txt](proof/minimap.txt)
+- [x] **Chapter switch under 100 ms:** 26.5 ms at worst, into Lord of Mysteries' longest chapter (2,999 words) with nothing loaded ahead. [switch.txt](proof/switch.txt)
+- [x] **The minimap's on/off state survives a quit.** [mapstate.txt](proof/mapstate.txt)
+- [x] **Recording:** [demo.mp4](proof/demo/demo.mp4), 32 seconds: playing with the map dimmed, pausing, `j`/`k`, a click, `l`/`h`, `m`, a status window.
+- [x] **README key table updated.**
+- [ ] **Tested on a real keyboard by Kyle.**
 
-## Proof package
+## v1, run again
 
-- [x] **Recording:** [demo.mp4](proof/demo/demo.mp4), 28 seconds: library, reading, rewinding, pausing with the paragraph, a status card.
-- [x] This file.
-- [x] How to use it: [README.md](README.md).
+- [x] **All 5 books import without errors:** 0.9 to 2.1 s each. [import.txt](proof/import.txt)
+- [x] **Unit tests:** 31 Rust and 36 Swift tests pass. [tests.txt](proof/tests.txt)
+- [x] **Cleaned chapters saved as text** in `samples/`, 3 per book. Not committed, because it's the books' text.
+- [x] **Saved places survive a re-import:** 6,785 in the same paragraph, 0 wrong. Another 105 were in text the cleaner removes or rewrites. [reimport.txt](proof/reimport.txt)
+- [x] **Launch to library under 1 second:** 312 ms for a fresh copy, then 208 to 217 ms. [launch.txt](proof/launch.txt)
+- [x] **A status window shows as a card and moves on by itself.** [keys.txt](proof/keys.txt)
+- [x] **Quitting mid-read and reopening resumes at the same word.** [resume.txt](proof/resume.txt)
+- [x] **A v1 progress file keeps its places,** by test and with a copy of Kyle's real one.
 
 ## What this doesn't show
 
-- **Launch after a restart wasn't measured.** That needs a reboot. "Fresh copy" is the closest test without one.
-- **The recording was made by the app drawing its own window,** not by macOS screen recording, and runs at about 20 frames a second. The app itself is smoother.
-- **The key tests send key events through the app's own queue.** Nobody has typed on a real keyboard yet.
-- **The spec asks for Literata or Atkinson Hyperlegible.** It uses Apple's New York until you approve the download.
+- **Nobody has used a real keyboard or mouse on v1.1 yet.** The tests send events through the app's own queue.
+- **A few words appear one screen refresh late:** 6 of 482 at 300 wpm and 4 of 962 at 600. It doesn't add up over time. In earlier side-by-side runs it was 4 of 975 words with the minimap and 1 of 950 without, and the minimap added about 0.4 ms of work per word.
+- **Launch after a restart wasn't measured.** That needs a reboot.
+- **The recording was made by the app drawing its own window,** at about 22 frames a second. The app itself is smoother.

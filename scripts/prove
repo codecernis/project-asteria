@@ -2,7 +2,7 @@
 # Re-run the evidence for section 7 of the spec and save it in proof/.
 #   scripts/prove [folder of EPUBs]   (default ~/Downloads)
 # Uses a throwaway library, never the real one. Opens the app's window for
-# about 12 minutes; leave it in front and don't type.
+# about 6 minutes; leave it in front and don't type.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 epubs="${1:-$HOME/Downloads}"
