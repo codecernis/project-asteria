@@ -27,7 +27,7 @@ extension SelfTest {
             guard let (c, t) = furthest(score) else { continue }
             reader.jumpChapter(by: c - reader.chapterIndex, 0)
             while reader.index < t { reader.skipForTest() }
-            press(126)  // any key, to redraw
+            model.refresh()  // redraw
             await wait(0.6)
             recorder.still(dir.appending(path: "\(name).png"))
         }
@@ -35,7 +35,7 @@ extension SelfTest {
         app.window.setContentSize(NSSize(width: 640, height: 440))
         reader.jumpChapter(by: -reader.chapterIndex, 0)
         reader.jump(to: 60)
-        press(126)
+        model.refresh()
         await wait(0.8)
         recorder.still(dir.appending(path: "min-size.png"))
         return true

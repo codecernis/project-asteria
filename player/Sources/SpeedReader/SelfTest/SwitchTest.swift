@@ -15,7 +15,7 @@ extension SelfTest {
             var times: [Double] = []
             for _ in 0..<10 {
                 reader.jumpChapter(by: from - reader.chapterIndex, 0)
-                _ = model.keyDown(.up, isRepeat: true)  // so the app has caught up with where the reader is
+                model.refresh()  // so the app has caught up with where the reader is
                 await wait(0.3)  // let any loading ahead finish, then throw it away
                 model.forgetChaptersForTest()
                 let draws = model.minimapView.chapterDraws

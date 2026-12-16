@@ -5,6 +5,7 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let model: AppModel
     private(set) var window: NSWindow!
+    private var keys: KeyMonitor!
 
     init(model: AppModel) { self.model = model }
 
@@ -29,14 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.makeKeyAndOrderFront(nil)
         NSApp.activate()
 
-        NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [model] event in
-            guard let key = Key(event) else { return event }
-            if event.type == .keyUp {
-                model.keyUp(key)
-                return event
-            }
-            return model.keyDown(key, isRepeat: event.isARepeat) ? nil : event
-        }
+        keys = KeyMonitor(model: model, window: window)
+        keys.install()
         SelfTest.run(self)
     }
 
@@ -44,7 +39,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if model.screen == .library { model.reload() }
     }
 
-    func applicationDidResignActive(_: Notification) { model.focusLost() }
+    func applicationDidResignActive(_: Notification) { lostFocus() }
+    func windowDidResignKey(_: Notification) { lostFocus() }
+    private func lostFocus() {
+        keys.forget()
+        model.focusLost()
+    }
+
+    @objc func biggerText(_: Any?) { model.changeText(by: Settings.textStep) }
+    @objc func smallerText(_: Any?) { model.changeText(by: -Settings.textStep) }
     func applicationWillTerminate(_: Notification) { model.save() }
     func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { true }
 }
@@ -61,7 +64,12 @@ func makeMenu() -> NSMenu {
     window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
     window.addItem(withTitle: "Enter Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
         .keyEquivalentModifierMask = [.command, .control]
-    for menu in [app, window] {
+    let view = NSMenu(title: "View")
+    view.addItem(withTitle: "Bigger Text", action: #selector(AppDelegate.biggerText), keyEquivalent: "+")
+    // Also ⌘=, which is the same key without Shift.
+    view.addItem(withTitle: "Bigger Text", action: #selector(AppDelegate.biggerText), keyEquivalent: "=").isHidden = true
+    view.addItem(withTitle: "Smaller Text", action: #selector(AppDelegate.smallerText), keyEquivalent: "-")
+    for menu in [app, view, window] {
         let item = NSMenuItem()
         item.submenu = menu
         main.addItem(item)
