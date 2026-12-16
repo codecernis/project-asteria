@@ -33,6 +33,12 @@ enum SelfTest {
         "delete": { await deleting($0) },
         "bookmenu": { await bookMenu($0) },
         "stills": { await stills($0) },
+        "stressgrid": stressgrid,
+        "stressimport": stressimport,
+        "stressbad": stressbad,
+        "stressspam": stressspam,
+        "stressdelete": stressdelete,
+        "stressfolder": stressfolder,
     ]
 
     static func run(_ app: AppDelegate) {
