@@ -13,3 +13,7 @@ Every correction gets a check, so it can't come back.
 | Build, 2026-12-16 | A short line like "Yes." could resume in the wrong chapter | `aShortLineDoesNotMatchInAnotherChapter` |
 | Build, 2026-12-16 | The screen could go to sleep mid-chapter | `--selftest keys` |
 | Build, 2026-12-16 | Esc left the wrong book selected in the library | `--selftest keys` |
+| v1.1, 2026-12-16 | The minimap's mark would leave slivers behind: the repainted area was 1 pt too small | Reviewed with a pixel comparison of 1,633 moves; the repainted area now comes from one function, `dirtyRect` |
+| v1.1, 2026-12-16 | Minimap bars spilled above the strip when scrolled | `--selftest minimap` |
+| v1.1, 2026-12-16 | A v1 `progress.json` must keep its places in v1.1 | `aVersionOneProgressFileStillLoads` |
+| v1.1, 2026-12-16 | The anchor self-test crashed when the saved place was past chapter 5 | It now starts at chapter 1 |

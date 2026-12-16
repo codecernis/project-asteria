@@ -24,3 +24,17 @@ Calls made by the builder. Kyle can overrule any of them.
 | The demo is filmed by the app drawing its own window | The shell has no screen recording permission, and this needs none |
 | The screen stays awake while words are playing | Reading needs no key presses, so the Mac would dim it mid-chapter |
 | A run-together word too long for the window runs off the right edge | Pausing shows it in full. Shrinking it to fit would make it unreadable |
+
+## v1.1
+
+| Call | Why |
+| --- | --- |
+| The strip is 110 pt wide and starts 28 pt below the top | macOS's title bar swallows clicks in that top strip |
+| One bar per word, one point per letter | Reads like Zed's map, and every word is big enough to click |
+| Scene titles are mauve on the map, system messages and status windows teal, `「…」` and `【…】` lines lavender | The same colours the words have |
+| The map scrolls only when the mark nears the top or bottom edge, and never while the mouse button is down | Otherwise it would slide out from under a click or drag |
+| During blank pauses the mark stays on the last word | It would blink off at every scene break |
+| On a status window the mark covers its first line only | Marking every line made one solid red block |
+| `j` / `k` skip the blank pauses between scenes | One press is always one visible step |
+| A held `j` / `k` saves your place when you let go | Saving on each repeat would write the file 30 times a second |
+| The map setting is an optional field in `progress.json` | Files from v1 still open with every place kept |

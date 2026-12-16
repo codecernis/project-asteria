@@ -30,6 +30,7 @@ final class MinimapView: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
+        clipsToBounds = true  // off by default; a scrolled chapter would draw above the strip
         layerContentsRedrawPolicy = .onSetNeedsDisplay
     }
 
@@ -88,9 +89,10 @@ final class MinimapView: NSView {
         return marks(of: t).reduce(bandRect(of: t)) { $0.union($1.offsetBy(dx: 0, dy: -offset)) }
     }
 
-    /// The mark: the token's bars grown by 1 pt, and at least 4 pt wide.
+    /// The mark: the token's bar grown by 1 pt, and at least 4 pt wide. A status
+    /// window is marked on its first line only, or it would be one red block.
     private func marks(of token: Int) -> [CGRect] {
-        (layout?.rects(ofToken: token) ?? []).map {
+        (layout?.rects(ofToken: token) ?? []).prefix(1).map {
             var r = $0.insetBy(dx: -1, dy: -1)
             if r.width < 4 { r = r.insetBy(dx: (r.width - 4) / 2, dy: 0) }
             return r

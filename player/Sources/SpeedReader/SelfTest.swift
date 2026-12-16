@@ -573,7 +573,21 @@ enum SelfTest {
         check("the mark is in view once the button is up", strip.bounds.contains(CGPoint(x: strip.markRects[0].midX, y: strip.markRects[0].midY)))
 
         check("the chapter image was drawn once, not again for any of that", strip.chapterDraws == draws)
+        await settle(at: tokens.count / 2)
+        check("nothing spills above the strip when it's scrolled", strip.offset > 0 && gapIsClean(window.contentView!, strip))
         return ok
+    }
+
+    /// The 28 pt above the strip is one flat colour.
+    private static func gapIsClean(_ view: NSView, _ strip: MinimapView) -> Bool {
+        guard let image = picture(of: view, detail: 1), let data = image.bitmapData else { return false }
+        let left = Int(view.bounds.width - strip.bounds.width) + 1
+        func pixel(_ x: Int, _ y: Int) -> [UInt8] {
+            let p = data + y * image.bytesPerRow + x * image.samplesPerPixel
+            return [p[0], p[1], p[2]]
+        }
+        let flat = pixel(left, 1)
+        return (1..<27).allSatisfy { y in (left..<image.pixelsWide - 1).allSatisfy { pixel($0, y) == flat } }
     }
 
     // MARK: Chapter switch
