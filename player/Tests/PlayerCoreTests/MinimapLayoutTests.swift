@@ -118,3 +118,120 @@ private func words(_ c: Chapter) -> [Int] { c.tokens.indices.filter { c.tokens[$
     #expect(s(100, 0) == 0)
     #expect(s(30, 100, 600, 500) == 0)
 }
+
+// MARK: Readable metrics, for the zoomed view
+
+/// Made-up proportional widths: wide letters, narrow ones, and a width of at least 4.
+private let readable = MinimapLayout.Metrics(
+    lineHeight: 26, barHeight: 22, space: 5, inset: 28,
+    measure: { $0.unicodeScalars.reduce(0) { $0 + CGFloat(4 + Int($1.value) % 7) } })
+private let wide: CGFloat = 620
+
+private let mixed = chapter(
+    "M",
+    [
+        "one two three four five six seven eight nine ten eleven twelve | thirteen fourteen fifteen sixteen seventeen",
+        "Name: Kim Dokja\nAge: 28 and a long tail of words that has to wrap around the card at least once or twice more",
+        "after the card come a few more plain words to close | the chapter",
+    ], cards: [1])
+
+@Test func readableStripKeepsEveryWordInsideTheMargins() {
+    for c in [long, mixed] {
+        let layout = MinimapLayout(chapter: c, width: wide, metrics: readable)
+        for i in c.tokens.indices {
+            for r in layout.rects(ofToken: i) {
+                #expect(r.minX >= 28 && r.maxX <= wide - 28)
+                #expect(r.minY >= 28 && r.maxY <= layout.height)
+            }
+        }
+        #expect(layout.rects(ofToken: 0)[0].height == 22)
+    }
+}
+
+@Test func readableWordsReadInOrderWithoutOverlap() {
+    for c in [long, mixed] {
+        let layout = MinimapLayout(chapter: c, width: wide, metrics: readable)
+        let all = c.tokens.indices.flatMap { layout.rects(ofToken: $0) }
+        for (a, b) in zip(all, all.dropFirst()) {
+            #expect(b.minY > a.minY || (b.minY == a.minY && b.minX > a.minX))
+        }
+        for (n, a) in all.enumerated() { for b in all[(n + 1)...] where a.intersects(b) { Issue.record("overlap") } }
+    }
+}
+
+@Test func readableWordsAreAsWideAsTheirText() {
+    let layout = MinimapLayout(chapter: long, width: wide, metrics: readable)
+    for i in [0, 1, 7, 100] {
+        #expect(layout.rects(ofToken: i)[0].width == readable.measure(long.tokens[i].text))
+    }
+    // One space between neighbours on a line.
+    let (a, b) = (layout.rects(ofToken: 0)[0], layout.rects(ofToken: 1)[0])
+    #expect(b.minX - a.maxX == 5)
+}
+
+@Test func readableBandAndPickingStillWork() {
+    let layout = MinimapLayout(chapter: long, width: wide, metrics: readable)
+    let mine = long.range(ofParagraph: 37)
+    let band = layout.band(ofToken: mine.lowerBound + 2)
+    #expect(band.minX == 0 && band.width == wide)
+    for i in long.tokens.indices {
+        for r in layout.rects(ofToken: i) {
+            if mine.contains(i) { #expect(band.contains(r)) } else { #expect(!band.intersects(r)) }
+            #expect(layout.token(at: CGPoint(x: r.midX, y: r.midY)) == i)
+        }
+    }
+    let w = words(long)
+    #expect(layout.token(at: CGPoint(x: -50, y: -50)) == w.first)
+    #expect(layout.token(at: CGPoint(x: 5000, y: layout.height + 500)) == w.last)
+}
+
+@Test func tokensInALineBandMatchABruteForceScan() {
+    var rng = SystemRandomNumberGenerator()
+    for c in [long, mixed] {
+        let layout = MinimapLayout(chapter: c, width: wide, metrics: readable)
+        for _ in 0..<50 {
+            let a = CGFloat.random(in: -40...layout.height + 40, using: &rng)
+            let b = a + CGFloat.random(in: 0...400, using: &rng)
+            let hit = c.tokens.indices.filter { i in
+                layout.rects(ofToken: i).contains { $0.maxY > a && $0.minY < b }
+            }
+            let expected = hit.isEmpty ? nil : hit.first!..<hit.last! + 1
+            let got = layout.tokens(inLinesFrom: a, to: b)
+            if let expected { #expect(got == expected, "band \(a)..<\(b)") } else { #expect(got.isEmpty) }
+        }
+    }
+}
+
+@Test func aCardsRectTextsJoinToItsWords() {
+    let layout = MinimapLayout(chapter: mixed, width: wide, metrics: readable)
+    let card = mixed.paragraphs[1].start
+    let rects = layout.rects(ofToken: card)
+    #expect(rects.count > 2)
+    let joined = rects.indices.map { String(layout.text(ofToken: card, rect: $0)) }
+    let expected = mixed.tokens[card].text.split(whereSeparator: { $0 == " " || $0 == "\n" })
+    #expect(joined.joined(separator: " ").split(separator: " ") == expected)
+    #expect(layout.text(ofToken: 0, rect: 0) == Substring(mixed.tokens[0].text))
+    // Each line's text fits the rect drawn for it.
+    for (n, r) in rects.enumerated() {
+        let t = layout.text(ofToken: card, rect: n)
+        let w = t.split(separator: " ").reduce(CGFloat(0)) { $0 + readable.measure(String($1)) }
+            + CGFloat(max(t.split(separator: " ").count - 1, 0)) * 5
+        #expect(abs(w - r.width) < 0.001)
+    }
+}
+
+@Test func aBigChapterLaysOutQuickly() {
+    let big = chapter("Big", (0..<7000).map { "word number \($0) goes here | and then on" })
+    #expect(big.tokens.count > 50_000)
+    let start = ContinuousClock.now
+    let layout = MinimapLayout(chapter: big, width: wide, metrics: readable)
+    let ms = (ContinuousClock.now - start) / .milliseconds(1)
+    print("layout of \(big.tokens.count) tokens: \(ms) ms")
+    #expect(layout.height > 1000)
+    // 60 ms is the budget in release; a debug build runs this about 25 times slower.
+    #if DEBUG
+        #expect(ms < 600)
+    #else
+        #expect(ms < 60)
+    #endif
+}

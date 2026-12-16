@@ -2,11 +2,36 @@ import CoreGraphics
 
 /// Every token of a chapter as a small bar, for the minimap. Pure: no drawing.
 public struct MinimapLayout: Sendable {
-    /// A 2 pt bar and a 1 pt gap.
-    public static let lineHeight: CGFloat = 3
-    public static let letterWidth: CGFloat = 1
-    public static let inset: CGFloat = 8
-    private static let barHeight: CGFloat = 2
+    /// The sizes the layout works in: the strip's, or a readable view's.
+    public struct Metrics: Sendable {
+        public var lineHeight, barHeight, space, inset: CGFloat
+        /// How wide a word is.
+        public var measure: @Sendable (String) -> CGFloat
+
+        public init(
+            lineHeight: CGFloat, barHeight: CGFloat, space: CGFloat, inset: CGFloat,
+            measure: @escaping @Sendable (String) -> CGFloat
+        ) {
+            self.lineHeight = lineHeight
+            self.barHeight = barHeight
+            self.space = space
+            self.inset = inset
+            self.measure = measure
+        }
+
+        /// A 2 pt bar and a 1 pt gap, one point per Unicode scalar.
+        public static let strip = Metrics(
+            lineHeight: 3, barHeight: 2, space: 1, inset: 8, measure: { CGFloat($0.unicodeScalars.count) })
+    }
+
+    /// The strip's values, for the views and tests that draw it.
+    public static let lineHeight = Metrics.strip.lineHeight
+    public static let inset = Metrics.strip.inset
+    /// No bar is thinner than this.
+    private static let minWidth: CGFloat = 1
+
+    public let metrics: Metrics
+    private let chapter: Chapter
 
     public let width: CGFloat
     public let height: CGFloat
@@ -23,13 +48,18 @@ public struct MinimapLayout: Sendable {
     /// Per token: where its entries begin and how many.
     private let first: [Int]
     private let count: [Int]
+    /// For a card, the text each of its entries holds.
+    private let cardText: [Int: [Range<String.Index>]]
     private let paragraphStarts: [Int]
     private let bands: [CGRect]
 
-    public init(chapter: Chapter, width: CGFloat) {
+    public init(chapter: Chapter, width: CGFloat, metrics: Metrics = .strip) {
         self.width = width
-        let left = Self.inset
-        let right = max(width - Self.inset, left + 1)
+        self.metrics = metrics
+        self.chapter = chapter
+        let (lineHeight, barHeight, space, inset) = (metrics.lineHeight, metrics.barHeight, metrics.space, metrics.inset)
+        let left = inset
+        let right = max(width - inset, left + 1)
         let tokens = chapter.tokens
 
         var entries: [Entry] = []
@@ -39,6 +69,7 @@ public struct MinimapLayout: Sendable {
         var lineOf: [Int] = []  // line of each entry
         lineOf.reserveCapacity(tokens.count)
         let starts = Set(chapter.paragraphs.map(\.start))
+        var cardText: [Int: [Range<String.Index>]] = [:]
 
         var line = 0
         var x = left
@@ -47,9 +78,8 @@ public struct MinimapLayout: Sendable {
         var extraBlanks = 0
 
         func add(_ token: Int, _ line: Int, _ x: CGFloat, _ w: CGFloat) {
-            let clipped = min(max(w, Self.letterWidth), right - left)
-            let rect = CGRect(
-                x: x, y: Self.inset + CGFloat(line) * Self.lineHeight, width: clipped, height: Self.barHeight)
+            let clipped = min(max(w, Self.minWidth), right - left)
+            let rect = CGRect(x: x, y: inset + CGFloat(line) * lineHeight, width: clipped, height: barHeight)
             entries.append(Entry(token: token, rect: rect))
             lineOf.append(line)
             countOf[token] += 1
@@ -72,37 +102,52 @@ public struct MinimapLayout: Sendable {
             placed = true
             if token.tag == .card {
                 // A block: each "\n" line starts a new line, and long ones wrap.
-                for (n, text) in token.text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+                let whole = token.text
+                var spans: [Range<String.Index>] = []
+                for (n, text) in whole.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
                     if n > 0 { line += 1 }
                     x = left
                     var lineHasBar = false
                     var start = left
+                    var from = text.startIndex  // the first word of this line's bar
+                    var to = text.startIndex
                     for word in text.split(separator: " ") {
-                        let w = CGFloat(word.unicodeScalars.count) * Self.letterWidth
+                        let w = metrics.measure(String(word))
                         if x > left, x + w > right {
-                            if lineHasBar { add(i, line, start, x - Self.letterWidth - start) }
+                            if lineHasBar {
+                                add(i, line, start, x - space - start)
+                                spans.append(from..<to)
+                            }
                             line += 1
                             x = left
                             start = left
                             lineHasBar = false
                         }
-                        if !lineHasBar { start = x }
+                        if !lineHasBar {
+                            start = x
+                            from = word.startIndex
+                        }
                         lineHasBar = true
-                        x += w + Self.letterWidth
+                        to = word.endIndex
+                        x += w + space
                         if w >= right - left { x = right + 1 }  // a huge word fills its line
                     }
-                    if lineHasBar { add(i, line, start, min(x - Self.letterWidth, right) - start) }
+                    if lineHasBar {
+                        add(i, line, start, min(x - space, right) - start)
+                        spans.append(from..<to)
+                    }
                 }
+                cardText[i] = spans
                 x = right + 1  // whatever follows starts on a new line
                 continue
             }
-            let w = CGFloat(token.text.unicodeScalars.count) * Self.letterWidth
+            let w = metrics.measure(token.text)
             if x > left, x + w > right {
                 line += 1
                 x = left
             }
             add(i, line, x, w)
-            x += w + (token.glue ? 0 : Self.letterWidth)
+            x += w + (token.glue ? 0 : space)
             if w >= right - left { x = right + 1 }
         }
 
@@ -116,7 +161,8 @@ public struct MinimapLayout: Sendable {
         self.lineStart = lineStart
         first = firstOf
         count = countOf
-        height = Self.inset * 2 + CGFloat(lines) * Self.lineHeight
+        height = inset * 2 + CGFloat(lines) * lineHeight
+        self.cardText = cardText
         paragraphStarts = chapter.paragraphs.map(\.start)
 
         var bands: [CGRect] = []
@@ -152,17 +198,37 @@ public struct MinimapLayout: Sendable {
         return bands.indices.contains(lo) ? bands[lo] : .zero
     }
 
+    /// What the token's nth rect holds: a card's words on that line, else the whole text.
+    public func text(ofToken i: Int, rect n: Int) -> Substring {
+        guard chapter.tokens.indices.contains(i) else { return "" }
+        let text = chapter.tokens[i].text
+        guard let spans = cardText[i], spans.indices.contains(n) else { return Substring(text) }
+        return text[spans[n]]
+    }
+
+    /// The tokens from the first to the last with a rect in the lines from `from` to `to` (in y).
+    /// Pauses in between are included; empty when no word is there.
+    public func tokens(inLinesFrom from: CGFloat, to: CGFloat) -> Range<Int> {
+        let lines = lineStart.count - 1
+        let (h, bar, top) = (metrics.lineHeight, metrics.barHeight, metrics.inset)
+        // A line is in the band when its bar overlaps it.
+        let lo = max(Int(((from - top - bar) / h).rounded(.down)) + 1, 0)
+        let hi = min(Int(((to - top) / h).rounded(.up)), lines)
+        guard lo < hi, lineStart[lo] < lineStart[hi] else { return 0..<0 }
+        return entries[lineStart[lo]].token..<entries[lineStart[hi] - 1].token + 1
+    }
+
     /// The token under a point, or the nearest one. Never a pause.
     public func token(at point: CGPoint) -> Int {
         let lines = lineStart.count - 1
         guard lines > 0 else { return 0 }
-        let raw = ((point.y - Self.inset) / Self.lineHeight).rounded(.down)
+        let raw = ((point.y - metrics.inset) / metrics.lineHeight).rounded(.down)
         var l = Int(min(max(raw, 0), CGFloat(lines - 1)))
         if lineStart[l] == lineStart[l + 1] {
             // A blank line: the nearest line with bars, by distance to its bars.
             func gap(_ n: Int) -> CGFloat {
-                let top = Self.inset + CGFloat(n) * Self.lineHeight
-                return point.y < top ? top - point.y : max(point.y - (top + Self.barHeight), 0)
+                let top = metrics.inset + CGFloat(n) * metrics.lineHeight
+                return point.y < top ? top - point.y : max(point.y - (top + metrics.barHeight), 0)
             }
             var up = l - 1
             var down = l + 1
