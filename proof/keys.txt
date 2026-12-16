@@ -16,4 +16,5 @@
   ok   holding Space keeps the card open
   ok   letting go lets it finish
   ok   Esc returns to the library
+  ok   with the book just read selected
 PASS keys

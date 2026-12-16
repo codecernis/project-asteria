@@ -289,6 +289,7 @@ enum SelfTest {
 
         press(53)
         check("Esc returns to the library", await until(1) { model.screen == .library })
+        check("with the book just read selected", model.books[model.selected].id == reader.book.id)
         return ok
     }
 

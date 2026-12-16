@@ -80,8 +80,8 @@ final class AppModel {
         wordView.token = nil
         keepAwake(false)
         screen = .library
-        selected = 0
         reload()
+        selected = 0  // the book just closed, now the most recent
     }
 
     func save() {
