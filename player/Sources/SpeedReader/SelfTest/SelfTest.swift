@@ -23,12 +23,19 @@ enum SelfTest {
         "reimport": { reimport($0.model) },
         "looks": looks,
         "zoomlook": zoomlook,
+        "tap": tap,
+        "chapters": chapters,
+        "focus": focus,
+        "speed": speed,
+        "readlook": readlook,
         "demo": demo,
     ]
 
     static func run(_ app: AppDelegate) {
         if args.contains("--launch-log") { return logLaunch(app) }
         guard let name = value("--selftest") else { return }
+        // Using the Mac mid-run must not pause the reader; only the focus test wants that.
+        app.model.ignoresFocus = name != "focus"
         Task {
             try? await Task.sleep(for: .seconds(0.6))
             guard let test = tests[name] else {
@@ -77,13 +84,34 @@ enum SelfTest {
         if up { send(.keyUp, code, chars) }
     }
 
+    /// US-layout key codes of what the tests type.
+    static let codes: [Character: UInt16] = [
+        "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12, "w": 13, "e": 14,
+        "r": 15, "y": 16, "t": 17, "1": 18, "2": 19, "3": 20, "4": 21, "6": 22, "5": 23, "=": 24, "9": 25, "7": 26, "-": 27,
+        "8": 28, "]": 30, "o": 31, "u": 32, "[": 33, "i": 34, "p": 35, "l": 37, "j": 38, "k": 40, "n": 45, "m": 46, " ": 49,
+        "0": 29,
+    ]
+
+    /// Typed one key at a time through the event queue.
+    static func type(_ text: String) {
+        for c in text { press(codes[Character(c.lowercased())] ?? 0, String(c)) }
+    }
+
     /// Through the app's event queue, so the real key handling runs.
-    static func send(_ type: NSEvent.EventType, _ code: UInt16, _ chars: String) {
+    static func send(_ type: NSEvent.EventType, _ code: UInt16, _ chars: String, _ flags: NSEvent.ModifierFlags = []) {
         let event = NSEvent.keyEvent(
-            with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: NSApp.windows.first?.windowNumber ?? 0, context: nil, characters: chars,
+            with: type, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: (NSApp.delegate as? AppDelegate)?.window.windowNumber ?? 0, context: nil, characters: chars,
             charactersIgnoringModifiers: chars, isARepeat: false, keyCode: code)!
         NSApp.postEvent(event, atStart: false)
+    }
+
+    /// A click on an inactive window only activates it, so checks that click want the app in front.
+    static func foremost(_ app: AppDelegate) async -> Bool {
+        NSApp.unhide(nil)
+        NSApp.activate()
+        app.window.makeKeyAndOrderFront(nil)
+        return await until(3) { NSApp.isActive && app.window.isKeyWindow }
     }
 
     static func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }

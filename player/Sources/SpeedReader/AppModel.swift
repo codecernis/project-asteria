@@ -26,6 +26,16 @@ final class AppModel {
     var holding = false
     var peek: AttributedString?
     var minimapVisible = true
+    /// Space is down on words: half speed, and the label says so.
+    var slowed = false
+    var zoomVisible = false
+    var chapterListVisible = false
+    var chapterQuery = ""
+    /// Chapter indices the query finds, best first, and which row is picked.
+    var chapterMatches: [Int] = []
+    var chapterSelected = 0
+    /// Saved in `settings.json`; change it through `change`.
+    private(set) var settings = Settings()
     /// Dimmed while reading so it doesn't pull the eye.
     var minimapOpacity: Double { playing ? 0.4 : 1 }
 
@@ -34,6 +44,14 @@ final class AppModel {
     @ObservationIgnored let minimapView = MinimapView()
     /// The chapter the strip was last given, so `refresh` only rebuilds it on a change.
     @ObservationIgnored var mapChapter: Int?
+    @ObservationIgnored let zoomView = ZoomView()
+    @ObservationIgnored var zoomSize = CGSize.zero
+    /// Selftests set this so the Mac's own focus changes can't spoil a run.
+    @ObservationIgnored var ignoresFocus = false
+    /// Armed by `m` going down; if it fires the key is a hold.
+    @ObservationIgnored var mapTimer: Timer?
+    @ObservationIgnored var zoomResumes = false
+    @ObservationIgnored var zoomClicked = false
     @ObservationIgnored var reader: Reader?
     @ObservationIgnored let chapters = ChapterCache()
     @ObservationIgnored var savedAt = 0.0
@@ -47,10 +65,13 @@ final class AppModel {
         progress = library.loadProgress()
         wpm = progress.wpm
         minimapVisible = !(progress.minimapHidden ?? false)
+        settings = library.settings()
+        wordView.textScale = settings.textScale
         reload()
         wordView.onFrame = { [unowned self] in frame($0, $1) }
         minimapView.onPick = { [unowned self] in pick($0) }
         minimapView.onRelease = { [unowned self] in releaseMap() }
+        zoomView.onPick = { [unowned self] in zoomPick($0) }
     }
 
     // MARK: Library
@@ -76,18 +97,22 @@ final class AppModel {
     func open(_ book: BookInfo) {
         let cache = chapters
         cache.start(library: library, book: book)
-        guard let reader = Reader(book: book, at: progress.places[book.id]?.position, wpm: progress.wpm, load: cache.load)
+        let place = progress.places[book.id]
+        let wpm = place?.wpm ?? (place != nil ? progress.wpm : settings.defaultWpm ?? progress.wpm)
+        guard let reader = Reader(book: book, at: place?.position, wpm: wpm, load: cache.load)
         else {
             problem = "Couldn't open \(book.title). Import it again with kyle-cli book import."
             return
         }
         problem = nil
+        reader.rampEnabled = settings.rampUp
         self.reader = reader
         screen = .reader
         refresh()
     }
 
     func close() {
+        endOverlays()
         save()
         reader = nil
         wordView.running = false
@@ -103,9 +128,24 @@ final class AppModel {
     func save() {
         guard let reader else { return }
         savedAt = CACurrentMediaTime()
-        progress.wpm = reader.wpm
-        progress.places[reader.book.id] = .init(position: reader.position, fraction: reader.bookFraction, updated: .now)
+        progress.places[reader.book.id] = .init(
+            position: reader.position, fraction: reader.bookFraction, updated: .now, wpm: reader.wpm)
         write()
+    }
+
+    /// Edit the settings, save them and put them to use.
+    func change(_ edit: (inout Settings) -> Void) {
+        var next = settings
+        edit(&next)
+        guard next != settings else { return }
+        settings = next
+        do {
+            try library.save(settings)
+        } catch {
+            problem = "Couldn't save your settings: \(error.localizedDescription)"
+        }
+        wordView.textScale = settings.textScale
+        reader?.rampEnabled = settings.rampUp
     }
 
     func write() {

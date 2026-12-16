@@ -27,27 +27,7 @@ extension AppModel {
             }
             return true
         }
-        switch key {
-        case .space: if !isRepeat { reader.spaceDown(now) }
-        case .left: reader.rewind(now)
-        case .up: reader.changeSpeed(by: Reader.step, now)
-        case .down: reader.changeSpeed(by: -Reader.step, now)
-        case .previousChapter: reader.jumpChapter(by: -1, now)
-        case .nextChapter: reader.jumpChapter(by: 1, now)
-        case .wordBack: reader.step(by: -1)
-        case .wordForward: reader.step(by: 1)
-        case .minimap:
-            if !isRepeat { toggleMinimap() }
-            return true
-        case .escape:
-            close()
-            return true
-        case .enter: return false
-        }
-        refresh(at: now)
-        // A held j or k would write the file on every repeat; keyUp saves instead.
-        if !reader.playing, !isRepeat { save() }
-        return true
+        return readerKeyDown(key, isRepeat: isRepeat, reader, now)
     }
 
     /// Saves at once, book open or not, and leaves every reading place as it was.
@@ -75,12 +55,21 @@ extension AppModel {
             reader.spaceUp(now)
             refresh(at: now)
         case .wordBack, .wordForward: save()
+        case .minimap: mapUp()
         default: break
         }
     }
 
-    /// The key-up goes to another app if focus leaves mid-hold.
-    func focusLost() { keyUp(.space) }
+    /// Lost focus pauses reading, ends any hold and saves; nothing resumes by itself.
+    func focusLost() {
+        guard !ignoresFocus, let reader else { return }
+        mapTimer?.invalidate()
+        mapTimer = nil
+        closeZoom(resume: false)
+        reader.pause()
+        refresh()
+        save()
+    }
 
     func refresh(at now: Double = CACurrentMediaTime()) {
         guard let reader else { return }
@@ -97,6 +86,7 @@ extension AppModel {
         set(\.token, reader.token)
         set(\.finished, reader.atEnd)
         set(\.wpm, reader.wpm)
+        set(\.slowed, reader.slowed)
         set(\.chapterTitle, reader.chapter.title)
         set(\.chapterFraction, reader.chapterFraction)
         set(\.timeLeft, Self.describe(reader.secondsLeftInChapter))

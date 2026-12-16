@@ -20,16 +20,30 @@ extension SelfTest {
         check("pausing shows the paragraph", model.peek != nil)
         check("the screen may sleep again when paused", !model.keepingAwake)
 
-        let (sentence, at) = (reader.token.sentence, reader.index)
+        // Speed is ← and →; ↑ and ↓ are the text size now, and don't touch the speed.
+        let start = reader.wpm
+        press(124)
+        check("→ is +25 wpm", await until(1) { reader.wpm == start + 25 })
         press(123)
-        check("← goes back a sentence", await until(1) { reader.index < at } && reader.token.sentence >= sentence - 1)
+        press(123)
+        check("← is -25 wpm", await until(1) { reader.wpm == start - 25 })
+        press(124)
+        let (scale, at) = (model.settings.textScale, reader.index)
+        press(126)
+        check("↑ is bigger text, not speed", await until(1) { model.settings.textScale > scale } && reader.wpm == start)
+        press(125)
+        press(125)
+        check("↓ is smaller text, not speed", await until(1) { model.settings.textScale < scale } && reader.wpm == start)
+        press(126)
+        check("← and the arrows move no word", reader.index == at)
 
-        press(126)
-        check("↑ is +25 wpm", await until(1) { reader.wpm == 325 })
-        press(125)
-        press(125)
-        check("↓ is -25 wpm", await until(1) { reader.wpm == 275 })
-        press(126)
+        // Sentences: [ goes back, ] skips ahead.
+        let sentence = reader.token.sentence
+        press(30, "]")
+        check("] skips to the next sentence", await until(1) { reader.token.sentence > sentence } && !reader.playing)
+        let ahead = reader.index
+        press(33, "[")
+        check("[ goes back a sentence", await until(1) { reader.index < ahead })
 
         // Chapters: h and l, with and without Shift.
         for (prev, next) in [("h", "l"), ("H", "L")] {
@@ -73,14 +87,6 @@ extension SelfTest {
         press(40, "k")
         await wait(0.15)
         check("k at the last word does nothing", reader.chapterIndex == 1 && reader.index == last)
-
-        reader.jump(to: 5)
-        let mid = reader.index
-        press(33, "[")
-        press(30, "]")
-        await wait(0.15)
-        check("[ and ] do nothing", reader.chapterIndex == 1 && reader.index == mid)
-        reader.jumpChapter(by: -1, 0)
 
         check("the map starts visible", model.minimapVisible)
         press(46, "m")
