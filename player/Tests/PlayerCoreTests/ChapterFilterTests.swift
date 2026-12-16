@@ -27,6 +27,8 @@ private let titles = (1...130).map { "Chapter \($0)" }
 @Test func aTitlesOwnNumberBeatsItsRow() {
     let offset = ["Prologue", "Chapter 1: Crimson", "Chapter 2: Situation", "Chapter 3: Melissa"]
     #expect(ChapterFilter.matches("2", in: offset) == [2, 1])
+    let part = (1...30).map { "Chapter \($0)" } + ["Chapter 31: In Modern Day (12)"]
+    #expect(ChapterFilter.matches("12", in: part) == [11, 30])
 }
 
 @Test func wordsMatchInAnyOrderIgnoringCaseAndAccents() {

@@ -11,10 +11,11 @@ public enum ChapterFilter {
         var found: [Int] = []
         var taken = Set<Int>()
         if words.count == 1, let n = Int(words[0]), n > 0, !titles.isEmpty, words[0].allSatisfy(\.isASCII) {
-            // A prologue puts "Chapter 12" on row 13, so a title's own number wins.
+            // A prologue puts "Chapter 12" on row 13, so a title's own number
+            // wins. Its first one only: "Chapter 1414: In Modern Day (12)" isn't 12.
             let digits = String(n)
             let named = titles.indices.filter {
-                titles[$0].contains(digits) && titles[$0].split(whereSeparator: { !$0.isNumber }).contains { $0 == digits }
+                titles[$0].contains(digits) && titles[$0].split(whereSeparator: { !$0.isNumber }).first.map { $0 == digits } == true
             }
             let rows = (1...titles.count).filter { String($0).hasPrefix(digits) }.map { $0 - 1 }
             for i in named + rows where taken.insert(i).inserted { found.append(i) }

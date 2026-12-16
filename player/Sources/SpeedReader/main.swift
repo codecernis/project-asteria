@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidResignActive(_: Notification) { lostFocus() }
     func windowDidResignKey(_: Notification) { lostFocus() }
     private func lostFocus() {
+        guard !model.ignoresFocus else { return }
         keys.forget()
         model.focusLost()
     }

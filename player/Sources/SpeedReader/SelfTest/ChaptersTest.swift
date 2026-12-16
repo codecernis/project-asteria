@@ -98,17 +98,12 @@ extension SelfTest {
         check("l now changes chapter", await until(1) { reader.chapterIndex == now.0 + 1 })
         reader.go(toChapter: now.0)
 
-        // t in an empty field closes it; t in a typed query is a letter.
+        // The key that opens the list is also a letter: "the" has to be searchable.
         press(17, "t")
         _ = await until(1) { model.chapterListVisible && editing() }
-        press(17, "t")
-        check("t in an empty field closes it", await until(1) { !model.chapterListVisible })
-        press(17, "t")
-        _ = await until(1) { model.chapterListVisible && editing() }
-        type("xt")
-        check("t after other text is typed", await until(1) { model.chapterQuery == "xt" } && model.chapterListVisible)
-        press(51)
-        press(51)
+        type("the")
+        check("t starts a search like any letter", await until(1) { model.chapterQuery == "the" } && model.chapterListVisible)
+        for _ in 0..<3 { press(51) }
         _ = await until(1) { model.chapterQuery.isEmpty }
 
         // A click on a row. The list is 70% of the window, centred; rows start below the field.

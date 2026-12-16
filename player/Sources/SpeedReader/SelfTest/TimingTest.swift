@@ -68,7 +68,7 @@ extension SelfTest {
         }
         model.onAdvance = nil
         model.wordView.onFrame = frame
-        guard reader.playing, shown.count > 50 else {
+        guard reader.playing, Double(shown.count) > seconds * wpm / 60 / 3 else {
             print("  stopped after \(shown.count) words, playing \(reader.playing)")
             return false
         }

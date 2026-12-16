@@ -24,7 +24,8 @@ final class AppModel {
     var cardFraction = 1.0
     var cardSeconds = 0
     var holding = false
-    var peek: AttributedString?
+    /// Fullest first; the view shows the first that fits.
+    var peek: [AttributedString]?
     var minimapVisible = true
     /// Space is down on words: half speed, and the label says so.
     var slowed = false

@@ -143,7 +143,8 @@ extension AppModel {
         case .down: chapterSelected = max(min(chapterSelected + 1, chapterMatches.count - 1), 0)
         case .enter: chooseChapter(at: chapterSelected)
         case .escape: closeChapterList()
-        case .chapters where chapterQuery.isEmpty: if !isRepeat { closeChapterList() }
+        // The t that opened the list, still held: not the start of a search.
+        case .chapters where isRepeat && chapterQuery.isEmpty: break
         default: return false
         }
         return true

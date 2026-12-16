@@ -48,7 +48,13 @@ struct ReaderView: View {
                 .opacity(model.playing ? 0.45 : 1)
                 if let peek = model.peek, model.token?.tag != .card {
                     // Below the word's lower guide line, above the footer.
-                    Text(peek)
+                    ViewThatFits(in: .vertical) {
+                        ForEach(Array(peek.enumerated()), id: \.offset) { _, text in
+                            Text(text).fixedSize(horizontal: false, vertical: true)
+                        }
+                        // Not even the paragraph alone fits.
+                        Text(peek.last!)
+                    }
                         .font(.system(size: 15, design: .serif)).lineSpacing(5)
                         .frame(maxWidth: 640, maxHeight: .infinity, alignment: .top)
                         .padding(.top, g.size.height * 0.42 + model.wordSize * 1.05 + 22)

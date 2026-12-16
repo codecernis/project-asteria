@@ -6,21 +6,25 @@ enum Peek {
     /// Enough to fill the space without overflowing it.
     static let reach = 55
 
-    static func text(_ reader: Reader) -> AttributedString {
+    /// Fullest first. The paragraph being read is in all of them, so a small
+    /// window drops its neighbours and not the text you stopped at.
+    static func text(_ reader: Reader) -> [AttributedString] {
         let chapter = reader.chapter
         var at = reader.index
         while at > 0, chapter.tokens[at].tag == .pause { at -= 1 }
-        let here = chapter.range(ofParagraph: chapter.tokens[at].paragraph)
-        var out = AttributedString()
-        // A one-line paragraph says little, so show its neighbours too.
-        if here.count < 25, let before = neighbour(of: chapter.tokens[at].paragraph, by: -1, in: chapter) {
-            out += words(suffix(before, 30), of: before, in: chapter, current: nil) + AttributedString("\n\n")
-        }
+        let p = chapter.tokens[at].paragraph
+        let here = chapter.range(ofParagraph: p)
         let shown = max(here.lowerBound, at - reach)..<min(here.upperBound, at + reach)
-        out += words(shown, of: here, in: chapter, current: at)
-        if here.count < 25, let after = neighbour(of: chapter.tokens[at].paragraph, by: 1, in: chapter) {
-            out += AttributedString("\n\n") + words(prefix(after, 30), of: after, in: chapter, current: nil)
-        }
+        let current = words(shown, of: here, in: chapter, current: at)
+        // A one-line paragraph says little, so show its neighbours too.
+        guard here.count < 25 else { return [current] }
+        let gap = AttributedString("\n\n")
+        let before = neighbour(of: p, by: -1, in: chapter).map { words(suffix($0, 30), of: $0, in: chapter, current: nil) + gap }
+        let after = neighbour(of: p, by: 1, in: chapter).map { gap + words(prefix($0, 30), of: $0, in: chapter, current: nil) }
+        var out = [current]
+        if let after { out.insert(current + after, at: 0) }
+        if let before { out.insert(before + current, at: 0) }
+        if let before, let after { out.insert(before + current + after, at: 0) }
         return out
     }
 
