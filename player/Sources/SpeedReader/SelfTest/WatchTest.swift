@@ -103,9 +103,11 @@ extension SelfTest {
         // A bad file fails once and isn't tried again.
         try? Data("this is not an epub".utf8).write(to: watched.appending(path: "bad.epub"))
         check("a bad file gets a failed row", await until(30) { rows { if case .failed = $0.state { true } else { false } } })
+        // A row can't be dismissed while its process is still ending.
+        _ = await until(5) { importer.runningProcessID == nil }
         for job in importer.jobs { importer.dismiss(job.id) }
         await wait(3.5)
-        check("and is not retried", importer.jobs.isEmpty)
+        check("and is not retried \(importer.jobs.map { "\($0.file.lastPathComponent) \($0.state)" })", importer.jobs.isEmpty)
 
         // Reading carries on when a file arrives, and when a duplicate does.
         guard let book = model.books.first(where: { $0.title == "Watch Fresh" }) else { return false }

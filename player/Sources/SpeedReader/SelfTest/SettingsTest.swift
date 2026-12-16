@@ -81,6 +81,37 @@ extension SelfTest {
         let watched = work.appending(path: "Drop Here")
         for folder in [elsewhere, watched] { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
 
+        if value("--phase") == "stills" {
+            // Stills of the window in five states, for looking at. `--out DIR`.
+            guard let out = value("--out").map({ URL(filePath: $0) }) else { return false }
+            model.openSettings()
+            await wait(0.5)  // the window takes its height from the content
+            guard let window = model.settingsWindow, let view = window.contentView,
+                let recorder = try? Recorder(view: view, to: out.appending(path: "unused.mp4"))
+            else { return false }
+            window.orderFrontRegardless()
+            func still(_ name: String) async {
+                await wait(0.6)
+                recorder.still(out.appending(path: "settings-\(name).png"))
+                print("  still \(name) \(Int(view.frame.width))x\(Int(view.frame.height))")
+                fflush(stdout)
+            }
+            await still("default")
+            model.useLibraryFolder(URL(filePath: NSHomeDirectory()).appending(path: "Books/Speed Reader"))
+            model.change { $0.defaultWpm = 450; $0.rampUp = false }
+            model.useWatchedFolder(watched, enabling: true)
+            await still("custom-and-watching")
+            model.change { $0.watchFolder = work.appending(path: "Moved Away").path }
+            await still("watched-gone")
+            model.useLibraryFolder(URL(filePath: "/Volumes/An External Drive With A Long Name/Documents and Settings/Somebody Else/Reading Material/Books Of Every Kind/Speed Reader Library"))
+            model.change { $0.watchFolder = watched.path }
+            await still("long-path")
+            model.useLibraryFolder(nil)
+            model.useWatchedFolder(model.library.defaultFolder)
+            await still("refusal")
+            return ok
+        }
+
         if value("--phase") == "check" {
             // A new launch: everything the first one set is read back and shown.
             model.openSettings()

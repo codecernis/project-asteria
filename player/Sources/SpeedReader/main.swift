@@ -41,6 +41,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         model.watcher?.refresh()
     }
 
+    /// The Settings window shouldn't keep the app alive once the book window is gone.
+    func windowWillClose(_ note: Notification) {
+        if (note.object as? NSWindow) === window { NSApp.terminate(nil) }
+    }
+
     func applicationDidResignActive(_: Notification) { lostFocus() }
     func windowDidResignKey(_: Notification) { lostFocus() }
     private func lostFocus() {

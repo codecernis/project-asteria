@@ -20,7 +20,6 @@ extension AppModel {
             window.center()
             settingsWindow = window
         }
-        watchMissing = watchMissing && settings.watching
         settingsWindow?.makeKeyAndOrderFront(nil)
     }
 }
@@ -55,7 +54,7 @@ struct SettingsView: View {
     }
 
     private var speed: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 label("Default speed")
                 Spacer()
@@ -77,7 +76,7 @@ struct SettingsView: View {
     }
 
     private var library: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 label("Library folder")
                 Spacer(minLength: 8)
@@ -95,7 +94,7 @@ struct SettingsView: View {
     }
 
     private var watched: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             row("Watched folder", on: model.settings.watching) { model.setWatching($0, in: model.settingsWindow) }
             HStack(spacing: 8) {
                 if let path = model.settings.watchFolder {
