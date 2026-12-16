@@ -46,16 +46,17 @@ extension SelfTest {
         func chance(_ percent: Int) -> Bool { random(1...100) <= percent }
         guard openBook(model), let first = model.reader else { return false }
         let bookID = first.book.id
-        let windows = NSApp.windows.count
+        let windows = NSApp.windows.filter(\.isVisible).count
 
-        // What reached the app's key handling. This monitor is installed after the app's own, and a monitor that
-        // swallows an event hides it from the ones after, so what arrives here is what the app left unused.
+        // What the app's key handling saw, and what it used up (the rest goes on to menus, fields and the system).
         var arrived = 0
-        let tap = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { event in
-            if event.window === window || event.window == nil { arrived += 1 }
-            return event
+        var taken = 0
+        KeyMonitor.observer = { event, used in
+            guard event.window === window else { return }
+            arrived += 1
+            if used { taken += 1 }
         }
-        defer { if let tap { NSEvent.removeMonitor(tap) } }
+        defer { KeyMonitor.observer = nil }
 
         var sent = 0
         var held: [(code: UInt16, chars: String, upAt: Int)] = []
@@ -98,7 +99,7 @@ extension SelfTest {
             var bad: [String] = []
             func need(_ what: String, _ ok: Bool) { if !ok { bad.append(what) } }
             need("no sheet or panel", window.attachedSheet == nil && model.chooser == nil)
-            need("no new window", NSApp.windows.count == windows)
+            need("no new window (\(NSApp.windows.filter(\.isVisible).map { "\(Swift.type(of: $0)) \($0.title)" }))", NSApp.windows.filter(\.isVisible).count == windows)
             need("the zoom is closed", !model.zoomVisible)
             need("no `m` timer pending", model.mapTimer == nil)
             need("the text size is in range", Settings.textScales.contains(model.settings.textScale))
@@ -224,7 +225,7 @@ extension SelfTest {
         }
         await check(round + 1)
 
-        print("  sent \(sent) events; \(arrived) reached the app's monitor (the rest were swallowed by its key handling): \(sent - arrived) handled")
+        print("  sent \(sent) events; \(arrived) reached the window's key handling; \(taken) of those it used up (bound keys), \(arrived - taken) went on")
         print("  what was sent: " + kinds.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))
         print("  visits (samples): " + visits.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ") + "; books opened \(opened)")
         print("  \(checks) checks, \(problems.count) problems")
@@ -236,7 +237,7 @@ extension SelfTest {
         }
         verdict("the checks every 100 events all held", problems.isEmpty)
         verdict("both screens were visited: library \(visits["library"]!), reader \(visits["reader"]!)", visits["library"]! > 5 && visits["reader"]! > 5)
-        verdict("a good number of events was delivered", arrived > total / 4)
+        verdict("every event sent was delivered to the window: \(arrived) of \(sent)", arrived >= sent - 5)
 
         // Reading still works: back in a book, Space plays, and the words keep time.
         for _ in 0..<4 where model.chapterListVisible || model.zoomVisible {

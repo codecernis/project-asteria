@@ -35,6 +35,8 @@ extension SelfTest {
             let names = (try? fm.contentsOfDirectory(atPath: model.library.booksFolder.path)) ?? []
             check("\(label): the book is gone, nothing hidden left: \(names)", model.books.isEmpty && names.isEmpty)
             check("\(label): the import is over", importer.jobs.isEmpty && importer.runningProcessID == nil)
+            await wait(1)
+            check("\(label): and the book didn't come back", model.books.isEmpty && !fm.fileExists(atPath: model.library.packFolder(of: book.id).path))
             if let url, url.lastPathComponent.hasPrefix(book.id) { try? fm.removeItem(at: url) }
             // Keys still coming up after the book is gone, as they would from a real hold.
             press(49)
@@ -75,8 +77,10 @@ extension SelfTest {
                     check("\(label): the list is open with a search", model.chapterListVisible)
                 case .space:
                     reader.rampEnabled = false
-                    send(.keyDown, 49, " ")
+                    press(49)
                     _ = await until(1) { reader.playing }
+                    await wait(0.3)
+                    send(.keyDown, 49, " ")
                     await wait(Reader.holdSeconds + 0.15)
                     check("\(label): playing, and slowed by the hold", reader.playing && reader.slowed)
                 }
