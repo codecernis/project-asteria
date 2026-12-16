@@ -96,6 +96,7 @@ func twoMinutesDoNotDrift(wpm: Int, hz: Double) {
     r.changeSpeed(by: Reader.step, 0.1)
     #expect(r.wpm == 325)
     r.spaceDown(1)
+    r.spaceUp(1.1)
     #expect(!r.playing)
     r.changeSpeed(by: -5000, 1)
     #expect(r.wpm == 100)
@@ -268,4 +269,129 @@ func onCard() -> Reader {
     #expect(r.token.tag != .pause)
     r.jump(to: c.tokens.count - 1)
     #expect(r.index == c.tokens.count - 2)
+}
+
+// MARK: Tap and hold
+
+@Test func spacePlaysOnKeyDownAndALongFirstPressChangesNothing() {
+    let r = reader([long])
+    r.spaceDown(0)
+    #expect(r.playing && !r.slowed)
+    r.spaceUp(5)
+    #expect(r.playing && !r.slowed)
+}
+
+@Test func aTapPausesAndAHoldDoesNot() {
+    for (held, playing) in [(0.05, false), (Reader.holdSeconds - 0.01, false), (Reader.holdSeconds + 0.01, true), (4, true)] {
+        let r = reader([long])
+        r.play(0)
+        r.spaceDown(0.1)
+        #expect(r.playing && r.slowed)
+        r.spaceUp(0.1 + held)
+        #expect(r.playing == playing && !r.slowed, "held for \(held) s")
+    }
+}
+
+@Test(arguments: [300, 600], [60.0, 120.0])
+func holdingSpaceIsExactlyHalfSpeedThenFullAgain(wpm: Int, hz: Double) {
+    let r = reader([long], wpm: wpm)
+    r.play(0)
+    var now = 0.0
+    func read(_ seconds: Double, unit: Double) {
+        while !r.tick(now, frame: 1 / hz) { now += 1 / hz }
+        let began = now
+        var expected = 0.0
+        while now - began < seconds {
+            now += 1 / hz
+            let before = r.index
+            if r.tick(now, frame: 1 / hz) {
+                expected += long.tokens[before].weight * unit
+                #expect(abs(now - began - expected) < 1.01 / hz + 1e-6)
+            }
+        }
+        #expect(expected > seconds / 2)
+    }
+    while now < Reader.rampSeconds + 1 {
+        now += 1 / hz
+        r.tick(now, frame: 1 / hz)
+    }
+    r.spaceDown(now)
+    read(60, unit: 120 / Double(wpm))
+    r.spaceUp(now)
+    read(30, unit: 60 / Double(wpm))
+}
+
+@Test func switchingSpeedByHoldIsInstantAndKeepsTheWordsShare() {
+    let r = reader([long])
+    r.play(0)
+    let left = r.deadline - 0.1
+    r.spaceDown(0.1)
+    #expect(abs(r.deadline - 0.1 - left * 2) < 1e-9)
+    r.spaceDown(0.15)  // key repeat
+    #expect(abs(r.deadline - 0.1 - left * 2) < 1e-9)
+    r.spaceUp(0.4)
+    #expect(abs(r.deadline - 0.4 - (left * 2 - 0.3) / 2) < 1e-9)
+}
+
+@Test func aHoldThatRunsIntoACardRunsItAtHalfSpeed() {
+    let c = chapter("C", ["go", "Name: Kim", "after words"], cards: [1])
+    let r = reader([c])
+    r.play(0)
+    r.spaceDown(0.01)
+    r.tick(r.deadline)
+    let shown = r.deadline - 10 * 60 / 300 * 2
+    #expect(r.token.tag == .card && r.slowed && !r.holding)
+    r.spaceUp(shown + 1)
+    #expect(r.playing && !r.slowed && abs(r.deadline - (shown + 1 + 1.5)) < 1e-9)
+}
+
+@Test func pausingAnyOtherWayEndsAHold() {
+    for stop in [{ $0.pause() }, { $0.step(by: 1) }, { $0.jump(to: 9) }, { $0.go(toChapter: 0) }] as [(Reader) -> Void] {
+        let r = reader([long])
+        r.play(0)
+        r.spaceDown(0.1)
+        stop(r)
+        #expect(!r.slowed && !r.playing)
+        r.spaceUp(3)
+        #expect(!r.playing, "the key coming up later does nothing")
+    }
+}
+
+@Test func withoutTheRampEveryWordIsFullSpeed() {
+    let r = reader([long])
+    r.rampEnabled = false
+    r.play(10)
+    #expect(r.ramp(at: 10) == 1 && abs(r.deadline - 10.2) < 1e-9)
+}
+
+// MARK: Sentences and chapters
+
+@Test func skipGoesToTheNextSentenceAcrossChaptersAndStopsAtTheEnd() {
+    let r = reader([chapter("A", ["one two | three four", "five"]), chapter("B", ["six seven"])])
+    var seen: [String] = []
+    for _ in 0..<4 {
+        r.skip(0)
+        seen.append(r.token.text)
+    }
+    #expect(seen == ["three", "five", "six", "six"])
+    #expect(r.chapterIndex == 1 && r.index == 0)
+}
+
+@Test func skipAndRewindAreOppositesAndKeepPlaying() {
+    let r = reader([chapter("A", ["one two | three four | five six"])])
+    r.play(0)
+    r.skip(1)
+    #expect(r.token.text == "three" && r.playing && abs(r.deadline - (1 + r.token.weight * 0.2 * 1.6)) < 1e-9)
+    r.rewind(2)
+    #expect(r.token.text == "one" && r.playing)
+}
+
+@Test func goingToAChapterLandsPausedOnItsFirstWord() {
+    let r = reader([chapter("A", ["a a"]), chapter("B", ["b b"]), chapter("C", ["c c"])])
+    r.play(0)
+    r.go(toChapter: 2)
+    #expect((r.chapterIndex, r.index) == (2, 0) && !r.playing)
+    r.go(toChapter: 7)
+    r.go(toChapter: -1)
+    #expect(r.chapterIndex == 2)
 }
