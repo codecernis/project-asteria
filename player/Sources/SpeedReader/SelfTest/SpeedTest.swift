@@ -104,7 +104,7 @@ extension SelfTest {
         check("and it stops there", model.settings.textScale == 1.6 && scaleOnDisk() == 1.6)
         check("a new launch reads it back", AppModel(library: library).wordView.textScale == 1.6)
         check("the menu has Bigger Text and Smaller Text", NSApp.mainMenu?.items.contains { $0.submenu?.items.map(\.title).contains("Bigger Text") == true } == true)
-        check("the paragraph below follows the size", model.wordSize == view.fontSize)
+        check("the paragraph below follows the size", model.wordSize(in: view.bounds.size) == view.fontSize)
 
         // The ramp switch applies to the open book and the next.
         model.change { $0.rampUp = false }

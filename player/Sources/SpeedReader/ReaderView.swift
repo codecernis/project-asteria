@@ -57,7 +57,7 @@ struct ReaderView: View {
                     }
                         .font(.system(size: 15, design: .serif)).lineSpacing(5)
                         .frame(maxWidth: 640, maxHeight: .infinity, alignment: .top)
-                        .padding(.top, g.size.height * 0.42 + model.wordSize * 1.05 + 22)
+                        .padding(.top, g.size.height * 0.42 + model.wordSize(in: g.size) * 1.05 + 22)
                         .padding(.bottom, 84).padding(.horizontal, 40)
                         .transition(.opacity)
                 }

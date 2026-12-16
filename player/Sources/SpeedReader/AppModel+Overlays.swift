@@ -48,8 +48,9 @@ extension AppModel {
         change { $0.textScale = (($0.textScale + step) * 10).rounded() / 10 }
     }
 
-    /// The text size is part of the layout of what's under the word.
-    var wordSize: CGFloat { _ = settings.textScale; return wordView.fontSize }
+    /// For laying out what's under the word. From the space there is, not the word view's own size:
+    /// that isn't set yet when the first book opens, and nothing would say when it is.
+    func wordSize(in size: CGSize) -> CGFloat { WordView.fontSize(in: size, scale: settings.textScale) }
 
     // MARK: m: tap or hold
 

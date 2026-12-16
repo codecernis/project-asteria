@@ -98,8 +98,9 @@ final class WordView: NSView {
     var textScale: CGFloat = 1 {
         didSet { if textScale != oldValue { needsDisplay = true } }
     }
-    var fontSize: CGFloat {
-        (min(max(min(bounds.width / 13, bounds.height / 6.5), 32), 110) * textScale).rounded()
+    var fontSize: CGFloat { Self.fontSize(in: bounds.size, scale: textScale) }
+    static func fontSize(in size: CGSize, scale: CGFloat) -> CGFloat {
+        (min(max(min(size.width / 13, size.height / 6.5), 32), 110) * scale).rounded()
     }
 
     override func draw(_ dirty: NSRect) {

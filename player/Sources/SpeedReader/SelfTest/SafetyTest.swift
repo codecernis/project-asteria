@@ -40,6 +40,20 @@ extension SelfTest {
         await add(tinyEpub(title: "Safety Book", in: work))
         guard let book = model.books.first else { return false }
         model.open(book)
+        // The first open of the first book, before the word view has ever had a size.
+        await wait(0.6)
+        let shown = find(app.window.contentView!) {
+            guard ($0 as AnyObject).accessibilityRole?() == .staticText else { return false }
+            let get = NSSelectorFromString("accessibilityValue")
+            return $0.responds(to: get) && "\($0.perform(get)?.takeUnretainedValue() ?? "" as NSString)".contains("walks slowly")
+        }
+        if let frame = (shown as AnyObject?)?.accessibilityFrame?() {
+            let word = model.wordView
+            let line = app.window.convertPoint(toScreen: word.convert(CGPoint(x: 0, y: word.centreY - word.fontSize * 1.05), to: nil)).y
+            check("the text under the word starts \(Int(line - frame.maxY)) pt below the guide line", line - frame.maxY >= 5)
+        } else {
+            check("the text under the word is found", false)
+        }
         if !model.minimapVisible { model.toggleMinimap() }
         _ = await until(2) { model.minimapView.layout != nil }
         let was = model.reader!.chapter.tokens.count
