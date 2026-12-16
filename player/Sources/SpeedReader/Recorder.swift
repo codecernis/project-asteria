@@ -11,6 +11,9 @@ final class Recorder {
     private let size: CGSize
     private var timer: Timer?
     private var began = 0.0
+    /// While set, no frames are taken; the time it lasted is cut out of the film.
+    private var cutAt: Double?
+    private var skipped = 0.0
 
     init(view: NSView, to url: URL) throws {
         // AVFoundation throws an Objective-C exception for a video with no height. Swift can't
@@ -22,6 +25,8 @@ final class Recorder {
         writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
         input = AVAssetWriterInput(mediaType: .video, outputSettings: [
             AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: size.width, AVVideoHeightKey: size.height,
+            // Mostly still pictures: a low rate keeps a minute well under 12 MB.
+            AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 1_000_000, AVVideoMaxKeyFrameIntervalKey: 60],
         ])
         input.expectsMediaDataInRealTime = true
         adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
@@ -75,8 +80,17 @@ final class Recorder {
         return rep
     }
 
+    /// A cut: what happens until `resume` isn't filmed, and the film jumps over it.
+    func cut() { cutAt = cutAt ?? CACurrentMediaTime() }
+
+    func resume() {
+        guard let cutAt else { return }
+        skipped += CACurrentMediaTime() - cutAt
+        self.cutAt = nil
+    }
+
     private func capture() {
-        guard input.isReadyForMoreMediaData, let pool = adaptor.pixelBufferPool, let frame = image()?.cgImage else { return }
+        guard cutAt == nil, input.isReadyForMoreMediaData, let pool = adaptor.pixelBufferPool, let frame = image()?.cgImage else { return }
         var buffer: CVPixelBuffer?
         CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer)
         guard let buffer else { return }
@@ -89,7 +103,7 @@ final class Recorder {
         context?.fill(CGRect(origin: .zero, size: size))
         context?.draw(frame, in: CGRect(origin: .zero, size: size))
         CVPixelBufferUnlockBaseAddress(buffer, [])
-        adaptor.append(buffer, withPresentationTime: CMTime(seconds: CACurrentMediaTime() - began, preferredTimescale: 600))
+        adaptor.append(buffer, withPresentationTime: CMTime(seconds: CACurrentMediaTime() - began - skipped, preferredTimescale: 600))
     }
 
     func still(_ url: URL) {

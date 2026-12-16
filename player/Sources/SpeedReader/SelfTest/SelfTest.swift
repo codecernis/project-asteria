@@ -20,7 +20,7 @@ enum SelfTest {
         "minimap": minimap,
         "switch": chapterSwitch,
         "mapstate": { await mapstate($0.model) },
-        "reimport": { reimport($0.model) },
+        "reimport": { await reimport($0.model) },
         "looks": looks,
         "zoomlook": zoomlook,
         "tap": tap,

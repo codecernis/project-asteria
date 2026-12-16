@@ -197,6 +197,9 @@ extension SelfTest {
             check("right-click gives each book its own menu: \(hits.count) of \(model.books.count)", hits.count == model.books.count)
             let gap = clicks.convert(CGPoint(x: CoverGrid.cell + CoverGrid.gap / 2, y: 100), to: nil)
             check("and none between books", right(gap) == nil)
+            // The last right-click can select a book below the fold, which scrolls the grid: aim after it has settled.
+            model.selected = 0
+            await wait(0.6)
             let wanted = min(2, model.books.count - 1)
             let point = cellPoint(wanted, in: clicks)
             let book = model.books[wanted]
