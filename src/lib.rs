@@ -2,6 +2,7 @@
 //! `docs/superpowers/plans/2026-12-16-speed-reader.md` and read by `player/`.
 
 pub mod clean;
+pub mod cover;
 pub mod epub;
 pub mod html;
 pub mod pack;

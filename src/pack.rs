@@ -6,7 +6,8 @@ use crate::html;
 use crate::token::{Tag, Token, letters};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::{fs, process};
+use std::process::{self, Command, Stdio};
+use std::{env, fs};
 
 pub const FORMAT_VERSION: u32 = 1;
 
@@ -55,7 +56,7 @@ pub fn compile(epub: &Epub, keep_notes: bool) -> Result<Book, String> {
         chapters.push((chapter, tokens));
     }
     if chapters.is_empty() {
-        return Err("no readable chapters found".into());
+        return Err("This book has no readable chapters.".into());
     }
     let mut boilerplate: Vec<String> = boiler.into_iter().collect();
     boilerplate.sort();
@@ -109,9 +110,9 @@ pub fn chapter_json(chapter: &Chapter, tokens: &[Token]) -> String {
     s
 }
 
-fn book_json(book: &Book, source: &str, imported_at: u64) -> String {
+fn book_json(book: &Book, source: &str, source_path: &str, imported_at: u64) -> String {
     let mut s = format!("{{\"format_version\":{FORMAT_VERSION}");
-    for (key, value) in [("id", &book.id), ("title", &book.title), ("author", &book.author), ("source", &source.to_string())] {
+    for (key, value) in [("id", &book.id), ("title", &book.title), ("author", &book.author), ("source", &source.to_string()), ("source_path", &source_path.to_string())] {
         let _ = write!(s, ",\"{key}\":");
         quote(&mut s, value);
     }
@@ -130,30 +131,29 @@ fn book_json(book: &Book, source: &str, imported_at: u64) -> String {
 
 /// Write to a temp folder beside the target, then swap it in, so a failed
 /// import never leaves half a book or damages the old one.
-pub fn write(book: &Book, books_dir: &Path, source: &str) -> Result<PathBuf, String> {
+pub fn write(book: &Book, books_dir: &Path, source: &str, source_path: &str, cover: Option<&Path>) -> Result<PathBuf, String> {
     let target = books_dir.join(&book.id);
     let temp = books_dir.join(format!(".{}.{}.new", book.id, process::id()));
     let old = books_dir.join(format!(".{}.{}.old", book.id, process::id()));
-    let io = |path: &Path| {
-        let path = path.display().to_string();
-        move |e: std::io::Error| format!("{path}: {e}")
-    };
+    let io = |_: std::io::Error| "The library folder can't be written to.".to_string();
     let fill = || -> Result<(), String> {
-        fs::create_dir_all(temp.join("chapters")).map_err(io(&temp))?;
+        fs::create_dir_all(temp.join("chapters")).map_err(io)?;
         for (i, (chapter, tokens)) in book.chapters.iter().enumerate() {
-            let file = temp.join(format!("chapters/{i:04}.json"));
-            fs::write(&file, chapter_json(chapter, tokens)).map_err(io(&file))?;
+            fs::write(temp.join(format!("chapters/{i:04}.json")), chapter_json(chapter, tokens)).map_err(io)?;
+        }
+        if let Some(cover) = cover {
+            fs::copy(cover, temp.join("cover.jpg")).map_err(io)?;
         }
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-        fs::write(temp.join("book.json"), book_json(book, source, now)).map_err(io(&temp))
+        fs::write(temp.join("book.json"), book_json(book, source, source_path, now)).map_err(io)
     };
     let swap = || -> Result<(), String> {
         if target.exists() {
-            fs::rename(&target, &old).map_err(io(&target))?;
+            fs::rename(&target, &old).map_err(io)?;
         }
         fs::rename(&temp, &target).map_err(|e| {
             let _ = fs::rename(&old, &target);
-            format!("{}: {e}", target.display())
+            io(e)
         })
     };
     let result = fill().and_then(|()| swap());
@@ -162,6 +162,40 @@ pub fn write(book: &Book, books_dir: &Path, source: &str) -> Result<PathBuf, Str
         let _ = fs::remove_dir_all(&old);
     }
     result.map(|()| target)
+}
+
+fn alive(pid: &str) -> bool {
+    Command::new("/bin/kill").args(["-0", pid]).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
+}
+
+fn is_pid(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// Clear what imports that died left behind: half-built packs, packs set aside
+/// mid-swap and unpacked temp folders. Anything owned by a live process stays.
+pub fn tidy(books_dir: &Path) {
+    for entry in fs::read_dir(books_dir).into_iter().flatten().flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let Some((stem, kind)) = name.strip_prefix('.').and_then(|r| r.rsplit_once('.')) else { continue };
+        let Some((id, pid)) = stem.rsplit_once('.') else { continue };
+        if !matches!(kind, "new" | "old") || !is_pid(pid) || alive(pid) {
+            continue;
+        }
+        // An old pack is the only copy if the swap died before the new one landed.
+        if kind == "old" && !books_dir.join(id).exists() {
+            let _ = fs::rename(entry.path(), books_dir.join(id));
+        } else {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
+    for entry in fs::read_dir(env::temp_dir()).into_iter().flatten().flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let pid = name.strip_prefix("speed-reader-").and_then(|r| r.split('-').next()).unwrap_or("");
+        if is_pid(pid) && !alive(pid) {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
 }
 
 /// A chapter as plain text, for checking the cleaner by eye.

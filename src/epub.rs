@@ -3,7 +3,8 @@
 use crate::html::{Event, attr, decode, events};
 use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
-use std::process::Command;
+use std::io::Read;
+use std::process::{Command, Stdio};
 use std::{env, fs, process};
 
 pub struct Epub {
@@ -11,10 +12,22 @@ pub struct Epub {
     pub author: String,
     /// Chapter markup, in reading order.
     pub docs: Vec<String>,
+    /// The zip, and where to find a cover in it, best guess first.
+    pub zip: PathBuf,
+    pub covers: Vec<Cover>,
+    /// Holds the unpacked text, and later any picture tried; deleted with the book.
+    pub scratch: Scratch,
+}
+
+pub struct Cover {
+    /// Path inside the zip.
+    pub path: String,
+    /// Only a guess from the page content, so it must look like a cover.
+    pub fallback: bool,
 }
 
 /// A temp folder that cleans up after itself.
-struct Scratch(PathBuf);
+pub struct Scratch(pub PathBuf);
 
 impl Drop for Scratch {
     fn drop(&mut self) {
@@ -22,50 +35,80 @@ impl Drop for Scratch {
     }
 }
 
+pub const NOT_EPUB: &str = "This isn't an EPUB.";
+pub const DAMAGED: &str = "This file is damaged.";
+const DRM: &str = "This book is copy-protected (DRM), so it can't be imported.";
+
+/// Unzip some entries. Never prompts: stdin is closed and the password is empty.
+/// Exit 1 is a warning and 11 is "pattern matched nothing"; both are fine.
+pub fn unzip(zip: &Path, patterns: &[String], into: &Path) -> bool {
+    let out = Command::new("/usr/bin/unzip")
+        .args(["-qq", "-o", "-P", ""])
+        .arg(zip)
+        .args(patterns)
+        .arg("-d")
+        .arg(into)
+        .stdin(Stdio::null())
+        .output();
+    out.is_ok_and(|o| matches!(o.status.code(), Some(0 | 1 | 11)))
+}
+
+/// Backslash the characters unzip treats as wildcards.
+pub fn literal(name: &str) -> String {
+    name.chars().flat_map(|c| if "*?[]\\".contains(c) { vec!['\\', c] } else { vec![c] }).collect()
+}
+
 pub fn read(path: &Path) -> Result<Epub, String> {
-    let shown = path.display();
-    if !path.is_file() {
-        return Err(format!("{shown}: no such file"));
+    let len = fs::metadata(path).ok().filter(|m| m.is_file()).ok_or("This file can't be found.")?.len();
+    if len == 0 {
+        return Err("This file is empty.".into());
+    }
+    let mut magic = [0u8; 2];
+    let readable = fs::File::open(path).and_then(|mut f| f.read_exact(&mut magic));
+    if readable.is_err() || &magic != b"PK" {
+        return Err(NOT_EPUB.into());
     }
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     let dir = Scratch(env::temp_dir().join(format!("speed-reader-{}-{stamp}", process::id())));
-    fs::create_dir_all(&dir.0).map_err(|e| format!("{}: {e}", dir.0.display()))?;
+    fs::create_dir_all(&dir.0).map_err(|_| "The temporary folder can't be written to.")?;
     // Text only: Lord of Mysteries is 66 MB, nearly all of it pictures.
-    // unzip exits 11 when one of these patterns matches nothing, which is fine.
-    let out = Command::new("/usr/bin/unzip")
-        .args(["-qq", "-o"])
-        .arg(path)
-        .args(["*.xhtml", "*.html", "*.htm", "*.opf", "*.xml", "-d"])
-        .arg(&dir.0)
-        .output()
-        .map_err(|e| format!("could not run unzip: {e}"))?;
-    let container = fs::read_to_string(dir.0.join("META-INF/container.xml")).map_err(|_| {
-        let why = String::from_utf8_lossy(&out.stderr);
-        format!("{shown}: not a readable EPUB{}", why.lines().next().map_or(String::new(), |l| format!(" ({})", l.trim())))
-    })?;
+    let text = ["*.xhtml", "*.html", "*.htm", "*.opf", "*.xml"].map(String::from);
+    if !unzip(path, &text, &dir.0) {
+        return Err(DAMAGED.into());
+    }
+    let container = fs::read_to_string(dir.0.join("META-INF/container.xml")).map_err(|_| NOT_EPUB)?;
+    if dir.0.join("META-INF/rights.xml").exists() || dir.0.join("META-INF/sinf.xml").exists() || encrypted(&dir.0) {
+        return Err(DRM.into());
+    }
     let opf = events(&container)
         .iter()
         .find_map(|e| match e {
             Event::Open { name, attrs, .. } if name == "rootfile" => attr(attrs, "full-path"),
             _ => None,
         })
-        .ok_or(format!("{shown}: no package file listed"))?;
-    let opf_path = inside(&dir.0, &opf).ok_or(format!("{shown}: bad package path"))?;
-    let package = fs::read_to_string(&opf_path).map_err(|e| format!("{shown}: {opf}: {e}"))?;
+        .ok_or(NOT_EPUB)?;
+    let opf_path = inside(&dir.0, &opf).ok_or(DAMAGED)?;
+    let package = fs::read(&opf_path).map(|b| String::from_utf8_lossy(&b).into_owned()).map_err(|_| DAMAGED)?;
 
     let (mut title, mut author) = (String::new(), String::new());
     let mut items: HashMap<String, String> = HashMap::new();
     let mut spine: Vec<String> = Vec::new();
     let mut field: Option<String> = None;
+    let (mut by_property, mut by_meta, mut by_guide) = (None, None, None);
     for event in events(&package) {
         match event {
             Event::Open { name, attrs, closed } => match name.as_str() {
                 "item" => {
                     if let (Some(id), Some(href)) = (attr(attrs, "id"), attr(attrs, "href")) {
+                        if attr(attrs, "properties").is_some_and(|p| p.split_whitespace().any(|t| t == "cover-image")) {
+                            by_property = Some(href.clone());
+                        }
                         items.insert(id, href);
                     }
                 }
                 "itemref" => spine.extend(attr(attrs, "idref")),
+                "meta" if attr(attrs, "name").as_deref() == Some("cover") => by_meta = attr(attrs, "content"),
+                "reference" if attr(attrs, "type").as_deref() == Some("cover") => by_guide = attr(attrs, "href"),
                 "dc:title" | "dc:creator" if !closed => field = Some(name),
                 _ => {}
             },
@@ -85,16 +128,82 @@ pub fn read(path: &Path) -> Result<Epub, String> {
     if title.is_empty() {
         title = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     }
+    // Where things are inside the zip, for finding pictures later.
+    let zip_opf = inside(Path::new(""), &opf).ok_or(DAMAGED)?;
+    let zip_base = zip_opf.parent().unwrap_or(Path::new("")).to_path_buf();
     let base = opf_path.parent().unwrap_or(&dir.0).to_path_buf();
     let mut docs = Vec::with_capacity(spine.len());
+    let mut fallbacks = Vec::new();
     for id in &spine {
-        let href = items.get(id).ok_or(format!("{shown}: spine lists unknown item {id}"))?;
+        let href = items.get(id).ok_or(DAMAGED)?;
         let href = percent_decode(href.split('#').next().unwrap_or(""));
-        let file = inside(&base, &href).ok_or(format!("{shown}: bad chapter path {href}"))?;
-        let bytes = fs::read(&file).map_err(|e| format!("{shown}: {href}: {e}"))?;
-        docs.push(String::from_utf8_lossy(&bytes).into_owned());
+        let file = inside(&base, &href).ok_or(DAMAGED)?;
+        let bytes = fs::read(&file).map_err(|_| DAMAGED)?;
+        let markup = String::from_utf8_lossy(&bytes).into_owned();
+        if let Some(page) = inside(&zip_base, &href) {
+            fallbacks.extend(images(&markup, page.parent().unwrap_or(Path::new(""))));
+        }
+        docs.push(markup);
     }
-    Ok(Epub { title, author, docs })
+
+    let mut covers: Vec<Cover> = Vec::new();
+    for href in [by_property, by_meta.and_then(|id| items.get(&id).cloned()), by_guide].into_iter().flatten() {
+        let href = percent_decode(href.split('#').next().unwrap_or(""));
+        let Some(target) = inside(&zip_base, &href) else { continue };
+        let is_page = matches!(target.extension().and_then(|e| e.to_str()), Some("xhtml" | "html" | "htm"));
+        let found = if is_page {
+            let page = fs::read(dir.0.join(&target)).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+            images(&page, target.parent().unwrap_or(Path::new(""))).into_iter().next()
+        } else {
+            Some(target.to_string_lossy().into_owned())
+        };
+        covers.extend(found.map(|path| Cover { path, fallback: false }));
+    }
+    covers.extend(fallbacks.into_iter().map(|path| Cover { path, fallback: true }));
+    let mut seen = std::collections::HashSet::new();
+    covers.retain(|c| seen.insert(c.path.clone()));
+    Ok(Epub { title, author, docs, zip: path.to_path_buf(), covers, scratch: dir })
+}
+
+/// Pictures a page shows, in order, as zip paths. `<img>` and SVG `<image>`.
+fn images(markup: &str, page_dir: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    for event in events(markup) {
+        let Event::Open { name, attrs, .. } = event else { continue };
+        let src = match name.as_str() {
+            "img" => attr(attrs, "src"),
+            "image" => attr(attrs, "xlink:href").or_else(|| attr(attrs, "href")),
+            _ => None,
+        };
+        let Some(src) = src.map(|s| percent_decode(s.split('#').next().unwrap_or(""))) else { continue };
+        if src.contains(':') {
+            continue; // data: and web addresses
+        }
+        out.extend(inside(page_dir, &src).map(|p| p.to_string_lossy().into_owned()));
+    }
+    out
+}
+
+/// True when `encryption.xml` locks anything but fonts. Font obfuscation is not DRM.
+fn encrypted(root: &Path) -> bool {
+    let Ok(xml) = fs::read_to_string(root.join("META-INF/encryption.xml")) else { return false };
+    let mut method = String::new();
+    for event in events(&xml) {
+        let Event::Open { name, attrs, .. } = event else { continue };
+        match name.as_str() {
+            "encryptionmethod" => method = attr(attrs, "Algorithm").unwrap_or_default(),
+            "cipherreference" => {
+                let uri = attr(attrs, "URI").unwrap_or_default().to_lowercase();
+                let font = ["ttf", "otf", "ttc", "woff", "woff2", "eot"].iter().any(|e| uri.ends_with(&format!(".{e}")));
+                let obfuscated = method == "http://www.idpf.org/2008/embedding" || method == "http://ns.adobe.com/pdf/enc#RC";
+                if !font && !obfuscated {
+                    return true;
+                }
+            }
+            _ => {}
+        }
+    }
+    false
 }
 
 /// Join `rel` to `base`, refusing absolute paths. `..` is resolved by name.
@@ -141,5 +250,16 @@ mod tests {
         assert_eq!(percent_decode("100%"), "100%");
         assert_eq!(inside(Path::new("/t/OPS"), "../text/a.html"), Some(PathBuf::from("/t/text/a.html")));
         assert_eq!(inside(Path::new("/t"), "/etc/passwd"), None);
+    }
+
+    #[test]
+    fn unzip_patterns_are_literal() {
+        assert_eq!(literal("a [1]*?\\b.jpg"), "a \\[1\\]\\*\\?\\\\b.jpg");
+    }
+
+    #[test]
+    fn pictures_are_found_in_img_and_svg_image() {
+        let page = r#"<p><img src="../i/a%20b.jpg"/><svg><image xlink:href="c.png"/></svg><img src="https://x/y.png"/></p>"#;
+        assert_eq!(images(page, Path::new("OPS/text")), ["OPS/i/a b.jpg", "OPS/text/c.png"]);
     }
 }
