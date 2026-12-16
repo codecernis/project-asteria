@@ -77,7 +77,8 @@ extension SelfTest {
         let bad = expected.keys.sorted().map { URL(filePath: dir).appending(path: $0) }
         check("all five broken files are there", bad.allSatisfy { FileManager.default.fileExists(atPath: $0.path) })
         let fm = FileManager.default
-        let temp = fm.temporaryDirectory
+        // Where the compiler makes its scratch folders: TMPDIR, as Rust reads it (NSTemporaryDirectory ignores it).
+        let temp = URL(filePath: ProcessInfo.processInfo.environment["TMPDIR"] ?? "/tmp", directoryHint: .isDirectory)
         func leftovers() -> [String] { ((try? fm.contentsOfDirectory(atPath: temp.path)) ?? []).filter { $0.hasPrefix("speed-reader-") } }
         func hidden() -> [String] { ((try? fm.contentsOfDirectory(atPath: model.library.booksFolder.path)) ?? []).filter { $0.hasPrefix(".") } }
         print("  temp folder: \(temp.path)")

@@ -66,6 +66,7 @@ extension SelfTest {
         var problems: [String] = []
         var checks = 0
         var kinds: [String: Int] = [:]
+        var lostUps = 0, lostStuck = 0
 
         func post(_ type: NSEvent.EventType, _ code: UInt16, _ chars: String, _ flags: NSEvent.ModifierFlags = [], repeats: Bool = false) {
             spamEvent(type, code, chars, flags, repeats: repeats)
@@ -200,6 +201,29 @@ extension SelfTest {
                 post(.keyUp, key.0, key.1, flags)
                 held.removeAll { $0.code == key.0 && chance(70) }
                 kinds["key-up with a modifier", default: 0] += 1
+            } else if roll <= 95 {
+                // ⌘ goes down while a key is held and the Mac drops that key's up: only the app's own
+                // "⌘ ends every hold" keeps the key from staying down. Judged at once, with nothing else sent.
+                let clear = model.reader != nil && !model.zoomVisible && !model.chapterListVisible && window.attachedSheet == nil
+                if clear {
+                    // Space wants a reader that is playing, to be a slowing hold.
+                    if let reader = model.reader, !reader.playing { post(.keyDown, 49, " "); post(.keyUp, 49, " "); await wait(0.1) }
+                    let key = chance(50) ? boundKeys[0] : boundKeys[14]
+                    await wait(0.1)
+                    post(.keyDown, key.0, key.1)
+                    await wait(key.0 == 46 ? 0.4 : 0.35)  // past the hold time, so `m` has opened the zoom and Space has slowed
+                    post(.flagsChanged, 55, "", [.command])
+                    await wait(0.4)
+                    lostUps += 1
+                    if model.zoomVisible || model.slowed || model.mapTimer != nil {
+                        lostStuck += 1
+                        problems.append("after \(sent) events: ⌘ down mid-hold, up lost: zoom \(model.zoomVisible), slowed \(model.slowed), timer \(model.mapTimer != nil)")
+                        print("  FAIL ⌘ down while \(key.0 == 46 ? "m" : "Space") was held, its up lost, left the zoom \(model.zoomVisible), slowed \(model.slowed), the m timer \(model.mapTimer != nil)")
+                    }
+                    post(.flagsChanged, 55, "", [])
+                }
+                held.removeAll()
+                kinds["⌘ down mid-hold, up lost"] = kinds["⌘ down mid-hold, up lost", default: 0] + 1
             } else if roll <= 97 {
                 let (code, flags): (UInt16, NSEvent.ModifierFlags) = [(55, [.command]), (56, [.shift]), (58, [.option]), (59, [.control]), (55, [])]
                     .randomElement(using: &rng)!
@@ -228,6 +252,7 @@ extension SelfTest {
         print("  sent \(sent) events; \(arrived) reached the window's key handling; \(taken) of those it used up (bound keys), \(arrived - taken) went on")
         print("  what was sent: " + kinds.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))
         print("  visits (samples): " + visits.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ") + "; books opened \(opened)")
+        print("  ⌘ down mid-hold with the up lost: \(lostUps) trials judged at once, \(lostStuck) left something stuck")
         print("  \(checks) checks, \(problems.count) problems")
         var ok = problems.isEmpty
         func verdict(_ what: String, _ passed: Bool) {
