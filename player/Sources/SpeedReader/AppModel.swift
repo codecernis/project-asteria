@@ -31,6 +31,8 @@ final class AppModel {
     @ObservationIgnored private(set) var reader: Reader?
     @ObservationIgnored private let chapters = ChapterCache()
     @ObservationIgnored private var savedAt = 0.0
+    @ObservationIgnored private var awake: NSObjectProtocol?
+    var keepingAwake: Bool { awake != nil }
     /// Self-tests listen here: the token left, and when the next one is shown.
     @ObservationIgnored var onAdvance: ((_ shownAt: Double) -> Void)?
 
@@ -76,6 +78,7 @@ final class AppModel {
         reader = nil
         wordView.running = false
         wordView.token = nil
+        keepAwake(false)
         screen = .library
         selected = 0
         reload()
@@ -151,6 +154,7 @@ final class AppModel {
         wordView.token = reader.token
         wordView.running = reader.playing
         wordView.flush()
+        keepAwake(reader.playing)
         set(\.token, reader.token)
         set(\.finished, reader.atEnd)
         set(\.wpm, reader.wpm)
@@ -160,6 +164,16 @@ final class AppModel {
         set(\.playing, reader.playing)
         set(\.peek, reader.playing ? nil : Peek.text(reader))
         if reader.token.tag == .card { refreshCard(at: now) }
+    }
+
+    /// Reading needs no key presses, so the Mac would think nobody's there.
+    private func keepAwake(_ on: Bool) {
+        if on, awake == nil {
+            awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: "Reading")
+        } else if !on, let token = awake {
+            ProcessInfo.processInfo.endActivity(token)
+            awake = nil
+        }
     }
 
     private func refreshCard(at now: Double) {

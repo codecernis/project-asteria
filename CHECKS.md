@@ -11,3 +11,4 @@ Every correction gets a check, so it can't come back.
 | Build, 2026-12-16 | `Princemaker77¹` kept its footnote marker | `superscript_markers_go_but_powers_stay` |
 | Build, 2026-12-16 | `Title: 'Bird'` stopped a plain-text status window from being a card | `plain_status_lines_become_a_card` |
 | Build, 2026-12-16 | A short line like "Yes." could resume in the wrong chapter | `aShortLineDoesNotMatchInAnotherChapter` |
+| Build, 2026-12-16 | The screen could go to sleep mid-chapter | `--selftest keys` |

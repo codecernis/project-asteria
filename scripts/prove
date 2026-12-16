@@ -20,7 +20,7 @@ launches() {
   cp -R "dist/Speed Reader.app" "$work/Cold.app"
   local worst=0 ms
   for kind in cold warm warm warm warm; do
-    ms="$("$work/Cold.app/Contents/MacOS/Speed Reader" --launch-log | awk '/launch_ms/ {print $2}')"
+    ms="$("$work/Cold.app/Contents/MacOS/Speed Reader" --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
     echo "$kind launch to library on screen: ${ms:-none} ms"
     (( ${ms:-9999} > worst )) && worst="${ms:-9999}"
   done
@@ -36,7 +36,7 @@ resume() {
 timing() { "$app" --selftest timing --book lord --wpm 300 --seconds 120 && "$app" --selftest timing --book lord --wpm 600 --seconds 120; }
 before() {
   SPEEDREADER_HOME="$work/before" target/release/speed-reader-book import "$epubs"/*.epub --keep-notes >/dev/null &&
-    "$app" --selftest reimport --before "$work/before"
+    "$app" --selftest reimport --before "$work/before" 2>/dev/null
 }
 
 mkdir -p proof/demo

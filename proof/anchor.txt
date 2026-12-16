@@ -1,0 +1,2 @@
+1000 words: target x 403.0 pt, measured 402.98 to 403.02, furthest 0.02 pt (up,), 1 target position(s)
+PASS anchor

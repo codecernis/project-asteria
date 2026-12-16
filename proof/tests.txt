@@ -1,0 +1,107 @@
+
+running 29 tests
+.............................
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Building for debugging...
+[Pre-planning 1 / 95]
+[Planning deferred tasks]
+[5 / 22]
+[6 / 23] PlayerCore
+[8 / 25] PlayerCore
+~/developer/project/speed-reader/player/Package.swift: PlayerCore: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found
+[18 / 25] PlayerCoreTests-product
+[21 / 28] PlayerCoreTests-product
+[23 / 29] PlayerCoreTests-product
+[23 / 29] SpeedReader-product
+[37 / 107]
+[45 / 107]
+[53 / 107]
+[61 / 107]
+[67 / 107]
+~/developer/project/speed-reader/player/Package.swift: PlayerCoreTests-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/usr/lib' not found
+~/developer/project/speed-reader/player/Package.swift: PlayerCoreTests-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found
+[74 / 108]
+[76 / 110]
+[79 / 110]
+[83 / 110]
+[86 / 110]
+[87 / 110]
+[88 / 110]
+[90 / 110]
+[93 / 110]
+[94 / 110]
+[95 / 110]
+[96 / 110]
+[97 / 110]
+[105 / 110] SpeedReader-product
+[106 / 110] SpeedReader-product
+~/developer/project/speed-reader/player/Package.swift: SpeedReader-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/usr/lib' not found
+~/developer/project/speed-reader/player/Package.swift: SpeedReader-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found
+[108 / 110] SpeedReader-product
+Build complete! (12.86 sec)
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test chapterMovedFarAway() started.
+◇ Test tappingSpaceSkipsACard() started.
+◇ Test paragraphMoved() started.
+◇ Test timeLeftCountsDown() started.
+◇ Test holdingSpaceKeepsACardOpen() started.
+◇ Test rampStartsSlowAndEndsAtFullSpeed() started.
+◇ Test paragraphEdited() started.
+◇ Test readsOnIntoTheNextChapterAndStopsAtTheEnd() started.
+◇ Test chapterGone() started.
+◇ Test chaptersJumpAndClamp() started.
+◇ Test progressRoundTripsAndDamageIsKept() started.
+◇ Test spaceTogglesAndSpeedSteps() started.
+◇ Test rewindGoesToSentenceStartThenBack() started.
+◇ Test samePackSameWord() started.
+◇ Test speedChangeRescalesTheWordOnScreen() started.
+◇ Test anchorRangeCountsScalarsNotCharacters() started.
+◇ Test aStallDoesNotRaceThroughWords() started.
+◇ Test cardMovesOnByItself() started.
+◇ Test twoMinutesDoNotDrift(wpm:hz:) started.
+◇ Test aShortLineDoesNotMatchInAnotherChapter() started.
+◇ Test case passing 2 arguments wpm → 300, hz → 60.0 to twoMinutesDoNotDrift(wpm:hz:) started.
+◇ Test case passing 2 arguments wpm → 300, hz → 120.0 to twoMinutesDoNotDrift(wpm:hz:) started.
+◇ Test case passing 2 arguments wpm → 300, hz → 59.94 to twoMinutesDoNotDrift(wpm:hz:) started.
+◇ Test case passing 2 arguments wpm → 600, hz → 60.0 to twoMinutesDoNotDrift(wpm:hz:) started.
+◇ Test case passing 2 arguments wpm → 600, hz → 120.0 to twoMinutesDoNotDrift(wpm:hz:) started.
+◇ Test case passing 2 arguments wpm → 600, hz → 59.94 to twoMinutesDoNotDrift(wpm:hz:) started.
+✔ Test chaptersJumpAndClamp() passed after 0.005 seconds.
+✔ Test readsOnIntoTheNextChapterAndStopsAtTheEnd() passed after 0.005 seconds.
+✔ Test holdingSpaceKeepsACardOpen() passed after 0.005 seconds.
+✔ Test tappingSpaceSkipsACard() passed after 0.006 seconds.
+✔ Test paragraphMoved() passed after 0.006 seconds.
+✔ Test anchorRangeCountsScalarsNotCharacters() passed after 0.005 seconds.
+✔ Test rewindGoesToSentenceStartThenBack() passed after 0.005 seconds.
+✔ Test paragraphEdited() passed after 0.006 seconds.
+✔ Test cardMovesOnByItself() passed after 0.005 seconds.
+✔ Test chapterGone() passed after 0.006 seconds.
+✔ Test aShortLineDoesNotMatchInAnotherChapter() passed after 0.005 seconds.
+✔ Test samePackSameWord() passed after 0.005 seconds.
+✔ Test chapterMovedFarAway() passed after 0.006 seconds.
+✔ Test progressRoundTripsAndDamageIsKept() passed after 0.006 seconds.
+✔ Test rampStartsSlowAndEndsAtFullSpeed() passed after 0.006 seconds.
+✔ Test aStallDoesNotRaceThroughWords() passed after 0.006 seconds.
+✔ Test spaceTogglesAndSpeedSteps() passed after 0.006 seconds.
+✔ Test speedChangeRescalesTheWordOnScreen() passed after 0.006 seconds.
+✔ Test timeLeftCountsDown() passed after 0.006 seconds.
+✔ Test twoMinutesDoNotDrift(wpm:hz:) with 6 test cases passed after 0.008 seconds.
+✔ Test run with 20 tests in 0 suites passed after 0.008 seconds.

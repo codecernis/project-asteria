@@ -231,10 +231,12 @@ enum SelfTest {
 
         press(49)
         check("Space plays", await until(1) { reader.playing })
+        check("the screen is kept awake while reading", model.keepingAwake)
         await wait(6)
         press(49)
         check("Space pauses", await until(1) { !reader.playing })
         check("pausing shows the paragraph", model.peek != nil)
+        check("the screen may sleep again when paused", !model.keepingAwake)
 
         let (sentence, at) = (reader.token.sentence, reader.index)
         press(123)
@@ -333,7 +335,7 @@ enum SelfTest {
                 if cache[i] == nil { cache[i] = try? model.library.chapter(i, of: book) }
                 return cache[i]
             }
-            var (same, moved, gone, wrong) = (0, 0, 0, 0)
+            var (same, shifted, moved, gone, wrong) = (0, 0, 0, 0, 0)
             for c in stride(from: 0, to: old.chapters.count, by: max(old.chapters.count / 60, 1)) {
                 guard let chapter = try? before.chapter(c, of: old) else { return false }
                 cache = cache.filter { abs($0.key - c) < 8 }
@@ -342,9 +344,14 @@ enum SelfTest {
                     let wanted = letters(chapter, place.paragraph)
                     guard !wanted.isEmpty, let found = place.resolve(in: book, load: load), let now = load(found.chapter) else { continue }
                     let p = now.tokens[found.token].paragraph
-                    let word = now.tokens[found.token].text == chapter.tokens[token].text
-                    if letters(now, p) == wanted, word {
+                    if letters(now, p) == wanted {
                         same += 1
+                        // Such as a footnote digit that was glued to it.
+                        let word = now.tokens[found.token].text
+                        if word != chapter.tokens[token].text {
+                            shifted += 1
+                            print("    cleaned word: ch \(c) ¶\(p) \"\(chapter.tokens[token].text)\" -> \"\(word)\" in \"\(now.tokens[now.range(ofParagraph: p)].map(\.text).joined(separator: " ").suffix(90))\"")
+                        }
                         if found.chapter != c || p != place.paragraph { moved += 1 }
                     } else if now.paragraphs.indices.contains(where: { letters(now, $0) == wanted }) {
                         wrong += 1
@@ -354,7 +361,7 @@ enum SelfTest {
                     }
                 }
             }
-            print("  \(book.title): \(same) places kept to the word (\(moved) had moved), \(wrong) wrong, \(gone) in text the cleaner removes or rewrites")
+            print("  \(book.title): \(same) places in the same paragraph (\(shifted) where the word itself was cleaned, \(moved) had moved), \(wrong) wrong, \(gone) in text the cleaner removes or rewrites")
             ok = ok && wrong == 0 && same > 500
         }
         return ok

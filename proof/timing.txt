@@ -1,0 +1,1 @@
+bash: line 1: 46375 Terminated: 15          "$app" --selftest timing --book lord --wpm 300 --seconds 120
