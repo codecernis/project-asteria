@@ -2,7 +2,7 @@
 # Re-run the evidence for section 7 of the spec and save it in proof/.
 #   scripts/prove [folder of EPUBs]   (default ~/Downloads)
 # Uses a throwaway library, never the real one. Opens the app's window for
-# about 7 minutes; leave it in front and don't type.
+# about 12 minutes; leave it in front and don't type.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 epubs="${1:-$HOME/Downloads}"
@@ -33,6 +33,9 @@ resume() {
   echo "quit at:     $a"; echo "reopened at: $b"
   [[ -n "$a" && "${a% playing*}" == "${b% playing*}" ]]
 }
+mapstate() {
+  "$app" --selftest mapstate --phase hide && "$app" --selftest mapstate --phase check
+}
 timing() { "$app" --selftest timing --book lord --wpm 300 --seconds 120 && "$app" --selftest timing --book lord --wpm 600 --seconds 120; }
 before() {
   SPEEDREADER_HOME="$work/before" target/release/speed-reader-book import "$epubs"/*.epub --keep-notes >/dev/null &&
@@ -48,6 +51,9 @@ check launch launches
 check anchor "$app" --selftest anchor --book lord
 check keys "$app" --selftest keys --book omniscient-readers-viewpoint-main
 check resume resume
+check minimap "$app" --selftest minimap --book lord
+check switch "$app" --selftest switch --book lord
+check mapstate mapstate
 check timing caffeinate -d bash -c "$(declare -f timing); app='$app'; timing"
 rm -f "$SPEEDREADER_HOME/progress.json"
 check demo "$app" --selftest demo --book omniscient-readers-viewpoint-main --out "$PWD/proof/demo/demo.mp4"
