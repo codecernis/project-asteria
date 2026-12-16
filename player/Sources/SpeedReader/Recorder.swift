@@ -13,6 +13,9 @@ final class Recorder {
     private var began = 0.0
 
     init(view: NSView, to url: URL) throws {
+        // AVFoundation throws an Objective-C exception for a video with no height. Swift can't
+        // catch that, and AppKit swallowing it mid-task leaves the app hung or crashing later.
+        guard view.bounds.width > 0, view.bounds.height > 0 else { throw CocoaError(.fileWriteUnknown) }
         self.view = view
         size = CGSize(width: view.bounds.width * 2, height: view.bounds.height * 2)
         try? FileManager.default.removeItem(at: url)

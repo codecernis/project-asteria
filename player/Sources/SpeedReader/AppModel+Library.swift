@@ -15,6 +15,7 @@ extension AppModel {
             return a.offset < b.offset
         }.map(\.element)
         selected = books.firstIndex { $0.id == current } ?? 0
+        covers.load(books.map { ($0.id, library.packFolder(of: $0.id).appending(path: "cover.jpg")) })
     }
 
     func fraction(of book: BookInfo) -> Double { progress.places[book.id]?.fraction ?? 0 }

@@ -2,8 +2,18 @@ import AppKit
 import PlayerCore
 
 extension SelfTest {
-    static func clickViews(_ view: NSView) -> [ClickArea.ClickView] {
-        (view as? ClickArea.ClickView).map { [$0] } ?? view.subviews.flatMap(clickViews)
+    /// The grid's click layer.
+    static func clickView(in view: NSView) -> ClickArea.ClickView? {
+        (view as? ClickArea.ClickView) ?? view.subviews.lazy.compactMap { clickView(in: $0) }.first
+    }
+
+    /// The middle of a book's cell, in window coordinates.
+    static func cellPoint(_ i: Int, in clicks: ClickArea.ClickView) -> CGPoint {
+        let (column, row) = (CGFloat(i % clicks.columns), CGFloat(i / clicks.columns))
+        return clicks.convert(
+            CGPoint(
+                x: column * (CoverGrid.cell + CoverGrid.gap) + CoverGrid.cell / 2,
+                y: row * (CoverGrid.cellHeight + CoverGrid.gap) + CoverGrid.cellHeight / 2), to: nil)
     }
 
     static func titles(_ menu: NSMenu) -> [String] { menu.items.filter { !$0.isSeparatorItem }.map(\.title) }
@@ -175,15 +185,21 @@ extension SelfTest {
         // The real right-click and left-click, on the cells themselves.
         app.window.setContentSize(NSSize(width: 960, height: 600))
         await wait(0.6)
-        let cells = clickViews(view)
-        check("every book has a click area: \(cells.count)", cells.count >= 5)
-        if let cell = cells.first {
-            let point = cell.convert(CGPoint(x: cell.bounds.midX, y: cell.bounds.midY), to: nil)
-            let right = NSEvent.mouseEvent(
-                with: .rightMouseDown, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: app.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
-            let shown = cell.menu(for: right)
-            check("right-click gives the menu for that book", shown.map(titles) == titles(model.menu(for: model.books[model.selected])))
+        if let clicks = clickView(in: view) {
+            func right(_ point: CGPoint) -> NSMenu? {
+                clicks.menu(for: NSEvent.mouseEvent(
+                    with: .rightMouseDown, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: app.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+            }
+            let hits = model.books.indices.filter { i in
+                right(cellPoint(i, in: clicks)).map(titles) == titles(model.menu(for: model.books[i])) && model.selected == i
+            }
+            check("right-click gives each book its own menu: \(hits.count) of \(model.books.count)", hits.count == model.books.count)
+            let gap = clicks.convert(CGPoint(x: CoverGrid.cell + CoverGrid.gap / 2, y: 100), to: nil)
+            check("and none between books", right(gap) == nil)
+            let wanted = min(2, model.books.count - 1)
+            let point = cellPoint(wanted, in: clicks)
+            let book = model.books[wanted]
             for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
                 NSApp.postEvent(
                     NSEvent.mouseEvent(
@@ -191,9 +207,11 @@ extension SelfTest {
                         windowNumber: app.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!,
                     atStart: false)
             }
-            check("a click opens the book", await until(2) { model.screen == .reader })
+            check("a click opens that book", await until(2) { model.reader?.book.id == book.id })
             press(53)
             _ = await until(2) { model.screen == .library }
+        } else {
+            check("the grid has a click layer", false)
         }
 
         // A delete confirm reaches the sheet, and an Import click is refused in a read-only folder.

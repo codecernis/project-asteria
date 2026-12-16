@@ -6,6 +6,18 @@ struct CoverGrid: View {
     let model: AppModel
     static let cell: CGFloat = 150
     static let gap: CGFloat = 24
+    /// Cover, title, progress and label. Fixed, so a click's cell is plain arithmetic.
+    static let cellHeight: CGFloat = cell * 1.5 + 8 + 36 + 8 + 3 + 8 + 16
+
+    /// The cell under a point in the grid, or nil between cells.
+    static func index(at point: CGPoint, columns: Int, count: Int) -> Int? {
+        let (column, row) = (Int(floor(point.x / (cell + gap))), Int(floor(point.y / (cellHeight + gap))))
+        guard point.x >= 0, point.y >= 0, column < columns,
+            point.x - CGFloat(column) * (cell + gap) < cell, point.y - CGFloat(row) * (cellHeight + gap) < cellHeight
+        else { return nil }
+        let i = row * columns + column
+        return i < count ? i : nil
+    }
 
     var body: some View {
         GeometryReader { g in
@@ -20,6 +32,8 @@ struct CoverGrid: View {
                             CoverCell(model: model, book: book, index: i).id(book.id)
                         }
                     }
+                    // One view for every click: one per cell made each new row drop a frame.
+                    .overlay { ClickArea(model: model, columns: count) }
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 12).padding(.bottom, 24)
                 }
                 .scrollIndicators(.never)
@@ -56,20 +70,17 @@ struct CoverCell: View {
             Text(book.title).font(.system(size: 14, design: .serif)).foregroundStyle(Color(\.text))
                 // A fixed two-line height: reservesSpace came out a little shorter than two real lines.
                 .lineLimit(2).frame(width: CoverGrid.cell, height: 36, alignment: .topLeading)
-            ProgressLine(fraction: fraction)
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color(\.overlay).opacity(0.35))
+                Rectangle().fill(Color(\.red)).frame(width: CoverGrid.cell * fraction)
+            }
+            .frame(height: 3).clipShape(.capsule)
             Text(progressLabel(fraction))
-                .font(.caption.monospacedDigit()).foregroundStyle(Color(fraction > 0 ? \.red : \.overlay))
+                .font(.caption.monospacedDigit()).foregroundStyle(Color(fraction > 0 ? \.red : \.overlay)).frame(height: 16)
         }
-        .frame(width: CoverGrid.cell)
-        .overlay {
-            ClickArea(
-                open: { model.open(book) },
-                menu: {
-                    model.selected = index
-                    return model.menu(for: book)
-                })
-        }
-        .accessibilityElement(children: .combine)
+        .frame(width: CoverGrid.cell, height: CoverGrid.cellHeight, alignment: .top)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(book.title), \(progressLabel(fraction))")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { model.open(book) }
     }
@@ -80,14 +91,10 @@ struct CoverArt: View {
     let book: BookInfo
 
     var body: some View {
-        if let file = model.library.cover(of: book.id) {
-            if let image = model.covers.image(at: file) {
-                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
-            } else {
-                Color(\.mantle)
-            }
-        } else {
-            GeneratedCover(title: book.title, id: book.id)
+        switch model.covers.slot(of: book.id).state {
+        case .unknown: Color(\.mantle)
+        case .none: GeneratedCover(title: book.title, id: book.id)
+        case .ready(let image): Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
         }
     }
 }
@@ -109,22 +116,39 @@ struct GeneratedCover: View {
 
 /// Takes the click that opens a book and the right-click that shows its menu.
 struct ClickArea: NSViewRepresentable {
-    let open: () -> Void
-    let menu: () -> NSMenu
+    let model: AppModel
+    let columns: Int
 
-    func makeNSView(context: Context) -> ClickView { ClickView() }
-
-    func updateNSView(_ view: ClickView, context: Context) {
-        view.open = open
-        view.menuMaker = menu
-    }
+    func makeNSView(context: Context) -> ClickView { ClickView(model: model) }
+    func updateNSView(_ view: ClickView, context: Context) { view.columns = columns }
 
     final class ClickView: NSView {
-        var open: () -> Void = {}
-        var menuMaker: () -> NSMenu = { NSMenu() }
+        private let model: AppModel
+        var columns = 1
 
-        override func mouseDown(with event: NSEvent) { open() }
-        override func menu(for event: NSEvent) -> NSMenu? { menuMaker() }
+        init(model: AppModel) {
+            self.model = model
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { fatalError() }
+
+        override var isFlipped: Bool { true }
+
+        private func index(_ event: NSEvent) -> Int? {
+            CoverGrid.index(at: convert(event.locationInWindow, from: nil), columns: columns, count: model.books.count)
+        }
+
+        override func mouseDown(with event: NSEvent) {
+            if let i = index(event) { model.open(model.books[i]) }
+        }
+
+        override func menu(for event: NSEvent) -> NSMenu? {
+            guard let i = index(event) else { return nil }
+            model.selected = i
+            return model.menu(for: model.books[i])
+        }
+
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     }
 }

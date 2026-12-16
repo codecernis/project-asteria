@@ -221,8 +221,9 @@ extension SelfTest {
                         print("  FAIL ⌘ down while \(key.0 == 46 ? "m" : "Space") was held, its up lost, left the zoom \(model.zoomVisible), slowed \(model.slowed), the m timer \(model.mapTimer != nil)")
                     }
                     post(.flagsChanged, 55, "", [])
+                    // ⌘ let go of these too. Only when it was pressed: otherwise they're still down.
+                    held.removeAll()
                 }
-                held.removeAll()
                 kinds["⌘ down mid-hold, up lost"] = kinds["⌘ down mid-hold, up lost", default: 0] + 1
             } else if roll <= 97 {
                 let (code, flags): (UInt16, NSEvent.ModifierFlags) = [(55, [.command]), (56, [.shift]), (58, [.option]), (59, [.control]), (55, [])]

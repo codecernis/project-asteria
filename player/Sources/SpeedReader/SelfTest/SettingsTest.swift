@@ -81,6 +81,22 @@ extension SelfTest {
         let watched = work.appending(path: "Drop Here")
         for folder in [elsewhere, watched] { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
 
+        if value("--phase") == "reopen" {
+            // ⌘, straight after launch and over and over, at uneven moments, with a book opening and closing in between.
+            var opened = 0
+            for round in 0..<40 {
+                send(.keyDown, 43, ",", .command)
+                send(.keyUp, 43, ",", .command)
+                if await until(2, { model.settingsWindow?.isVisible == true }) { opened += 1 }
+                await wait(Double(round % 5) * 0.03)
+                model.settingsWindow?.performClose(nil)
+                _ = await until(2) { model.settingsWindow?.isVisible != true }
+                if round % 8 == 3 { model.open(model.books[0]) }
+                if round % 8 == 7 { model.close() }
+            }
+            check("⌘, opened and closed Settings \(opened) of 40 times", opened == 40)
+            return ok
+        }
         if value("--phase") == "stills" {
             // Stills of the window in five states, for looking at. `--out DIR`.
             guard let out = value("--out").map({ URL(filePath: $0) }) else { return false }
