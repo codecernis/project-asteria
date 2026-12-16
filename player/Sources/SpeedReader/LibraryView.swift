@@ -33,7 +33,7 @@ struct LibraryView: View {
         .padding(.horizontal, 40).padding(.top, 36)
         .overlay {
             if model.dropping {
-                RoundedRectangle(cornerRadius: 12).strokeBorder(Color(\.teal), lineWidth: 2).padding(10).ignoresSafeArea().allowsHitTesting(false)
+                RoundedRectangle(cornerRadius: 12).strokeBorder(Color(\.teal), lineWidth: 2).padding(EdgeInsets(top: 34, leading: 10, bottom: 10, trailing: 10)).ignoresSafeArea().allowsHitTesting(false)
             }
         }
     }
