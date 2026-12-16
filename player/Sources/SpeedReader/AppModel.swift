@@ -66,6 +66,11 @@ final class AppModel {
         selected = books.firstIndex { $0.id == current } ?? 0
     }
 
+    /// So a self-test can time a chapter that wasn't loaded ahead.
+    func forgetChaptersForTest() {
+        if let book = reader?.book { chapters.start(library: library, book: book) }
+    }
+
     func fraction(of book: BookInfo) -> Double { progress.places[book.id]?.fraction ?? 0 }
 
     func open(_ book: BookInfo) {

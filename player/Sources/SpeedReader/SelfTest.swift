@@ -23,6 +23,7 @@ enum SelfTest {
             case "keys": ok = await keys(app.model)
             case "resume": ok = await resume(app.model)
             case "minimap": ok = await minimap(app)
+            case "switch": ok = await chapterSwitch(app)
             case "mapstate": ok = await mapstate(app.model)
             case "reimport": ok = reimport(app.model)
             case "looks": ok = await looks(app)
@@ -108,6 +109,11 @@ enum SelfTest {
     private static func timing(_ model: AppModel) async -> Bool {
         let seconds = Double(value("--seconds") ?? "") ?? 120
         guard openBook(model), let reader = model.reader, let wpm = Int(value("--wpm") ?? "300") else { return false }
+        let strip = model.minimapView
+        // `--no-minimap` is for comparing the two.
+        let visible = !args.contains("--no-minimap")
+        if model.minimapVisible != visible { model.toggleMinimap() }
+        guard await until(1, { visible ? strip.window != nil && strip.layout != nil : strip.window == nil }) else { return false }
         model.keyDownForTest(.up, until: wpm)
         press(49)
         await wait(Reader.rampSeconds + 0.5)
@@ -117,8 +123,25 @@ enum SelfTest {
             shown.append(at)
             weights.append(reader.token.weight)
         }
+        // Everything a word change costs, the strip's repaint included, against the moment it's due on screen.
+        var costs: [Double] = []
+        var late = 0
+        var marked = 0
+        let frame = model.wordView.onFrame
+        model.wordView.onFrame = { at, length in
+            let words = shown.count
+            let began = CACurrentMediaTime()
+            frame?(at, length)
+            guard shown.count > words else { return }
+            strip.displayIfNeeded()
+            costs.append(CACurrentMediaTime() - began)
+            if CACurrentMediaTime() > at { late += 1 }
+            if strip.current == reader.index { marked += 1 }
+        }
+        defer { if !visible { model.toggleMinimap() } }
         await wait(seconds)
         model.onAdvance = nil
+        model.wordView.onFrame = frame
         guard reader.playing, shown.count > 50 else { return false }
         let unit = 60 / Double(reader.wpm)
         var expected = 0.0
@@ -133,15 +156,34 @@ enum SelfTest {
         print(String(
             format: "%d wpm: %d words in %.3f s, formula says %.3f s, drift %.4f%%, worst single word %.1f ms off",
             reader.wpm, shown.count, measured, expected, drift, worst))
-        return reader.wpm == wpm && drift < 1
+        print(String(
+            format: "  minimap %@, mark on the word %d of %d times; work per word %.2f ms typical, %.2f ms worst; %d late for their frame",
+            visible ? "visible" : "hidden", marked, shown.count, costs.sorted()[costs.count / 2] * 1000, costs.max()! * 1000, late))
+        return reader.wpm == wpm && drift < 1 && marked == shown.count
     }
 
     // MARK: Anchor
 
     /// Draw 1,000 words with the app's own view and find the red pixels.
     private static func anchor(_ model: AppModel) async -> Bool {
-        guard openBook(model), let reader = model.reader else { return false }
-        await wait(0.5)  // for the reader screen to be laid out
+        guard openBook(model) else { return false }
+        let before = model.minimapVisible
+        var ok = true
+        var targets: Set<CGFloat> = []
+        for visible in [true, false] {
+            if model.minimapVisible != visible { model.toggleMinimap() }
+            await wait(0.5)  // for the reader screen to be laid out
+            print(visible ? "minimap on: " : "minimap off:", terminator: " ")
+            ok = anchorHolds(model) && ok
+            targets.insert(model.wordView.anchorX)
+        }
+        if model.minimapVisible != before { model.toggleMinimap() }
+        return ok && targets.count == 2
+    }
+
+    private static func anchorHolds(_ model: AppModel) -> Bool {
+        guard let reader = model.reader else { return false }
+        reader.jumpChapter(by: -reader.chapterIndex, 0)
         let view = model.wordView
         view.layoutSubtreeIfNeeded()
         guard view.bounds.width > 100 else { return false }
@@ -166,6 +208,7 @@ enum SelfTest {
             }
             reader.jumpChapter(by: 1, 0)
         }
+        guard !centres.isEmpty else { return false }
         let target = view.anchorX
         let (low, high) = (centres.min()!, centres.max()!)
         let off = centres.map { abs($0 - target) }.max()!
@@ -530,6 +573,42 @@ enum SelfTest {
         check("the mark is in view once the button is up", strip.bounds.contains(CGPoint(x: strip.markRects[0].midX, y: strip.markRects[0].midY)))
 
         check("the chapter image was drawn once, not again for any of that", strip.chapterDraws == draws)
+        return ok
+    }
+
+    // MARK: Chapter switch
+
+    /// `l` and `h` into the book's longest chapter, with nothing loaded ahead,
+    /// from key press to everything drawn.
+    private static func chapterSwitch(_ app: AppDelegate) async -> Bool {
+        let model = app.model
+        guard openBook(model), let reader = model.reader, let window = app.window else { return false }
+        if !model.minimapVisible { model.toggleMinimap() }
+        let chapters = reader.book.chapters
+        let longest = chapters.indices.dropFirst().dropLast().max { chapters[$0].words < chapters[$1].words }!
+        var ok = true
+        for (name, key, from) in [("l", Key.nextChapter, longest - 1), ("h", .previousChapter, longest + 1)] {
+            var times: [Double] = []
+            for _ in 0..<10 {
+                reader.jumpChapter(by: from - reader.chapterIndex, 0)
+                _ = model.keyDown(.up, isRepeat: true)  // so the app has caught up with where the reader is
+                await wait(0.3)  // let any loading ahead finish, then throw it away
+                model.forgetChaptersForTest()
+                let draws = model.minimapView.chapterDraws
+                let began = CACurrentMediaTime()
+                _ = model.keyDown(key, isRepeat: false)
+                window.contentView?.layoutSubtreeIfNeeded()
+                window.displayIfNeeded()
+                CATransaction.flush()
+                times.append((CACurrentMediaTime() - began) * 1000)
+                ok = ok && reader.chapterIndex == longest && model.wordView.token == reader.chapter.tokens[0]
+                    && model.minimapView.chapterDraws == draws + 1 && model.minimapView.current == 0
+            }
+            print(String(
+                format: "%@ into \"%@\" (%d words), nothing loaded ahead: %.1f ms typical, %.1f ms worst of 10",
+                name, chapters[longest].title, chapters[longest].words, times.sorted()[5], times.max()!))
+            ok = ok && times.max()! < 100
+        }
         return ok
     }
 

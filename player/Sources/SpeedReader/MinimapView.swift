@@ -173,6 +173,12 @@ final class MinimapView: NSView {
         onRelease?()
     }
 
+    /// Hiding the strip mid-drag loses the mouse-up, which would leave it unable to scroll.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window == nil { dragging = false }
+    }
+
     private func pick(_ event: NSEvent) {
         guard let layout else { return }
         let point = convert(event.locationInWindow, from: nil)
