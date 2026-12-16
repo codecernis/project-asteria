@@ -25,6 +25,8 @@ final class AppModel {
     private(set) var cardSeconds = 0
     private(set) var holding = false
     private(set) var peek: AttributedString?
+    /// In memory only for now.
+    private(set) var minimapVisible = true
 
     @ObservationIgnored let library: Library
     @ObservationIgnored let wordView = WordView()
@@ -129,21 +131,34 @@ final class AppModel {
         case .down: reader.changeSpeed(by: -Reader.step, now)
         case .previousChapter: reader.jumpChapter(by: -1, now)
         case .nextChapter: reader.jumpChapter(by: 1, now)
+        case .wordBack: reader.step(by: -1)
+        case .wordForward: reader.step(by: 1)
+        case .minimap:
+            if !isRepeat { toggleMinimap() }
+            return true
         case .escape:
             close()
             return true
         case .enter: return false
         }
         refresh(at: now)
-        if !reader.playing { save() }
+        // A held j or k would write the file on every repeat; keyUp saves instead.
+        if !reader.playing, !isRepeat { save() }
         return true
     }
 
+    func toggleMinimap() { minimapVisible.toggle() }
+
     func keyUp(_ key: Key) {
-        guard key == .space, let reader else { return }
-        let now = CACurrentMediaTime()
-        reader.spaceUp(now)
-        refresh(at: now)
+        guard let reader else { return }
+        switch key {
+        case .space:
+            let now = CACurrentMediaTime()
+            reader.spaceUp(now)
+            refresh(at: now)
+        case .wordBack, .wordForward: save()
+        default: break
+        }
     }
 
     /// The key-up goes to another app if focus leaves mid-hold.
@@ -195,19 +210,22 @@ final class AppModel {
 }
 
 enum Key {
-    case space, left, up, down, previousChapter, nextChapter, escape, enter
+    case space, left, up, down, previousChapter, nextChapter, wordBack, wordForward, minimap, escape, enter
 
     init?(_ event: NSEvent) {
         guard event.modifierFlags.isDisjoint(with: [.command, .control, .option]) else { return nil }
-        switch (event.keyCode, event.charactersIgnoringModifiers) {
+        switch (event.keyCode, event.charactersIgnoringModifiers?.lowercased()) {
         case (49, _): self = .space
         case (123, _): self = .left
         case (126, _): self = .up
         case (125, _): self = .down
         case (53, _): self = .escape
         case (36, _), (76, _): self = .enter
-        case (_, "["): self = .previousChapter
-        case (_, "]"): self = .nextChapter
+        case (_, "h"): self = .previousChapter
+        case (_, "l"): self = .nextChapter
+        case (_, "j"): self = .wordBack
+        case (_, "k"): self = .wordForward
+        case (_, "m"): self = .minimap
         default: return nil
         }
     }
