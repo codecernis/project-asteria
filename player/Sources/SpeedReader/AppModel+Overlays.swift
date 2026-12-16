@@ -18,8 +18,11 @@ extension AppModel {
         case .down: changeText(by: -Settings.textStep)
         case .rewind: reader.rewind(now)
         case .skip: reader.skip(now)
-        case .previousChapter: reader.jumpChapter(by: -1, now)
-        case .nextChapter: reader.jumpChapter(by: 1, now)
+        case .previousChapter, .nextChapter:
+            let (from, by) = (reader.chapterIndex, key == .nextChapter ? 1 : -1)
+            reader.jumpChapter(by: by, now)
+            // A chapter that exists but didn't open can't be read.
+            if reader.chapterIndex == from, reader.book.chapters.indices.contains(from + by) { chapterLost() }
         case .wordBack: reader.step(by: -1)
         case .wordForward: reader.step(by: 1)
         case .chapters:

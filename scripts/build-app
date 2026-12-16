@@ -5,7 +5,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo build --release --offline --quiet
-swift build --package-path player -c release --quiet 2>&1 | grep -v "search path" || true
+# A failed build has to stop here, or yesterday's app would pass for today's.
+log="$(mktemp)"
+swift build --package-path player -c release --quiet >"$log" 2>&1 || { grep -E "error" "$log" >&2; rm -f "$log"; echo "build failed" >&2; exit 1; }
+grep -v "search path" "$log" || true
+rm -f "$log"
 binary="$(swift build --package-path player -c release --show-bin-path 2>/dev/null)/SpeedReader"
 [[ -x "$binary" ]] || { echo "build failed: $binary is missing" >&2; exit 1; }
 

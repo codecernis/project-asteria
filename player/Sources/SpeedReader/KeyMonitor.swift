@@ -21,7 +21,16 @@ final class KeyMonitor {
     /// Focus left: no up will arrive for these.
     func forget() { held = [:] }
 
+    /// A self-test counts what the app took: called with each event and whether it was used up.
+    nonisolated(unsafe) static var observer: ((NSEvent, Bool) -> Void)?
+
     private func handle(_ event: NSEvent) -> NSEvent? {
+        let result = route(event)
+        Self.observer?(event, result == nil)
+        return result
+    }
+
+    private func route(_ event: NSEvent) -> NSEvent? {
         // The Mac drops key-ups while ⌘ is down, so ⌘ ends every hold.
         if event.type == .flagsChanged {
             if event.modifierFlags.contains(.command) { releaseAll() }

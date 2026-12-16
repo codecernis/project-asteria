@@ -35,6 +35,12 @@ enum SelfTest {
         "stills": { await stills($0) },
         "settings": settings,
         "watch": watch,
+        "stressgrid": stressgrid,
+        "stressimport": stressimport,
+        "stressbad": stressbad,
+        "stressspam": stressspam,
+        "stressdelete": stressdelete,
+        "stressfolder": stressfolder,
     ]
 
     static func run(_ app: AppDelegate) {

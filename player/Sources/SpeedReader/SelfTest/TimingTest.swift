@@ -29,7 +29,12 @@ extension SelfTest {
         return await measure(model, reader, for: min(seconds, 30), wpm: Double(wpm), visible) && slow
     }
 
-    private static func measure(_ model: AppModel, _ reader: Reader, for seconds: Double, wpm: Double, _ visible: Bool) async -> Bool {
+    /// `finished` keeps a run going past `seconds` until it says so (the stress tests ride on an event);
+    /// `observe` sees the moment each word is shown.
+    static func measure(
+        _ model: AppModel, _ reader: Reader, for seconds: Double, wpm: Double, _ visible: Bool,
+        until finished: (() -> Bool)? = nil, observe: ((Double) -> Void)? = nil
+    ) async -> Bool {
         let strip = model.minimapView
         var shown: [Double] = []
         var weights: [Double] = []
@@ -37,6 +42,7 @@ extension SelfTest {
         shown.reserveCapacity(40_000)
         weights.reserveCapacity(40_000)
         model.onAdvance = { at in
+            observe?(at)
             shown.append(at)
             weights.append(reader.token.weight)
         }
@@ -58,10 +64,11 @@ extension SelfTest {
         }
         var memory: [Double] = []
         let end = CACurrentMediaTime() + seconds
-        while CACurrentMediaTime() < end {
-            await wait(min(60, end - CACurrentMediaTime()))
+        while CACurrentMediaTime() < end || !(finished?() ?? true) {
+            let left = end - CACurrentMediaTime()
+            await wait(left > 0 ? min(60, left) : 0.1)
             memory.append(footprint())
-            if seconds > 120 {
+            if seconds >= 120 {
                 print(String(format: "  minute %d: %.1f MB, %d words", memory.count, memory.last!, shown.count))
                 fflush(stdout)
             }

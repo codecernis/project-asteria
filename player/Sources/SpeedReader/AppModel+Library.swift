@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 extension AppModel {
     /// Most recently read first, then by title.
     func reload() {
+        if problem == Self.chapterLostMessage { problem = nil }
         access = library.access
         let current = books.indices.contains(selected) ? books[selected].id : nil
         books = library.books().enumerated().sorted { a, b in
