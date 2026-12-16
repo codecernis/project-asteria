@@ -23,6 +23,10 @@ enum SelfTest {
         "reimport": { reimport($0.model) },
         "looks": looks,
         "demo": demo,
+        "import": { await importing($0) },
+        "delete": { await deleting($0) },
+        "bookmenu": { await bookMenu($0) },
+        "stills": { await stills($0) },
     ]
 
     static func run(_ app: AppDelegate) {

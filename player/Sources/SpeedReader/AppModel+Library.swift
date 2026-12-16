@@ -1,0 +1,191 @@
+import AppKit
+import PlayerCore
+import UniformTypeIdentifiers
+
+/// The library screen: the grid, imports, deleting, resetting, and where the books live.
+extension AppModel {
+    /// Most recently read first, then by title.
+    func reload() {
+        access = library.access
+        let current = books.indices.contains(selected) ? books[selected].id : nil
+        books = library.books().enumerated().sorted { a, b in
+            let (x, y) = (progress.places[a.element.id]?.updated, progress.places[b.element.id]?.updated)
+            if x != y { return (x ?? .distantPast) > (y ?? .distantPast) }
+            return a.offset < b.offset
+        }.map(\.element)
+        selected = books.firstIndex { $0.id == current } ?? 0
+    }
+
+    func fraction(of book: BookInfo) -> Double { progress.places[book.id]?.fraction ?? 0 }
+
+    /// Wires the importer and clears leftovers of an import that died. Called once, at launch.
+    func startLibrary() {
+        importer.onDone = { [unowned self] in imported($0) }
+        Task { await importer.tidy() }
+    }
+
+    var mainWindow: NSWindow? { NSApp.windows.first { $0.contentView is DropView } }
+    var sheetIsUp: Bool { mainWindow?.attachedSheet != nil }
+
+    /// The book Delete and ⌘⌫ mean: the open one, else the selected one.
+    var targetBook: BookInfo? {
+        reader?.book ?? (screen == .library && books.indices.contains(selected) ? books[selected] : nil)
+    }
+
+    // MARK: Keys
+
+    /// Returns false for keys the grid doesn't use. A sheet gets its own keys.
+    func libraryKey(_ key: Key) -> Bool {
+        guard !sheetIsUp, !books.isEmpty else { return false }
+        let last = books.count - 1
+        switch key {
+        case .left: selected = max(selected - 1, 0)
+        case .right: selected = min(selected + 1, last)
+        case .up: selected = selected >= columns ? selected - columns : selected
+        case .down:
+            // A short last row is still reached from above.
+            if selected + columns <= last { selected += columns } else if selected / columns < last / columns { selected = last }
+        case .enter, .space: open(books[selected])
+        default: return false
+        }
+        return true
+    }
+
+    // MARK: Import
+
+    /// ⌘O and the Import button.
+    func chooseBooks() {
+        guard screen == .library, access == .ready, chooser == nil, let window = mainWindow else { return }
+        let panel = makePanel()
+        panel.allowedContentTypes = [.epub]
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = false
+        panel.message = "Choose EPUB files to add to your library."
+        panel.prompt = "Import"
+        chooser = panel
+        panel.beginSheetModal(for: window) { [self] result in
+            chooser = nil
+            if result == .OK { importer.add(panel.urls) }
+        }
+    }
+
+    func chooseLibraryFolder() {
+        guard chooser == nil, let window = mainWindow else { return }
+        let panel = makePanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.prompt = "Use folder"
+        panel.message = "Choose the folder that holds your books."
+        chooser = panel
+        panel.beginSheetModal(for: window) { [self] result in
+            chooser = nil
+            if result == .OK { useLibraryFolder(panel.url) }
+        }
+    }
+
+    /// Points the app at a folder and moves nothing; nil goes back to the default.
+    func useLibraryFolder(_ url: URL?) {
+        do {
+            try library.setBooksFolder(url)
+            problem = nil
+        } catch {
+            problem = "Couldn't use that folder: \(error.localizedDescription)"
+        }
+        selected = 0
+        reload()
+    }
+
+    /// A pack landed. If that book is open, carry on from where the reader is, not
+    /// from the last save: the reader's own position is the newer one.
+    func imported(_ id: String) {
+        let open = reader?.book.id == id
+        let wasPlaying = reader?.playing ?? false
+        if open { save() }
+        reload()
+        guard open, let book = books.first(where: { $0.id == id }) else { return }
+        self.open(book)
+        if wasPlaying, let reader {
+            reader.play(CACurrentMediaTime())
+            refresh()
+        }
+    }
+
+    /// Re-import from the original; with no original in reach, ask for the file.
+    func reimport(_ book: BookInfo) {
+        if let source = book.source, FileManager.default.fileExists(atPath: source) {
+            importer.add([URL(filePath: source)], replacing: true)
+        } else {
+            chooseBooks()
+        }
+    }
+
+    // MARK: Delete
+
+    /// Stops that book's imports, closes it if open, then moves its pack to the Trash.
+    /// Returns where it went, or nil if it couldn't be moved.
+    func delete(_ book: BookInfo) async -> URL? {
+        await importer.stop(book: book.id, source: book.source.map { URL(filePath: $0).resolvingSymlinksInPath().path })
+        if reader?.book.id == book.id { close() }
+        let folder = library.packFolder(of: book.id)
+        defer { reload() }
+        do {
+            return try await Task.detached {
+                var trashed: NSURL?
+                try FileManager.default.trashItem(at: folder, resultingItemURL: &trashed)
+                return trashed as URL?
+            }.value
+        } catch {
+            problem = "Couldn't move \(book.title) to the Trash."
+            return nil
+        }
+    }
+
+    func confirmDelete(_ book: BookInfo) {
+        ask(
+            "Move “\(book.title)” to the Trash?", detail: "Your EPUB file and your reading place are kept.", yes: "Move to Trash"
+        ) { [self] in Task { _ = await delete(book) } }
+    }
+
+    // MARK: Reset
+
+    /// The start of the chapter the book is at. The speed and the time last read stay.
+    func resetChapter(_ book: BookInfo) {
+        guard var place = progress.places[book.id], let start = library.start(ofChapter: place.position.chapter, of: book)
+        else { return }
+        place.position = start.position
+        place.fraction = start.fraction
+        progress.places[book.id] = place
+        write()
+    }
+
+    /// Back to the first word, so the grid says New.
+    func resetBook(_ book: BookInfo) {
+        guard var place = progress.places[book.id], let start = library.start(ofChapter: 0, of: book) else { return }
+        place.position = start.position
+        place.fraction = 0
+        progress.places[book.id] = place
+        write()
+    }
+
+    func confirmReset(_ book: BookInfo) {
+        ask("Go back to the start of “\(book.title)”?", detail: nil, yes: "Reset") { [self] in resetBook(book) }
+    }
+
+    // MARK: Sheets
+
+    /// A sheet on the window, so reading isn't interrupted by a pop-up.
+    private func ask(_ question: String, detail: String?, yes: String, then: @escaping () -> Void) {
+        guard let window = mainWindow, sheet == nil else { return }
+        let alert = NSAlert()
+        alert.messageText = question
+        if let detail { alert.informativeText = detail }
+        alert.addButton(withTitle: yes).hasDestructiveAction = true
+        alert.addButton(withTitle: "Cancel")
+        sheet = alert
+        alert.beginSheetModal(for: window) { [self] answer in
+            sheet = nil
+            if answer == .alertFirstButtonReturn { then() }
+        }
+    }
+}

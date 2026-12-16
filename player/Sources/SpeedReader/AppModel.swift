@@ -13,6 +13,10 @@ final class AppModel {
     var progress = Library.Progress()
     var problem: String?
     var selected = 0
+    /// Whether the books folder is there and writable; the library screen says what's wrong.
+    var access = Library.Access.ready
+    /// A file is being dragged over the window.
+    var dropping = false
 
     var token: Token?
     var playing = false
@@ -29,13 +33,23 @@ final class AppModel {
     /// Dimmed while reading so it doesn't pull the eye.
     var minimapOpacity: Double { playing ? 0.4 : 1 }
 
-    @ObservationIgnored let library: Library
+    @ObservationIgnored var library: Library
     @ObservationIgnored let wordView = WordView()
     @ObservationIgnored let minimapView = MinimapView()
     /// The chapter the strip was last given, so `refresh` only rebuilds it on a change.
     @ObservationIgnored var mapChapter: Int?
     @ObservationIgnored var reader: Reader?
     @ObservationIgnored let chapters = ChapterCache()
+    let importer = Importer()
+    @ObservationIgnored let covers = CoverStore()
+    /// Cells per row in the grid, for the arrow keys.
+    @ObservationIgnored var columns = 1
+    /// The open panel or sheet, so a self-test can look at it and close it.
+    @ObservationIgnored var chooser: NSOpenPanel?
+    @ObservationIgnored var sheet: NSAlert?
+    @ObservationIgnored var fileActions: FileActions?
+    /// A self-test swaps in a panel that answers without a person.
+    @ObservationIgnored var makePanel: () -> NSOpenPanel = { NSOpenPanel() }
     @ObservationIgnored var savedAt = 0.0
     @ObservationIgnored var awake: NSObjectProtocol?
     var keepingAwake: Bool { awake != nil }
@@ -53,25 +67,10 @@ final class AppModel {
         minimapView.onRelease = { [unowned self] in releaseMap() }
     }
 
-    // MARK: Library
-
-    /// Most recently read first, then by title.
-    func reload() {
-        let current = books.indices.contains(selected) ? books[selected].id : nil
-        books = library.books().enumerated().sorted { a, b in
-            let (x, y) = (progress.places[a.element.id]?.updated, progress.places[b.element.id]?.updated)
-            if x != y { return (x ?? .distantPast) > (y ?? .distantPast) }
-            return a.offset < b.offset
-        }.map(\.element)
-        selected = books.firstIndex { $0.id == current } ?? 0
-    }
-
     /// So a self-test can time a chapter that wasn't loaded ahead.
     func forgetChaptersForTest() {
         if let book = reader?.book { chapters.start(library: library, book: book) }
     }
-
-    func fraction(of book: BookInfo) -> Double { progress.places[book.id]?.fraction ?? 0 }
 
     func open(_ book: BookInfo) {
         let cache = chapters

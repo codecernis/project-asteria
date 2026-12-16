@@ -17,16 +17,7 @@ extension AppModel {
     /// Returns false for keys this screen doesn't use.
     func keyDown(_ key: Key, isRepeat: Bool) -> Bool {
         let now = CACurrentMediaTime()
-        guard let reader else {
-            switch key {
-            case .up: selected = max(selected - 1, 0)
-            case .down: selected = max(min(selected + 1, books.count - 1), 0)
-            case .enter, .space:
-                if books.indices.contains(selected), !isRepeat { open(books[selected]) }
-            default: return false
-            }
-            return true
-        }
+        guard let reader else { return libraryKey(key) }
         switch key {
         case .space: if !isRepeat { reader.spaceDown(now) }
         case .left: reader.rewind(now)
@@ -42,7 +33,7 @@ extension AppModel {
         case .escape:
             close()
             return true
-        case .enter: return false
+        case .enter, .right: return false
         }
         refresh(at: now)
         // A held j or k would write the file on every repeat; keyUp saves instead.
