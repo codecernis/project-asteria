@@ -36,7 +36,15 @@ public struct Token: Decodable, Equatable, Sendable {
     public init(from decoder: Decoder) throws {
         var c = try decoder.unkeyedContainer()
         text = try c.decode(String.self)
-        tag = try c.decode(Tag.self)
+        // Nearly every word is "normal", and the general enum decoding costs a fifth of opening a long chapter.
+        let name = try c.decode(String.self)
+        if name == "normal" {
+            tag = .normal
+        } else if let known = Tag(rawValue: name) {
+            tag = known
+        } else {
+            throw DecodingError.dataCorruptedError(in: c, debugDescription: "unknown tag \(name)")
+        }
         anchor = try c.decode(Int.self)
         weight = try c.decode(Double.self)
         sentence = try c.decode(Int.self)

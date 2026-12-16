@@ -68,7 +68,7 @@ public struct MinimapLayout: Sendable {
         var countOf = [Int](repeating: 0, count: tokens.count)
         var lineOf: [Int] = []  // line of each entry
         lineOf.reserveCapacity(tokens.count)
-        let starts = Set(chapter.paragraphs.map(\.start))
+        var nextParagraph = 0
         var cardText: [Int: [Range<String.Index>]] = [:]
 
         var line = 0
@@ -86,7 +86,10 @@ public struct MinimapLayout: Sendable {
         }
 
         for (i, token) in tokens.enumerated() {
-            if starts.contains(i) { fresh = true }
+            while nextParagraph < chapter.paragraphs.count, chapter.paragraphs[nextParagraph].start <= i {
+                fresh = true
+                nextParagraph += 1
+            }
             firstOf[i] = entries.count
             if token.tag == .pause {
                 // The chapter-end pause is just the end; any other is a scene break.
