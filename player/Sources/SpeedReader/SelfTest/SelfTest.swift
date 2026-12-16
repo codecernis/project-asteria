@@ -22,6 +22,7 @@ enum SelfTest {
         "mapstate": { await mapstate($0.model) },
         "reimport": { reimport($0.model) },
         "looks": looks,
+        "zoomlook": zoomlook,
         "demo": demo,
     ]
 
