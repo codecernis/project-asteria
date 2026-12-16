@@ -122,16 +122,19 @@ public struct BookInfo: Decodable, Identifiable, Sendable {
     public let title: String
     public let author: String
     public let chapters: [ChapterInfo]
+    /// The EPUB it was imported from ("source_path"), when the compiler recorded it.
+    public let source: String?
 
     enum Keys: String, CodingKey {
-        case format_version, id, title, author, chapters
+        case format_version, id, title, author, chapters, source_path
     }
 
-    public init(id: String, title: String, author: String, chapters: [ChapterInfo]) {
+    public init(id: String, title: String, author: String, chapters: [ChapterInfo], source: String? = nil) {
         self.id = id
         self.title = title
         self.author = author
         self.chapters = chapters
+        self.source = source
     }
 
     public init(from decoder: Decoder) throws {
@@ -140,7 +143,8 @@ public struct BookInfo: Decodable, Identifiable, Sendable {
         self.init(
             id: try c.decode(String.self, forKey: .id), title: try c.decode(String.self, forKey: .title),
             author: try c.decode(String.self, forKey: .author),
-            chapters: try c.decode([ChapterInfo].self, forKey: .chapters))
+            chapters: try c.decode([ChapterInfo].self, forKey: .chapters),
+            source: try c.decodeIfPresent(String.self, forKey: .source_path))
     }
 
     /// How far through the book a chapter and a fraction of it is, from 0 to 1.
@@ -159,21 +163,25 @@ private func checkVersion(_ version: Int, _ decoder: Decoder) throws {
     }
 }
 
-/// Everything on disk: packs under `books/`, reading places in `progress.json`.
+/// Everything on disk: packs in the books folder, reading places in `progress.json`.
 public struct Library: Sendable {
     public struct Place: Codable, Equatable, Sendable {
         public var position: Position
         public var fraction: Double
         public var updated: Date
+        /// This book's own speed. nil in v1.1 files, which use `Progress.wpm`.
+        public var wpm: Int?
 
-        public init(position: Position, fraction: Double, updated: Date) {
+        public init(position: Position, fraction: Double, updated: Date, wpm: Int? = nil) {
             self.position = position
             self.fraction = fraction
             self.updated = updated
+            self.wpm = wpm
         }
     }
 
     public struct Progress: Codable, Equatable, Sendable {
+        /// Only the v1.1 speed now, for books without their own.
         public var wpm = 300
         public var places: [String: Place] = [:]
         /// Optional so a file from v1, which lacks the key, still decodes.
@@ -182,9 +190,21 @@ public struct Library: Sendable {
     }
 
     public let root: URL
+    /// Where the packs are: `library-folder` if it names one, else `books/` in the home.
+    public private(set) var booksFolder: URL
 
     public init(root: URL) {
         self.root = root
+        booksFolder = Self.customFolder(in: root) ?? Self.defaultFolder(in: root)
+    }
+
+    private static func defaultFolder(in root: URL) -> URL { root.appending(path: "books", directoryHint: .isDirectory) }
+
+    /// A blank or absent file means no custom folder.
+    private static func customFolder(in root: URL) -> URL? {
+        guard let text = try? String(contentsOf: root.appending(path: "library-folder"), encoding: .utf8) else { return nil }
+        let path = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return path.isEmpty ? nil : URL(filePath: path, directoryHint: .isDirectory)
     }
 
     public static var standard: Library {
@@ -194,22 +214,82 @@ public struct Library: Sendable {
         return Library(root: URL.applicationSupportDirectory.appending(path: "SpeedReader", directoryHint: .isDirectory))
     }
 
+    public enum Access: Equatable, Sendable { case ready, readOnly, missing }
+
+    /// Whether the books folder can be used. A fresh home has no folder yet and is fine.
+    public var access: Access {
+        guard FileManager.default.fileExists(atPath: booksFolder.path) else {
+            let known = Self.customFolder(in: root) != nil || !loadProgress().places.isEmpty
+            return known ? .missing : .ready
+        }
+        return FileManager.default.isWritableFile(atPath: booksFolder.path) ? .ready : .readOnly
+    }
+
+    /// nil goes back to the default.
+    public mutating func setBooksFolder(_ url: URL?) throws {
+        let file = root.appending(path: "library-folder")
+        if let url {
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            try Data(url.path.utf8).write(to: file, options: .atomic)
+        } else if FileManager.default.fileExists(atPath: file.path) {
+            try FileManager.default.removeItem(at: file)
+        }
+        booksFolder = url ?? Self.defaultFolder(in: root)
+    }
+
+    public func packFolder(of id: String) -> URL { booksFolder.appending(path: id, directoryHint: .isDirectory) }
+
+    public func cover(of id: String) -> URL? {
+        let file = packFolder(of: id).appending(path: "cover.jpg")
+        return FileManager.default.fileExists(atPath: file.path) ? file : nil
+    }
+
     /// Every readable book. A damaged pack is skipped rather than blocking the rest.
     public func books() -> [BookInfo] {
-        let dir = root.appending(path: "books")
         let found = (try? FileManager.default.contentsOfDirectory(
-            at: dir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
-        return found.compactMap {
-            guard let data = try? Data(contentsOf: $0.appending(path: "book.json")) else { return nil }
-            return try? JSONDecoder().decode(BookInfo.self, from: data)
+            at: booksFolder, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
+        // Each pass writes its own slot, so the passes never share one.
+        var slots = [BookInfo?](repeating: nil, count: found.count)
+        slots.withUnsafeMutableBufferPointer { out in
+            nonisolated(unsafe) let out = out
+            DispatchQueue.concurrentPerform(iterations: found.count) { i in
+                guard let data = try? Data(contentsOf: found[i].appending(path: "book.json")) else { return }
+                out[i] = try? JSONDecoder().decode(BookInfo.self, from: data)
+            }
         }
-        .filter { !$0.chapters.isEmpty }
-        .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        return slots.compactMap { $0 }
+            .filter { !$0.chapters.isEmpty }
+            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
     public func chapter(_ index: Int, of book: BookInfo) throws -> Chapter {
-        let file = root.appending(path: "books/\(book.id)/chapters/\(String(format: "%04d", index)).json")
+        let file = packFolder(of: book.id).appending(path: "chapters/\(String(format: "%04d", index)).json")
         return try JSONDecoder().decode(Chapter.self, from: Data(contentsOf: file))
+    }
+
+    /// The first word of a chapter, for jumping there from the chapter list.
+    public func start(ofChapter index: Int, of book: BookInfo) -> Place? {
+        guard book.chapters.indices.contains(index), let c = try? chapter(index, of: book) else { return nil }
+        return Place(
+            position: Position(chapter: index, in: c, token: 0), fraction: book.fraction(chapter: index, within: 0),
+            updated: .now)
+    }
+
+    private var settingsFile: URL { root.appending(path: "settings.json") }
+
+    public func settings() -> Settings {
+        guard let data = try? Data(contentsOf: settingsFile) else { return Settings() }
+        if let settings = try? JSONDecoder().decode(Settings.self, from: data) { return settings }
+        // Unreadable: keep a copy instead of overwriting someone's choices.
+        try? data.write(to: root.appending(path: "settings.damaged.json"))
+        return Settings()
+    }
+
+    public func save(_ settings: Settings) throws {
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(settings).write(to: settingsFile, options: .atomic)
     }
 
     private var progressFile: URL { root.appending(path: "progress.json") }
