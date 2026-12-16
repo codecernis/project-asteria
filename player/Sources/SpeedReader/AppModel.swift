@@ -25,11 +25,15 @@ final class AppModel {
     private(set) var cardSeconds = 0
     private(set) var holding = false
     private(set) var peek: AttributedString?
-    /// In memory only for now.
     private(set) var minimapVisible = true
+    /// Dimmed while reading so it doesn't pull the eye.
+    var minimapOpacity: Double { playing ? 0.4 : 1 }
 
     @ObservationIgnored let library: Library
     @ObservationIgnored let wordView = WordView()
+    @ObservationIgnored let minimapView = MinimapView()
+    /// The chapter the strip was last given, so `refresh` only rebuilds it on a change.
+    @ObservationIgnored private var mapChapter: Int?
     @ObservationIgnored private(set) var reader: Reader?
     @ObservationIgnored private let chapters = ChapterCache()
     @ObservationIgnored private var savedAt = 0.0
@@ -42,8 +46,11 @@ final class AppModel {
         self.library = library
         progress = library.loadProgress()
         wpm = progress.wpm
+        minimapVisible = !(progress.minimapHidden ?? false)
         reload()
         wordView.onFrame = { [unowned self] in frame($0, $1) }
+        minimapView.onPick = { [unowned self] in pick($0) }
+        minimapView.onRelease = { [unowned self] in releaseMap() }
     }
 
     // MARK: Library
@@ -80,6 +87,8 @@ final class AppModel {
         reader = nil
         wordView.running = false
         wordView.token = nil
+        minimapView.show(nil, current: 0)
+        mapChapter = nil
         keepAwake(false)
         screen = .library
         reload()
@@ -91,6 +100,10 @@ final class AppModel {
         savedAt = CACurrentMediaTime()
         progress.wpm = reader.wpm
         progress.places[reader.book.id] = .init(position: reader.position, fraction: reader.bookFraction, updated: .now)
+        write()
+    }
+
+    private func write() {
         do {
             try library.save(progress)
         } catch {
@@ -147,7 +160,22 @@ final class AppModel {
         return true
     }
 
-    func toggleMinimap() { minimapVisible.toggle() }
+    /// Saves at once, book open or not, and leaves every reading place as it was.
+    func toggleMinimap() {
+        minimapVisible.toggle()
+        progress.minimapHidden = !minimapVisible
+        write()
+    }
+
+    /// A click or drag on the strip: jump there (which pauses) and show it.
+    private func pick(_ token: Int) {
+        guard let reader else { return }
+        reader.jump(to: token)
+        refresh()
+    }
+
+    /// The pick paused the reader, so this is a place worth keeping.
+    private func releaseMap() { save() }
 
     func keyUp(_ key: Key) {
         guard let reader else { return }
@@ -169,6 +197,12 @@ final class AppModel {
         wordView.token = reader.token
         wordView.running = reader.playing
         wordView.flush()
+        if mapChapter != reader.chapterIndex {
+            minimapView.show(reader.chapter, current: reader.index)
+            mapChapter = reader.chapterIndex
+        } else {
+            minimapView.current = reader.index
+        }
         keepAwake(reader.playing)
         set(\.token, reader.token)
         set(\.finished, reader.atEnd)

@@ -110,6 +110,25 @@ struct ReaderView: View {
     let model: AppModel
 
     var body: some View {
+        HStack(spacing: 0) {
+            reading
+            if model.minimapVisible { strip }
+        }
+        .ignoresSafeArea()
+    }
+
+    /// The title bar swallows clicks in its top 28 pt, so the strip starts below it.
+    private var strip: some View {
+        VStack(spacing: 0) {
+            Color(\.mantle).frame(height: 28)
+            MinimapHost(view: model.minimapView)
+        }
+        .frame(width: 110)
+        .opacity(model.minimapOpacity)
+        .animation(.easeOut(duration: 0.2), value: model.playing)
+    }
+
+    private var reading: some View {
         GeometryReader { g in
             ZStack {
                 WordViewHost(view: model.wordView)
@@ -136,25 +155,38 @@ struct ReaderView: View {
             }
             .animation(.easeOut(duration: 0.2), value: model.playing)
         }
-        .ignoresSafeArea()
     }
 
+    private static let hint = "space  play    h l  chapter    j k  word    ←  sentence    ↑↓  speed    m  map    esc  library"
+
+    /// The hint shares a row with the stats when it fits, and gets a row of its own when the strip leaves too little room.
     private var footer: some View {
         VStack(spacing: 10) {
-            HStack {
-                Text(model.finished ? "The end" : model.timeLeft)
-                Spacer()
-                if !model.playing {
-                    Text("space  play    h l  chapter    j k  word    ←  sentence    ↑↓  speed    m  map    esc  library")
-                        .foregroundStyle(Color(\.overlay)).lineLimit(1)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    timeLeft
+                    Spacer()
+                    if !model.playing { hint.fixedSize() }
+                    Spacer()
+                    wpm
                 }
-                Spacer()
-                Text("\(model.wpm) wpm")
+                VStack(spacing: 4) {
+                    if !model.playing { hint.minimumScaleFactor(0.8).frame(maxWidth: .infinity) }
+                    HStack {
+                        timeLeft
+                        Spacer()
+                        wpm
+                    }
+                }
             }
             .font(.callout.monospacedDigit()).foregroundStyle(Color(\.subtext)).padding(.horizontal, 20)
             ProgressLine(fraction: model.chapterFraction).clipShape(.rect)
         }
     }
+
+    private var timeLeft: some View { Text(model.finished ? "The end" : model.timeLeft).lineLimit(1).fixedSize() }
+    private var wpm: some View { Text("\(model.wpm) wpm").lineLimit(1).fixedSize() }
+    private var hint: some View { Text(Self.hint).foregroundStyle(Color(\.overlay)).lineLimit(1) }
 }
 
 /// A whole status window, with its countdown.

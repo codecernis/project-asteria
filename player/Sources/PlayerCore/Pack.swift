@@ -176,6 +176,8 @@ public struct Library: Sendable {
     public struct Progress: Codable, Equatable, Sendable {
         public var wpm = 300
         public var places: [String: Place] = [:]
+        /// Optional so a file from v1, which lacks the key, still decodes.
+        public var minimapHidden: Bool?
         public init() {}
     }
 

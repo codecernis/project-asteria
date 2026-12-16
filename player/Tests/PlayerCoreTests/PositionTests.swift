@@ -58,6 +58,7 @@ func resolved(_ p: Position, _ chapters: [Chapter]) -> (chapter: Int, word: Stri
     #expect(library.books().isEmpty)
     var progress = Library.Progress()
     progress.wpm = 450
+    progress.minimapHidden = true
     let place = Position(chapter: 0, in: chapter("1", [a]), token: 2)
     progress.places["b"] = .init(position: place, fraction: 0.5, updated: Date(timeIntervalSince1970: 1))
     try library.save(progress)
@@ -65,4 +66,22 @@ func resolved(_ p: Position, _ chapters: [Chapter]) -> (chapter: Int, word: Stri
     try Data("{".utf8).write(to: root.appending(path: "progress.json"))
     #expect(library.loadProgress() == Library.Progress())
     #expect(FileManager.default.fileExists(atPath: root.appending(path: "progress.damaged.json").path))
+}
+
+@Test func aVersionOneProgressFileStillLoads() throws {
+    let root = FileManager.default.temporaryDirectory.appending(path: "sr-\(UUID())")
+    defer { try? FileManager.default.removeItem(at: root) }
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    let v1 = #"{"places":{"b":{"fraction":0.5,"position":{"chapter":3,"chapterTitle":"T","context":["a"],"hash":"h","paragraph":2,"word":1},"updated":1}},"wpm":400}"#
+    try Data(v1.utf8).write(to: root.appending(path: "progress.json"))
+    let progress = Library(root: root).loadProgress()
+    #expect(progress.wpm == 400)
+    #expect(progress.minimapHidden == nil)
+    let place = try #require(progress.places["b"])
+    #expect(place.fraction == 0.5)
+    #expect(place.position.chapter == 3)
+    #expect(place.position.paragraph == 2)
+    #expect(place.position.word == 1)
+    #expect(place.position.hash == "h")
+    #expect(!FileManager.default.fileExists(atPath: root.appending(path: "progress.damaged.json").path))
 }
