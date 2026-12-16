@@ -39,7 +39,7 @@ v1.2, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 12 mi
 
 | Test | Result |
 | --- | --- |
-| 55 books in the library | Opens in 0.7 s the first time, then 0.24 to 0.30 s. **Scrolling dropped 1 to 3 frames in 3 of 4 trips: failed.** Changed since, see above. [library.txt](proof/stress/library.txt) |
+| 55 books in the library | Opens in 0.7 s the first time, then 0.24 to 0.30 s. **Scrolling dropped 2 or 3 frames in 3 of 4 trips: failed.** Changed since, see above. [library.txt](proof/stress/library.txt) |
 | 30 minutes at 600 wpm | 14,463 words, 0.0003% drift, memory flat at 87 to 88 MB. [soak.txt](proof/stress/soak.txt) |
 | Reading while 5 books import | 0.03% drift, 55 words shown during the imports. [importing.txt](proof/stress/importing.txt) |
 | Five kinds of broken file | A plain message each, nothing left behind. [badfiles.txt](proof/stress/badfiles.txt) |
