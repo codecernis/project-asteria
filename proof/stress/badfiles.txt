@@ -1,0 +1,58 @@
+2026-12-17 06:32:40.228 Speed Reader[19026:1950622] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   all five broken files are there
+  temp folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.1HATSNrBp6/tmp-bad
+  ok   the temp folder has no speed-reader-* to begin with
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+  ok   round 1: a drag of broken files is welcome
+  ok   round 1: the drop is taken
+  ok   round 1: the importer settles
+    corrupt.epub: failed("This file is damaged.")
+  ok   round 1: corrupt.epub says "This file is damaged."
+    drm.epub: failed("This book is copy-protected (DRM), so it can\'t be imported.")
+  ok   round 1: drm.epub says "This book is copy-protected (DRM), so it can't be imported."
+    empty.epub: failed("This file is empty.")
+  ok   round 1: empty.epub says "This file is empty."
+    no-text.epub: failed("This book has no readable chapters.")
+  ok   round 1: no-text.epub says "This book has no readable chapters."
+    not-an-epub.epub: failed("This isn\'t an EPUB.")
+  ok   round 1: not-an-epub.epub says "This isn't an EPUB."
+  ok   round 1: the messages are on the screen (5 of 5 found)
+  ok   round 1: nothing hidden in the books folder: []
+  ok   round 1: no speed-reader-* left in the temp folder: []
+  ok   round 1: no book was made
+  ok   round 1: no import still running
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+  ok   round 2: a drag of broken files is welcome
+  ok   round 2: the drop is taken
+  ok   round 2: the importer settles
+    corrupt.epub: failed("This file is damaged.")
+  ok   round 2: corrupt.epub says "This file is damaged."
+    drm.epub: failed("This book is copy-protected (DRM), so it can\'t be imported.")
+  ok   round 2: drm.epub says "This book is copy-protected (DRM), so it can't be imported."
+    empty.epub: failed("This file is empty.")
+  ok   round 2: empty.epub says "This file is empty."
+    no-text.epub: failed("This book has no readable chapters.")
+  ok   round 2: no-text.epub says "This book has no readable chapters."
+    not-an-epub.epub: failed("This isn\'t an EPUB.")
+  ok   round 2: not-an-epub.epub says "This isn't an EPUB."
+  ok   round 2: the messages are on the screen (5 of 5 found)
+  ok   round 2: nothing hidden in the books folder: []
+  ok   round 2: no speed-reader-* left in the temp folder: []
+  ok   round 2: no book was made
+  ok   round 2: no import still running
+  ok   a good book imports after them
+  ok   and its row says Added
+  ok   it opens and plays
+  ok   and moves on
+  ok   nothing hidden at the end: []
+  ok   no speed-reader-* at the end: []
+  ok   the books folder holds only the good book: ["speedreader-selftest-after-bad-ef533b"]
+PASS stressbad

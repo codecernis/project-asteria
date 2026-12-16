@@ -1,0 +1,207 @@
+=== removed, before launch
+2026-12-17 06:42:49.201 Speed Reader[19262:1956274] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+seeded: chapter 2 paragraph hash 15c2c112
+PASS stressfolder
+2026-12-17 06:42:50.201 Speed Reader[19273:1956361] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   a place was left to keep: ember-and-ash-038e75 chapter 2
+  ok   before launch: the app knows the folder is missing
+  ok   before launch: on the library screen
+  ok   before launch: the message is on screen: Can't find your library folder.
+  ok   before launch: the Choose folder… button is on screen
+  ok   before launch: no books are listed
+  ok   before launch: the folder path is shown
+  ok   before launch: ⌘O and Import do nothing
+  ok   the saved places are all still there
+  ok   before launch: the click on Choose folder… worked
+  ok   before launch: it opened the chooser
+  ok   before launch: the library is ready again
+  ok   before launch: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.1HATSNrBp6/homes/folder-removed-launch/spare
+  ok   before launch: its books are back: 3
+  ok   before launch: the message and button are gone
+  ok   before launch: the choice is saved for next time
+  ok   the reading place is in the file
+  ok   the book resumes at the place left (chapter 2)
+PASS stressfolder
+=== removed, running
+2026-12-17 06:42:53.345 Speed Reader[19290:1956543] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   a place to keep
+  ok   while running: the app knows the folder is missing
+  ok   while running: on the library screen
+  ok   while running: the message is on screen: Can't find your library folder.
+  ok   while running: the Choose folder… button is on screen
+  ok   while running: no books are listed
+  ok   while running: the folder path is shown
+  ok   while running: ⌘O and Import do nothing
+  ok   the place is still saved
+  ok   while running: the click on Choose folder… worked
+  ok   while running: it opened the chooser
+  ok   while running: the library is ready again
+  ok   while running: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.1HATSNrBp6/homes/folder-removed-running/spare
+  ok   while running: its books are back: 3
+  ok   while running: the message and button are gone
+  ok   while running: the choice is saved for next time
+  ok   the book resumes at the same place
+PASS stressfolder
+=== removed, reading
+2026-12-17 06:42:56.825 Speed Reader[19306:1956666] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   reading
+    pressed l four times from chapter 2: now chapter 3
+    after running to the end of the chapter: chapter 3, playing false, message "Couldn't read that chapter. Check that your library folder is still there."
+  ok   the app is alive and on the reader screen
+  ok   it didn't get past what was loaded ahead (chapter 3)
+  ok   a clear message says why it stopped: "Couldn't read that chapter. Check that your library folder is still there."
+  ok   and it is on the screen
+  ok   Esc goes back to the library
+  ok   the place is saved
+  ok   after reading: the app knows the folder is missing
+  ok   after reading: on the library screen
+  ok   after reading: the message is on screen: Can't find your library folder.
+  ok   after reading: the Choose folder… button is on screen
+  ok   after reading: no books are listed
+  ok   after reading: the folder path is shown
+  ok   after reading: ⌘O and Import do nothing
+  ok   after reading: the click on Choose folder… worked
+  ok   after reading: it opened the chooser
+  ok   after reading: the library is ready again
+  ok   after reading: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.1HATSNrBp6/homes/folder-removed-reading/spare
+  ok   after reading: its books are back: 3
+  ok   after reading: the message and button are gone
+  ok   after reading: the choice is saved for next time
+  ok   the book resumes where reading stopped
+PASS stressfolder
+=== renamed, before launch
+2026-12-17 06:43:04.945 Speed Reader[19321:1956937] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+seeded: chapter 2 paragraph hash 15c2c112
+PASS stressfolder
+2026-12-17 06:43:05.879 Speed Reader[19326:1956996] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   a place was left to keep: ember-and-ash-038e75 chapter 2
+  ok   before launch: the app knows the folder is missing
+  ok   before launch: on the library screen
+  ok   before launch: the message is on screen: Can't find your library folder.
+  ok   before launch: the Choose folder… button is on screen
+  ok   before launch: no books are listed
+  ok   before launch: the folder path is shown
+  ok   before launch: ⌘O and Import do nothing
+  ok   the saved places are all still there
+  ok   before launch: the click on Choose folder… worked
+  ok   before launch: it opened the chooser
+  ok   before launch: the library is ready again
+  ok   before launch: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.1HATSNrBp6/homes/folder-renamed-launch/books-renamed
+  ok   before launch: its books are back: 3
+  ok   before launch: the message and button are gone
+  ok   before launch: the choice is saved for next time
+  ok   the reading place is in the file
+  ok   the book resumes at the place left (chapter 2)
+PASS stressfolder
+=== renamed, running
+2026-12-17 06:43:08.988 Speed Reader[19341:1957112] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   a place to keep
+  ok   while running: the app knows the folder is missing
+  ok   while running: on the library screen
+  ok   while running: the message is on screen: Can't find your library folder.
+  ok   while running: the Choose folder… button is on screen
+  ok   while running: no books are listed
+  ok   while running: the folder path is shown
+  ok   while running: ⌘O and Import do nothing
+  ok   the place is still saved
+  ok   while running: the click on Choose folder… worked
+  ok   while running: it opened the chooser
+  ok   while running: the library is ready again
+  ok   while running: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.1HATSNrBp6/homes/folder-renamed-running/books-renamed
+  ok   while running: its books are back: 3
+  ok   while running: the message and button are gone
+  ok   while running: the choice is saved for next time
+  ok   the book resumes at the same place
+PASS stressfolder
+=== renamed, reading
+2026-12-17 06:43:12.431 Speed Reader[19358:1957235] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   reading
+    pressed l four times from chapter 2: now chapter 3
+    after running to the end of the chapter: chapter 3, playing false, message "Couldn't read that chapter. Check that your library folder is still there."
+  ok   the app is alive and on the reader screen
+  ok   it didn't get past what was loaded ahead (chapter 3)
+  ok   a clear message says why it stopped: "Couldn't read that chapter. Check that your library folder is still there."
+  ok   and it is on the screen
+  ok   Esc goes back to the library
+  ok   the place is saved
+  ok   after reading: the app knows the folder is missing
+  ok   after reading: on the library screen
+  ok   after reading: the message is on screen: Can't find your library folder.
+  ok   after reading: the Choose folder… button is on screen
+  ok   after reading: no books are listed
+  ok   after reading: the folder path is shown
+  ok   after reading: ⌘O and Import do nothing
+  ok   after reading: the click on Choose folder… worked
+  ok   after reading: it opened the chooser
+  ok   after reading: the library is ready again
+  ok   after reading: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.1HATSNrBp6/homes/folder-renamed-reading/books-renamed
+  ok   after reading: its books are back: 3
+  ok   after reading: the message and button are gone
+  ok   after reading: the choice is saved for next time
+  ok   the book resumes where reading stopped
+PASS stressfolder
+=== readonly, before launch
+2026-12-17 06:43:20.553 Speed Reader[19374:1957509] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+seeded: chapter 2 paragraph hash 15c2c112
+PASS stressfolder
+2026-12-17 06:43:21.538 Speed Reader[19379:1957567] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   a place was left to keep: ember-and-ash-038e75 chapter 2
+  ok   before launch: the app knows the folder is readOnly
+  ok   before launch: on the library screen
+  ok   before launch: the message is on screen: This folder is read-only. You can read, but not import or delete.
+  ok   before launch: the Choose folder… button is on screen
+  ok   before launch: the books can still be seen: 3
+  ok   before launch: ⌘O and Import do nothing
+  ok   the saved places are all still there
+  ok   before launch: the click on Choose folder… worked
+  ok   before launch: it opened the chooser
+  ok   before launch: the library is ready again
+  ok   before launch: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.1HATSNrBp6/homes/folder-readonly-launch/spare
+  ok   before launch: its books are back: 3
+  ok   before launch: the message and button are gone
+  ok   before launch: the choice is saved for next time
+  ok   the reading place is in the file
+  ok   the book resumes at the place left (chapter 2)
+PASS stressfolder
+=== readonly, running
+2026-12-17 06:43:24.684 Speed Reader[19394:1957676] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   a place to keep
+  ok   while running: the app knows the folder is readOnly
+  ok   while running: on the library screen
+  ok   while running: the message is on screen: This folder is read-only. You can read, but not import or delete.
+  ok   while running: the Choose folder… button is on screen
+  ok   while running: the books can still be seen: 3
+  ok   while running: ⌘O and Import do nothing
+  ok   the place is still saved
+  ok   while running: the click on Choose folder… worked
+  ok   while running: it opened the chooser
+  ok   while running: the library is ready again
+  ok   while running: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.1HATSNrBp6/homes/folder-readonly-running/spare
+  ok   while running: its books are back: 3
+  ok   while running: the message and button are gone
+  ok   while running: the choice is saved for next time
+  ok   the book resumes at the same place
+PASS stressfolder
+=== readonly, reading
+2026-12-17 06:43:28.108 Speed Reader[19410:1957788] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   reading
+    pressed l four times from chapter 2: now chapter 6
+    after running to the end of the chapter: chapter 7, playing true, message "none"
+  ok   reading carries on through chapters in a read-only folder
+  ok   Esc goes back to the library
+  ok   the place is saved
+  ok   after reading: the app knows the folder is readOnly
+  ok   after reading: on the library screen
+  ok   after reading: the message is on screen: This folder is read-only. You can read, but not import or delete.
+  ok   after reading: the Choose folder… button is on screen
+  ok   after reading: the books can still be seen: 3
+  ok   after reading: ⌘O and Import do nothing
+  ok   after reading: the click on Choose folder… worked
+  ok   after reading: it opened the chooser
+  ok   after reading: the library is ready again
+  ok   after reading: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.1HATSNrBp6/homes/folder-readonly-reading/spare
+  ok   after reading: its books are back: 3
+  ok   after reading: the message and button are gone
+  ok   after reading: the choice is saved for next time
+  ok   the book resumes where reading stopped
+PASS stressfolder

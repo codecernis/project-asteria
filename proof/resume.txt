@@ -1,2 +1,4 @@
-quit at:     place: chapter 3 token 24 "up." playing true
-reopened at: place: chapter 3 token 24 "up." playing false
+2026-12-17 05:52:22.095 Speed Reader[17631:1929680] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 05:52:30.608 Speed Reader[17642:1929783] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+quit at:     place: chapter 2 token 41 "memory" playing true
+reopened at: place: chapter 2 token 41 "memory" playing false

@@ -1,0 +1,33 @@
+2026-12-17 05:51:54.606 Speed Reader[17530:1928736] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   Space down plays at once
+      37 ms from key to playing
+  ok   letting go of the key that started it changes nothing
+  ok   Space down while playing is half speed from the start
+  ok   a tap pauses
+  ok   a hold is still half speed after the threshold
+  ok   letting go returns to full speed and keeps playing
+  ok   a Space key-up with ⌘ held still ends the hold
+  ok   ⌘ going down ends the hold too
+  ok   and the late key-up does nothing
+  ok   paused again
+  ok   m tap hides the map
+  ok   and no zoom follows
+  ok   m tap shows it again
+  ok   before the threshold nothing has happened
+  ok   holding m pauses and shows the zoom
+  ok   the zoom is 64% x 76% of the window, centred (614 x 456 in 960 x 600)
+  ok   the zoom is on screen, laid out, with the current word marked
+  ok   it works with the minimap hidden
+  ok   with the zoom open every other key is swallowed
+  ok   releasing m closes it and plays again
+  ok   with the ramp
+  ok   from where it stopped
+  ok   it works with the map showing
+  ok   released from paused, it stays paused
+  ok   Esc closes the zoom
+  ok   without resuming, and the book stays open
+  ok   an m key-up with ⌘ held still closes it
+  ok   a click in the zoom jumps there
+  ok   and it stays paused after release
+  ok   the place was saved
+PASS tap

@@ -1,8 +1,63 @@
 # Proof
 
-v1.1, run on 2026-12-16 on kyle-osx (macOS 27.0.1) with `scripts/prove`, which you can run again (about 6 minutes). Raw output is in `proof/`.
+v1.2, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 12 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
-## v1.1
+**Not finished.** These logs are from commit `3098d76`. After them, only the library grid changed (how covers are drawn, so scrolling stays smooth). Then the Mac locked itself, and nothing on screen can be checked behind the lock screen. Left to do, about 20 minutes with the Mac unlocked and plugged in:
+
+- [ ] Scrolling 55 covers, measured again
+- [ ] `scripts/prove` once more on the new grid, and a look at the new stills
+- [ ] Install v1.2 in `~/Applications` (v1.1 is still the one there)
+
+## v1.2
+
+- [x] **All v1 and v1.1 checks still pass,** with the new ones: 23 of 23 rows in `scripts/prove`. 50 Rust and 95 Swift tests. [tests.txt](proof/tests.txt)
+- [x] **The anchor is fixed at every text size:** within 0.02 pt over 1,000 words at the smallest, default and largest, with and without the minimap. [anchor.txt](proof/anchor.txt)
+- [x] **Drift under 1%:** [timing.txt](proof/timing.txt), [timing-hold.txt](proof/timing-hold.txt)
+
+  | Speed | Words | Drift | Furthest any word was from the formula |
+  | --- | --- | --- | --- |
+  | 300 wpm | 481 | 0.003% | 4.8 ms |
+  | 600 wpm | 962 | 0.004% | 8.2 ms |
+  | 400 wpm with Space held (200) | 160 | 0.007% | 5.5 ms |
+
+- [x] **Settings** are saved and used, and survive a restart. [settings.txt](proof/settings.txt)
+- [x] **Import** by button, ⌘O and drag; Replace keeps your place, also while the book is open and playing. [import-ui.txt](proof/import-ui.txt)
+- [x] **Delete** goes to the Trash and leaves the EPUB byte for byte as it was. [delete.txt](proof/delete.txt)
+- [x] **Right-click menu:** Open With lists the apps, both resets work, and a click opens the book you clicked. [bookmenu.txt](proof/bookmenu.txt)
+- [x] **Chapter list** filters and jumps. [chapters.txt](proof/chapters.txt)
+- [x] **Switching away pauses and saves,** and doesn't resume by itself. [focus.txt](proof/focus.txt)
+- [x] **Each book keeps its own speed; text size is remembered.** [speed.txt](proof/speed.txt)
+- [x] **New keys,** with ↑ ↓ and ← no longer doing their v1.1 jobs. [keys.txt](proof/keys.txt)
+- [x] **Tap and hold** for Space and `m`. [tap.txt](proof/tap.txt)
+- [x] **Watched folder:** new files come in once and whole, also after a quit halfway through. [watch.txt](proof/watch.txt)
+- [x] **Covers for all 5 real books,** from the books themselves. Two were WebP. [05-five-books.png](proof/demo/05-five-books.png)
+- [x] **The whole-branch review's faults stay fixed.** [safety.txt](proof/safety.txt)
+- [x] **Recording:** [demo.mp4](proof/demo/demo.mp4), one minute: import by drag, cover grid, right-click menu, settings, then the reading keys.
+- [ ] **Used for a week without issues.**
+
+### Stress tests
+
+| Test | Result |
+| --- | --- |
+| 55 books in the library | Opens in 0.7 s the first time, then 0.24 to 0.30 s. **Scrolling dropped 1 to 3 frames in 3 of 4 trips: failed.** Changed since, see above. [library.txt](proof/stress/library.txt) |
+| 30 minutes at 600 wpm | 14,463 words, 0.0003% drift, memory flat at 87 to 88 MB. [soak.txt](proof/stress/soak.txt) |
+| Reading while 5 books import | 0.03% drift, 55 words shown during the imports. [importing.txt](proof/stress/importing.txt) |
+| Five kinds of broken file | A plain message each, nothing left behind. [badfiles.txt](proof/stress/badfiles.txt) |
+| 10,000 random keys, three times | 0 problems in 303 checks, every key delivered. [spam.txt](proof/stress/spam.txt) |
+| Deleting the open book, or one being imported | Pass. [deletes.txt](proof/stress/deletes.txt) |
+| Library folder missing, renamed or read-only | Pass in all 9 combinations. [folder.txt](proof/stress/folder.txt) |
+| A 50,000-word chapter | Opens in 85 ms at worst (limit 100). [huge.txt](proof/stress/huge.txt) |
+
+### What this doesn't show
+
+- **A real mouse, trackpad and keyboard.** The tests send events through the app's own queue. The drag in the film is a stand-in for the Finder's.
+- **A few words appear one screen refresh late:** 69 of 14,463 in the 30-minute read. It doesn't add up.
+- **The focus tests had help:** the script asks macOS to bring its own window forward, because an app started from a script may not.
+- **Launch after a restart.** That needs a reboot.
+
+# Earlier versions
+
+## v1.1, as run on 2026-12-16
 
 - [x] **All v1 checks still pass.** They're listed below with fresh numbers.
 - [x] **Drift under 1% with the minimap visible,** over 2 minutes in the real window. [timing.txt](proof/timing.txt)
@@ -22,7 +77,7 @@ v1.1, run on 2026-12-16 on kyle-osx (macOS 27.0.1) with `scripts/prove`, which y
 - [x] **README key table updated.**
 - [x] **Tested on a real keyboard by Kyle** (2026-12-16: "They work").
 
-## v1, run again
+## v1
 
 - [x] **All 5 books import without errors:** 0.9 to 2.1 s each. [import.txt](proof/import.txt)
 - [x] **Unit tests:** 31 Rust and 36 Swift tests pass. [tests.txt](proof/tests.txt)
@@ -33,9 +88,5 @@ v1.1, run on 2026-12-16 on kyle-osx (macOS 27.0.1) with `scripts/prove`, which y
 - [x] **Quitting mid-read and reopening resumes at the same word.** [resume.txt](proof/resume.txt)
 - [x] **A v1 progress file keeps its places,** by test and with a copy of Kyle's real one.
 
-## What this doesn't show
 
-- **Clicking and dragging the minimap with a real mouse hasn't been confirmed.** The tests send mouse events through the app's own queue.
-- **A few words appear one screen refresh late:** 6 of 482 at 300 wpm and 4 of 962 at 600. It doesn't add up over time. In earlier side-by-side runs it was 4 of 975 words with the minimap and 1 of 950 without, and the minimap added about 0.4 ms of work per word.
-- **Launch after a restart wasn't measured.** That needs a reboot.
-- **The recording was made by the app drawing its own window,** at about 22 frames a second. The app itself is smoother.
+The logs these link to now hold v1.2's numbers; v1.1's own are in git at `b6119dd`.

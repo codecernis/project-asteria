@@ -1,0 +1,35 @@
+2026-12-17 06:02:12.429 Speed Reader[18867:1939455] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  minute 1: 85.2 MB, 489 words
+  minute 2: 86.7 MB, 963 words
+  minute 3: 85.7 MB, 1442 words
+  minute 4: 88.3 MB, 1922 words
+  minute 5: 86.4 MB, 2418 words
+  minute 6: 88.4 MB, 2918 words
+  minute 7: 88.5 MB, 3403 words
+  minute 8: 87.0 MB, 3891 words
+  minute 9: 89.1 MB, 4373 words
+  minute 10: 87.0 MB, 4872 words
+  minute 11: 89.0 MB, 5350 words
+  minute 12: 87.0 MB, 5839 words
+  minute 13: 88.3 MB, 6322 words
+  minute 14: 89.4 MB, 6815 words
+  minute 15: 89.3 MB, 7291 words
+  minute 16: 89.3 MB, 7772 words
+  minute 17: 87.5 MB, 8259 words
+  minute 18: 87.6 MB, 8741 words
+  minute 19: 89.5 MB, 9227 words
+  minute 20: 89.5 MB, 9715 words
+  minute 21: 89.5 MB, 10215 words
+  minute 22: 89.6 MB, 10704 words
+  minute 23: 86.8 MB, 11176 words
+  minute 24: 86.7 MB, 11657 words
+  minute 25: 86.7 MB, 12144 words
+  minute 26: 88.7 MB, 12634 words
+  minute 27: 88.9 MB, 13106 words
+  minute 28: 86.8 MB, 13600 words
+  minute 29: 86.8 MB, 14085 words
+  minute 30: 87.8 MB, 14463 words
+600 wpm: 14463 words in 1799.882 s, formula says 1799.887 s, drift 0.0003%, worst single word 7.6 ms off
+  minimap visible, mark on the word 14463 of 14463 times; work per word 3.93 ms typical, 10.26 ms worst; 69 late for their frame
+  memory 88.3 MB early, 86.8 MB at the end: flat
+PASS timing

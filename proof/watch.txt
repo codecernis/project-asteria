@@ -1,0 +1,50 @@
+2026-12-17 05:53:38.200 Speed Reader[17985:1932514] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   it is on
+  ok   a file that was already there is ignored
+  ok   and counted as seen, with size and time
+  ok   a new file is imported
+  ok   once
+  ok   and no row is left asking or failed
+  ok   nothing was taken while it was still growing
+  ok   it is imported once it stops
+  ok   whole: both chapters, no failed row
+  ok   and only once
+  ok   a duplicate asks in a row
+  ok   with no sheet or panel
+  ok   Cancel ends it, and it isn't asked again
+  ok   a bad file gets a failed row
+  ok   and is not retried []
+  ok   a file arriving while reading is imported
+  ok   reading was not disturbed
+  ok   a duplicate while reading still only makes a row
+  ok   with reading still moving
+  ok   off: no watcher
+  ok   a file added while off is not imported
+  ok   switched on again, it counts as already there
+  ok   a deleted folder is reported
+  ok   on activation the new folder is found
+  ok   and it works again
+  ok   the old names were dropped from seen
+  ok   the library folder is missing
+  ok   a missing library gets nothing
+  ok   and the file isn't marked seen
+  ok   a read-only library is not ready
+  ok   a read-only library gets nothing either
+  ok   when it can take files, the file is picked up
+  ok   a file taken away leaves seen
+  ok   seen is on disk
+PASS watch
+2026-12-17 05:54:22.597 Speed Reader[18023:1932892] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   armed on the folder
+  ok   what was there is seen, not imported
+  ok   five files are handed over
+  ok   quitting with 5 unfinished
+  ok   which aren't saved as seen
+PASS watch
+2026-12-17 05:54:26.666 Speed Reader[18040:1933053] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   the launch scan picks up the file added while closed
+  ok   and the five that a quit cut short
+  ok   and not the one that was there before
+  ok   each once
+  ok   now they are all seen
+PASS watch

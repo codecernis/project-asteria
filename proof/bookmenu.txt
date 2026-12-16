@@ -1,0 +1,49 @@
+2026-12-17 05:53:19.267 Speed Reader[17904:1931641] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   the items: ["Open With", "Reset Chapter Progress", "Reset Book Progress…", "Re-import", "Delete…"]
+  ok   Open With lists apps with icons: ["Books (default)", "Claude", "Readest", ""]
+  ok   the first app is the default one
+  ok   Reveal in Finder comes last, after a separator
+  ok   an unread book has both resets off, with the reason
+  ok   Open With, Re-import and Delete are on
+  ok   a moved original: Open With is off, with the reason
+  ok   and Re-import asks for the file instead
+  ok   Re-import replaces without asking
+  ok   and the place is kept
+  ok   no known original: the reason is different
+  ok   Re-import… asks for the file
+  ok   and Cancel closes it
+  ok   the book now has progress
+  ok   so both resets are on
+  ok   Reset Chapter Progress goes to the chapter's first word
+  ok   and its place in the book follows
+  ok   the speed and the time are kept
+  ok   the reader opens at that word
+  ok   Reset Book Progress… asks first, as a sheet
+  ok   the question
+  ok   its buttons
+  ok   Cancel leaves the place alone
+  ok   Reset puts it at the very start
+  ok   word 0, fraction 0
+  ok   the grid says New
+  ok   the speed and the time are kept
+  ok   and the resets are off again
+  ok   three columns at the smallest width
+  ok   → moves one cell
+  ok   ↓ moves one row
+  ok   ↓ at the last row stays
+  ok   ↑ moves one row back
+  ok   ← moves one cell back
+  ok   ↑ at the first row stays
+  ok   ↓ from a full row to a short one lands on the last cell
+  ok   Return opens the selected book
+  ok   Esc comes back
+  ok   Space opens it too
+  ok   Import… is ⌘O and Delete Book… is ⌘⌫
+  ok   while reading, Import… is off and Delete Book… is on
+  ok   ⌘O while reading does nothing
+  ok   back in the library, Import… is on
+  ok   right-click gives each book its own menu: 6 of 6
+  ok   and none between books
+  ok   a click opens that book
+  ok   a read-only folder turns Re-import and Delete off
+PASS bookmenu

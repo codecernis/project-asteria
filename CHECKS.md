@@ -17,3 +17,21 @@ Every correction gets a check, so it can't come back.
 | v1.1, 2026-12-16 | Minimap bars spilled above the strip when scrolled | `--selftest minimap` |
 | v1.1, 2026-12-16 | A v1 `progress.json` must keep its places in v1.1 | `aVersionOneProgressFileStillLoads` |
 | v1.1, 2026-12-16 | The anchor self-test crashed when the saved place was past chapter 5 | It now starts at chapter 1 |
+| v1.2, 2026-12-16 | Searching chapters for `12` didn't put chapter 12 first (my spec was wrong) | `--selftest chapters` and `ChapterFilterTests` |
+| v1.2, 2026-12-16 | `t` in an empty search box closed the chapter list, so "The…" couldn't be typed (my spec was wrong) | `--selftest chapters` |
+| v1.2, 2026-12-16 | In a small window, the paused text lost its current paragraph | `Peek` tries shorter versions; `--selftest readlook` |
+| v1.2, 2026-12-16 | `scripts/build-app` kept yesterday's app when the build failed | It stops with "build failed" |
+| v1.2, 2026-12-16 | A chosen library folder that was missing got created again, empty | `a_missing_library_folder_is_not_recreated` |
+| v1.2, 2026-12-17 | Scrolling 55 covers dropped frames: every cell had its own click view and layout pass | `--selftest stressgrid`: 12 trips, none dropped |
+| v1.2, 2026-12-17 | A chapter that couldn't be read said nothing | `--selftest stressfolder` |
+| v1.2, 2026-12-17 | The test film recorder crashed on a window with no size yet (the builder didn't report it) | It refuses; `--selftest settings --phase reopen` |
+| v1.2, 2026-12-17 | `reimport` self-test ran off the main thread and crashed | `scripts/prove` runs it |
+| v1.2, 2026-12-17 | Quitting during a watched-folder import lost those files for good | `--selftest watch --phase arm`, then `pick` |
+| v1.2, 2026-12-17 | `Book [1].epub` could import `Book 1.epub` from beside it, because `unzip` reads brackets as a pattern (since v1) | `a_name_with_brackets_opens_that_file_not_its_neighbour` |
+| v1.2, 2026-12-17 | Replacing the open book with a later edition left the old chapter on the minimap and in the zoom | `--selftest safety` |
+| v1.2, 2026-12-17 | Two running copies overwrote each other's reading places | `--selftest safety` |
+| v1.2, 2026-12-17 | Changing the library folder mid-import put books in the old one, with a row saying "Added" | `--selftest safety` |
+| v1.2, 2026-12-17 | Reset Chapter went to the wrong chapter after Replace added a prologue | `--selftest safety` |
+| v1.2, 2026-12-17 | With the library folder missing, an import said it "stopped unexpectedly" | `a_missing_library_folder_is_said_in_porcelain`, `--selftest safety` |
+| v1.2, 2026-12-17 | A book folder copied in Finder showed as a second book, and deleting it deleted the first | `aPackCopiedInFinderIsNotASecondBook` |
+| v1.2, 2026-12-17 | On the first book opened, the guide line ran through the text under the word. Seen in a still, missed by every test | `--selftest safety` measures the gap |

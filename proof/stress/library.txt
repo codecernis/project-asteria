@@ -1,0 +1,29 @@
+55 books in the library
+cold launch to library on screen: 681 ms
+warm launch to library on screen: 299 ms
+warm launch to library on screen: 250 ms
+warm launch to library on screen: 255 ms
+warm launch to library on screen: 240 ms
+slowest launch 681 ms, under 1000
+2026-12-17 06:01:58.014 Speed Reader[18850:1939185] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  window in front: true
+  ok   the library is on screen with its books: 55
+  ok   the grid is taller than the window: 3147 px to scroll
+  display: Built-in Retina Display, nominal 8.3 ms a frame
+  cold down: 242 events, 371 frames, refresh 8.33 ms, longest gap 19.1 ms, 2 gaps over 1.5 frames (12.5 ms)
+    long gaps: #195 19 ms, #196 14 ms
+  ok   cold: the grid went to the bottom (offset 3146 of 3147)
+  cold back up: 242 events, 362 frames, refresh 8.33 ms, longest gap 19.3 ms, 3 gaps over 1.5 frames (12.5 ms)
+    long gaps: #153 18 ms, #291 19 ms, #292 14 ms
+  ok   cold: and back to the top (offset 0)
+  FAIL cold: no dropped frames
+  cold: 0 covers decoded
+  warm down: 242 events, 369 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms)
+  ok   warm: the grid went to the bottom (offset 3146 of 3147)
+  warm back up: 242 events, 374 frames, refresh 8.33 ms, longest gap 18.1 ms, 3 gaps over 1.5 frames (12.5 ms)
+    long gaps: #124 18 ms, #266 18 ms, #301 18 ms
+  ok   warm: and back to the top (offset 0)
+  FAIL warm: no dropped frames
+  warm: 0 covers decoded
+  ok   longest gap in the whole run 19 ms
+FAIL stressgrid

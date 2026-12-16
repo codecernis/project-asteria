@@ -1,0 +1,16 @@
+2026-12-17 05:53:14.482 Speed Reader[17857:1931462] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   a second copy on this library says so and quits
+  ok   the text under the word starts 22 pt below the guide line
+  ok   the old edition has no word 533
+  ok   the open book is the new edition (483 words, then 963)
+  ok   and the strip shows it
+  ok   and the zoom on the old text is closed
+  ok   the new edition has a prologue
+  ok   Reset Chapter finds the chapter by its text
+  ok   an import is under way
+  ok   all three books are in the new folder
+  ok   and the old one has only what it had
+  ok   no row says it failed
+  ok   a missing folder is the reason given
+  ok   and it isn't made again
+PASS safety

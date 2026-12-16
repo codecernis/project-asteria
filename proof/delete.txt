@@ -1,0 +1,31 @@
+2026-12-17 05:53:02.927 Speed Reader[17781:1930961] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   there is a place to keep
+  ok   ⌘⌫ shows a sheet
+  ok   it asks the right question
+  ok   it says what is kept
+  ok   its buttons
+  ok   Return did not open the book under the sheet
+  ok   Cancel closes the sheet
+  ok   and keeps the book
+  ok   Move to Trash takes the book away
+  ok   it went to the Trash, named for the pack: ~/.Trash/speedreader-selftest-gone-7d6d5b 05-53-05-495
+  ok   the original EPUB is untouched
+  ok   the reading place is kept
+  ok   put back
+  ok   the book is in the library again
+  ok   it opens and resumes at the kept place
+  ok   deleting the open book returns a Trash URL
+  ok   and goes back to the library, closed
+  ok   the screen may sleep again
+  ok   the place was saved on the way out
+  ok   the Trash is as it was found
+    round 1 pause 0.0s, import was working(0.0): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 2 pause 0.0s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 3 pause 0.005s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 4 pause 0.01s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 5 pause 0.02s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 6 pause 0.035s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 7 pause 0.05s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 8 pause 0.08s, import was done: trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+  ok   the book never came back and nothing was left behind, in 8 rounds
+PASS delete

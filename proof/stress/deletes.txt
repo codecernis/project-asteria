@@ -1,0 +1,129 @@
+2026-12-17 06:42:09.875 Speed Reader[19127:1955119] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   there is a place to keep
+  ok   ⌘⌫ shows a sheet
+  ok   it asks the right question
+  ok   it says what is kept
+  ok   its buttons
+  ok   Return did not open the book under the sheet
+  ok   Cancel closes the sheet
+  ok   and keeps the book
+  ok   Move to Trash takes the book away
+  ok   it went to the Trash, named for the pack: ~/.Trash/speedreader-selftest-gone-7d6d5b 06-42-12-480
+  ok   the original EPUB is untouched
+  ok   the reading place is kept
+  ok   put back
+  ok   the book is in the library again
+  ok   it opens and resumes at the kept place
+  ok   deleting the open book returns a Trash URL
+  ok   and goes back to the library, closed
+  ok   the screen may sleep again
+  ok   the place was saved on the way out
+  ok   the Trash is as it was found
+    round 1 pause 0.0s, import was working(0.0): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 2 pause 0.0s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 3 pause 0.005s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 4 pause 0.01s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 5 pause 0.02s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 6 pause 0.035s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 7 pause 0.05s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 8 pause 0.08s, import was done: trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+  ok   the book never came back and nothing was left behind, in 8 rounds
+PASS delete
+2026-12-17 06:42:21.505 Speed Reader[19200:1955545] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   zoom: holding m opens the zoom
+  ok   zoom: back on the library screen, nothing open
+  ok   zoom: the zoom, the list and the `m` timer are all closed
+  ok   zoom: the screen may sleep
+  ok   zoom: it went to the Trash
+  ok   zoom: the book is gone, nothing hidden left: []
+  ok   zoom: the import is over
+  ok   zoom: and the book didn't come back
+  ok   zoom: the app still answers keys
+  ok   tap of m pending: the `m` timer is armed
+  ok   tap of m pending: back on the library screen, nothing open
+  ok   tap of m pending: the zoom, the list and the `m` timer are all closed
+  ok   tap of m pending: the screen may sleep
+  ok   tap of m pending: it went to the Trash
+  ok   tap of m pending: the book is gone, nothing hidden left: []
+  ok   tap of m pending: the import is over
+  ok   tap of m pending: and the book didn't come back
+  ok   tap of m pending: the app still answers keys
+  ok   list: t opens the chapter list
+  ok   list: back on the library screen, nothing open
+  ok   list: the zoom, the list and the `m` timer are all closed
+  ok   list: the screen may sleep
+  ok   list: it went to the Trash
+  ok   list: the book is gone, nothing hidden left: []
+  ok   list: the import is over
+  ok   list: and the book didn't come back
+  ok   list: the app still answers keys
+  ok   list with a search typed: the list is open with a search
+  ok   list with a search typed: back on the library screen, nothing open
+  ok   list with a search typed: the zoom, the list and the `m` timer are all closed
+  ok   list with a search typed: the screen may sleep
+  ok   list with a search typed: it went to the Trash
+  ok   list with a search typed: the book is gone, nothing hidden left: []
+  ok   list with a search typed: the import is over
+  ok   list with a search typed: and the book didn't come back
+  ok   list with a search typed: the app still answers keys
+  ok   Space held while playing: playing, and slowed by the hold
+  ok   Space held while playing: back on the library screen, nothing open
+  ok   Space held while playing: the zoom, the list and the `m` timer are all closed
+  ok   Space held while playing: the screen may sleep
+  ok   Space held while playing: it went to the Trash
+  ok   Space held while playing: the book is gone, nothing hidden left: []
+  ok   Space held while playing: the import is over
+  ok   Space held while playing: and the book didn't come back
+  ok   Space held while playing: the app still answers keys
+  ok   zoom, during a Replace: holding m opens the zoom
+  ok   zoom, during a Replace: the replacing import is running
+  ok   zoom, during a Replace: back on the library screen, nothing open
+  ok   zoom, during a Replace: the zoom, the list and the `m` timer are all closed
+  ok   zoom, during a Replace: the screen may sleep
+  ok   zoom, during a Replace: it went to the Trash
+  ok   zoom, during a Replace: the book is gone, nothing hidden left: []
+  ok   zoom, during a Replace: the import is over
+  ok   zoom, during a Replace: and the book didn't come back
+  ok   zoom, during a Replace: the app still answers keys
+  ok   tap of m pending, during a Replace: the `m` timer is armed
+  ok   tap of m pending, during a Replace: the replacing import is running
+  ok   tap of m pending, during a Replace: back on the library screen, nothing open
+  ok   tap of m pending, during a Replace: the zoom, the list and the `m` timer are all closed
+  ok   tap of m pending, during a Replace: the screen may sleep
+  ok   tap of m pending, during a Replace: it went to the Trash
+  ok   tap of m pending, during a Replace: the book is gone, nothing hidden left: []
+  ok   tap of m pending, during a Replace: the import is over
+  ok   tap of m pending, during a Replace: and the book didn't come back
+  ok   tap of m pending, during a Replace: the app still answers keys
+  ok   list, during a Replace: t opens the chapter list
+  ok   list, during a Replace: the replacing import is running
+  ok   list, during a Replace: back on the library screen, nothing open
+  ok   list, during a Replace: the zoom, the list and the `m` timer are all closed
+  ok   list, during a Replace: the screen may sleep
+  ok   list, during a Replace: it went to the Trash
+  ok   list, during a Replace: the book is gone, nothing hidden left: []
+  ok   list, during a Replace: the import is over
+  ok   list, during a Replace: and the book didn't come back
+  ok   list, during a Replace: the app still answers keys
+  ok   list with a search typed, during a Replace: the list is open with a search
+  ok   list with a search typed, during a Replace: the replacing import is running
+  ok   list with a search typed, during a Replace: back on the library screen, nothing open
+  ok   list with a search typed, during a Replace: the zoom, the list and the `m` timer are all closed
+  ok   list with a search typed, during a Replace: the screen may sleep
+  ok   list with a search typed, during a Replace: it went to the Trash
+  ok   list with a search typed, during a Replace: the book is gone, nothing hidden left: []
+  ok   list with a search typed, during a Replace: the import is over
+  ok   list with a search typed, during a Replace: and the book didn't come back
+  ok   list with a search typed, during a Replace: the app still answers keys
+  ok   Space held while playing, during a Replace: playing, and slowed by the hold
+  ok   Space held while playing, during a Replace: the replacing import is running
+  ok   Space held while playing, during a Replace: back on the library screen, nothing open
+  ok   Space held while playing, during a Replace: the zoom, the list and the `m` timer are all closed
+  ok   Space held while playing, during a Replace: the screen may sleep
+  ok   Space held while playing, during a Replace: it went to the Trash
+  ok   Space held while playing, during a Replace: the book is gone, nothing hidden left: []
+  ok   Space held while playing, during a Replace: the import is over
+  ok   Space held while playing, during a Replace: and the book didn't come back
+  ok   Space held while playing, during a Replace: the app still answers keys
+  ok   a new book plays after all of that
+PASS stressdelete

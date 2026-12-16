@@ -1,0 +1,23 @@
+2026-12-17 05:52:09.799 Speed Reader[17585:1929321] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   another window: playing stops
+  ok   another window: the place is saved
+  ok   another window: it doesn't resume by itself
+  ok   another window: Space then resumes
+  ok   another window: with the ramp
+  ok   another window: from where it was
+  ok   the app hidden: playing stops
+  ok   the app hidden: the place is saved
+  ok   the app hidden: it doesn't resume by itself
+  ok   the app hidden: Space then resumes
+  ok   the app hidden: with the ramp
+  ok   the app hidden: from where it was
+  ok   the window is key again
+  ok   focus lost mid-hold of Space: paused, no half speed left
+  ok   and the key-up that arrives later doesn't resume or pause anything
+  ok   the window is key again
+  ok   focus lost mid-hold of m: zoom closed, paused
+  ok   and releasing it later doesn't resume
+  ok   the window is key again
+  ok   the chapter list stays open
+  ok   losing focus while paused moves nothing
+PASS focus

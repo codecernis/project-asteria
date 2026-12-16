@@ -60,3 +60,15 @@ Calls made by the builder. Kyle can overrule any of them.
 | In the chapter list, a number finds titles that say it before rows with that number | ORV's side story starts at chapter 553, and a prologue shifts every row by one |
 | Files already in a folder when you start watching it are left alone | Watching `~/Downloads` would otherwise ask about all five books at once |
 | The film captures the app's own windows with an old macOS call that Swift hides | Menus and sheets are separate windows. An app may film its own without screen recording permission |
+| Re-import in the right-click menu replaces without asking | Choosing it is the answer. Your place is kept |
+| Delete and Reset sheets don't take Return as yes | One stray key shouldn't throw a book away |
+| A book imported while you read another one appears in the library when you go back | Listing the library mid-read could hold up a word |
+| Opening a second copy on the same library brings the first to the front | Each copy saves the whole places file, so two would undo each other |
+| Changing the library folder restarts unfinished imports in the new one | The other choice was refusing the change until they end |
+| Watched files are only ticked off once they're added, refused or failed | So quitting halfway loses nothing |
+| The settings switches are drawn by the app | The standard ones don't follow the theme, and they hung when accessibility (which VoiceOver and the tests use) read them |
+| The proof script asks System Events to bring its own test window forward | macOS won't let an app started from a script take the front, and the focus tests need it. `SR_NO_NUDGE=1` turns it off |
+| The film is a minute long, not 45 seconds | The import, menu and settings need time to be seen |
+| The film's import cuts from two books to five | Your reading places in it are made up, and the other three would be 10 more seconds of bars |
+| The library builds every cover when it opens, not as you scroll | Building a row mid-scroll dropped frames. It costs about 1 ms a book, so it only matters with hundreds |
+| The scrolling test fails on frames the app missed, and only reports the ones it didn't cause | The Mac misses a frame now and then by itself. The test shows what the app was doing in each gap, and measures with nothing scrolling too |

@@ -1,0 +1,70 @@
+2026-12-17 05:53:26.841 Speed Reader[17948:1932117] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   no settings window yet
+  ok   ⌘, opens it
+  ok   it is 460 wide and titled Settings
+  ok   it is dark
+  ok   a second ⌘, makes no second window
+  ok   it is key
+  ok   it says: Default speed
+  ok   it says: For books you haven't opened yet.
+  ok   it says: Library folder
+  ok   it says: Changing this doesn't move any books.
+  ok   it says: Watched folder
+  ok   it says: New EPUBs dropped here are imported by themselves.
+  ok   it says: Start slowly after a pause
+  ok   it says: Show the minimap
+  ok   Use Default is hidden while the default is used
+  ok   Choose…, Reveal in Finder are there
+  ok   no red lines yet
+  ok   the main window is key again
+  ok   a book opens
+  ok   it plays
+  ok   opening settings pauses reading
+  ok   h, l and Space in Settings don't reach the reader
+  ok   it shows the shared speed to begin with
+  ok   Faster is +25, saved at once
+  ok   the window shows it
+  ok   at 1000 Faster does nothing
+  ok   at 100 Slower does nothing
+  ok   375 for the relaunch
+  ok   a book not opened before opens at it
+  ok   the ramp switch turns it off, saved
+  ok   it reached the open book
+  ok   the switch says off
+  ok   the minimap is shown to begin with
+  ok   the minimap switch hides it, saved
+  ok   Choose… opens a sheet on the settings window
+  ok   and none on the main window
+  ok   the folder is used
+  ok   the open book was closed
+  ok   and its place saved
+  ok   it is written to library-folder
+  ok   the window shows the path and Use Default
+  ok   Use Default goes back
+  ok   and the button goes
+  ok   choosing the default folder stores no choice
+  ok   Reveal in Finder is there
+  ok   the switch with no folder asks for one, on this window
+  ok   the library folder is refused, in words
+  ok   and nothing was switched on
+  ok   a folder inside it is refused too
+  ok   another folder switches it on
+  ok   the refusal is gone
+  ok   it is saved
+  ok   a watcher runs on it
+  ok   the switch turns it off, saved, and the watcher stops
+  ok   and on again without asking
+  ok   the file on disk matches
+PASS settings
+2026-12-17 05:53:36.231 Speed Reader[17972:1932418] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   default speed came back: 375
+  ok   the ramp is still off
+  ok   the minimap is still hidden
+  ok   the library folder is still the chosen one
+  ok   the watched folder and the switch came back
+  ok   the window says 375 wpm
+  ok   the switches show it
+  ok   the library path is shown
+  ok   Use Default is offered
+  ok   the watcher is running on that folder
+PASS settings

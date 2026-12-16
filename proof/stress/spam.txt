@@ -1,0 +1,51 @@
+--- seed 1
+2026-12-17 06:32:45.459 Speed Reader[19069:1950852] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+seed 1, 10000 events
+  sent 10007 events; 10007 reached the window's key handling; 3323 of those it used up (bound keys), 6684 went on
+  what was sent: Esc 141, auto-repeat 390, hold started 983, key-up with a modifier 327, library keys 281, modifier change 86, tap of a bound key 1536, tap of an unbound key 335, ⌃ or ⌥ with a bound key 353, ⌘ chord 346, ⌘ down mid-hold, up lost 107
+  visits (samples): chapter list 185, library 72, playing 223, reader 727, slowed 27, zoom 16; books opened 131
+  ⌘ down mid-hold with the up lost: 68 trials judged at once, 0 left something stuck
+  101 checks, 0 problems
+  ok   the checks every 100 events all held
+  ok   both screens were visited: library 72, reader 727
+  ok   every event sent was delivered to the window: 10007 of 10007
+  ok   no overlay is left over
+  ok   Space plays
+600 wpm: 86 words in 9.854 s, formula says 9.853 s, drift 0.0118%, worst single word 5.8 ms off
+  minimap visible, mark on the word 86 of 86 times; work per word 3.67 ms typical, 7.72 ms worst; 0 late for their frame
+  ok   the words keep time at 600 wpm (drift, below)
+PASS stressspam
+--- seed 2
+2026-12-17 06:35:59.923 Speed Reader[19088:1952450] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+seed 2, 10000 events
+  sent 10004 events; 10004 reached the window's key handling; 3156 of those it used up (bound keys), 6848 went on
+  what was sent: Esc 126, auto-repeat 387, hold started 998, key-up with a modifier 338, library keys 245, modifier change 105, tap of a bound key 1566, tap of an unbound key 361, ⌃ or ⌥ with a bound key 363, ⌘ chord 368, ⌘ down mid-hold, up lost 97
+  visits (samples): chapter list 216, library 65, playing 196, reader 760, slowed 32, zoom 6; books opened 124
+  ⌘ down mid-hold with the up lost: 56 trials judged at once, 0 left something stuck
+  101 checks, 0 problems
+  ok   the checks every 100 events all held
+  ok   both screens were visited: library 65, reader 760
+  ok   every event sent was delivered to the window: 10004 of 10004
+  ok   no overlay is left over
+  ok   Space plays
+600 wpm: 86 words in 10.017 s, formula says 10.015 s, drift 0.0166%, worst single word 5.0 ms off
+  minimap visible, mark on the word 86 of 86 times; work per word 3.75 ms typical, 7.86 ms worst; 0 late for their frame
+  ok   the words keep time at 600 wpm (drift, below)
+PASS stressspam
+--- seed 3
+2026-12-17 06:38:58.327 Speed Reader[19110:1953870] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+seed 3, 10000 events
+  sent 10009 events; 10009 reached the window's key handling; 3314 of those it used up (bound keys), 6695 went on
+  what was sent: Esc 150, auto-repeat 397, hold started 968, key-up with a modifier 325, library keys 296, modifier change 89, tap of a bound key 1532, tap of an unbound key 334, ⌃ or ⌥ with a bound key 369, ⌘ chord 352, ⌘ down mid-hold, up lost 95
+  visits (samples): chapter list 182, library 70, playing 229, reader 715, slowed 23, zoom 11; books opened 136
+  ⌘ down mid-hold with the up lost: 69 trials judged at once, 0 left something stuck
+  101 checks, 0 problems
+  ok   the checks every 100 events all held
+  ok   both screens were visited: library 70, reader 715
+  ok   every event sent was delivered to the window: 10009 of 10009
+  ok   no overlay is left over
+  ok   Space plays
+600 wpm: 77 words in 9.954 s, formula says 9.956 s, drift 0.0184%, worst single word 5.5 ms off
+  minimap visible, mark on the word 77 of 77 times; work per word 3.82 ms typical, 7.76 ms worst; 0 late for their frame
+  ok   the words keep time at 600 wpm (drift, below)
+PASS stressspam

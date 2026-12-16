@@ -1,1 +1,82 @@
+2026-12-17 06:00:12.756 Speed Reader[18111:1935558] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   the app is in front
+  ok   the library starts empty
+  still 1 empty-library
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+  ok   the drag came into the window and the outline is up
+  still 2 drag-over-library
+  ok   it is still up after a second
+  ok   the drop is taken
+  still 3 importing
+  ok   both books came in, with progress rising: [0.0, 0.1, 0.5, 0.8, 0.0, 0.1, 0.5, 0.8]
+  ok   the rows say Added and go
+  ok   both have a cover
+  still 4 covers
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+sandbox_extension_consume failed: 1 (Operation not permitted)
+  ok   the other three came in
+  ok   the library has five books
+  still 5 five-books
+  ok   the grid has several columns: 5
+  ok   →: the selection is on 1
+  ok   →: the selection is on 2
+  ok   →: the selection is on 3
+  still 6 arrow-keys
+  ok   ←: the selection is on 2
+  ok   the menu is the book's: ["Open With", "Reset Chapter Progress", "Reset Book Progress…", "Re-import", "Delete…"]
+  still 7 right-click-menu
+  still 8 open-with
+  ok   the menu was a window of its own (1)
+  ok   and Open With opened a second one (2)
+  ok   Open With was the highlighted item
+  ok   the menu is gone
+  ok   settings fits in the filmed window (460x386)
+  ok   settings is key
+  still 9 settings
+  ok   it shows 300 wpm
+  ok   two clicks on Faster: 350
+  still 10 settings-faster
+  ok   two on Slower: back to 300
+  still 11 settings-back
+  ok   Settings closed
+  ok   the book window is key again
+  still 12 book-picked
+  ok   Return opened the book
+  ok   it opens at the speed from Settings
+  still 13 book-open
+  ok   Space plays
+  ok   and words move
+  still 14 reading
+  ok   Space held is half speed
+  ok   the label says so
+  still 15 space-held
+  ok   letting go is full speed again, still reading
+  ok   a tap pauses
+  ok   m held opens the zoom
+  ok   it is laid out
+  still 16 m-held-zoom
+  ok   a click on a word jumped there
+  still 17 m-held-clicked
+  ok   letting go closes it, and it stays paused
+  ok   t opens the chapter list
+  note the search field has the focus
+  still 18 chapter-list
+  ok   "12" filters to 21 of 552 chapters
+  still 19 chapter-filtered
+  ok   Return jumps to the first match, paused
+  still 20 chapter-jumped
+  ok   ↑ twice: bigger by two steps
+  still 21 text-bigger
+  ok   ↓ twice: back to where it was
+  still 22 text-back
+  ok   in the chapter with a status window
+  ok   it reads on
+  ok   and reaches the status window
+  still 23 status-window
+  ok   a tap on Space skips it
+  ok   paused again
+  ok   Esc is back in the library
+  still 24 back-in-library
 PASS demo

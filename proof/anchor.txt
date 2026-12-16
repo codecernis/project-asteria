@@ -1,3 +1,8 @@
-minimap on:  1000 words: target x 357.0 pt, measured 356.98 to 357.02, furthest 0.02 pt (Awwa), 1 target position(s)
-minimap off: 1000 words: target x 403.0 pt, measured 402.98 to 403.02, furthest 0.02 pt (up,), 1 target position(s)
+2026-12-17 05:50:47.811 Speed Reader[17483:1927926] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+minimap on, text 65 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.02, furthest 0.02 pt (Awwa), 1 target position(s)
+minimap on, text 39 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.01, furthest 0.02 pt (Awwa), 1 target position(s)
+minimap on, text 105 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.02, furthest 0.02 pt (so), 1 target position(s)
+minimap off, text 74 pt: 1000 words: target x 403.0 pt, measured 402.98 to 403.02, furthest 0.02 pt (up,), 1 target position(s)
+minimap off, text 44 pt: 1000 words: target x 403.0 pt, measured 402.98 to 403.01, furthest 0.02 pt (Awwa), 1 target position(s)
+minimap off, text 118 pt: 1000 words: target x 403.0 pt, measured 402.98 to 403.02, furthest 0.02 pt (taking), 1 target position(s)
 PASS anchor

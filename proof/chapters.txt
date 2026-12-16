@@ -1,0 +1,35 @@
+2026-12-17 05:52:05.415 Speed Reader[17564:1929090] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  Lord of the Mysteries: 1436 chapters
+  ok   playing before the list opens
+  ok   t opens the list and pauses
+  ok   every chapter is listed
+  ok   the current chapter is the picked row
+  ok   the search field has focus
+  ok   typing fills the field
+  ok   and moves nothing in the book
+  ok   no zoom, no map toggle
+  ok   delete empties it
+  ok   ← and → are the field's, not speed or sentence
+  ok   a number filters (135 rows)
+  ok   the best match is picked
+  ok   a word filters (fate: 4 rows)
+  ok   no match gives an empty list
+  ok   ↵ with nothing found goes nowhere
+  ok   ↓ ↓ ↑ picks the second row
+  ok   ↑ stops at the first row
+  ok   ↵ goes to the picked chapter, paused
+  ok   at its first word
+  ok   and shows it
+  ok   the place was saved
+  ok   t opens it again
+  ok   with an empty field and the current chapter picked
+  ok   Esc closes it and the book stays open
+  ok   nowhere else
+  ok   the field is gone, so keys reach the reader again
+  ok   l now changes chapter
+  ok   t starts a search like any letter
+  ok   a click on the third row goes there
+  ok   on a status window
+  ok   t opens the list and pauses there too
+  ok   Esc leaves the card as it was
+PASS chapters

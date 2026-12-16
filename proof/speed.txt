@@ -1,0 +1,35 @@
+2026-12-17 05:52:20.519 Speed Reader[17618:1929603] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  ok   a place with its own speed opens at it
+  ok   a place without one opens at the shared speed
+  ok   no place and no default: the shared speed
+  ok   no place: the default speed
+  ok   a place without its own speed ignores the default
+  ok   and a place with one ignores it too
+  ok   d, now with a place, is still at 425
+  ok   → → ← is +25
+  ok   the speed is saved with the book
+  ok   the shared speed is never written again
+  ok   other books keep theirs: what each was opened at
+  ok   reopened, it is its own again
+  ok   the other books don't follow
+  ok   a book without a place gets the new default
+  ok   it starts at 1.0
+  ok   ⌘= is bigger text
+  ok   it reaches the word view and the font grows
+  ok   and it's saved
+  ok   ⌘+ is bigger text
+  ok   ⌘− is smaller text
+  ok   ↑ is bigger text
+  ok   ↓ is smaller text
+  ok   neither changes the speed
+  ok   the smallest is 0.6
+  ok   and it stops there
+  ok   the largest is 1.6
+  ok   and it stops there
+  ok   a new launch reads it back
+  ok   the menu has Bigger Text and Smaller Text
+  ok   the paragraph below follows the size
+  ok   ramp off: full speed from the first word
+  ok   ramp on again
+  ok   a book opened later follows the switch
+PASS speed

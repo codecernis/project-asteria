@@ -1,0 +1,6 @@
+2026-12-17 05:58:38.633 Speed Reader[18088:1934835] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+200 wpm: 160 words in 59.654 s, formula says 59.658 s, drift 0.0065%, worst single word 5.5 ms off
+  minimap visible, mark on the word 160 of 160 times; work per word 3.70 ms typical, 8.49 ms worst; 2 late for their frame
+400 wpm: 163 words in 30.104 s, formula says 30.102 s, drift 0.0071%, worst single word 4.8 ms off
+  minimap visible, mark on the word 163 of 163 times; work per word 3.60 ms typical, 7.71 ms worst; 0 late for their frame
+PASS timing
