@@ -474,3 +474,32 @@ fn tidy_removes_leftovers_of_dead_imports() {
     assert!(run(&home, &epub(&dir.0, &[CHAPTER])).status.success());
     assert!(!shelf.join(format!(".z.{dead}.new")).exists());
 }
+
+#[test]
+fn a_name_with_brackets_opens_that_file_not_its_neighbour() {
+    let dir = Dir::new("brackets-in-name");
+    // unzip reads "[1]" in the zip's own path as "1".
+    let neighbour = epub(&dir.0, &["<p>The neighbour walks home.</p>"]);
+    fs::rename(neighbour, dir.0.join("Book 1.epub")).unwrap();
+    let wanted = epub(&dir.0, &["<p>The wanted book sails away.</p>"]);
+    let file = dir.0.join("Book [1].epub");
+    fs::rename(wanted, &file).unwrap();
+    let before = fs::read(&file).unwrap();
+    let out = run(&dir.0, &file);
+    assert!(out.status.success(), "{}", err_text(&out));
+    let chapter = fs::read_to_string(books(&dir.0)[0].join("chapters/0000.json")).unwrap();
+    assert!(chapter.contains("sails") && !chapter.contains("neighbour"), "{chapter}");
+    let info = fs::read_to_string(books(&dir.0)[0].join("book.json")).unwrap();
+    assert!(info.contains("Book [1].epub"), "the real file is the source, not the link: {info}");
+    assert_eq!(fs::read(&file).unwrap(), before);
+}
+
+#[test]
+fn a_missing_library_folder_is_said_in_porcelain() {
+    let dir = Dir::new("porcelain-missing");
+    let file = epub(&dir.0, &["<p>One.</p>"]);
+    fs::write(dir.0.join("library-folder"), "/nowhere/at/all").unwrap();
+    let out = run_with(&dir.0, &["--porcelain"], &file);
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(out_lines(&out), ["failed Can't find the library folder /nowhere/at/all."]);
+}

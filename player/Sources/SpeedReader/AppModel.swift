@@ -117,6 +117,9 @@ final class AppModel {
         }
         problem = nil
         reader.rampEnabled = settings.rampUp
+        // The open book may have just been replaced: the map, zoom and chapter list would still be the old one's.
+        endOverlays()
+        mapChapter = nil
         self.reader = reader
         screen = .reader
         refresh()
@@ -177,10 +180,13 @@ final class ChapterCache {
     private var ready: [Int: Chapter] = [:]
     private var book: BookInfo?
     private var library: Library?
+    /// Goes up with each `start`, so a chapter still loading from a replaced pack is thrown away.
+    private var generation = 0
 
     func start(library: Library, book: BookInfo) {
         self.library = library
         self.book = book
+        generation += 1
         ready = [:]
     }
 
@@ -191,9 +197,10 @@ final class ChapterCache {
         ready[index] = chapter
         let next = index + 1
         if ready[next] == nil, book.chapters.indices.contains(next) {
+            let asked = generation
             Task {
                 let loaded = await Task.detached { try? library.chapter(next, of: book) }.value
-                if self.book?.id == book.id, let loaded { ready[next] = loaded }
+                if generation == asked, let loaded { ready[next] = loaded }
             }
         }
         return chapter

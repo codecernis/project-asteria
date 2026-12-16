@@ -24,6 +24,7 @@ enum SelfTest {
         "looks": looks,
         "zoomlook": zoomlook,
         "tap": tap,
+        "safety": safety,
         "chapters": chapters,
         "focus": focus,
         "speed": speed,

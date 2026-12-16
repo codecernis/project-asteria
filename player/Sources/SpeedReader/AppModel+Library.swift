@@ -24,7 +24,11 @@ extension AppModel {
     func startLibrary() {
         importer.onDone = { [unowned self] in imported($0) }
         startWatching(adopt: false)
-        Task { await importer.tidy() }
+        // Tidying can bring back a book whose import died halfway through the swap.
+        Task {
+            await importer.tidy()
+            if reader == nil { reload() }
+        }
     }
 
     var mainWindow: NSWindow? { NSApp.windows.first { $0.contentView is DropView } }
@@ -92,6 +96,8 @@ extension AppModel {
     /// An open book is closed first, which saves its place: it lives in the old folder.
     func useLibraryFolder(_ url: URL?) {
         if reader != nil { close() }
+        // Imports under way start again, so their books land in the new folder.
+        importer.restart()
         // The default folder is stored as no choice, so it follows the home if that moves.
         let same = url.map { Library.isInside($0, library.defaultFolder) && Library.isInside(library.defaultFolder, $0) } ?? false
         let url = same ? nil : url
@@ -137,9 +143,9 @@ extension AppModel {
     /// Stops that book's imports, closes it if open, then moves its pack to the Trash.
     /// Returns where it went, or nil if it couldn't be moved.
     func delete(_ book: BookInfo) async -> URL? {
+        let folder = library.packFolder(of: book.id)
         await importer.stop(book: book.id, source: book.source.map { URL(filePath: $0).resolvingSymlinksInPath().path })
         if reader?.book.id == book.id { close() }
-        let folder = library.packFolder(of: book.id)
         defer { reload() }
         do {
             trashed = try await Task.detached {
@@ -164,8 +170,10 @@ extension AppModel {
 
     /// The start of the chapter the book is at. The speed and the time last read stay.
     func resetChapter(_ book: BookInfo) {
-        guard var place = progress.places[book.id], let start = library.start(ofChapter: place.position.chapter, of: book)
-        else { return }
+        guard var place = progress.places[book.id] else { return }
+        // Found the way opening the book finds it: a replaced EPUB may have gained or lost chapters.
+        let chapter = place.position.resolve(in: book) { try? library.chapter($0, of: book) }?.chapter ?? place.position.chapter
+        guard let start = library.start(ofChapter: chapter, of: book) else { return }
         place.position = start.position
         place.fraction = start.fraction
         progress.places[book.id] = place

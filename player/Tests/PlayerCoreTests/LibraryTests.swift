@@ -178,6 +178,15 @@ private func chapterJSON(_ title: String) -> String {
     #expect(library.books().map(\.title) == ["Book 2", "Book 10"])
 }
 
+@Test func aPackCopiedInFinderIsNotASecondBook() throws {
+    let root = home()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let library = Library(root: root)
+    try pack("b1", title: "Book", in: library.booksFolder)
+    try FileManager.default.copyItem(at: library.packFolder(of: "b1"), to: library.booksFolder.appending(path: "b1 copy"))
+    #expect(library.books().map(\.id) == ["b1"])
+}
+
 @Test func manyPacksKeepTheTitleOrder() throws {
     let root = home()
     defer { try? FileManager.default.removeItem(at: root) }

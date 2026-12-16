@@ -14,12 +14,23 @@ extension AppModel {
         let watcher = Watcher(
             folder: URL(filePath: path, directoryHint: .isDirectory), seen: settings.seen,
             onNew: { [unowned self] in importer.add($0) },
-            onSeen: { [unowned self] seen in change { $0.seen = seen } })
+            onSeen: { [unowned self] _ in saveSeen() })
+        importer.onJobs = { [unowned self] in saveSeen() }
         // A missing or read-only library would only turn each file into a failed row.
         watcher.canHandOver = { [unowned self] in library.access == .ready }
         watcher.onFolder = { [unowned self] in watchMissing = !$0 }
         self.watcher = watcher
         watcher.start(adopt: adopt)
+    }
+
+    /// Saves what the watcher has seen, less the files still being imported or asked about:
+    /// quitting now has to find those again at the next launch.
+    func saveSeen() {
+        guard let watcher else { return }
+        let open = Set(importer.jobs.filter { $0.unfinished && $0.file.deletingLastPathComponent().path == watcher.folder.path }
+            .map(\.file.lastPathComponent))
+        let seen = watcher.seen.filter { !open.contains($0.key) }
+        change { $0.seen = seen }
     }
 
     /// The switch. With no folder yet, asks for one and switches on only if it gets one.

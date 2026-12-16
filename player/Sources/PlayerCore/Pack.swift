@@ -282,7 +282,9 @@ public struct Library: Sendable {
             nonisolated(unsafe) let out = out
             DispatchQueue.concurrentPerform(iterations: found.count) { i in
                 guard let data = try? Data(contentsOf: found[i].appending(path: "book.json")) else { return }
-                out[i] = try? JSONDecoder().decode(BookInfo.self, from: data)
+                // A folder copied in Finder holds another book's id, and deleting it would delete the other.
+                let book = try? JSONDecoder().decode(BookInfo.self, from: data)
+                out[i] = book?.id == found[i].lastPathComponent ? book : nil
             }
         }
         return slots.compactMap { $0 }

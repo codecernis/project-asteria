@@ -125,6 +125,7 @@ check switch run "$work/library" switch --book lord
 check mapstate mapstate
 check import-ui frontrun "$(fresh import)" import --epubs "$epubs"
 check delete run "$(fresh delete)" delete
+check safety run "$(fresh safety)" safety
 check bookmenu frontrun "$(fresh bookmenu books)" bookmenu
 check settings settings
 check watch watch

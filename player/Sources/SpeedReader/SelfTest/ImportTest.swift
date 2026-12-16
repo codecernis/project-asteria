@@ -13,7 +13,8 @@ extension SelfTest {
     }
 
     /// A small EPUB built with macOS's zip, like the compiler's own tests. `chapters` of about 200 words each.
-    static func tinyEpub(title: String, in dir: URL, chapters: Int = 2, cover: Bool = false) -> URL {
+    /// `prologue` puts a chapter before the others, and `paragraphs` makes them longer or shorter: a later edition of the same book.
+    static func tinyEpub(title: String, in dir: URL, chapters: Int = 2, paragraphs count: Int = 6, prologue: Bool = false) -> URL {
         let fm = FileManager.default
         let src = dir.appending(path: "src-\(title.hashValue.magnitude)")
         try? fm.removeItem(at: src)
@@ -22,13 +23,13 @@ extension SelfTest {
         func write(_ text: String, _ path: String) { try? Data(text.utf8).write(to: src.appending(path: path)) }
         write(#"<container><rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>"#, "META-INF/container.xml")
         var items = "", refs = ""
-        for i in 0..<chapters {
-            let paragraphs = (0..<6).map { p in
+        for i in (prologue ? -1 : 0)..<chapters {
+            let paragraphs = (0..<count).map { p in
                 "<p>" + (0..<5).map { s in
                     "Chapter \(i) paragraph \(p) sentence \(s) of \(title) walks slowly through the quiet harbour town."
                 }.joined(separator: " ") + "</p>"
             }.joined()
-            write("<html><head><title>x</title></head><body><h1>Chapter \(i + 1)</h1>\(paragraphs)</body></html>", "OPS/ch\(i).xhtml")
+            write("<html><head><title>x</title></head><body><h1>\(i < 0 ? "Prologue" : "Chapter \(i + 1)")</h1>\(paragraphs)</body></html>", "OPS/ch\(i).xhtml")
             items += #"<item id="c\#(i)" href="ch\#(i).xhtml"/>"#
             refs += #"<itemref idref="c\#(i)"/>"#
         }

@@ -12,7 +12,7 @@ pub struct Epub {
     pub author: String,
     /// Chapter markup, in reading order.
     pub docs: Vec<String>,
-    /// The zip, and where to find a cover in it, best guess first.
+    /// A plainly named link to the EPUB, and where to find a cover in it, best guess first.
     pub zip: PathBuf,
     pub covers: Vec<Cover>,
     /// Holds the unpacked text, and later any picture tried; deleted with the book.
@@ -71,13 +71,18 @@ pub fn read(path: &Path) -> Result<Epub, String> {
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     let dir = Scratch(env::temp_dir().join(format!("speed-reader-{}-{stamp}", process::id())));
     fs::create_dir_all(&dir.0).map_err(|_| "The temporary folder can't be written to.")?;
+    // unzip reads `[1]` in the zip's own path as a pattern and may open a neighbour, so it gets a link with a plain name.
+    // The link sits outside the folder being unpacked into, so no entry can write through it.
+    let (zip, text_dir) = (dir.0.join("book.epub"), dir.0.join("text"));
+    let real = fs::canonicalize(path).map_err(|_| "This file can't be found.")?;
+    fs::create_dir(&text_dir).and_then(|_| std::os::unix::fs::symlink(real, &zip)).map_err(|_| "The temporary folder can't be written to.")?;
     // Text only: Lord of Mysteries is 66 MB, nearly all of it pictures.
     let text = ["*.xhtml", "*.html", "*.htm", "*.opf", "*.xml"].map(String::from);
-    if !unzip(path, &text, &dir.0) {
+    if !unzip(&zip, &text, &text_dir) {
         return Err(DAMAGED.into());
     }
-    let container = fs::read_to_string(dir.0.join("META-INF/container.xml")).map_err(|_| NOT_EPUB)?;
-    if dir.0.join("META-INF/rights.xml").exists() || dir.0.join("META-INF/sinf.xml").exists() || encrypted(&dir.0) {
+    let container = fs::read_to_string(text_dir.join("META-INF/container.xml")).map_err(|_| NOT_EPUB)?;
+    if text_dir.join("META-INF/rights.xml").exists() || text_dir.join("META-INF/sinf.xml").exists() || encrypted(&text_dir) {
         return Err(DRM.into());
     }
     let opf = events(&container)
@@ -87,7 +92,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
             _ => None,
         })
         .ok_or(NOT_EPUB)?;
-    let opf_path = inside(&dir.0, &opf).ok_or(DAMAGED)?;
+    let opf_path = inside(&text_dir, &opf).ok_or(DAMAGED)?;
     let package = fs::read(&opf_path).map(|b| String::from_utf8_lossy(&b).into_owned()).map_err(|_| DAMAGED)?;
 
     let (mut title, mut author) = (String::new(), String::new());
@@ -131,7 +136,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
     // Where things are inside the zip, for finding pictures later.
     let zip_opf = inside(Path::new(""), &opf).ok_or(DAMAGED)?;
     let zip_base = zip_opf.parent().unwrap_or(Path::new("")).to_path_buf();
-    let base = opf_path.parent().unwrap_or(&dir.0).to_path_buf();
+    let base = opf_path.parent().unwrap_or(&text_dir).to_path_buf();
     let mut docs = Vec::with_capacity(spine.len());
     let mut fallbacks = Vec::new();
     for id in &spine {
@@ -152,7 +157,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
         let Some(target) = inside(&zip_base, &href) else { continue };
         let is_page = matches!(target.extension().and_then(|e| e.to_str()), Some("xhtml" | "html" | "htm"));
         let found = if is_page {
-            let page = fs::read(dir.0.join(&target)).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+            let page = fs::read(text_dir.join(&target)).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
             images(&page, target.parent().unwrap_or(Path::new(""))).into_iter().next()
         } else {
             Some(target.to_string_lossy().into_owned())
@@ -162,7 +167,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
     covers.extend(fallbacks.into_iter().map(|path| Cover { path, fallback: true }));
     let mut seen = std::collections::HashSet::new();
     covers.retain(|c| seen.insert(c.path.clone()));
-    Ok(Epub { title, author, docs, zip: path.to_path_buf(), covers, scratch: dir })
+    Ok(Epub { title, author, docs, zip, covers, scratch: dir })
 }
 
 /// Pictures a page shows, in order, as zip paths. `<img>` and SVG `<image>`.

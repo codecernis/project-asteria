@@ -91,6 +91,12 @@ func makeMenu() -> NSMenu {
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
 app.mainMenu = makeMenu()
-let delegate = AppDelegate(model: AppModel(library: .standard))
+let library = Library.standard
+guard SingleInstance.claim(library.root) else {
+    print("Speed Reader is already open on this library.")
+    SingleInstance.showOther()
+    exit(0)
+}
+let delegate = AppDelegate(model: AppModel(library: library))
 app.delegate = delegate
 app.run()

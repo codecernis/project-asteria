@@ -19,15 +19,26 @@ final class Importer {
             default: false
             }
         }
+        /// Not added, failed or turned down yet.
+        var unfinished: Bool {
+            switch state {
+            case .waiting, .working, .asking: true
+            case .done, .failed: false
+            }
+        }
     }
 
-    private(set) var jobs: [Job] = []
+    private(set) var jobs: [Job] = [] { didSet { onJobs?() } }
+    /// Called whenever a row changes.
+    @ObservationIgnored var onJobs: (() -> Void)?
     /// Called with a book's id once its pack is whole on disk.
     @ObservationIgnored var onDone: ((String) -> Void)?
     /// How long "Added" stays on screen.
     @ObservationIgnored var doneSeconds = 4.0
     @ObservationIgnored private var replacing: Set<UUID> = []
-    @ObservationIgnored private var running: (id: UUID, process: Process)?
+    @ObservationIgnored private var running: (id: UUID, process: Process, replace: Bool)?
+    /// The library folder is changing.
+    @ObservationIgnored private var paused = false
     @ObservationIgnored private var exitWaiters: [CheckedContinuation<Void, Never>] = []
 
     /// The compiler sits beside the app's own executable.
@@ -90,12 +101,40 @@ final class Importer {
 
     /// On quit: nothing may outlive the app.
     func stopAll() {
+        onJobs = nil  // these rows aren't finished, only gone
         jobs.removeAll()
         guard let r = running else { return }
         r.process.terminate()
         r.process.waitUntilExit()
         running = nil
         runTool(["tidy"])?.waitUntilExit()
+    }
+
+    /// Before the library folder changes: whatever isn't finished goes back in the queue, to be built in the new one.
+    /// Each gets a new id, so nothing the old process still has to say is heard.
+    func restart() {
+        // Waiting for a process runs the main loop, which would start the next job before the folder has changed.
+        paused = true
+        let old = running
+        if let old, old.replace { replacing.insert(old.id) }
+        jobs = jobs.map { job in
+            guard job.unfinished else { return job }
+            let fresh = Job(id: UUID(), file: job.file, title: nil, bookID: nil, state: .waiting)
+            if replacing.remove(job.id) != nil { replacing.insert(fresh.id) }
+            return fresh
+        }
+        if let old {
+            replacing.remove(old.id)
+            old.process.terminate()
+            old.process.waitUntilExit()
+            runTool(["tidy"])?.waitUntilExit()
+        }
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                self.paused = false
+                self.pump()
+            }
+        }
     }
 
     /// Clears what an import that died left behind. Safe at any time: it leaves a live import's files alone.
@@ -126,15 +165,16 @@ final class Importer {
     }
 
     private func pump() {
-        guard running == nil, let job = jobs.first(where: { $0.state == .waiting }), let i = index(job.id) else { return }
+        guard !paused, running == nil, let job = jobs.first(where: { $0.state == .waiting }), let i = index(job.id) else { return }
         let pipe = Pipe()
-        let flags = replacing.remove(job.id) != nil ? [] : ["--no-replace"]
+        let replace = replacing.remove(job.id) != nil
+        let flags = replace ? [] : ["--no-replace"]
         guard let process = runTool(["import", "--porcelain"] + flags + [job.file.path], output: pipe) else {
             jobs[i].state = .failed("The importer couldn't start.")
             return pump()
         }
         jobs[i].state = .working(0)
-        running = (job.id, process)
+        running = (job.id, process, replace)
         let (id, handle) = (job.id, pipe.fileHandleForReading)
         // Reading blocks, so it happens off the main thread. Each line comes back in order.
         DispatchQueue.global(qos: .utility).async { [self] in

@@ -13,6 +13,7 @@ final class Watcher {
     private let interval = 1.0
 
     private var state: WatchState
+    var seen: [String: String] { state.seen }
     private let onNew: ([URL]) -> Void
     private let onSeen: ([String: String]) -> Void
     private var source: DispatchSourceFileSystemObject?
@@ -96,9 +97,10 @@ final class Watcher {
                 onSeen(state.seen)
             } else if canHandOver() {
                 let before = state.seen
+                // Handed over first, so the owner knows which of the seen files aren't finished with.
                 let ready = state.look(listing, at: ProcessInfo.processInfo.systemUptime)
-                if state.seen != before { onSeen(state.seen) }
                 if !ready.isEmpty { onNew(ready.map { folder.appending(path: $0) }) }
+                if state.seen != before { onSeen(state.seen) }
             } else if !state.unseen(listing).isEmpty {
                 later(5)
             }

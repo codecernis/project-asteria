@@ -158,6 +158,7 @@ fn main() -> ExitCode {
     let books = match books_dir(o.books.as_deref()) {
         Ok(dir) => dir,
         Err(e) => {
+            say(&o, format!("failed {}", one_line(&e)));
             eprintln!("error: {e}");
             return ExitCode::from(1);
         }

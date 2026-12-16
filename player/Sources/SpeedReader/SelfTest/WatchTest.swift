@@ -38,13 +38,22 @@ extension SelfTest {
                 await wait(1.5)
                 check("armed on the folder", model.settings.watching && model.watcher != nil)
                 check("what was there is seen, not imported", model.settings.seen.count == 1 && model.books.isEmpty)
+                // Quit with imports still to do: they aren't lost, the next launch does them.
+                for i in 1...5 { _ = tinyEpub(title: "Watch Quit \(i)", in: base) }
+                for i in 1...5 { try? fm.copyItem(at: base.appending(path: "Watch Quit \(i).epub"), to: folder.appending(path: "Watch Quit \(i).epub")) }
+                check("five files are handed over", await until(10) { importer.jobs.count == 5 })
+                let open = importer.jobs.filter(\.unfinished).map(\.file.lastPathComponent)
+                check("quitting with \(open.count) unfinished", open.count >= 3)
+                check("which aren't saved as seen", open.allSatisfy { model.library.settings().seen[$0] == nil })
                 return ok
             }
             // pick: the shell has copied Watch Closed.epub into the folder meanwhile.
-            check("the launch scan picks up the file added while closed", await until(30) { model.books.contains { $0.title == "Watch Closed" } })
+            check("the launch scan picks up the file added while closed", await until(30) { model.books.contains { $0.title == "Watch Closed" } && importer.jobs.allSatisfy { !$0.unfinished } })
             await wait(2.5)
-            check("and not the one that was there before", model.books.count == 1)
-            check("it came in once", finished.count == 1)
+            check("and the five that a quit cut short", (1...5).allSatisfy { i in model.books.contains { $0.title == "Watch Quit \(i)" } })
+            check("and not the one that was there before", model.books.count == 6)
+            check("each once", Set(finished).count == finished.count && !rows { $0.needsYou })
+            check("now they are all seen", model.library.settings().seen.count == 7)
             return ok
         }
 
