@@ -33,6 +33,8 @@ enum SelfTest {
         "delete": { await deleting($0) },
         "bookmenu": { await bookMenu($0) },
         "stills": { await stills($0) },
+        "settings": settings,
+        "watch": watch,
     ]
 
     static func run(_ app: AppDelegate) {

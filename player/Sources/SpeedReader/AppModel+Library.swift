@@ -21,6 +21,7 @@ extension AppModel {
     /// Wires the importer and clears leftovers of an import that died. Called once, at launch.
     func startLibrary() {
         importer.onDone = { [unowned self] in imported($0) }
+        startWatching(adopt: false)
         Task { await importer.tidy() }
     }
 
@@ -69,8 +70,9 @@ extension AppModel {
         }
     }
 
-    func chooseLibraryFolder() {
-        guard chooser == nil, let window = mainWindow else { return }
+    /// A sheet on `window`, the settings one when that's where it was asked for.
+    func chooseLibraryFolder(in window: NSWindow? = nil) {
+        guard chooser == nil, let window = window ?? mainWindow else { return }
         let panel = makePanel()
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
@@ -80,12 +82,18 @@ extension AppModel {
         chooser = panel
         panel.beginSheetModal(for: window) { [self] result in
             chooser = nil
-            if result == .OK { useLibraryFolder(panel.url) }
+            if result == .OK { useLibraryFolder(panel.urls.first) }
         }
     }
 
     /// Points the app at a folder and moves nothing; nil goes back to the default.
+    /// An open book is closed first, which saves its place: it lives in the old folder.
     func useLibraryFolder(_ url: URL?) {
+        if reader != nil { close() }
+        // The default folder is stored as no choice, so it follows the home if that moves.
+        let same = url.map { Library.isInside($0, library.defaultFolder) && Library.isInside(library.defaultFolder, $0) } ?? false
+        let url = same ? nil : url
+        defer { libraryFolder = library.booksFolder }
         do {
             try library.setBooksFolder(url)
             problem = nil

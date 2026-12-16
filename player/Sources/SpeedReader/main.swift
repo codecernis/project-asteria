@@ -38,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidBecomeActive(_: Notification) {
         if model.screen == .library { model.reload() }
+        model.watcher?.refresh()
     }
 
     func applicationDidResignActive(_: Notification) { lostFocus() }
@@ -48,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         model.focusLost()
     }
 
+    @objc func openSettings(_: Any?) { model.openSettings() }
     @objc func biggerText(_: Any?) { model.changeText(by: Settings.textStep) }
     @objc func smallerText(_: Any?) { model.changeText(by: -Settings.textStep) }
     func applicationWillTerminate(_: Notification) { model.save() }
@@ -58,6 +60,8 @@ func makeMenu() -> NSMenu {
     let main = NSMenu()
     let app = NSMenu()
     app.addItem(withTitle: "About Speed Reader", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+    app.addItem(.separator())
+    app.addItem(withTitle: "Settings…", action: #selector(AppDelegate.openSettings), keyEquivalent: ",")
     app.addItem(.separator())
     app.addItem(withTitle: "Hide Speed Reader", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
     app.addItem(withTitle: "Quit Speed Reader", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")

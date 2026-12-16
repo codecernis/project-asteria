@@ -200,6 +200,26 @@ public struct Library: Sendable {
 
     private static func defaultFolder(in root: URL) -> URL { root.appending(path: "books", directoryHint: .isDirectory) }
 
+    /// Where the packs go when no other folder is chosen.
+    public var defaultFolder: URL { Self.defaultFolder(in: root) }
+
+    /// Whether `url` is `folder` or lies within it, once symlinks are resolved.
+    public static func isInside(_ url: URL, _ folder: URL) -> Bool {
+        let (a, b) = (resolved(url).pathComponents, resolved(folder).pathComponents)
+        return a.count >= b.count && Array(a.prefix(b.count)) == b
+    }
+
+    /// Symlinks resolved as far as the path exists: `/tmp/new` is `/private/tmp/new` before `new` is made.
+    private static func resolved(_ url: URL) -> URL {
+        var rest: [String] = []
+        var base = url.standardizedFileURL
+        while !FileManager.default.fileExists(atPath: base.path), base.path != "/" {
+            rest.insert(base.lastPathComponent, at: 0)
+            base = base.deletingLastPathComponent()
+        }
+        return rest.reduce(base.resolvingSymlinksInPath()) { $0.appending(path: $1) }
+    }
+
     /// A blank or absent file means no custom folder.
     private static func customFolder(in root: URL) -> URL? {
         guard let text = try? String(contentsOf: root.appending(path: "library-folder"), encoding: .utf8) else { return nil }
