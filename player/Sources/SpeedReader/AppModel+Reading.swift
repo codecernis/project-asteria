@@ -7,6 +7,8 @@ extension AppModel {
         guard let reader else { return }
         if reader.tick(shownAt, frame: length) {
             onAdvance?(shownAt)
+            // Reading stopped short of the end: the next chapter couldn't be loaded.
+            if !reader.playing, !reader.atEnd { chapterLost() }
             refresh(at: shownAt)
             if shownAt - savedAt > 5 { save() }
         } else if reader.token.tag == .card {
@@ -20,6 +22,11 @@ extension AppModel {
         guard let reader else { return libraryKey(key) }
         return readerKeyDown(key, isRepeat: isRepeat, reader, now)
     }
+
+    static let chapterLostMessage = "Couldn't read that chapter. Check that your library folder is still there."
+
+    /// A chapter file that can't be read, most likely because the folder went away: say so instead of stopping silently.
+    func chapterLost() { problem = Self.chapterLostMessage }
 
     /// Saves at once, book open or not, and leaves every reading place as it was.
     func toggleMinimap() {

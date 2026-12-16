@@ -107,7 +107,7 @@ extension SelfTest {
         }
         /// Choose a good folder through the button, as a person would.
         func recover(_ label: String) async {
-            let good = mode == "renamed" ? moved : spare
+            let good = phase != "launch" && mode == "renamed" ? moved : spare
             guard let good else {
                 check("\(label): a good folder to choose", false)
                 return
@@ -197,6 +197,7 @@ extension SelfTest {
                 check("the app is alive and on the reader screen", model.screen == .reader)
                 check("it didn't get past what was loaded ahead (chapter \(reader.chapterIndex))", stuck)
                 check("a clear message says why it stopped: \"\(model.problem ?? "none")\"", model.problem != nil)
+                check("and it is on the screen", model.problem.map { isOnScreen($0, in: app.window.contentView) } ?? false)
             }
             still("reading")
             let here = reader.position

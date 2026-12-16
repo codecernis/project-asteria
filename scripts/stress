@@ -108,7 +108,9 @@ folder() {
       renamed) mv "$home/books" "$home/books-renamed" ;;
       readonly) cp -cR "$home/books" "$home/spare" && chmod -R a-w "$home/books" ;;
     esac
-    run "$home" stressfolder --phase launch --mode "$mode" --spare "$home/spare" --out "$work/scratch" || rc=1
+    # What to choose afterwards: the copy, or for a rename the folder under its new name.
+    local good="$home/spare"; [[ "$mode" == renamed ]] && good="$home/books-renamed"
+    run "$home" stressfolder --phase launch --mode "$mode" --spare "$good" --out "$work/scratch" || rc=1
     chmod -R u+w "$home" 2>/dev/null
     for phase in running reading; do
       echo "=== $mode, $phase"
