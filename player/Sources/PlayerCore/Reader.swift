@@ -1,0 +1,195 @@
+import Foundation
+
+/// The reading engine. It never looks at a clock: every call is given the
+/// time, so the app drives it from the display link and tests from a loop.
+///
+/// Each word's deadline is the last deadline plus its own duration, so a late
+/// frame never pushes later words back and errors can't add up.
+public final class Reader {
+    public static let speeds = 100...1000
+    public static let step = 25
+    /// After a pause, words start 60% slower and ease to full speed.
+    public static let rampSeconds = 2.0
+    public static let rampExtra = 0.6
+    /// Later than this means the Mac slept or stalled: carry on from here
+    /// instead of racing to catch up.
+    public static let stallSeconds = 0.25
+    /// A Space press on a card shorter than this is a skip, longer is a hold.
+    public static let holdSeconds = 0.3
+
+    public let book: BookInfo
+    private let load: (Int) -> Chapter?
+    public private(set) var chapterIndex: Int
+    public private(set) var chapter: Chapter
+    public private(set) var index: Int
+    public private(set) var wpm: Int
+    public private(set) var playing = false
+    /// When the current token is due to be replaced.
+    public private(set) var deadline = 0.0
+    private var shownAt = 0.0
+    private var rampStart = 0.0
+    private var hold: (since: Double, remaining: Double)?
+
+    public init?(book: BookInfo, at position: Position? = nil, wpm: Int = 300, load: @escaping (Int) -> Chapter?) {
+        self.book = book
+        self.load = load
+        self.wpm = min(max(wpm, Self.speeds.lowerBound), Self.speeds.upperBound)
+        let place = position?.resolve(in: book, load: load) ?? (0, 0)
+        guard let chapter = load(place.chapter) else { return nil }
+        self.chapter = chapter
+        chapterIndex = place.chapter
+        index = place.token
+    }
+
+    public var token: Token { chapter.tokens[index] }
+    public var position: Position { Position(chapter: chapterIndex, in: chapter, token: index) }
+    public var holding: Bool { hold != nil }
+    public var atEnd: Bool { chapterIndex == book.chapters.count - 1 && index == chapter.tokens.count - 1 }
+
+    private var chapterWeight: Double { chapter.weightAfter[0] + chapter.tokens[0].weight }
+    public var chapterFraction: Double { 1 - chapter.weightAfter[index] / chapterWeight }
+    public var bookFraction: Double { atEnd ? 1 : book.fraction(chapter: chapterIndex, within: chapterFraction) }
+    public var secondsLeftInChapter: Double { (chapter.weightAfter[index] + token.weight) * 60 / Double(wpm) }
+
+    public func ramp(at time: Double) -> Double {
+        let p = min(max((time - rampStart) / Self.rampSeconds, 0), 1)
+        return 1 + Self.rampExtra * (1 - p) * (1 - p)
+    }
+
+    /// How long the current token stays up if it appears at `time`.
+    private func duration(at time: Double) -> Double {
+        let base = token.weight * 60 / Double(wpm)
+        return token.tag == .card ? base : base * ramp(at: time)
+    }
+
+    /// How much of a card's time is left, 1 to 0, and in seconds.
+    public func cardRemaining(at time: Double) -> (fraction: Double, seconds: Double) {
+        let total = max(deadline - shownAt, 0.001)
+        let left = playing ? min(max(hold?.remaining ?? deadline - time, 0), total) : token.weight * 60 / Double(wpm)
+        return playing ? (left / total, left) : (1, left)
+    }
+
+    /// Move on if the current token's time is up. `frame` is the display's
+    /// frame length: a word changes on the frame nearest its deadline.
+    /// Returns true when the token changed or reading stopped.
+    @discardableResult
+    public func tick(_ now: Double, frame: Double = 0) -> Bool {
+        guard playing, hold == nil else { return false }
+        if now - deadline > Self.stallSeconds { deadline = now }
+        var changed = false
+        while playing, now + frame / 2 >= deadline {
+            let due = deadline
+            changed = true
+            guard advance() else {
+                playing = false
+                break
+            }
+            show(at: due)
+        }
+        return changed
+    }
+
+    private func show(at time: Double) {
+        shownAt = time
+        deadline = time + duration(at: time)
+    }
+
+    private func restart(at now: Double) {
+        hold = nil
+        rampStart = now
+        show(at: now)
+    }
+
+    private func advance() -> Bool {
+        if index + 1 < chapter.tokens.count {
+            index += 1
+            return true
+        }
+        return open(chapterIndex + 1, at: { _ in 0 })
+    }
+
+    private func open(_ target: Int, at token: (Chapter) -> Int) -> Bool {
+        guard book.chapters.indices.contains(target), let next = load(target) else { return false }
+        chapter = next
+        chapterIndex = target
+        index = token(next)
+        return true
+    }
+
+    public func play(_ now: Double) {
+        guard !playing, !atEnd else { return }
+        playing = true
+        restart(at: now)
+    }
+
+    public func pause() {
+        playing = false
+        hold = nil
+    }
+
+    /// Space went down. On a running card it starts a hold, otherwise it plays or pauses.
+    public func spaceDown(_ now: Double) {
+        if playing, token.tag == .card {
+            if hold == nil { hold = (now, max(deadline - now, 0)) }
+        } else if playing {
+            pause()
+        } else {
+            play(now)
+        }
+    }
+
+    /// Space came up: a tap skips the card, a hold lets its countdown go on.
+    public func spaceUp(_ now: Double) {
+        guard let held = hold else { return }
+        hold = nil
+        if now - held.since < Self.holdSeconds {
+            deadline = now
+            tick(now)
+        } else {
+            // Never snatch the card away the moment the key is released.
+            deadline = now + max(held.remaining, 0.5)
+        }
+    }
+
+    public func changeSpeed(by delta: Int, _ now: Double) {
+        let old = wpm
+        wpm = min(max(wpm + delta, Self.speeds.lowerBound), Self.speeds.upperBound)
+        let ratio = Double(old) / Double(wpm)
+        // The word on screen keeps its share of time at the new speed.
+        hold?.remaining *= ratio
+        if playing {
+            deadline = now + max(deadline - now, 0) * ratio
+            shownAt = now - (now - shownAt) * ratio
+        }
+    }
+
+    /// Back to the start of this sentence, or of the one before when already
+    /// within its first few words.
+    public func rewind(_ now: Double) {
+        let sentence = token.sentence
+        if let start = start(ofSentence: sentence, in: chapter), index > start + 2 {
+            index = start
+        } else if let start = stride(from: sentence - 1, through: 0, by: -1).lazy
+            .compactMap({ self.start(ofSentence: $0, in: self.chapter) }).first
+        {
+            index = start
+        } else if chapterIndex == 0 || !open(chapterIndex - 1, at: { lastSentence(of: $0) }) {
+            index = 0
+        }
+        if playing { restart(at: now) }
+    }
+
+    private func start(ofSentence id: Int, in chapter: Chapter) -> Int? {
+        chapter.tokens.firstIndex { $0.sentence == id && $0.tag != .pause }
+    }
+
+    private func lastSentence(of chapter: Chapter) -> Int {
+        guard let last = chapter.tokens.last(where: { $0.tag != .pause }) else { return 0 }
+        return start(ofSentence: last.sentence, in: chapter) ?? 0
+    }
+
+    public func jumpChapter(by delta: Int, _ now: Double) {
+        if !open(chapterIndex + delta, at: { _ in 0 }), delta < 0 { index = 0 }
+        if playing { restart(at: now) }
+    }
+}

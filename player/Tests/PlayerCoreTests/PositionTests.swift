@@ -1,0 +1,68 @@
+import Foundation
+import Testing
+
+@testable import PlayerCore
+
+let a = "The first paragraph sets the scene for everyone"
+let b = "Klein pinched his forehead and looked at the crimson moon"
+let c = "Nobody in the room dared to speak a single word"
+
+func resolved(_ p: Position, _ chapters: [Chapter]) -> (chapter: Int, word: String) {
+    let r = reader(chapters, at: p)
+    return (r.chapterIndex, r.token.text)
+}
+
+@Test func samePackSameWord() {
+    let book = [chapter("1", [a, b, c])]
+    let index = book[0].paragraphs[1].start + 4
+    #expect(reader(book, at: Position(chapter: 0, in: book[0], token: index)).index == index)
+}
+
+@Test func paragraphMoved() {
+    let old = chapter("1", ["Read at site", "Note", a, b, c])
+    let p = Position(chapter: 0, in: old, token: old.paragraphs[3].start + 3)
+    #expect(resolved(p, [chapter("1", [a, b, c])]).word == "forehead")
+}
+
+@Test func paragraphEdited() {
+    let old = chapter("1", [a, b + " NOTE 1 removed later", c])
+    let p = Position(chapter: 0, in: old, token: old.paragraphs[1].start + 8)
+    #expect(resolved(p, [chapter("1", ["New opening line here", a, b, c])]).word == "crimson")
+}
+
+@Test func chapterMovedFarAway() {
+    let fill = (0..<30).map { chapter("Filler \($0)", ["nothing to see in here \($0)"]) }
+    let p = Position(chapter: 25, in: chapter("Moon", [a, b, c]), token: 10)
+    let found = resolved(p, [chapter("Moon", [a, b, c])] + fill)
+    #expect(found.chapter == 0)
+}
+
+@Test func chapterGone() {
+    let p = Position(chapter: 99, in: chapter("Lost", [a, b]), token: 12)
+    #expect(resolved(p, [chapter("1", [c])]).chapter == 0)
+}
+
+@Test func aShortLineDoesNotMatchInAnotherChapter() {
+    let yes = "Yes"
+    let old = chapter("Two", [a, yes, b])
+    let p = Position(chapter: 1, in: old, token: old.paragraphs[1].start)
+    let found = resolved(p, [chapter("One", [yes, c]), chapter("Two", [a, "Yes indeed", b])])
+    #expect(found.chapter == 1)
+}
+
+@Test func progressRoundTripsAndDamageIsKept() throws {
+    let root = FileManager.default.temporaryDirectory.appending(path: "sr-\(UUID())")
+    defer { try? FileManager.default.removeItem(at: root) }
+    let library = Library(root: root)
+    #expect(library.loadProgress() == Library.Progress())
+    #expect(library.books().isEmpty)
+    var progress = Library.Progress()
+    progress.wpm = 450
+    let place = Position(chapter: 0, in: chapter("1", [a]), token: 2)
+    progress.places["b"] = .init(position: place, fraction: 0.5, updated: Date(timeIntervalSince1970: 1))
+    try library.save(progress)
+    #expect(library.loadProgress() == progress)
+    try Data("{".utf8).write(to: root.appending(path: "progress.json"))
+    #expect(library.loadProgress() == Library.Progress())
+    #expect(FileManager.default.fileExists(atPath: root.appending(path: "progress.damaged.json").path))
+}

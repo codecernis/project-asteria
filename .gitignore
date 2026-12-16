@@ -4,3 +4,5 @@
 scratch/
 target/
 samples/
+.build/
+dist/
