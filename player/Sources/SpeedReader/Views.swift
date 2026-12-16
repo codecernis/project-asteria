@@ -145,7 +145,7 @@ struct ReaderView: View {
                 Text(model.finished ? "The end" : model.timeLeft)
                 Spacer()
                 if !model.playing {
-                    Text("space  play    ←  sentence    ↑↓  speed    [ ]  chapter    esc  library")
+                    Text("space  play    h l  chapter    j k  word    ←  sentence    ↑↓  speed    m  map    esc  library")
                         .foregroundStyle(Color(\.overlay)).lineLimit(1)
                 }
                 Spacer()

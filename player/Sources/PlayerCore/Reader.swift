@@ -193,6 +193,29 @@ public final class Reader {
         return start(ofSentence: last.sentence, in: chapter) ?? 0
     }
 
+    /// One visible step in this chapter, never into another. Blank pauses are
+    /// skipped so one press is always one change on screen.
+    public func step(by delta: Int) {
+        pause()
+        var at = index + delta
+        while chapter.tokens.indices.contains(at) {
+            if chapter.tokens[at].tag != .pause {
+                index = at
+                return
+            }
+            at += delta
+        }
+    }
+
+    /// Land on `target` in this chapter, clamped and off any blank pause.
+    public func jump(to target: Int) {
+        pause()
+        var at = min(max(target, 0), chapter.tokens.count - 1)
+        while at > 0, chapter.tokens[at].tag == .pause { at -= 1 }
+        if chapter.tokens[at].tag == .pause { at = chapter.tokens.firstIndex { $0.tag != .pause } ?? 0 }
+        index = at
+    }
+
     public func jumpChapter(by delta: Int, _ now: Double) {
         if !open(chapterIndex + delta, at: { _ in 0 }), delta < 0 { index = 0 }
         if playing { restart(at: now) }

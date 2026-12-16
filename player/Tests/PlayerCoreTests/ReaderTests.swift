@@ -204,3 +204,68 @@ func onCard() -> Reader {
     #expect(Token(text: "👍yes", anchor: 2).anchorRange == NSRange(location: 3, length: 1))
     #expect(Token(text: "", anchor: 4).anchorRange.length == 0)
 }
+
+// MARK: Stepping
+
+@Test func steppingPausesAndMovesOneWord() {
+    let r = reader([long])
+    r.play(0)
+    r.step(by: 1)
+    #expect(!r.playing && r.index == 1)
+    r.step(by: -1)
+    #expect(r.index == 0)
+}
+
+@Test func steppingStopsAtChapterEdges() {
+    let c0 = chapter("A", ["one two three"])
+    let r = reader([c0, chapter("B", ["x y"])])
+    r.step(by: -1)
+    #expect((r.chapterIndex, r.index) == (0, 0))
+    r.jump(to: 2)
+    for _ in 0..<5 { r.step(by: 1) }
+    #expect(r.chapterIndex == 0 && r.token.text == "three")
+}
+
+@Test func steppingSkipsBlankPauses() {
+    let pause = { Token(text: "", tag: .pause, weight: 6, sentence: 0, paragraph: 0) }
+    let word = { Token(text: $0, weight: 1, sentence: 0, paragraph: 0) }
+    let c = Chapter(
+        title: "P", paragraphs: [Paragraph(start: 0, hash: "p")],
+        tokens: [word("a"), pause(), word("b"), pause()])
+    let r = reader([c])
+    r.step(by: 1)
+    #expect(r.token.text == "b")
+    r.step(by: -1)
+    #expect(r.token.text == "a")
+}
+
+@Test func steppingOntoACardShowsItPaused() {
+    let c = chapter("C", ["go", "Name: Kim", "after words"], cards: [1])
+    let r = reader([c])
+    r.play(0)
+    r.step(by: 1)
+    #expect(r.token.tag == .card && !r.playing)
+    r.step(by: 1)
+    #expect(r.token.text == "after")
+}
+
+@Test func steppingEndsACardHold() {
+    let r = onCard()
+    r.spaceDown(r.deadline - 1)
+    #expect(r.holding)
+    r.step(by: 1)
+    #expect(!r.holding && !r.playing)
+}
+
+@Test func jumpClampsAndAvoidsPauses() {
+    let c = chapter("J", ["a b | c d"])
+    let r = reader([c])
+    r.play(0)
+    r.jump(to: -5)
+    #expect(r.index == 0 && !r.playing)
+    r.jump(to: 9999)
+    #expect(r.index == c.tokens.count - 2)
+    #expect(r.token.tag != .pause)
+    r.jump(to: c.tokens.count - 1)
+    #expect(r.index == c.tokens.count - 2)
+}
