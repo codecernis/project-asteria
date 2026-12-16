@@ -1,8 +1,8 @@
 import AVFoundation
 import AppKit
 
-/// Films the app's own window into an MP4 by having its views draw
-/// themselves, so it needs no screen recording permission.
+/// Films the app's own windows into an MP4, so it needs no screen recording
+/// permission: the main one, and any menu, sheet or panel over it.
 final class Recorder {
     private let view: NSView
     private let writer: AVAssetWriter
@@ -38,7 +38,31 @@ final class Recorder {
         RunLoop.main.add(timer!, forMode: .common)
     }
 
-    private func image() -> NSBitmapImageRep? {
+    private func image() -> NSBitmapImageRep? { composed() ?? drawn() }
+
+    private typealias Compose = @convention(c) (CGRect, CFArray, UInt32) -> Unmanaged<CGImage>?
+    /// Swift hides this call because it's old, but it still works, and for an
+    /// app's own windows macOS asks for no permission.
+    private static let compose = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImageFromArray")
+        .map { unsafeBitCast($0, to: Compose.self) }
+
+    /// What's on screen over the filmed view, from this app only. Its own
+    /// windows are listed front to back.
+    private func composed() -> NSBitmapImageRep? {
+        guard let window = view.window, let compose = Self.compose, let top = NSScreen.screens.first?.frame.maxY else { return nil }
+        let rect = window.convertToScreen(view.convert(view.bounds, to: nil))
+        let ours = Set(NSApp.windows.filter(\.isVisible).map(\.windowNumber))
+        var ids = (NSWindow.windowNumbers(options: []) ?? []).map(\.intValue).filter(ours.contains)
+            .map { UnsafeRawPointer(bitPattern: $0) }
+        guard !ids.isEmpty, let list = CFArrayCreate(nil, &ids, ids.count, nil),
+            let image = compose(CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height), list, 1)?
+                .takeRetainedValue()
+        else { return nil }
+        return NSBitmapImageRep(cgImage: image)
+    }
+
+    /// The view drawing itself, for when that fails.
+    private func drawn() -> NSBitmapImageRep? {
         guard let rep = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: Int(size.width), pixelsHigh: Int(size.height), bitsPerSample: 8,
             samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
