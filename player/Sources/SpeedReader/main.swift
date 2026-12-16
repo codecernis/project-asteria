@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.contentMinSize = NSSize(width: 640, height: 440)
         window.isReleasedWhenClosed = false
         window.delegate = self
-        window.contentView = NSHostingView(rootView: RootView(model: model))
+        window.contentView = DropView(model: model)
         // A window that can't resize isn't tiled, so tests and films are always this size.
         if SelfTest.requested { window.styleMask.remove(.resizable) }
         window.center()
@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         keys = KeyMonitor(model: model, window: window)
         keys.install()
+        installLibrary(model, in: NSApp.mainMenu)
         SelfTest.run(self)
     }
 
