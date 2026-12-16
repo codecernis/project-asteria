@@ -4,7 +4,7 @@ import PlayerCore
 extension SelfTest {
     /// Places saved against `--before` (packs made with the cleaner off) must
     /// land in the same paragraph of the current packs.
-    static func reimport(_ model: AppModel) -> Bool {
+    static func reimport(_ model: AppModel) async -> Bool {
         guard let before = value("--before").map({ Library(root: URL(filePath: $0)) }) else { return false }
         func letters(_ chapter: Chapter, _ p: Int) -> String {
             let text = chapter.tokens[chapter.range(ofParagraph: p)].map(\.text).joined(separator: " ")

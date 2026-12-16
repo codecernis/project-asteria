@@ -53,7 +53,7 @@ In the library:
 | --- | --- |
 | `scripts/test` | Runs the Rust and Swift tests |
 | `scripts/build-app --install` | Builds the app and puts it in `~/Applications` |
-| `scripts/prove` | Re-runs the evidence in `PROOF.md` (about MINUTES minutes, opens the app) |
+| `scripts/prove` | Re-runs the evidence in `PROOF.md` (about 12 minutes, opens the app) |
 | `scripts/stress` | Stress tests: 30 minutes of reading, 10,000 random keys, bad files, missing folders (about an hour, opens the app) |
 | `scripts/make-books DIR` | Writes the test EPUBs `scripts/stress` uses: 50 small books, one huge one, five broken ones |
 
