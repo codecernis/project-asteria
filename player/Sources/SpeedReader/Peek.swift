@@ -17,7 +17,10 @@ enum Peek {
         let shown = max(here.lowerBound, at - reach)..<min(here.upperBound, at + reach)
         let current = words(shown, of: here, in: chapter, current: at)
         // A one-line paragraph says little, so show its neighbours too.
-        guard here.count < 25 else { return [current] }
+        guard here.count < 25 else {
+            let near = max(here.lowerBound, at - 12)..<min(here.upperBound, at + 25)
+            return [current, words(near, of: here, in: chapter, current: at)]
+        }
         let gap = AttributedString("\n\n")
         let before = neighbour(of: p, by: -1, in: chapter).map { words(suffix($0, 30), of: $0, in: chapter, current: nil) + gap }
         let after = neighbour(of: p, by: 1, in: chapter).map { gap + words(prefix($0, 30), of: $0, in: chapter, current: nil) }
