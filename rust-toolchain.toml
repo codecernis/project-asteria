@@ -1,0 +1,6 @@
+# Follows the installed stable toolchain, so a new project builds with no download.
+# To pin this project, set a version (for example "1.100") and run `rustup toolchain install` here.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

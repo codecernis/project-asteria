@@ -1,0 +1,16 @@
+[package]
+name = "speed-reader"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "speed_reader"
+
+[[bin]]
+name = "speed-reader-book"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+lto = true
