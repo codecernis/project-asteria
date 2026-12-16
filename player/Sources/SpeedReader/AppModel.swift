@@ -48,6 +48,8 @@ final class AppModel {
     @ObservationIgnored var chooser: NSOpenPanel?
     @ObservationIgnored var sheet: NSAlert?
     @ObservationIgnored var fileActions: FileActions?
+    /// Where the last deleted book went, for a self-test to find and put back.
+    @ObservationIgnored var trashed: URL?
     /// A self-test swaps in a panel that answers without a person.
     @ObservationIgnored var makePanel: () -> NSOpenPanel = { NSOpenPanel() }
     @ObservationIgnored var savedAt = 0.0

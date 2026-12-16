@@ -130,11 +130,12 @@ extension AppModel {
         let folder = library.packFolder(of: book.id)
         defer { reload() }
         do {
-            return try await Task.detached {
-                var trashed: NSURL?
-                try FileManager.default.trashItem(at: folder, resultingItemURL: &trashed)
-                return trashed as URL?
+            trashed = try await Task.detached {
+                var landed: NSURL?
+                try FileManager.default.trashItem(at: folder, resultingItemURL: &landed)
+                return landed as URL?
             }.value
+            return trashed
         } catch {
             problem = "Couldn't move \(book.title) to the Trash."
             return nil

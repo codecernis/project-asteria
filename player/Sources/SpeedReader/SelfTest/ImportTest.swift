@@ -151,6 +151,7 @@ extension SelfTest {
         var ok = true
         func check(_ what: String, _ passed: Bool) {
             print("  \(passed ? "ok  " : "FAIL") \(what)")
+            fflush(stdout)
             ok = ok && passed
         }
         guard let side = epub("Omniscient Reader's View Point"), let circle = epub("Circle"), let window = app.window else {
