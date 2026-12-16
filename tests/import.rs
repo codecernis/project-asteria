@@ -22,26 +22,99 @@ impl Drop for Dir {
 }
 
 fn epub(dir: &Path, chapters: &[&str]) -> PathBuf {
-    let src = dir.join("src");
-    let _ = fs::remove_dir_all(&src);
-    fs::create_dir_all(src.join("META-INF")).unwrap();
-    fs::create_dir_all(src.join("OPS")).unwrap();
-    fs::write(src.join("META-INF/container.xml"), r#"<container><rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>"#).unwrap();
-    let (mut items, mut refs) = (String::new(), String::new());
-    for (i, body) in chapters.iter().enumerate() {
-        fs::write(src.join(format!("OPS/ch {i}.xhtml")), format!("<html><head><title>x</title></head><body>{body}</body></html>")).unwrap();
-        items += &format!(r#"<item id="c{i}" href="ch%20{i}.xhtml"/>"#);
-        refs += &format!(r#"<itemref idref="c{i}"/>"#);
+    Spec::default().build(dir, chapters)
+}
+
+/// Everything an EPUB can vary in these tests. Strings go into the package file as they are.
+#[derive(Default)]
+struct Spec<'a> {
+    metadata: &'a str,
+    manifest: &'a str,
+    guide: &'a str,
+    files: Vec<(&'a str, Vec<u8>)>,
+    stored: bool,
+}
+
+impl Spec<'_> {
+    fn build(&self, dir: &Path, chapters: &[&str]) -> PathBuf {
+        let src = dir.join("src");
+        let _ = fs::remove_dir_all(&src);
+        fs::create_dir_all(src.join("META-INF")).unwrap();
+        fs::create_dir_all(src.join("OPS")).unwrap();
+        fs::write(src.join("META-INF/container.xml"), r#"<container><rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>"#).unwrap();
+        let (mut items, mut refs) = (String::new(), String::new());
+        for (i, body) in chapters.iter().enumerate() {
+            fs::write(src.join(format!("OPS/ch {i}.xhtml")), format!("<html><head><title>x</title></head><body>{body}</body></html>")).unwrap();
+            items += &format!(r#"<item id="c{i}" href="ch%20{i}.xhtml"/>"#);
+            refs += &format!(r#"<itemref idref="c{i}"/>"#);
+        }
+        for (name, bytes) in &self.files {
+            let path = src.join(name);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, bytes).unwrap();
+        }
+        let (m, g) = (self.manifest, self.guide);
+        let meta = self.metadata;
+        fs::write(src.join("OPS/book.opf"), format!("<package><metadata><dc:title>Tiny &amp; True</dc:title><dc:creator>A. Writer</dc:creator>{meta}</metadata><manifest>{items}{m}</manifest><spine>{refs}</spine><guide>{g}</guide></package>")).unwrap();
+        let file = dir.join("tiny.epub");
+        let _ = fs::remove_file(&file);
+        let level = if self.stored { "-0qr" } else { "-qr" };
+        assert!(Command::new("/usr/bin/zip").current_dir(&src).arg(level).arg(&file).arg(".").status().unwrap().success());
+        file
     }
-    fs::write(src.join("OPS/book.opf"), format!("<package><metadata><dc:title>Tiny &amp; True</dc:title><dc:creator>A. Writer</dc:creator></metadata><manifest>{items}</manifest><spine>{refs}</spine></package>")).unwrap();
-    let file = dir.join("tiny.epub");
-    let _ = fs::remove_file(&file);
-    assert!(Command::new("/usr/bin/zip").current_dir(&src).args(["-qr"]).arg(&file).arg(".").status().unwrap().success());
-    file
+}
+
+/// A picture of the given size, made by `sips` from a BMP.
+fn picture(dir: &Path, w: u32, h: u32, ext: &str) -> Vec<u8> {
+    let row = (w * 3).div_ceil(4) * 4;
+    let mut bmp = b"BM".to_vec();
+    for v in [54 + row * h, 0, 54, 40, w, h] {
+        bmp.extend(v.to_le_bytes());
+    }
+    bmp.extend([1, 0, 24, 0]);
+    for v in [0, row * h, 2835, 2835, 0, 0] {
+        bmp.extend(v.to_le_bytes());
+    }
+    for y in 0..h {
+        for x in 0..row {
+            bmp.push(((x * 7 + y * 3) % 251) as u8);
+        }
+    }
+    let (from, to) = (dir.join(format!("p{w}x{h}.bmp")), dir.join(format!("p{w}x{h}.{ext}")));
+    fs::write(&from, bmp).unwrap();
+    assert!(Command::new("/usr/bin/sips").args(["-s", "format", ext]).arg(&from).arg("--out").arg(&to).output().unwrap().status.success());
+    fs::read(to).unwrap()
+}
+
+/// Width and height of a picture, as `sips` reads them.
+fn size(file: &Path) -> (u32, u32) {
+    let out = Command::new("/usr/bin/sips").args(["-g", "pixelWidth", "-g", "pixelHeight"]).arg(file).output().unwrap();
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    let get = |key: &str| text.lines().find_map(|l| l.trim().strip_prefix(key)).and_then(|v| v.trim_start_matches(':').trim().parse().ok()).unwrap_or(0);
+    (get("pixelWidth"), get("pixelHeight"))
+}
+
+fn command(home: &Path) -> Command {
+    let mut c = Command::new(env!("CARGO_BIN_EXE_speed-reader-book"));
+    c.env("SPEEDREADER_HOME", home).env("TMPDIR", home.with_file_name("tmp"));
+    fs::create_dir_all(home.with_file_name("tmp")).unwrap();
+    c
 }
 
 fn run(home: &Path, file: &Path) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_speed-reader-book")).env("SPEEDREADER_HOME", home).arg("import").arg(file).output().unwrap()
+    command(home).arg("import").arg(file).output().unwrap()
+}
+
+fn run_with(home: &Path, args: &[&str], file: &Path) -> Output {
+    command(home).arg("import").args(args).arg(file).output().unwrap()
+}
+
+fn out_lines(out: &Output) -> Vec<String> {
+    String::from_utf8_lossy(&out.stdout).lines().map(String::from).collect()
+}
+
+fn err_text(out: &Output) -> String {
+    String::from_utf8_lossy(&out.stderr).into_owned()
 }
 
 fn books(home: &Path) -> Vec<PathBuf> {
@@ -79,4 +152,311 @@ fn bad_files_fail_cleanly() {
         assert_eq!(String::from_utf8_lossy(&out.stderr).lines().count(), 1);
     }
     assert!(books(&home).is_empty());
+}
+
+const CHAPTER: &str = "<h1>One</h1><p>Hi there.</p>";
+
+fn dead_pid() -> u32 {
+    let mut child = Command::new("/usr/bin/true").spawn().unwrap();
+    let pid = child.id();
+    child.wait().unwrap();
+    pid
+}
+
+fn names(dir: &Path) -> Vec<String> {
+    let mut v: Vec<String> = fs::read_dir(dir).map(|d| d.map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect()).unwrap_or_default();
+    v.sort();
+    v
+}
+
+#[test]
+fn porcelain_reports_a_book() {
+    let dir = Dir::new("porcelain");
+    let home = dir.0.join("home");
+    let out = run_with(&home, &["--porcelain"], &epub(&dir.0, &[CHAPTER]));
+    assert!(out.status.success(), "{}", err_text(&out));
+    let lines = out_lines(&out);
+    let id = books(&home)[0].file_name().unwrap().to_string_lossy().into_owned();
+    assert_eq!(lines.first().unwrap(), &format!("book {id}\tTiny & True"));
+    assert_eq!(lines.last().unwrap(), &format!("done {id}\tTiny & True"));
+    let progress: Vec<u32> = lines[1..lines.len() - 1].iter().map(|l| l.strip_prefix("progress ").unwrap_or_else(|| panic!("{l}")).parse().unwrap()).collect();
+    assert!(!progress.is_empty() && progress.windows(2).all(|w| w[0] < w[1]) && *progress.last().unwrap() <= 100, "{progress:?}");
+    assert!(err_text(&out).is_empty());
+}
+
+#[test]
+fn porcelain_failure_is_one_line_without_a_path() {
+    let dir = Dir::new("porcelain-fail");
+    let out = run_with(&dir.0.join("home"), &["--porcelain"], &dir.0.join("missing.epub"));
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(out_lines(&out), ["failed This file can't be found."]);
+}
+
+#[test]
+fn no_replace_leaves_the_old_pack() {
+    let dir = Dir::new("noreplace");
+    let home = dir.0.join("home");
+    assert!(run(&home, &epub(&dir.0, &[CHAPTER])).status.success());
+    let book = books(&home)[0].join("book.json");
+    let before = fs::read(&book).unwrap();
+    let out = run_with(&home, &["--porcelain", "--no-replace"], &epub(&dir.0, &[CHAPTER, "<h1>Two</h1><p>More.</p>"]));
+    assert_eq!(out.status.code(), Some(3));
+    let id = books(&home)[0].file_name().unwrap().to_string_lossy().into_owned();
+    assert_eq!(out_lines(&out), [format!("book {id}\tTiny & True"), format!("exists {id}\tTiny & True")]);
+    assert_eq!(fs::read(&book).unwrap(), before);
+    assert_eq!(names(&home.join("books")), [id]);
+}
+
+#[test]
+fn source_path_is_saved() {
+    let dir = Dir::new("source");
+    let home = dir.0.join("home");
+    let file = epub(&dir.0, &[CHAPTER]);
+    let link = dir.0.join("link.epub");
+    std::os::unix::fs::symlink(&file, &link).unwrap();
+    assert!(run(&home, &link).status.success());
+    let book = fs::read_to_string(books(&home)[0].join("book.json")).unwrap();
+    let real = fs::canonicalize(&file).unwrap();
+    assert!(book.contains(&format!(r#""source_path":"{}""#, real.display())), "{book}");
+}
+
+#[test]
+fn the_library_folder_file_is_followed() {
+    let dir = Dir::new("libfolder");
+    let home = dir.0.join("home");
+    fs::create_dir_all(&home).unwrap();
+    let shelf = dir.0.join("shelf");
+    fs::write(home.join("library-folder"), format!("{}\n", shelf.display())).unwrap();
+    assert!(run(&home, &epub(&dir.0, &[CHAPTER])).status.success());
+    assert_eq!(names(&shelf).len(), 1);
+    assert!(!home.join("books").exists());
+    // Blank means the default.
+    fs::write(home.join("library-folder"), "  \n").unwrap();
+    assert!(run(&home, &epub(&dir.0, &[CHAPTER])).status.success());
+    assert_eq!(names(&home.join("books")).len(), 1);
+}
+
+#[test]
+fn books_flag_wins() {
+    let dir = Dir::new("booksflag");
+    let home = dir.0.join("home");
+    fs::create_dir_all(&home).unwrap();
+    fs::write(home.join("library-folder"), dir.0.join("shelf").display().to_string()).unwrap();
+    let flag = dir.0.join("flag");
+    let out = run_with(&home, &["--books", flag.to_str().unwrap()], &epub(&dir.0, &[CHAPTER]));
+    assert!(out.status.success(), "{}", err_text(&out));
+    assert_eq!(names(&flag).len(), 1);
+    assert!(!dir.0.join("shelf").exists());
+}
+
+/// Import `spec` and return the size of the cover, if any.
+fn cover_of(name: &str, spec: &Spec, chapters: &[&str]) -> Option<(u32, u32)> {
+    let dir = Dir::new(name);
+    let home = dir.0.join("home");
+    let out = run(&home, &spec.build(&dir.0, chapters));
+    assert!(out.status.success(), "{}", err_text(&out));
+    let cover = books(&home)[0].join("cover.jpg");
+    cover.exists().then(|| size(&cover))
+}
+
+fn pic(w: u32, h: u32) -> Vec<u8> {
+    let dir = Dir::new(&format!("pic{w}x{h}"));
+    picture(&dir.0, w, h, "jpeg")
+}
+
+#[test]
+fn covers_come_from_metadata() {
+    let decoys = || vec![("OPS/z1.jpg", pic(210, 310)), ("OPS/z2.jpg", pic(220, 330))];
+    let item = |id: &str, href: &str| format!(r#"<item id="{id}" href="{href}" media-type="image/jpeg"/>"#);
+    let first_in_chapter = "<h1>One</h1><p>Hi there.</p><img src=\"z1.jpg\"/>";
+
+    let mut files = decoys();
+    files.push(("OPS/a.jpg", pic(200, 300)));
+    let manifest = format!(r#"{}<item id="a" href="a.jpg" media-type="image/jpeg" properties="x cover-image"/>"#, item("z", "z2.jpg"));
+    let spec = Spec { manifest: &manifest, files, ..Spec::default() };
+    assert_eq!(cover_of("cover-prop", &spec, &[first_in_chapter]), Some((200, 300)));
+
+    let mut files = decoys();
+    files.push(("OPS/b.jpg", pic(201, 301)));
+    let manifest = item("cv", "b.jpg") + &item("z", "z2.jpg");
+    let spec = Spec { metadata: r#"<meta name="cover" content="cv"/>"#, manifest: &manifest, files, ..Spec::default() };
+    assert_eq!(cover_of("cover-meta", &spec, &[first_in_chapter]), Some((201, 301)));
+
+    let mut files = decoys();
+    files.push(("OPS/c.jpg", pic(202, 302)));
+    let spec = Spec { guide: r##"<reference type="cover" title="Cover" href="c.jpg#top"/>"##, files, ..Spec::default() };
+    assert_eq!(cover_of("cover-ref-image", &spec, &[first_in_chapter]), Some((202, 302)));
+
+    let mut files = decoys();
+    files.push(("OPS/d.jpg", pic(203, 303)));
+    files.push(("OPS/cover.xhtml", br#"<html><body><div><img alt="x" src="d.jpg"/></div></body></html>"#.to_vec()));
+    let spec = Spec { guide: r#"<reference type="cover" href="cover.xhtml"/>"#, files, ..Spec::default() };
+    assert_eq!(cover_of("cover-ref-page", &spec, &[first_in_chapter]), Some((203, 303)));
+
+    let mut files = decoys();
+    files.push(("OPS/e.jpg", pic(204, 304)));
+    files.push(("OPS/cover.xhtml", br#"<html><body><svg xmlns:xlink="http://www.w3.org/1999/xlink"><image width="9" xlink:href="e.jpg"/></svg></body></html>"#.to_vec()));
+    let spec = Spec { guide: r#"<reference type="cover" href="cover.xhtml"/>"#, files, ..Spec::default() };
+    assert_eq!(cover_of("cover-ref-svg", &spec, &[first_in_chapter]), Some((204, 304)));
+
+    // No metadata: the first picture in reading order that is big enough.
+    let files = vec![("OPS/tiny.jpg", pic(100, 100)), ("OPS/f.jpg", pic(205, 305)), ("OPS/g.jpg", pic(206, 306))];
+    let ch0 = "<h1>One</h1><p>Hi.</p><img src=\"tiny.jpg\"/>";
+    let ch1 = "<h1>Two</h1><p>Hi.</p><img src=\"f.jpg\"/><img src=\"g.jpg\"/>";
+    let spec = Spec { files, ..Spec::default() };
+    assert_eq!(cover_of("cover-first", &spec, &[ch0, ch1]), Some((205, 305)));
+
+    // No pictures at all: still imports.
+    assert_eq!(cover_of("cover-none", &Spec::default(), &[CHAPTER]), None);
+    // Only a small one: no cover.
+    let spec = Spec { files: vec![("OPS/tiny.jpg", pic(100, 100))], ..Spec::default() };
+    assert_eq!(cover_of("cover-small", &spec, &[ch0]), None);
+}
+
+#[test]
+fn covers_are_scaled_down_never_up() {
+    let spec = Spec { manifest: r#"<item id="a" href="a.jpg" properties="cover-image"/>"#, files: vec![("OPS/a.jpg", pic(1200, 1800))], ..Spec::default() };
+    assert_eq!(cover_of("scale-down", &spec, &[CHAPTER]), Some((400, 600)));
+    let spec = Spec { manifest: r#"<item id="a" href="a.jpg" properties="cover-image"/>"#, files: vec![("OPS/a.jpg", pic(200, 300))], ..Spec::default() };
+    assert_eq!(cover_of("scale-keep", &spec, &[CHAPTER]), Some((200, 300)));
+}
+
+#[test]
+fn a_broken_cover_is_skipped_for_the_next() {
+    let spec = Spec {
+        metadata: r#"<meta name="cover" content="junk"/>"#,
+        manifest: r#"<item id="a" href="gone.jpg" properties="cover-image"/><item id="junk" href="junk.jpg"/>"#,
+        guide: r#"<reference type="cover" href="good.jpg"/>"#,
+        files: vec![("OPS/junk.jpg", b"this is not a picture".to_vec()), ("OPS/good.jpg", pic(200, 300))],
+        ..Spec::default()
+    };
+    assert_eq!(cover_of("cover-broken", &spec, &[CHAPTER]), Some((200, 300)));
+}
+
+#[test]
+fn cover_names_with_brackets_and_spaces() {
+    let spec = Spec {
+        manifest: r#"<item id="a" href="cover%20[1]%20a%20b.jpg" properties="cover-image"/>"#,
+        files: vec![("OPS/cover [1] a b.jpg", pic(207, 307)), ("OPS/cover 1 a b.jpg", pic(150, 150))],
+        ..Spec::default()
+    };
+    assert_eq!(cover_of("cover-names", &spec, &[CHAPTER]), Some((207, 307)));
+}
+
+/// Import `file` into a fresh home and check the failure message and the clean-up.
+fn fails_with(name: &str, make: impl FnOnce(&Path) -> PathBuf, message: &str) {
+    let dir = Dir::new(name);
+    let home = dir.0.join("home");
+    let file = make(&dir.0);
+    let out = run(&home, &file);
+    let shown = file.file_name().unwrap().to_string_lossy().into_owned();
+    assert_eq!(out.status.code(), Some(1), "{name}: {}", err_text(&out));
+    assert_eq!(err_text(&out), format!("error: {shown}: {message}\n"), "{name}");
+    assert_eq!(names(&home.join("books")), Vec::<String>::new(), "{name}");
+    let left: Vec<String> = names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("speed-reader-")).collect();
+    assert!(left.is_empty(), "{name}: {left:?}");
+}
+
+#[test]
+fn bad_files_say_why() {
+    let write = |name: &'static str, bytes: &'static [u8]| move |d: &Path| {
+        let f = d.join(name);
+        fs::write(&f, bytes).unwrap();
+        f
+    };
+    fails_with("empty", write("e.epub", b""), "This file is empty.");
+    fails_with("text", write("t.epub", b"just some words"), "This isn't an EPUB.");
+    fails_with("missing", |d| d.join("nope.epub"), "This file can't be found.");
+    fails_with("nocontainer", |d| {
+        let src = d.join("zz");
+        fs::create_dir_all(&src).unwrap();
+        fs::write(src.join("a.txt"), "hello").unwrap();
+        let f = d.join("n.epub");
+        assert!(Command::new("/usr/bin/zip").current_dir(&src).arg("-qr").arg(&f).arg(".").status().unwrap().success());
+        f
+    }, "This isn't an EPUB.");
+    fails_with("truncated", |d| {
+        let bytes = fs::read(epub(d, &[CHAPTER])).unwrap();
+        let f = d.join("cut.epub");
+        fs::write(&f, &bytes[..bytes.len() / 2]).unwrap();
+        f
+    }, "This file is damaged.");
+    fails_with("corrupt", |d| {
+        let f = Spec { stored: true, ..Spec::default() }.build(d, &["<h1>One</h1><p>Hi there UNIQUEWORD.</p>"]);
+        let mut bytes = fs::read(&f).unwrap();
+        let at = bytes.windows(10).position(|w| w == b"UNIQUEWORD").unwrap();
+        bytes[at] = b'X';
+        fs::write(&f, bytes).unwrap();
+        f
+    }, "This file is damaged.");
+    fails_with("nochapters", |d| epub(d, &["<h1>Cover</h1>"]), "This book has no readable chapters.");
+
+    let drm = "This book is copy-protected (DRM), so it can't be imported.";
+    let enc = |algo: &'static str, uri: &'static str| move |d: &Path| {
+        let xml = format!(r#"<encryption><EncryptedData><EncryptionMethod Algorithm="{algo}"/><CipherData><CipherReference URI="{uri}"/></CipherData></EncryptedData></encryption>"#);
+        Spec { files: vec![("META-INF/encryption.xml", xml.into_bytes())], ..Spec::default() }.build(d, &[CHAPTER])
+    };
+    fails_with("drm-chapter", enc("http://www.w3.org/2001/04/xmlenc#aes128-cbc", "OPS/ch%200.xhtml"), drm);
+    fails_with("drm-rights", |d| Spec { files: vec![("META-INF/rights.xml", b"<rights/>".to_vec())], ..Spec::default() }.build(d, &[CHAPTER]), drm);
+    fails_with("drm-sinf", |d| Spec { files: vec![("META-INF/sinf.xml", b"<sinf/>".to_vec())], ..Spec::default() }.build(d, &[CHAPTER]), drm);
+}
+
+#[test]
+fn a_read_only_library_says_so() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = Dir::new("readonly");
+    let home = dir.0.join("home");
+    fs::create_dir_all(home.join("books")).unwrap();
+    fs::set_permissions(home.join("books"), fs::Permissions::from_mode(0o555)).unwrap();
+    let out = run(&home, &epub(&dir.0, &[CHAPTER]));
+    let after = (names(&home.join("books")), names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("speed-reader-")).count());
+    fs::set_permissions(home.join("books"), fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    assert!(err_text(&out).ends_with(": The library folder can't be written to.\n"), "{}", err_text(&out));
+    assert_eq!(after, (vec![], 0));
+}
+
+#[test]
+fn font_obfuscation_is_not_drm() {
+    let cases = [
+        ("http://www.idpf.org/2008/embedding", "OPS/f.bin"),
+        ("http://ns.adobe.com/pdf/enc#RC", "OPS/f.bin"),
+        ("http://example.com/whatever", "OPS/fonts/a.otf"),
+    ];
+    for (i, (algo, uri)) in cases.into_iter().enumerate() {
+        let dir = Dir::new(&format!("fonts{i}"));
+        let xml = format!(r#"<encryption><EncryptedData><EncryptionMethod Algorithm="{algo}"/><CipherData><CipherReference URI="{uri}"/></CipherData></EncryptedData></encryption>"#);
+        let file = Spec { files: vec![("META-INF/encryption.xml", xml.into_bytes())], ..Spec::default() }.build(&dir.0, &[CHAPTER]);
+        let out = run(&dir.0.join("home"), &file);
+        assert!(out.status.success(), "{algo}: {}", err_text(&out));
+    }
+}
+
+#[test]
+fn tidy_removes_leftovers_of_dead_imports() {
+    let dir = Dir::new("tidy");
+    let home = dir.0.join("home");
+    let shelf = home.join("books");
+    let tmp = dir.0.join("tmp");
+    let (dead, live) = (dead_pid(), std::process::id());
+    for name in [
+        format!(".a.{dead}.new"), format!(".b.{dead}.old"), "b".into(), format!(".c.{dead}.old"),
+        format!(".d.{live}.new"), format!(".e.{live}.old"),
+    ] {
+        fs::create_dir_all(shelf.join(&name)).unwrap();
+        fs::write(shelf.join(&name).join("book.json"), name.as_bytes()).unwrap();
+    }
+    for name in [format!("speed-reader-{dead}-1"), format!("speed-reader-{live}-2"), "speed-reader-test-x-1".to_string()] {
+        fs::create_dir_all(tmp.join(name)).unwrap();
+    }
+    let out = command(&home).args(["tidy", "--books"]).arg(&shelf).output().unwrap();
+    assert!(out.status.success(), "{}", err_text(&out));
+    assert_eq!(names(&shelf), [format!(".d.{live}.new"), format!(".e.{live}.old"), "b".to_string(), "c".into()]);
+    assert_eq!(fs::read_to_string(shelf.join("c/book.json")).unwrap(), format!(".c.{dead}.old"));
+    assert_eq!(names(&tmp), [format!("speed-reader-{live}-2"), "speed-reader-test-x-1".into()]);
+
+    // Every import tidies first.
+    fs::create_dir_all(shelf.join(format!(".z.{dead}.new"))).unwrap();
+    assert!(run(&home, &epub(&dir.0, &[CHAPTER])).status.success());
+    assert!(!shelf.join(format!(".z.{dead}.new")).exists());
 }
