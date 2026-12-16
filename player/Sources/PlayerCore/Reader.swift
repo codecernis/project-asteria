@@ -179,6 +179,11 @@ public final class Reader {
         if playing { restart(at: now) }
     }
 
+    /// Step one token without any timing, for self-tests.
+    public func skipForTest() {
+        _ = advance()
+    }
+
     private func start(ofSentence id: Int, in chapter: Chapter) -> Int? {
         chapter.tokens.firstIndex { $0.sentence == id && $0.tag != .pause }
     }

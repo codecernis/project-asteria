@@ -1,1 +1,77 @@
-print("placeholder")
+import AppKit
+import PlayerCore
+import SwiftUI
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    let model: AppModel
+    private(set) var window: NSWindow!
+
+    init(model: AppModel) { self.model = model }
+
+    func applicationDidFinishLaunching(_: Notification) {
+        Theme.registerBundledFonts()
+        window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 960, height: 600),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            backing: .buffered, defer: false)
+        window.title = "Speed Reader"
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.backgroundColor = Theme.base
+        window.contentMinSize = NSSize(width: 640, height: 440)
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        window.contentView = NSHostingView(rootView: RootView(model: model))
+        // A window that can't resize isn't tiled, so tests and films are always this size.
+        if SelfTest.requested { window.styleMask.remove(.resizable) }
+        window.center()
+        if !SelfTest.requested { window.setFrameAutosaveName("main") }
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+
+        NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [model] event in
+            guard let key = Key(event) else { return event }
+            if event.type == .keyUp {
+                model.keyUp(key)
+                return event
+            }
+            return model.keyDown(key, isRepeat: event.isARepeat) ? nil : event
+        }
+        SelfTest.run(self)
+    }
+
+    func applicationDidBecomeActive(_: Notification) {
+        if model.screen == .library { model.reload() }
+    }
+
+    func applicationDidResignActive(_: Notification) { model.focusLost() }
+    func applicationWillTerminate(_: Notification) { model.save() }
+    func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { true }
+}
+
+func makeMenu() -> NSMenu {
+    let main = NSMenu()
+    let app = NSMenu()
+    app.addItem(withTitle: "About Speed Reader", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+    app.addItem(.separator())
+    app.addItem(withTitle: "Hide Speed Reader", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+    app.addItem(withTitle: "Quit Speed Reader", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    let window = NSMenu(title: "Window")
+    window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+    window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+    window.addItem(withTitle: "Enter Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+        .keyEquivalentModifierMask = [.command, .control]
+    for menu in [app, window] {
+        let item = NSMenuItem()
+        item.submenu = menu
+        main.addItem(item)
+    }
+    return main
+}
+
+let app = NSApplication.shared
+app.setActivationPolicy(.regular)
+app.mainMenu = makeMenu()
+let delegate = AppDelegate(model: AppModel(library: .standard))
+app.delegate = delegate
+app.run()

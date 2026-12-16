@@ -11,3 +11,14 @@ Calls made by the builder. Kyle can overrule any of them.
 | `message` means `「…」` and `【…】` paragraphs | The spec named the tag without defining it. The ORV books use these thousands of times, for story text and special voices |
 | Cards are `<fieldset>`, `div.box`, or a `[Title]` line followed by 2+ `Key: value` lines | That's how the real books mark status windows |
 | A line counts as boilerplate if it repeats at the top or bottom of 25%+ of chapters | Catches "Read Comments", "Discord" and the translator's name without a hard-coded list. Sound effects mid-chapter are safe |
+| `…` splits glued words too, not just dashes | `Well…I` is as hard to flash as `Well—I`, and these books are full of it |
+| Closing author's notes are cut | They sit at the end of chapters and break the story. Every long cut was checked by hand: no story text is lost |
+| Book packs keep no pictures, and figure captions are dropped | A word flasher can't show them |
+| Card time is `60 / wpm × (6 + words)`, kept between 10 and 100 words | 2 to 20 seconds at 300 wpm, and it follows your speed |
+| Ramp-up starts 60% slower and eases to full speed over 2 seconds | Cards skip the ramp |
+| After a stall or sleep, reading carries on from the same word | Racing to catch up would skip text |
+| The anchor is centred on the letter's ink | Lining up its left edge would make "i" and "W" look off-centre |
+| ← within the first three words of a sentence goes to the one before | Otherwise pressing it twice would never get further back |
+| New York, Apple's serif, until Literata is downloaded | Your rule is to ask before any download. The app uses `player/Fonts/Literata-Medium.ttf` if it's there |
+| `samples/` isn't committed | It's the books' text, which shouldn't end up on GitHub |
+| The demo is filmed by the app drawing its own window | The shell has no screen recording permission, and this needs none |

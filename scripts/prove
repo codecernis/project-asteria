@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Re-run the evidence for section 7 of the spec and save it in proof/.
+#   scripts/prove [folder of EPUBs]   (default ~/Downloads)
+# Uses a throwaway library, never the real one. Opens the app's window for
+# about 7 minutes; leave it in front and don't type.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+epubs="${1:-$HOME/Downloads}"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+export SPEEDREADER_HOME="$work/library"
+app="dist/Speed Reader.app/Contents/MacOS/Speed Reader"
+failed=0
+check() { # name, command...
+  local name="$1"; shift
+  if "$@" 2>&1 | tee "proof/$name.txt"; [[ "${PIPESTATUS[0]}" == 0 ]]; then echo "== $name: pass"; else echo "== $name: FAIL"; failed=1; fi
+}
+launches() {
+  # A fresh copy has never been run or checked by macOS, so its first launch is the cold one.
+  cp -R "dist/Speed Reader.app" "$work/Cold.app"
+  local worst=0 ms
+  for kind in cold warm warm warm warm; do
+    ms="$("$work/Cold.app/Contents/MacOS/Speed Reader" --launch-log | awk '/launch_ms/ {print $2}')"
+    echo "$kind launch to library on screen: ${ms:-none} ms"
+    (( ${ms:-9999} > worst )) && worst="${ms:-9999}"
+  done
+  (( worst < 1000 ))
+}
+resume() {
+  local a b
+  a="$("$app" --selftest resume --book lord --phase read | grep '^place')"
+  b="$("$app" --selftest resume --book lord --phase check | grep '^place')"
+  echo "quit at:     $a"; echo "reopened at: $b"
+  [[ -n "$a" && "${a% playing*}" == "${b% playing*}" ]]
+}
+timing() { "$app" --selftest timing --book lord --wpm 300 --seconds 120 && "$app" --selftest timing --book lord --wpm 600 --seconds 120; }
+before() {
+  SPEEDREADER_HOME="$work/before" target/release/speed-reader-book import "$epubs"/*.epub --keep-notes >/dev/null &&
+    "$app" --selftest reimport --before "$work/before"
+}
+
+mkdir -p proof/demo
+scripts/build-app || exit 1
+check tests scripts/test
+check import target/release/speed-reader-book import "$epubs"/*.epub --samples samples
+check reimport before
+check launch launches
+check anchor "$app" --selftest anchor --book lord
+check keys "$app" --selftest keys --book omniscient-readers-viewpoint-main
+check resume resume
+check timing caffeinate -d bash -c "$(declare -f timing); app='$app'; timing"
+rm -f "$SPEEDREADER_HOME/progress.json"
+check demo "$app" --selftest demo --book omniscient-readers-viewpoint-main --out "$PWD/proof/demo/demo.mp4"
+(( failed == 0 )) && echo "ALL PASS" || echo "SOMETHING FAILED"
+exit "$failed"
