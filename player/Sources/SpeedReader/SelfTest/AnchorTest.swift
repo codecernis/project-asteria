@@ -5,18 +5,24 @@ extension SelfTest {
     /// Draw 1,000 words with the app's own view and find the red pixels.
     static func anchor(_ model: AppModel) async -> Bool {
         guard openBook(model) else { return false }
-        let before = model.minimapVisible
+        let (before, size) = (model.minimapVisible, model.wordView.textScale)
         var ok = true
-        var targets: Set<CGFloat> = []
         for visible in [true, false] {
             if model.minimapVisible != visible { model.toggleMinimap() }
             await wait(0.5)  // for the reader screen to be laid out
-            print(visible ? "minimap on: " : "minimap off:", terminator: " ")
-            ok = anchorHolds(model) && ok
-            targets.insert(model.wordView.anchorX)
+            // One x for each layout, whatever the text size.
+            var targets: Set<CGFloat> = []
+            for scale in [1, 0.6, 1.6] as [CGFloat] {
+                model.wordView.textScale = scale
+                print(String(format: "minimap %@, text %.0f pt: ", visible ? "on" : "off", model.wordView.fontSize), terminator: "")
+                ok = anchorHolds(model) && ok
+                targets.insert(model.wordView.anchorX)
+            }
+            ok = ok && targets.count == 1
         }
         if model.minimapVisible != before { model.toggleMinimap() }
-        return ok && targets.count == 2
+        model.wordView.textScale = size
+        return ok
     }
 
     static func anchorHolds(_ model: AppModel) -> Bool {

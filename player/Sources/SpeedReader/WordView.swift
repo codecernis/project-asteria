@@ -94,7 +94,13 @@ final class WordView: NSView {
 
     var anchorX: CGFloat { (bounds.width * 0.42).rounded() }
     var centreY: CGFloat { (bounds.height * 0.58).rounded() }
-    var fontSize: CGFloat { min(max(min(bounds.width / 13, bounds.height / 6.5), 32), 110).rounded() }
+    /// The reader's chosen text size, on top of what suits the window.
+    var textScale: CGFloat = 1 {
+        didSet { if textScale != oldValue { needsDisplay = true } }
+    }
+    var fontSize: CGFloat {
+        (min(max(min(bounds.width / 13, bounds.height / 6.5), 32), 110) * textScale).rounded()
+    }
 
     override func draw(_ dirty: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }

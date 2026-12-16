@@ -127,10 +127,3 @@ enum SelfTest {
         }
     }
 }
-
-extension AppModel {
-    func keyDownForTest(_ key: Key, until wpm: Int) {
-        guard let reader else { return }
-        for _ in 0..<40 where reader.wpm != wpm { _ = keyDown(reader.wpm < wpm ? .up : .down, isRepeat: false) }
-    }
-}
