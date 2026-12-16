@@ -22,6 +22,8 @@ enum SelfTest {
             case "anchor": ok = await anchor(app.model)
             case "keys": ok = await keys(app.model)
             case "resume": ok = await resume(app.model)
+            case "minimap": ok = await minimap(app)
+            case "mapstate": ok = await mapstate(app.model)
             case "reimport": ok = reimport(app.model)
             case "looks": ok = await looks(app)
             case "demo": ok = await demo(app)
@@ -362,6 +364,210 @@ enum SelfTest {
         return nil
     }
 
+    /// A real mouse event at a point in the strip's own coordinates, through the app's queue.
+    private static func mouse(_ type: NSEvent.EventType, in strip: MinimapView, at point: CGPoint) {
+        let event = NSEvent.mouseEvent(
+            with: type, location: strip.convert(point, to: nil), modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: strip.window?.windowNumber ?? 0,
+            context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)!
+        NSApp.postEvent(event, atStart: false)
+    }
+
+    /// The same numbers every run.
+    private struct Seeded: RandomNumberGenerator {
+        var state: UInt64
+        mutating func next() -> UInt64 {
+            state &+= 0x9E37_79B9_7F4A_7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+            return z ^ (z >> 31)
+        }
+    }
+
+    // MARK: Minimap
+
+    private static func minimap(_ app: AppDelegate) async -> Bool {
+        let model = app.model
+        var ok = true
+        func check(_ what: String, _ passed: Bool) {
+            print("  \(passed ? "ok  " : "FAIL") \(what)")
+            ok = ok && passed
+        }
+        guard openBook(model), let reader = model.reader, let window = app.window else { return false }
+        let strip = model.minimapView
+        // The longest of the first 40 chapters, so there is something to scroll.
+        let longest = (0..<min(40, reader.book.chapters.count)).max {
+            let count = { (try? model.library.chapter($0, of: reader.book).tokens.count) ?? 0 }
+            return count($0) < count($1)
+        } ?? 0
+        reader.jumpChapter(by: -reader.chapterIndex, 0)
+        for n in 1...max(longest, 1) where longest > 0 {
+            press(37, "l")
+            guard await until(2, { reader.chapterIndex == n }) else { return false }
+        }
+        check("started in chapter \(longest) of \(reader.book.chapters.count)", reader.chapterIndex == longest)
+        guard await until(2, { strip.layout != nil && strip.bounds.height > 100 }), let layout = strip.layout else {
+            check("the strip has a layout", false)
+            return false
+        }
+        let tokens = reader.chapter.tokens
+        let first = { (i: Int) in tokens.indices.contains(i) ? tokens[i].tag : .pause }
+        func neighbour(_ i: Int, _ d: Int) -> Int {
+            var at = i + d
+            while tokens.indices.contains(at), first(at) == .pause { at += d }
+            return at
+        }
+        check(
+            String(format: "the strip is 110 wide and starts 28 below the top (height %.0f of %.0f)", strip.bounds.height, layout.height),
+            strip.frame.width == 110 && abs((window.contentView!.bounds.height - strip.convert(.zero, to: nil).y) - 28) < 1
+                && layout.height > strip.bounds.height)
+        let draws = strip.chapterDraws
+
+        // Dimmed while playing, bright when paused; what's on screen, not only the model.
+        func shown() -> Double {
+            var view: NSView? = strip
+            var alpha = 1.0
+            while let v = view {
+                alpha *= Double(v.layer?.presentation()?.opacity ?? v.layer?.opacity ?? 1)
+                view = v.superview
+            }
+            return alpha
+        }
+        check("paused: opacity 1", await until(1) { abs(shown() - 1) < 0.01 })
+        press(49)
+        check("playing: opacity 0.4", await until(1.5) { reader.playing && abs(shown() - 0.4) < 0.01 } && model.minimapOpacity == 0.4)
+        press(49)
+        check("paused again: opacity 1", await until(1.5) { !reader.playing && abs(shown() - 1) < 0.01 } && model.minimapOpacity == 1)
+
+        // 500 j/k presses, with the mark checked after each.
+        var rng = Seeded(state: 1)
+        // Jump far so the mark starts at the edge of the view, where moving on makes the strip scroll.
+        func settle(at target: Int) async {
+            reader.jump(to: target)
+            press(40, "k")
+            _ = await until(1) { reader.index != target }
+            press(38, "j")
+            _ = await until(1) { reader.index == target }
+        }
+        await settle(at: 0)
+        await settle(at: tokens.count / 2)
+        var good = 0
+        var offsets = Set<Int>()
+        // Runs in one direction, mostly forward, so the strip has to scroll; a coin flip each time would stay put.
+        var forward = true
+        var run = 0
+        for n in 0..<500 {
+            if run == 0 {
+                forward = Int.random(in: 0..<10, using: &rng) < 7
+                run = Int.random(in: 1...60, using: &rng)
+            }
+            run -= 1
+            let want = neighbour(reader.index, forward ? 1 : -1)
+            press(forward ? 40 : 38, forward ? "k" : "j")
+            guard await until(1, { reader.index == want }) else {
+                print("    press \(n): wanted \(want), at \(reader.index)")
+                continue
+            }
+            guard let centre = layout.rects(ofToken: reader.index).first.map({ CGPoint(x: $0.midX, y: $0.midY - strip.offset) }) else { continue }
+            offsets.insert(Int(strip.offset))
+            if strip.markRects.contains(where: { $0.contains(centre) }) && strip.bounds.contains(centre) {
+                good += 1
+            } else {
+                print("    press \(n): index \(reader.index) centre \(centre) offset \(strip.offset) marks \(strip.markRects)")
+            }
+        }
+        print("  \(good) of 500 presses left the mark on the word, in view (\(offsets.count) scroll positions)")
+        check("every press left the mark on its word", good == 500 && offsets.count > 3)
+
+        // 20 clicks, each from a different scroll position, starting while reading.
+        var clicks = 0
+        var saved = 0
+        var seen = Set<Int>()
+        for n in 0..<20 {
+            let target = tokens.indices.filter { first($0) != .pause }.randomElement(using: &rng)!
+            await settle(at: target)
+            press(49)
+            guard await until(1, { reader.playing }) else { continue }
+            let point = CGPoint(
+                x: CGFloat.random(in: 0..<strip.bounds.width, using: &rng),
+                y: CGFloat.random(in: 0..<strip.bounds.height, using: &rng))
+            seen.insert(Int(strip.offset))
+            let wanted = layout.token(at: CGPoint(x: point.x, y: point.y + strip.offset))
+            mouse(.leftMouseDown, in: strip, at: point)
+            mouse(.leftMouseUp, in: strip, at: point)
+            if await until(1, { !reader.playing && reader.index == wanted }) {
+                clicks += 1
+                // The place is written when the button comes up.
+                if await until(1, { model.library.loadProgress().places[reader.book.id]?.position == reader.position }) { saved += 1 }
+            } else {
+                print("    click \(n) at \(point) offset \(strip.offset): wanted \(wanted), got \(reader.index), playing \(reader.playing)")
+            }
+        }
+        print("  \(clicks) of 20 clicks paused on the word under the pointer (\(seen.count) scroll positions), \(saved) saved")
+        check("every click picked the word under it, paused", clicks == 20 && seen.count > 5)
+        check("every click's mouse up saved the place", saved == 20)
+
+        // A drag from the middle to the top edge: the strip must hold still.
+        await settle(at: tokens.count / 2)
+        let start = strip.offset
+        let route = (0..<10).map { CGPoint(x: 10 + CGFloat($0) * 9, y: strip.bounds.height * 0.5 - CGFloat($0) * strip.bounds.height * 0.055) }
+        var held = true
+        var followed = 0
+        mouse(.leftMouseDown, in: strip, at: route[0])
+        for (i, p) in route.enumerated() {
+            if i > 0 { mouse(.leftMouseDragged, in: strip, at: p) }
+            let wanted = layout.token(at: CGPoint(x: p.x, y: p.y + start))
+            if await until(1, { reader.index == wanted }) { followed += 1 }
+            held = held && strip.offset == start
+        }
+        let last = layout.token(at: CGPoint(x: route[9].x, y: route[9].y + start))
+        mouse(.leftMouseUp, in: strip, at: route[9])
+        await wait(0.2)
+        print("  drag: \(followed) of 10 points followed, offset \(start) -> \(strip.offset) after release")
+        check("a drag ends on the word under its last point", followed == 10 && reader.index == last && !reader.playing)
+        check("the strip does not slide during the drag", held && start > 0)
+        check("the mark is in view once the button is up", strip.bounds.contains(CGPoint(x: strip.markRects[0].midX, y: strip.markRects[0].midY)))
+
+        check("the chapter image was drawn once, not again for any of that", strip.chapterDraws == draws)
+        return ok
+    }
+
+    // MARK: Map state
+
+    /// `--phase hide` hides the map and quits; `--phase check` finds it hidden, then shows it.
+    private static func mapstate(_ model: AppModel) async -> Bool {
+        var ok = true
+        func check(_ what: String, _ passed: Bool) {
+            print("  \(passed ? "ok  " : "FAIL") \(what)")
+            ok = ok && passed
+        }
+        let hidden = { model.library.loadProgress().minimapHidden }
+        if value("--phase") == "hide" {
+            let places = model.library.loadProgress().places
+            check("it starts visible", model.minimapVisible)
+            model.toggleMinimap()
+            check("with no book open, toggling saves at once", hidden() == true && model.library.loadProgress().places == places)
+            model.toggleMinimap()
+            check("and toggling back saves again", hidden() == false)
+            guard openBook(model) else { return false }
+            press(46, "m")
+            check("m hides it", await until(1) { !model.minimapVisible })
+            check("and writes that down", await until(1) { hidden() == true })
+            check("without touching a reading place", model.library.loadProgress().places == places)
+            return ok
+        }
+        check("it opens hidden", !model.minimapVisible)
+        guard openBook(model) else { return false }
+        await wait(0.5)
+        check("with no strip on screen", model.minimapView.window == nil)
+        press(46, "m")
+        check("m shows it again", await until(1) { model.minimapVisible })
+        check("on screen at 110 wide", await until(1) { model.minimapView.window != nil && model.minimapView.frame.width == 110 })
+        check("and writes that down", await until(1) { hidden() == false })
+        return ok
+    }
+
     // MARK: Resume
 
     /// `--phase read` reads a little then quits; `--phase check` reopens.
@@ -459,6 +665,13 @@ enum SelfTest {
             await wait(0.6)
             recorder.still(dir.appending(path: "\(name).png"))
         }
+        // The smallest window the app allows, paused, so the footer hint is on show.
+        app.window.setContentSize(NSSize(width: 640, height: 440))
+        reader.jumpChapter(by: -reader.chapterIndex, 0)
+        reader.jump(to: 60)
+        press(126)
+        await wait(0.8)
+        recorder.still(dir.appending(path: "min-size.png"))
         return true
     }
 

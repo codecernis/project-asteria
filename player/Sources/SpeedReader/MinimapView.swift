@@ -1,10 +1,13 @@
 import AppKit
 import PlayerCore
+import SwiftUI
 
 /// The whole chapter shrunk to bars, with the current paragraph and word marked.
 final class MinimapView: NSView {
-    /// Task 3 connects this; a click or drag on the strip names a token.
+    /// A click or drag on the strip names a token.
     var onPick: ((Int) -> Void)?
+    /// The button came up, so the place can be saved.
+    var onRelease: (() -> Void)?
     private(set) var layout: MinimapLayout?
     private(set) var offset: CGFloat = 0
     /// Times the chapter image was rendered; the tests read it to prove `current` is cheap.
@@ -16,6 +19,8 @@ final class MinimapView: NSView {
     private var shown = 0
     /// What the band and mark follow: `shown`, or the word before it while resting on a pause.
     private var anchor = 0
+    /// The button is down: the strip stays put so the word under the pointer is the one picked.
+    private var dragging = false
 
     var current: Int {
         get { shown }
@@ -62,7 +67,7 @@ final class MinimapView: NSView {
         let old = dirtyRect(for: anchor)
         anchor = next
         let before = offset
-        scrollToCurrent()
+        if !dragging { scrollToCurrent() }
         if offset != before {
             needsDisplay = true
         } else {
@@ -150,6 +155,30 @@ final class MinimapView: NSView {
         image = context.makeImage()
     }
 
+    override var mouseDownCanMoveWindow: Bool { false }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        dragging = true
+        pick(event)
+    }
+
+    override func mouseDragged(with event: NSEvent) { pick(event) }
+
+    override func mouseUp(with event: NSEvent) {
+        dragging = false
+        let before = offset
+        scrollToCurrent()
+        if offset != before { needsDisplay = true }
+        onRelease?()
+    }
+
+    private func pick(_ event: NSEvent) {
+        guard let layout else { return }
+        let point = convert(event.locationInWindow, from: nil)
+        onPick?(layout.token(at: CGPoint(x: point.x, y: point.y + offset)))
+    }
+
     override func setFrameSize(_ size: NSSize) {
         let (oldWidth, oldHeight) = (frame.width, frame.height)
         super.setFrameSize(size)
@@ -191,4 +220,10 @@ final class MinimapView: NSView {
         context.setFillColor(Theme.red.cgColor)
         context.fill(markRects)
     }
+}
+
+struct MinimapHost: NSViewRepresentable {
+    let view: MinimapView
+    func makeNSView(context: Context) -> MinimapView { view }
+    func updateNSView(_ view: MinimapView, context: Context) {}
 }
