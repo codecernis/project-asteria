@@ -41,6 +41,12 @@ final class AppModel {
     var chapterSelected = 0
     /// Saved in `settings.json`; change it through `change`.
     private(set) var settings = Settings()
+    /// Where the books are, for the settings window; `library` itself isn't observed.
+    var libraryFolder: URL
+    /// The watched folder can't be read.
+    var watchMissing = false
+    /// Why the folder just picked was refused.
+    var watchProblem: String?
     /// Dimmed while reading so it doesn't pull the eye.
     var minimapOpacity: Double { playing ? 0.4 : 1 }
 
@@ -58,6 +64,8 @@ final class AppModel {
     @ObservationIgnored var zoomResumes = false
     @ObservationIgnored var zoomClicked = false
     @ObservationIgnored var reader: Reader?
+    @ObservationIgnored var watcher: Watcher?
+    @ObservationIgnored var settingsWindow: NSWindow?
     @ObservationIgnored let chapters = ChapterCache()
     let importer = Importer()
     @ObservationIgnored let covers = CoverStore()
@@ -79,6 +87,7 @@ final class AppModel {
 
     init(library: Library) {
         self.library = library
+        libraryFolder = library.booksFolder
         progress = library.loadProgress()
         wpm = progress.wpm
         minimapVisible = !(progress.minimapHidden ?? false)
@@ -140,6 +149,7 @@ final class AppModel {
         var next = settings
         edit(&next)
         guard next != settings else { return }
+        let before = settings
         settings = next
         do {
             try library.save(settings)
@@ -148,6 +158,8 @@ final class AppModel {
         }
         wordView.textScale = settings.textScale
         reader?.rampEnabled = settings.rampUp
+        // `seen` changes all the time; only a new folder or the switch starts the watcher afresh.
+        if next.watching != before.watching || next.watchFolder != before.watchFolder { startWatching(adopt: true) }
     }
 
     func write() {
