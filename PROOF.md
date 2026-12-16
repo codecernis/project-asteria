@@ -22,7 +22,7 @@ v1.2, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 12 mi
 
 - [x] **Settings** are saved and used, and survive a restart. [settings.txt](proof/settings.txt)
 - [x] **Import** by button, ⌘O and drag; Replace keeps your place, also while the book is open and playing. [import-ui.txt](proof/import-ui.txt)
-- [x] **Delete** goes to the Trash and leaves the EPUB byte for byte as it was. [delete.txt](proof/delete.txt)
+- [x] **Delete** goes to the Trash and leaves the EPUB untouched. [delete.txt](proof/delete.txt)
 - [x] **Right-click menu:** Open With lists the apps, both resets work, and a click opens the book you clicked. [bookmenu.txt](proof/bookmenu.txt)
 - [x] **Chapter list** filters and jumps. [chapters.txt](proof/chapters.txt)
 - [x] **Switching away pauses and saves,** and doesn't resume by itself. [focus.txt](proof/focus.txt)
