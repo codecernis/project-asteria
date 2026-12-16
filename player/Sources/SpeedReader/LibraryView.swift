@@ -15,7 +15,7 @@ struct LibraryView: View {
                         .background(Color(\.surface), in: .capsule)
                 }
                 .buttonStyle(.plain).focusable(false)
-                .opacity(model.access == .ready ? 1 : 0.4).disabled(model.access != .ready)
+                .opacity(model.access == .ready ? 1 : 0.5).disabled(model.access != .ready)
             }
             .padding(.bottom, 12)
             ImportRows(importer: model.importer)
@@ -33,7 +33,7 @@ struct LibraryView: View {
         .padding(.horizontal, 40).padding(.top, 36)
         .overlay {
             if model.dropping {
-                RoundedRectangle(cornerRadius: 12).strokeBorder(Color(\.teal), lineWidth: 2).padding(10).allowsHitTesting(false)
+                RoundedRectangle(cornerRadius: 12).strokeBorder(Color(\.teal), lineWidth: 2).padding(10).ignoresSafeArea().allowsHitTesting(false)
             }
         }
     }

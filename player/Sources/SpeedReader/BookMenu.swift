@@ -110,7 +110,7 @@ final class FileActions: NSObject, NSMenuItemValidation {
             item.target = self
             item.keyEquivalentModifierMask = [.command]
         }
-        let item = NSMenuItem()
+        let item = NSMenuItem(title: "File", action: nil, keyEquivalent: "")
         item.submenu = menu
         main.insertItem(item, at: min(1, main.items.count))
     }

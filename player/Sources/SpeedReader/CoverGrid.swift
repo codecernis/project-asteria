@@ -54,7 +54,7 @@ struct CoverCell: View {
                     if index == model.selected { RoundedRectangle(cornerRadius: 6).strokeBorder(Color(\.red), lineWidth: 2) }
                 }
             Text(book.title).font(.system(size: 14, design: .serif)).foregroundStyle(Color(\.text))
-                .lineLimit(2, reservesSpace: true).frame(width: CoverGrid.cell, alignment: .leading)
+                .lineLimit(2, reservesSpace: true).frame(width: CoverGrid.cell, alignment: .topLeading)
             ProgressLine(fraction: fraction)
             Text(progressLabel(fraction))
                 .font(.caption.monospacedDigit()).foregroundStyle(Color(fraction > 0 ? \.red : \.overlay))
