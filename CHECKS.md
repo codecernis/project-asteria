@@ -35,3 +35,17 @@ Every correction gets a check, so it can't come back.
 | v1.2, 2026-12-17 | With the library folder missing, an import said it "stopped unexpectedly" | `a_missing_library_folder_is_said_in_porcelain`, `--selftest safety` |
 | v1.2, 2026-12-17 | A book folder copied in Finder showed as a second book, and deleting it deleted the first | `aPackCopiedInFinderIsNotASecondBook` |
 | v1.2, 2026-12-17 | On the first book opened, the guide line ran through the text under the word. Seen in a still, missed by every test | `--selftest safety` measures the gap |
+| v1.3, 2026-12-17 | Running `scripts/rebrand` again rewrote the old folder name and bundle ID the migration looks for, so it would have found nothing to move | `scripts/test` fails if `rebrand` would change anything |
+| v1.3, 2026-12-17 | Kyle's real library had no lock file, so nothing stopped two copies, or the old app, from saving during the move. The tests made the file themselves and hid it | `twoRunsAtOnceNeverLoseOrFail`, `aHomeWithNoLockFileIsLockedAnyway`; the "no lock file" part of `scripts/prove-migration` |
+| v1.3, 2026-12-17 | When the move failed and the old library stayed in use, imports went to the new one and didn't appear | The "forced failure" part imports a book |
+| v1.3, 2026-12-17 | With a custom library folder, books imported before the first launch ended up where the app doesn't look | `packsInTheNewHomeReachTheChosenFolder` |
+| v1.3, 2026-12-17 | A self-test started without a folder of its own would have moved the real library | It refuses to start; `aTestLaunchWithoutAHomeOfItsOwnIsRefused` |
+| v1.3, 2026-12-17 | One failed move could block every later one, if a locked file was left in the half-made copy | `aFailedMoveWithLockedThingsInTheCopyDoesntBlockTheNext` |
+| v1.3, 2026-12-17 | Linked folders: a linked library never moved, and a linked `books` could end up empty or lose a pack | `anOldHomeThatIsALinkIsFollowed`, `aBooksFolderLinked…` (three tests) |
+| v1.3, 2026-12-17 | A watched folder inside the old library still pointed at the old place | `aWatchedFolderInsideTheOldHomeFollowsIt` |
+| v1.3, 2026-12-17 | `scripts/prove-migration` would have opened Kyle's real books folder once he chose a custom one, and could pass with no books compared | It copies that folder too, and fails on zero books |
+| v1.3, 2026-12-17 | `scripts/scan` missed files renamed and edited in one commit, commit messages, author addresses, tags and binary files | `scripts/test-scan` plants one of each |
+| v1.3, 2026-12-17 | A stray byte could cut a proof log short and still say pass | `prove` and `stress` read logs as plain bytes |
+| v1.3, 2026-12-17 | `rebrand` overwrote a file when two names became the same | `scripts/test-rebrand` |
+| v1.3, 2026-12-17 | `build-app --install` deleted the installed app before copying the new one, even while it was open | It copies first, then swaps, and refuses if Asteria is open |
+| v1.3, 2026-12-17 | The random-key test called a saved place wrong when it was on the silent pause that ends a chapter. Reopening there lands on the last word, which is right; all 56,177 words of a test book came back to themselves. The test was too strict, not the app | `everyPlaceComesBackToItsWord`; `--selftest stressspam` |

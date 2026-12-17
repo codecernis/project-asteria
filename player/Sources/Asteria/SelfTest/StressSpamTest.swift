@@ -119,7 +119,10 @@ extension SelfTest {
                 }
                 let position = reader.position
                 let there = position.resolve(in: reader.book) { try? model.library.chapter($0, of: reader.book) }
-                need("the place resolves", there?.chapter == reader.chapterIndex && there?.token == reader.index)
+                // The silent pause that ends a paragraph comes back to the word before it.
+                let end = reader.chapter.range(ofParagraph: position.paragraph).upperBound
+                let expected = reader.token.tag == .pause && reader.index == end ? end - 1 : reader.index
+                need("the place resolves (\(reader.index) to \(there?.token ?? -1))", there?.chapter == reader.chapterIndex && there?.token == expected)
             } else {
                 need("on the library screen", model.screen == .library)
                 need("a book is selected (\(model.selected) of \(model.books.count))", model.books.indices.contains(model.selected))

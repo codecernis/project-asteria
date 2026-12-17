@@ -1,12 +1,12 @@
-2026-12-17 09:33:20.536 Speed Reader[23929:2025008] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
-  minute 1: 89.5 MB, 251 words
-  minute 2: 89.5 MB, 482 words
-300 wpm: 482 words in 120.046 s, formula says 120.044 s, drift 0.0015%, worst single word 5.3 ms off
-  minimap visible, mark on the word 482 of 482 times; work per word 3.55 ms typical, 8.64 ms worst; 3 late for their frame
+2026-12-17 11:17:22.910 Asteria[26057:2325979] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+  minute 1: 90.0 MB, 251 words
+  minute 2: 89.7 MB, 482 words
+300 wpm: 482 words in 120.038 s, formula says 120.044 s, drift 0.0054%, worst single word 7.8 ms off
+  minimap visible, mark on the word 482 of 482 times; work per word 3.49 ms typical, 8.69 ms worst; 2 late for their frame
 PASS timing
-2026-12-17 09:35:24.520 Speed Reader[23944:2025998] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
-  minute 1: 89.8 MB, 481 words
-  minute 2: 90.0 MB, 965 words
-600 wpm: 965 words in 120.667 s, formula says 120.668 s, drift 0.0011%, worst single word 5.2 ms off
-  minimap visible, mark on the word 965 of 965 times; work per word 3.63 ms typical, 10.15 ms worst; 3 late for their frame
+2026-12-17 11:19:27.263 Asteria[26081:2327294] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+  minute 1: 53.7 MB, 480 words
+  minute 2: 53.3 MB, 965 words
+600 wpm: 965 words in 120.620 s, formula says 120.618 s, drift 0.0017%, worst single word 7.2 ms off
+  minimap visible, mark on the word 965 of 965 times; work per word 3.80 ms typical, 14.17 ms worst; 10 late for their frame
 PASS timing

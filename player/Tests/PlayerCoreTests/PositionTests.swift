@@ -18,6 +18,19 @@ func resolved(_ p: Position, _ chapters: [Chapter]) -> (chapter: Int, word: Stri
     #expect(reader(book, at: Position(chapter: 0, in: book[0], token: index)).index == index)
 }
 
+/// Every word comes back to itself. The silent pause that ends a paragraph comes back to the word before it.
+@Test func everyPlaceComesBackToItsWord() {
+    let words = [a, b, c].enumerated().flatMap { p, text in
+        text.split(separator: " ").map { Token(text: String($0), paragraph: p) } + [Token(text: "", tag: .pause, paragraph: p)]
+    }
+    let starts = (0..<3).map { p in Paragraph(start: words.firstIndex { $0.paragraph == p }!, hash: "h\(p)") }
+    let book = [Chapter(title: "1", paragraphs: starts, tokens: words)]
+    for (i, token) in words.enumerated() {
+        let back = reader(book, at: Position(chapter: 0, in: book[0], token: i)).index
+        #expect(back == (token.tag == .pause ? i - 1 : i), "token \(i)")
+    }
+}
+
 @Test func paragraphMoved() {
     let old = chapter("1", ["Read at site", "Note", a, b, c])
     let p = Position(chapter: 0, in: old, token: old.paragraphs[3].start + 3)

@@ -1,0 +1,247 @@
+scripts/rebrand --dry-run on a fresh checkout of the old main (08f901b)
+
+Cargo.lock:6: - name = "speed-reader"
+Cargo.lock:6: + name = "asteria"
+Cargo.toml:2: - name = "speed-reader"
+Cargo.toml:2: + name = "asteria"
+Cargo.toml:7: - name = "speed_reader"
+Cargo.toml:7: + name = "asteria"
+Cargo.toml:10: - name = "speed-reader-book"
+Cargo.toml:10: + name = "asteria-book"
+DECISIONS.md:9: - | Own repo at `~/developer/project/speed-reader`; `kyle-cli book` is a thin wrapper | The config repo's runtime code is Python stdlib only, and it's live. A Rust and Swift app doesn't belong in it |
+DECISIONS.md:9: + | Own repo at `~/developer/project/asteria`; `kyle-cli book` is a thin wrapper | The config repo's runtime code is Python stdlib only, and it's live. A Rust and Swift app doesn't belong in it |
+DECISIONS.md:70: - | The proof script asks System Events to bring its own test window forward | macOS won't let an app started from a script take the front, and the focus tests need it. `SR_NO_NUDGE=1` turns it off |
+DECISIONS.md:70: + | The proof script asks System Events to bring its own test window forward | macOS won't let an app started from a script take the front, and the focus tests need it. `ASTERIA_NO_NUDGE=1` turns it off |
+IDEAS.md:22: - - Open an EPUB with Speed Reader from Finder or by dropping it on the Dock icon
+IDEAS.md:22: + - Open an EPUB with Asteria from Finder or by dropping it on the Dock icon
+README.md:1: - # Speed Reader
+README.md:1: + # Asteria
+README.md:7: - 1. Add a book: drop an `.epub` on the Speed Reader window, click **Import**, or press **⌘O**. Several at once is fine. Each shows a bar while it's added, then a cover appears. A book you already have asks **Replace** or **Cancel**, and Replace keeps your place.
+README.md:7: + 1. Add a book: drop an `.epub` on the Asteria window, click **Import**, or press **⌘O**. Several at once is fine. Each shows a bar while it's added, then a cover appears. A book you already have asks **Replace** or **Cancel**, and Replace keeps your place.
+README.md:61: - - Books and reading places live in `~/Library/Application Support/SpeedReader/`. Tests and stress runs use a folder of their own, never that one.
+README.md:61: + - Books and reading places live in `~/Library/Application Support/Asteria/`. Tests and stress runs use a folder of their own, never that one.
+docs/STATUS.md:13: - - `kyle-cli book` is on the unmerged branch `feat/speed-reader` in `config-kyle-osx`.
+docs/STATUS.md:13: + - `kyle-cli book` is on the unmerged branch `feat/asteria` in `config-kyle-osx`.
+player/Package.swift:5: -     name: "SpeedReader",
+player/Package.swift:5: +     name: "Asteria",
+player/Package.swift:10: -             name: "SpeedReader", dependencies: ["PlayerCore"],
+player/Package.swift:10: +             name: "Asteria", dependencies: ["PlayerCore"],
+player/Sources/PlayerCore/Pack.swift:4: - /// docs/superpowers/plans/2026-12-16-speed-reader.md.
+player/Sources/PlayerCore/Pack.swift:4: + /// docs/superpowers/plans/.
+player/Sources/PlayerCore/Pack.swift:239: -         if let home = ProcessInfo.processInfo.environment["SPEEDREADER_HOME"] {
+player/Sources/PlayerCore/Pack.swift:239: +         if let home = ProcessInfo.processInfo.environment["ASTERIA_HOME"] {
+player/Sources/PlayerCore/Pack.swift:242: -         return Library(root: URL.applicationSupportDirectory.appending(path: "SpeedReader", directoryHint: .isDirectory))
+player/Sources/PlayerCore/Pack.swift:242: +         return Library(root: URL.applicationSupportDirectory.appending(path: "Asteria", directoryHint: .isDirectory))
+player/Sources/SpeedReader/Importer.swift:45: -     static let tool = Bundle.main.executableURL?.deletingLastPathComponent().appending(path: "speed-reader-book")
+player/Sources/SpeedReader/Importer.swift:45: +     static let tool = Bundle.main.executableURL?.deletingLastPathComponent().appending(path: "asteria-book")
+player/Sources/SpeedReader/SelfTest/BookMenuTest.swift:56: -         let tiny = tinyEpub(title: "Speedreader Selftest Menu", in: work)
+player/Sources/SpeedReader/SelfTest/BookMenuTest.swift:56: +         let tiny = tinyEpub(title: "Asteria Selftest Menu", in: work)
+player/Sources/SpeedReader/SelfTest/DeleteTest.swift:6: -     /// `speedreader-selftest-` are used, so anything in the Trash is recognisable; each is removed or put back.
+player/Sources/SpeedReader/SelfTest/DeleteTest.swift:6: +     /// `asteria-selftest-` are used, so anything in the Trash is recognisable; each is removed or put back.
+player/Sources/SpeedReader/SelfTest/DeleteTest.swift:17: -         let prefix = "speedreader-selftest-"
+player/Sources/SpeedReader/SelfTest/DeleteTest.swift:17: +         let prefix = "asteria-selftest-"
+player/Sources/SpeedReader/SelfTest/DeleteTest.swift:20: -         let epub = tinyEpub(title: "Speedreader Selftest Gone", in: work)
+player/Sources/SpeedReader/SelfTest/DeleteTest.swift:20: +         let epub = tinyEpub(title: "Asteria Selftest Gone", in: work)
+player/Sources/SpeedReader/SelfTest/DeleteTest.swift:89: -         let big = tinyEpub(title: "Speedreader Selftest Big", in: work, chapters: 300)
+player/Sources/SpeedReader/SelfTest/DeleteTest.swift:89: +         let big = tinyEpub(title: "Asteria Selftest Big", in: work, chapters: 300)
+player/Sources/SpeedReader/SelfTest/ImportTest.swift:97: -         let pasteboard = NSPasteboard(name: NSPasteboard.Name("speedreader-selftest-\(UUID())"))
+player/Sources/SpeedReader/SelfTest/ImportTest.swift:97: +         let pasteboard = NSPasteboard(name: NSPasteboard.Name("asteria-selftest-\(UUID())"))
+player/Sources/SpeedReader/SelfTest/ImportTest.swift:163: -         let tiny = tinyEpub(title: "Speedreader Selftest Tiny", in: work)
+player/Sources/SpeedReader/SelfTest/ImportTest.swift:163: +         let tiny = tinyEpub(title: "Asteria Selftest Tiny", in: work)
+player/Sources/SpeedReader/SelfTest/ImportTest.swift:214: -         let second = tinyEpub(title: "Speedreader Selftest Second", in: work)
+player/Sources/SpeedReader/SelfTest/ImportTest.swift:214: +         let second = tinyEpub(title: "Asteria Selftest Second", in: work)
+player/Sources/SpeedReader/SelfTest/ImportTest.swift:215: -         let third = tinyEpub(title: "Speedreader Selftest Third", in: work)
+player/Sources/SpeedReader/SelfTest/ImportTest.swift:215: +         let third = tinyEpub(title: "Asteria Selftest Third", in: work)
+player/Sources/SpeedReader/SelfTest/SelfTest.swift:5: - /// `Speed Reader --selftest <name>`; see scripts/prove.
+player/Sources/SpeedReader/SelfTest/SelfTest.swift:5: + /// `Asteria --selftest <name>`; see scripts/prove.
+player/Sources/SpeedReader/SelfTest/SettingsTest.swift:116: -             model.useLibraryFolder(URL(filePath: NSHomeDirectory()).appending(path: "Books/Speed Reader"))
+player/Sources/SpeedReader/SelfTest/SettingsTest.swift:116: +             model.useLibraryFolder(URL(filePath: NSHomeDirectory()).appending(path: "Books/Asteria"))
+player/Sources/SpeedReader/SelfTest/SettingsTest.swift:122: -             model.useLibraryFolder(URL(filePath: "/Volumes/An External Drive With A Long Name/Documents and Settings/Somebody Else/Reading Material/Books Of Every Kind/Speed Reader Library"))
+player/Sources/SpeedReader/SelfTest/SettingsTest.swift:122: +             model.useLibraryFolder(URL(filePath: "/Volumes/An External Drive With A Long Name/Documents and Settings/Somebody Else/Reading Material/Books Of Every Kind/Asteria Library"))
+player/Sources/SpeedReader/SelfTest/StressDeleteTest.swift:7: -     /// replaced. Only packs named `Speedreader Selftest ...` are made, so only they ever reach the Trash.
+player/Sources/SpeedReader/SelfTest/StressDeleteTest.swift:7: +     /// replaced. Only packs named `Asteria Selftest ...` are made, so only they ever reach the Trash.
+player/Sources/SpeedReader/SelfTest/StressDeleteTest.swift:20: -         let epub = tinyEpub(title: "Speedreader Selftest Doomed", in: work, chapters: 8)
+player/Sources/SpeedReader/SelfTest/StressDeleteTest.swift:20: +         let epub = tinyEpub(title: "Asteria Selftest Doomed", in: work, chapters: 8)
+player/Sources/SpeedReader/SelfTest/StressDeleteTest.swift:21: -         let big = tinyEpub(title: "Speedreader Selftest Doomed Big", in: work, chapters: 300)
+player/Sources/SpeedReader/SelfTest/StressDeleteTest.swift:21: +         let big = tinyEpub(title: "Asteria Selftest Doomed Big", in: work, chapters: 300)
+player/Sources/SpeedReader/SelfTest/StressDeleteTest.swift:95: -                 model.trashed.map { if $0.lastPathComponent.hasPrefix("speedreader-selftest-") { try? fm.removeItem(at: $0) } }
+player/Sources/SpeedReader/SelfTest/StressDeleteTest.swift:95: +                 model.trashed.map { if $0.lastPathComponent.hasPrefix("asteria-selftest-") { try? fm.removeItem(at: $0) } }
+player/Sources/SpeedReader/SelfTest/StressImportTest.swift:86: -         func leftovers() -> [String] { ((try? fm.contentsOfDirectory(atPath: temp.path)) ?? []).filter { $0.hasPrefix("speed-reader-") } }
+player/Sources/SpeedReader/SelfTest/StressImportTest.swift:86: +         func leftovers() -> [String] { ((try? fm.contentsOfDirectory(atPath: temp.path)) ?? []).filter { $0.hasPrefix("asteria-") } }
+player/Sources/SpeedReader/SelfTest/StressImportTest.swift:89: -         check("the temp folder has no speed-reader-* to begin with", leftovers().isEmpty)
+player/Sources/SpeedReader/SelfTest/StressImportTest.swift:89: +         check("the temp folder has no asteria-* to begin with", leftovers().isEmpty)
+player/Sources/SpeedReader/SelfTest/StressImportTest.swift:110: -             check("round \(round): no speed-reader-* left in the temp folder: \(leftovers())", leftovers().isEmpty)
+player/Sources/SpeedReader/SelfTest/StressImportTest.swift:110: +             check("round \(round): no asteria-* left in the temp folder: \(leftovers())", leftovers().isEmpty)
+player/Sources/SpeedReader/SelfTest/StressImportTest.swift:118: -         let good = tinyEpub(title: "Speedreader Selftest After Bad", in: work)
+player/Sources/SpeedReader/SelfTest/StressImportTest.swift:118: +         let good = tinyEpub(title: "Asteria Selftest After Bad", in: work)
+player/Sources/SpeedReader/SelfTest/StressImportTest.swift:133: -         check("no speed-reader-* at the end: \(leftovers())", leftovers().isEmpty)
+player/Sources/SpeedReader/SelfTest/StressImportTest.swift:133: +         check("no asteria-* at the end: \(leftovers())", leftovers().isEmpty)
+player/Sources/SpeedReader/main.swift:18: -         window.title = "Speed Reader"
+player/Sources/SpeedReader/main.swift:18: +         window.title = "Asteria"
+player/Sources/SpeedReader/main.swift:67: -     app.addItem(withTitle: "About Speed Reader", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+player/Sources/SpeedReader/main.swift:67: +     app.addItem(withTitle: "About Asteria", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+player/Sources/SpeedReader/main.swift:71: -     app.addItem(withTitle: "Hide Speed Reader", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+player/Sources/SpeedReader/main.swift:71: +     app.addItem(withTitle: "Hide Asteria", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+player/Sources/SpeedReader/main.swift:72: -     app.addItem(withTitle: "Quit Speed Reader", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+player/Sources/SpeedReader/main.swift:72: +     app.addItem(withTitle: "Quit Asteria", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+player/Sources/SpeedReader/main.swift:96: -     print("Speed Reader is already open on this library.")
+player/Sources/SpeedReader/main.swift:96: +     print("Asteria is already open on this library.")
+player/Tests/PlayerCoreTests/LibraryTests.swift:7: -     let root = FileManager.default.temporaryDirectory.appending(path: "sr-\(UUID())")
+player/Tests/PlayerCoreTests/LibraryTests.swift:7: +     let root = FileManager.default.temporaryDirectory.appending(path: "asteria-\(UUID())")
+player/Tests/PlayerCoreTests/PositionTests.swift:54: -     let root = FileManager.default.temporaryDirectory.appending(path: "sr-\(UUID())")
+player/Tests/PlayerCoreTests/PositionTests.swift:54: +     let root = FileManager.default.temporaryDirectory.appending(path: "asteria-\(UUID())")
+player/Tests/PlayerCoreTests/PositionTests.swift:72: -     let root = FileManager.default.temporaryDirectory.appending(path: "sr-\(UUID())")
+player/Tests/PlayerCoreTests/PositionTests.swift:72: +     let root = FileManager.default.temporaryDirectory.appending(path: "asteria-\(UUID())")
+player/Tests/PlayerCoreTests/WatchTests.swift:7: -     let dir = FileManager.default.temporaryDirectory.appending(path: "sr-watch-\(UUID())")
+player/Tests/PlayerCoreTests/WatchTests.swift:7: +     let dir = FileManager.default.temporaryDirectory.appending(path: "asteria-watch-\(UUID())")
+player/Tests/PlayerCoreTests/WatchTests.swift:112: -     let link = FileManager.default.temporaryDirectory.appending(path: "sr-link-\(UUID())")
+player/Tests/PlayerCoreTests/WatchTests.swift:112: +     let link = FileManager.default.temporaryDirectory.appending(path: "asteria-link-\(UUID())")
+scripts/build-app:2: - # Build dist/Speed Reader.app, signed ad hoc for this Mac. No Xcode needed.
+scripts/build-app:2: + # Build dist/Asteria.app, signed ad hoc for this Mac. No Xcode needed.
+scripts/build-app:13: - binary="$(swift build --package-path player -c release --show-bin-path 2>/dev/null)/SpeedReader"
+scripts/build-app:13: + binary="$(swift build --package-path player -c release --show-bin-path 2>/dev/null)/Asteria"
+scripts/build-app:16: - app="dist/Speed Reader.app"
+scripts/build-app:16: + app="dist/Asteria.app"
+scripts/build-app:19: - cp "$binary" "$app/Contents/MacOS/Speed Reader"
+scripts/build-app:19: + cp "$binary" "$app/Contents/MacOS/Asteria"
+scripts/build-app:21: - cp target/release/speed-reader-book "$app/Contents/MacOS/"
+scripts/build-app:21: + cp target/release/asteria-book "$app/Contents/MacOS/"
+scripts/build-app:32: -   <key>CFBundleName</key><string>Speed Reader</string>
+scripts/build-app:32: +   <key>CFBundleName</key><string>Asteria</string>
+scripts/build-app:33: -   <key>CFBundleExecutable</key><string>Speed Reader</string>
+scripts/build-app:33: +   <key>CFBundleExecutable</key><string>Asteria</string>
+scripts/build-app:34: -   <key>CFBundleIdentifier</key><string>local.kyle.speed-reader</string>
+scripts/build-app:34: +   <key>CFBundleIdentifier</key><string>local.kyle.asteria</string>
+scripts/build-app:48: -   rm -rf ~/Applications/"Speed Reader.app"
+scripts/build-app:48: +   rm -rf ~/Applications/"Asteria.app"
+scripts/build-app:50: -   echo "Installed ~/Applications/Speed Reader.app"
+scripts/build-app:50: +   echo "Installed ~/Applications/Asteria.app"
+scripts/prove:7: - #   SR_PROOF=DIR   write the logs, the film and the stills there instead of proof
+scripts/prove:7: + #   ASTERIA_PROOF=DIR   write the logs, the film and the stills there instead of proof
+scripts/prove:11: - proof="${SR_PROOF:-proof}"
+scripts/prove:11: + proof="${ASTERIA_PROOF:-proof}"
+scripts/prove:16: - export SPEEDREADER_HOME="$work/library"
+scripts/prove:16: + export ASTERIA_HOME="$work/library"
+scripts/prove:17: - app="$PWD/dist/Speed Reader.app/Contents/MacOS/Speed Reader"
+scripts/prove:17: + app="$PWD/dist/Asteria.app/Contents/MacOS/Asteria"
+scripts/prove:18: - tool="$PWD/target/release/speed-reader-book"
+scripts/prove:18: + tool="$PWD/target/release/asteria-book"
+scripts/prove:31: -   SPEEDREADER_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch"
+scripts/prove:31: +   ASTERIA_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch"
+scripts/prove:35: - # that permission it does nothing, and the row says so itself. SR_NO_NUDGE=1 turns it off.
+scripts/prove:35: + # that permission it does nothing, and the row says so itself. ASTERIA_NO_NUDGE=1 turns it off.
+scripts/prove:39: -   SPEEDREADER_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch" &
+scripts/prove:39: +   ASTERIA_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch" &
+scripts/prove:41: -   if [[ -z "${SR_NO_NUDGE:-}" ]]; then
+scripts/prove:41: +   if [[ -z "${ASTERIA_NO_NUDGE:-}" ]]; then
+scripts/prove:63: -   cp -R "dist/Speed Reader.app" "$work/Cold.app"
+scripts/prove:63: +   cp -R "dist/Asteria.app" "$work/Cold.app"
+scripts/prove:66: -     ms="$("$work/Cold.app/Contents/MacOS/Speed Reader" -ApplePersistenceIgnoreState YES --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
+scripts/prove:66: +     ms="$("$work/Cold.app/Contents/MacOS/Asteria" -ApplePersistenceIgnoreState YES --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
+scripts/prove:86: -   SPEEDREADER_HOME="$work/before" "$tool" import "$epubs"/*.epub --keep-notes >/dev/null &&
+scripts/prove:86: +   ASTERIA_HOME="$work/before" "$tool" import "$epubs"/*.epub --keep-notes >/dev/null &&
+scripts/stress:6: - #   SR_PROOF=DIR   write the logs there instead of proof/stress
+scripts/stress:6: + #   ASTERIA_PROOF=DIR   write the logs there instead of proof/stress
+scripts/stress:18: - proof="${SR_PROOF:-proof/stress}"
+scripts/stress:18: + proof="${ASTERIA_PROOF:-proof/stress}"
+scripts/stress:22: - app="$PWD/dist/Speed Reader.app/Contents/MacOS/Speed Reader"
+scripts/stress:22: + app="$PWD/dist/Asteria.app/Contents/MacOS/Asteria"
+scripts/stress:23: - tool="$PWD/target/release/speed-reader-book"
+scripts/stress:23: + tool="$PWD/target/release/asteria-book"
+scripts/stress:34: -   SPEEDREADER_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch"
+scripts/stress:34: +   ASTERIA_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch"
+scripts/stress:40: -   SPEEDREADER_HOME="$work/cache/$set" "$tool" import "$@" >/dev/null 2>&1 || { echo "import of set $set failed" >&2; return 1; }
+scripts/stress:40: +   ASTERIA_HOME="$work/cache/$set" "$tool" import "$@" >/dev/null 2>&1 || { echo "import of set $set failed" >&2; return 1; }
+scripts/stress:63: -   cp -R "dist/Speed Reader.app" "$work/Cold.app"
+scripts/stress:63: +   cp -R "dist/Asteria.app" "$work/Cold.app"
+scripts/stress:66: -     ms="$(SPEEDREADER_HOME="$home" "$work/Cold.app/Contents/MacOS/Speed Reader" -ApplePersistenceIgnoreState YES --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
+scripts/stress:66: +     ms="$(ASTERIA_HOME="$home" "$work/Cold.app/Contents/MacOS/Asteria" -ApplePersistenceIgnoreState YES --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
+src/epub.rs:72: -     let dir = Scratch(env::temp_dir().join(format!("speed-reader-{}-{stamp}", process::id())));
+src/epub.rs:72: +     let dir = Scratch(env::temp_dir().join(format!("asteria-{}-{stamp}", process::id())));
+src/lib.rs:2: - //! `docs/superpowers/plans/2026-12-16-speed-reader.md` and read by `player/`.
+src/lib.rs:2: + //! `docs/superpowers/plans/` and read by `player/`.
+src/main.rs:1: - use speed_reader::{cover, epub, pack, token::Tag};
+src/main.rs:1: + use asteria::{cover, epub, pack, token::Tag};
+src/main.rs:8: - const USAGE: &str = "usage: speed-reader-book import [--books DIR] [--porcelain] [--no-replace] <file.epub>... [--samples DIR] [--keep-notes]
+src/main.rs:8: + const USAGE: &str = "usage: asteria-book import [--books DIR] [--porcelain] [--no-replace] <file.epub>... [--samples DIR] [--keep-notes]
+src/main.rs:9: -        speed-reader-book tidy [--books DIR]
+src/main.rs:9: +        asteria-book tidy [--books DIR]
+src/main.rs:31: -     let home = match env::var_os("SPEEDREADER_HOME") {
+src/main.rs:31: +     let home = match env::var_os("ASTERIA_HOME") {
+src/main.rs:33: -         None => PathBuf::from(env::var_os("HOME").ok_or("HOME is not set")?).join("Library/Application Support/SpeedReader"),
+src/main.rs:33: +         None => PathBuf::from(env::var_os("HOME").ok_or("HOME is not set")?).join("Library/Application Support/Asteria"),
+src/pack.rs:194: -         let pid = name.strip_prefix("speed-reader-").and_then(|r| r.split('-').next()).unwrap_or("");
+src/pack.rs:194: +         let pid = name.strip_prefix("asteria-").and_then(|r| r.split('-').next()).unwrap_or("");
+tests/import.rs:11: -         let dir = env::temp_dir().join(format!("speed-reader-test-{name}-{}", std::process::id()));
+tests/import.rs:11: +         let dir = env::temp_dir().join(format!("asteria-test-{name}-{}", std::process::id()));
+tests/import.rs:98: -     let mut c = Command::new(env!("CARGO_BIN_EXE_speed-reader-book"));
+tests/import.rs:98: +     let mut c = Command::new(env!("CARGO_BIN_EXE_asteria-book"));
+tests/import.rs:99: -     c.env("SPEEDREADER_HOME", home).env("TMPDIR", home.with_file_name("tmp"));
+tests/import.rs:99: +     c.env("ASTERIA_HOME", home).env("TMPDIR", home.with_file_name("tmp"));
+tests/import.rs:370: -     let left: Vec<String> = names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("speed-reader-")).collect();
+tests/import.rs:370: +     let left: Vec<String> = names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("asteria-")).collect();
+tests/import.rs:426: -     let after = (names(&home.join("books")), names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("speed-reader-")).count());
+tests/import.rs:426: +     let after = (names(&home.join("books")), names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("asteria-")).count());
+tests/import.rs:463: -     for name in [format!("speed-reader-{dead}-1"), format!("speed-reader-{live}-2"), "speed-reader-test-x-1".to_string()] {
+tests/import.rs:463: +     for name in [format!("asteria-{dead}-1"), format!("asteria-{live}-2"), "asteria-test-x-1".to_string()] {
+tests/import.rs:470: -     assert_eq!(names(&tmp), [format!("speed-reader-{live}-2"), "speed-reader-test-x-1".into()]);
+tests/import.rs:470: +     assert_eq!(names(&tmp), [format!("asteria-{live}-2"), "asteria-test-x-1".into()]);
+rename player/Sources/SpeedReader/AppModel+Library.swift -> player/Sources/Asteria/AppModel+Library.swift
+rename player/Sources/SpeedReader/AppModel+Overlays.swift -> player/Sources/Asteria/AppModel+Overlays.swift
+rename player/Sources/SpeedReader/AppModel+Reading.swift -> player/Sources/Asteria/AppModel+Reading.swift
+rename player/Sources/SpeedReader/AppModel+Watch.swift -> player/Sources/Asteria/AppModel+Watch.swift
+rename player/Sources/SpeedReader/AppModel.swift -> player/Sources/Asteria/AppModel.swift
+rename player/Sources/SpeedReader/BookMenu.swift -> player/Sources/Asteria/BookMenu.swift
+rename player/Sources/SpeedReader/ChapterList.swift -> player/Sources/Asteria/ChapterList.swift
+rename player/Sources/SpeedReader/CoverGrid.swift -> player/Sources/Asteria/CoverGrid.swift
+rename player/Sources/SpeedReader/CoverStore.swift -> player/Sources/Asteria/CoverStore.swift
+rename player/Sources/SpeedReader/DropView.swift -> player/Sources/Asteria/DropView.swift
+rename player/Sources/SpeedReader/Importer.swift -> player/Sources/Asteria/Importer.swift
+rename player/Sources/SpeedReader/Key.swift -> player/Sources/Asteria/Key.swift
+rename player/Sources/SpeedReader/KeyMonitor.swift -> player/Sources/Asteria/KeyMonitor.swift
+rename player/Sources/SpeedReader/LibraryView.swift -> player/Sources/Asteria/LibraryView.swift
+rename player/Sources/SpeedReader/MinimapView.swift -> player/Sources/Asteria/MinimapView.swift
+rename player/Sources/SpeedReader/Peek.swift -> player/Sources/Asteria/Peek.swift
+rename player/Sources/SpeedReader/ReaderView.swift -> player/Sources/Asteria/ReaderView.swift
+rename player/Sources/SpeedReader/Recorder.swift -> player/Sources/Asteria/Recorder.swift
+rename player/Sources/SpeedReader/RootView.swift -> player/Sources/Asteria/RootView.swift
+rename player/Sources/SpeedReader/SelfTest/AnchorTest.swift -> player/Sources/Asteria/SelfTest/AnchorTest.swift
+rename player/Sources/SpeedReader/SelfTest/BookMenuTest.swift -> player/Sources/Asteria/SelfTest/BookMenuTest.swift
+rename player/Sources/SpeedReader/SelfTest/ChaptersTest.swift -> player/Sources/Asteria/SelfTest/ChaptersTest.swift
+rename player/Sources/SpeedReader/SelfTest/DeleteTest.swift -> player/Sources/Asteria/SelfTest/DeleteTest.swift
+rename player/Sources/SpeedReader/SelfTest/DemoTest.swift -> player/Sources/Asteria/SelfTest/DemoTest.swift
+rename player/Sources/SpeedReader/SelfTest/FocusTest.swift -> player/Sources/Asteria/SelfTest/FocusTest.swift
+rename player/Sources/SpeedReader/SelfTest/ImportTest.swift -> player/Sources/Asteria/SelfTest/ImportTest.swift
+rename player/Sources/SpeedReader/SelfTest/KeysTest.swift -> player/Sources/Asteria/SelfTest/KeysTest.swift
+rename player/Sources/SpeedReader/SelfTest/LooksTest.swift -> player/Sources/Asteria/SelfTest/LooksTest.swift
+rename player/Sources/SpeedReader/SelfTest/MapStateTest.swift -> player/Sources/Asteria/SelfTest/MapStateTest.swift
+rename player/Sources/SpeedReader/SelfTest/MinimapTest.swift -> player/Sources/Asteria/SelfTest/MinimapTest.swift
+rename player/Sources/SpeedReader/SelfTest/ReadLookTest.swift -> player/Sources/Asteria/SelfTest/ReadLookTest.swift
+rename player/Sources/SpeedReader/SelfTest/ReimportTest.swift -> player/Sources/Asteria/SelfTest/ReimportTest.swift
+rename player/Sources/SpeedReader/SelfTest/ResumeTest.swift -> player/Sources/Asteria/SelfTest/ResumeTest.swift
+rename player/Sources/SpeedReader/SelfTest/SafetyTest.swift -> player/Sources/Asteria/SelfTest/SafetyTest.swift
+rename player/Sources/SpeedReader/SelfTest/SelfTest.swift -> player/Sources/Asteria/SelfTest/SelfTest.swift
+rename player/Sources/SpeedReader/SelfTest/SettingsTest.swift -> player/Sources/Asteria/SelfTest/SettingsTest.swift
+rename player/Sources/SpeedReader/SelfTest/SpeedTest.swift -> player/Sources/Asteria/SelfTest/SpeedTest.swift
+rename player/Sources/SpeedReader/SelfTest/StillsTest.swift -> player/Sources/Asteria/SelfTest/StillsTest.swift
+rename player/Sources/SpeedReader/SelfTest/StressDeleteTest.swift -> player/Sources/Asteria/SelfTest/StressDeleteTest.swift
+rename player/Sources/SpeedReader/SelfTest/StressFolderTest.swift -> player/Sources/Asteria/SelfTest/StressFolderTest.swift
+rename player/Sources/SpeedReader/SelfTest/StressGridTest.swift -> player/Sources/Asteria/SelfTest/StressGridTest.swift
+rename player/Sources/SpeedReader/SelfTest/StressImportTest.swift -> player/Sources/Asteria/SelfTest/StressImportTest.swift
+rename player/Sources/SpeedReader/SelfTest/StressSpamTest.swift -> player/Sources/Asteria/SelfTest/StressSpamTest.swift
+rename player/Sources/SpeedReader/SelfTest/SwitchTest.swift -> player/Sources/Asteria/SelfTest/SwitchTest.swift
+rename player/Sources/SpeedReader/SelfTest/TapTest.swift -> player/Sources/Asteria/SelfTest/TapTest.swift
+rename player/Sources/SpeedReader/SelfTest/TimingTest.swift -> player/Sources/Asteria/SelfTest/TimingTest.swift
+rename player/Sources/SpeedReader/SelfTest/WatchTest.swift -> player/Sources/Asteria/SelfTest/WatchTest.swift
+rename player/Sources/SpeedReader/SelfTest/ZoomLookTest.swift -> player/Sources/Asteria/SelfTest/ZoomLookTest.swift
+rename player/Sources/SpeedReader/SettingsWindow.swift -> player/Sources/Asteria/SettingsWindow.swift
+rename player/Sources/SpeedReader/SingleInstance.swift -> player/Sources/Asteria/SingleInstance.swift
+rename player/Sources/SpeedReader/Theme.swift -> player/Sources/Asteria/Theme.swift
+rename player/Sources/SpeedReader/Watcher.swift -> player/Sources/Asteria/Watcher.swift
+rename player/Sources/SpeedReader/WordView.swift -> player/Sources/Asteria/WordView.swift
+rename player/Sources/SpeedReader/ZoomView.swift -> player/Sources/Asteria/ZoomView.swift
+rename player/Sources/SpeedReader/main.swift -> player/Sources/Asteria/main.swift
+93 lines in 28 files, 55 renames
+
+The real run printed the same, line for line. A second run:
+Nothing to change.
