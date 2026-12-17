@@ -79,4 +79,9 @@ tree="$(snapshot)"
 check "second run" "$("$rebrand" "$r")" "Nothing to change."
 check "second run changes nothing" "$(snapshot)" "$tree"
 
+# Two names that become one: stop before either is lost.
+printf 'one\n' > speed-reader.md; printf 'two\n' > speed_reader.md; git add -A
+check "a clash stops it" "$("$rebrand" "$r" 2>&1)" "rebrand: two files would become asteria.md"
+check "and both files are still there" "$(cat speed-reader.md speed_reader.md)" $'one\ntwo'
+
 (( fails == 0 )) && echo "all passed" || { echo "$fails failed"; exit 1; }

@@ -19,7 +19,7 @@ RULES = [
     ("SpeedReader", "Asteria"), ("Speed Reader", "Asteria"), ("Speedreader", "Asteria"),
     ("speed-reader", "asteria"), ("speed_reader", "asteria"), ("speedreader", "asteria"),
     ("SR_PROOF", "ASTERIA_PROOF"),
-    ("SR_NO_NUDGE", "ASTERIA_NO_NUDGE"),
+    ("SR_NO_NUDGE", "ASTERIA_NO_NUDGE"), ("SR_ROWS", "ASTERIA_ROWS"),
     ('"sr-', '"asteria-'),
 ]
 # Evidence and the migration's own files keep the old name.
@@ -80,6 +80,10 @@ def main(argv):
         if new_path != path:
             moves.append((path, new_path))
 
+    targets = [new for _, new in moves]
+    for new in targets:
+        if targets.count(new) > 1:
+            sys.exit(f"rebrand: two files would become {new}")
     for _, new in moves:
         if os.path.lexists(os.path.join(root, new)) and new not in {o for o, _ in moves}:
             sys.exit(f"rebrand: {new} already exists")

@@ -24,7 +24,7 @@ home_re="$(printf '%s' "$HOME" | sed 's/[][\.*^$|/]/\\&/g')"
 check() { # name, command...
   local name="$1"; shift
   # The logs get published, so they say ~ for the home folder. PIPESTATUS[0] is still the command's own status.
-  if "$@" 2>&1 | sed -l "s|$home_re|~|g" | tee "$proof/$name.txt"; [[ "${PIPESTATUS[0]}" == 0 ]]; then echo "== $name: pass"; else echo "== $name: FAIL"; failed=1; fi
+  if "$@" 2>&1 | LC_ALL=C sed -l "s|$home_re|~|g" | tee "$proof/$name.txt"; [[ "${PIPESTATUS[0]}" == 0 ]]; then echo "== $name: pass"; else echo "== $name: FAIL"; failed=1; fi
 }
 # The app, as a person would start it, in a home of its own and without restoring its last window.
 run() { # home, selftest arguments...
