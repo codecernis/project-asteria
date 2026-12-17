@@ -28,3 +28,4 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 | 2026-12-17 | The random-key stress test passed with the screen unlocked. That was v1.3's last open check, apart from Kyle's own |
 | 2026-12-17 | Books from before v1.2 showed no covers until they were imported again. Kyle did that; all five have one |
 | 2026-12-17 | On Kyle's word: repo renamed `project-asteria`, co-author lines taken out of the commits, then made public. Commit ids changed |
+| 2026-12-17 | MIT licence added |

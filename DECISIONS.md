@@ -79,6 +79,7 @@ Calls made by the builder. Kyle can overrule any of them.
 | --- | --- |
 | The old commits lost the film, its stills, three home paths and one book quote before the first push | Kyle's brief said both "no book text or home paths on GitHub" and "no rewriting old commits". Asked, he said "the safest and most optimal solution". A push can't be taken back; a rewrite with a backup can. The untouched original is `~/developer/project/asteria-original-history-2026-12-17.bundle` (`git clone` opens it) |
 | The repo is `project-asteria`, but the app, the command and the folder stay `asteria` | It matches Kyle's other GitHub repos. Renaming the app again would mean moving the library again |
+| MIT licence | Kyle's choice, and the same as Project Argus |
 | The film uses five made-up books | The same reason, from now on. `scripts/make-books` writes them |
 | `scripts/scan` checks every commit before a push | A one-off look can't be repeated. It finds 45 problems in the original history and none in this one |
 | Places and settings always move, even with a custom library folder | That folder holds only book packs. Everything else is in the app's own folder, so "move nothing" would have lost every place |

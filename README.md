@@ -67,3 +67,7 @@ In the library:
 - `src/` is the book compiler (Rust, no crates). `player/` is the app (SwiftUI and Core Text, no Xcode needed).
 - Books and reading places live in `~/Library/Application Support/Asteria/`. Tests and stress runs use a folder of their own, never that one. The first launch brings the library across from the app's old name.
 - [Spec](docs/superpowers/specs/2026-12-17-asteria-handover.md) · [Plan](docs/superpowers/plans/2026-12-17-asteria.md) · [Decisions](DECISIONS.md) · [Checks](CHECKS.md) · [Ideas](IDEAS.md)
+
+## Licence
+
+[MIT](LICENSE)
