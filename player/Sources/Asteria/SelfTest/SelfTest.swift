@@ -42,6 +42,7 @@ enum SelfTest {
         "stressspam": stressspam,
         "stressdelete": stressdelete,
         "stressfolder": stressfolder,
+        "migrate": { await migrate($0) },
     ]
 
     static func run(_ app: AppDelegate) {
