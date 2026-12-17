@@ -89,12 +89,15 @@ final class AppModel {
         self.library = library
         importer.home = library.root
         libraryFolder = library.booksFolder
-        progress = library.loadProgress()
+        let places = self.library.openProgress()
+        progress = places.value
         wpm = progress.wpm
         minimapVisible = !(progress.minimapHidden ?? false)
-        settings = library.settings()
+        let choices = self.library.openSettings()
+        settings = choices.value
         wordView.textScale = settings.textScale
         reload()
+        problem = places.problem ?? choices.problem
         wordView.onFrame = { [unowned self] in frame($0, $1) }
         minimapView.onPick = { [unowned self] in pick($0) }
         minimapView.onRelease = { [unowned self] in releaseMap() }

@@ -63,7 +63,7 @@ func resolved(_ p: Position, _ chapters: [Chapter]) -> (chapter: Int, word: Stri
     #expect(found.chapter == 1)
 }
 
-@Test func progressRoundTripsAndDamageIsKept() throws {
+@Test func progressRoundTrips() throws {
     let root = FileManager.default.temporaryDirectory.appending(path: "asteria-\(UUID())")
     defer { try? FileManager.default.removeItem(at: root) }
     let library = Library(root: root)
@@ -76,9 +76,6 @@ func resolved(_ p: Position, _ chapters: [Chapter]) -> (chapter: Int, word: Stri
     progress.places["b"] = .init(position: place, fraction: 0.5, updated: Date(timeIntervalSince1970: 1))
     try library.save(progress)
     #expect(library.loadProgress() == progress)
-    try Data("{".utf8).write(to: root.appending(path: "progress.json"))
-    #expect(library.loadProgress() == Library.Progress())
-    #expect(FileManager.default.fileExists(atPath: root.appending(path: "progress.damaged.json").path))
 }
 
 @Test func aVersionOneProgressFileStillLoads() throws {
@@ -96,5 +93,4 @@ func resolved(_ p: Position, _ chapters: [Chapter]) -> (chapter: Int, word: Stri
     #expect(place.position.paragraph == 2)
     #expect(place.position.word == 1)
     #expect(place.position.hash == "h")
-    #expect(!FileManager.default.fileExists(atPath: root.appending(path: "progress.damaged.json").path))
 }

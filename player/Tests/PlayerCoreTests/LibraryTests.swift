@@ -61,15 +61,6 @@ private func chapterJSON(_ title: String) -> String {
     #expect(Library(root: root).settings() == Settings())
 }
 
-@Test func aDamagedSettingsFileGivesDefaultsAndIsKept() throws {
-    let root = home()
-    defer { try? FileManager.default.removeItem(at: root) }
-    try write("{nope", root.appending(path: "settings.json"))
-    #expect(Library(root: root).settings() == Settings())
-    let kept = try String(contentsOf: root.appending(path: "settings.damaged.json"), encoding: .utf8)
-    #expect(kept == "{nope")
-}
-
 @Test func anOutOfRangeTextScaleClamps() throws {
     let root = home()
     defer { try? FileManager.default.removeItem(at: root) }

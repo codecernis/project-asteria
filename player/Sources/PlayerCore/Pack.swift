@@ -46,10 +46,12 @@ public struct Token: Decodable, Equatable, Sendable {
             throw DecodingError.dataCorruptedError(in: c, debugDescription: "unknown tag \(name)")
         }
         anchor = try c.decode(Int.self)
+        guard anchor >= 0 else { throw DecodingError.dataCorruptedError(in: c, debugDescription: "anchor \(anchor)") }
         weight = try c.decode(Double.self)
         sentence = try c.decode(Int.self)
         paragraph = try c.decode(Int.self)
         glue = try c.decode(Int.self) != 0
+        guard c.isAtEnd else { throw DecodingError.dataCorruptedError(in: c, debugDescription: "too many values in a word") }
     }
 
     /// The anchor letter's place in `text`, as UTF-16 for Core Text.
@@ -99,10 +101,22 @@ public struct Chapter: Decodable, Sendable {
         try checkVersion(c.decode(Int.self, forKey: .format_version), decoder)
         let tokens = try c.decode([Token].self, forKey: .tokens)
         let paragraphs = try c.decode([Paragraph].self, forKey: .paragraphs)
-        guard !tokens.isEmpty, !paragraphs.isEmpty, paragraphs.allSatisfy({ tokens.indices.contains($0.start) }) else {
-            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "empty chapter"))
+        guard Self.addUp(paragraphs, tokens) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "the paragraphs and words don't match"))
         }
         self.init(title: try c.decode(String.self, forKey: .title), paragraphs: paragraphs, tokens: tokens)
+    }
+
+    /// Every paragraph has at least one word, and they follow each other with no gaps. Everything that looks up a
+    /// paragraph or a word counts on it.
+    private static func addUp(_ paragraphs: [Paragraph], _ tokens: [Token]) -> Bool {
+        guard !paragraphs.isEmpty, paragraphs.count <= tokens.count else { return false }
+        var p = -1
+        for (i, token) in tokens.enumerated() {
+            if p + 1 < paragraphs.count, paragraphs[p + 1].start == i { p += 1 }
+            guard token.paragraph == p else { return false }
+        }
+        return p == paragraphs.count - 1
     }
 
     /// Token indices of a paragraph, without its closing pause.
@@ -305,37 +319,105 @@ public struct Library: Sendable {
             updated: .now)
     }
 
-    private var settingsFile: URL { root.appending(path: "settings.json") }
+    // MARK: places and settings
+
+    /// What a file held, and what to tell the reader if it wasn't whole.
+    public struct Opened<Value: Sendable>: Sendable {
+        public let value: Value
+        public let problem: String?
+    }
+
+    /// A file that couldn't be read or copied when it was opened. Saving over it would lose what it holds.
+    private struct Locked: LocalizedError {
+        let file: String
+        var errorDescription: String? { "\(file) couldn't be read, so it was left as it is. Quit Asteria and open it again." }
+    }
+
+    private static let progressName = "progress.json"
+    private static let settingsName = "settings.json"
+    /// Names of the files `save` must leave alone, until they open.
+    private var locked: Set<String> = []
 
     public func settings() -> Settings {
-        guard let data = try? Data(contentsOf: settingsFile) else { return Settings() }
-        if let settings = try? JSONDecoder().decode(Settings.self, from: data) { return settings }
-        // Unreadable: keep a copy instead of overwriting someone's choices.
-        try? data.write(to: root.appending(path: "settings.damaged.json"))
-        return Settings()
+        (try? JSONDecoder().decode(Settings.self, from: Data(contentsOf: root.appending(path: Self.settingsName)))) ?? Settings()
     }
-
-    public func save(_ settings: Settings) throws {
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(settings).write(to: settingsFile, options: .atomic)
-    }
-
-    private var progressFile: URL { root.appending(path: "progress.json") }
 
     public func loadProgress() -> Progress {
-        guard let data = try? Data(contentsOf: progressFile) else { return Progress() }
-        if let progress = try? JSONDecoder().decode(Progress.self, from: data) { return progress }
-        // Unreadable: keep a copy instead of overwriting someone's places.
-        try? data.write(to: root.appending(path: "progress.damaged.json"))
-        return Progress()
+        guard let data = try? Data(contentsOf: root.appending(path: Self.progressName)) else { return Progress() }
+        return (try? JSONDecoder().decode(Progress.self, from: data)) ?? Self.salvage(data)
     }
 
-    public func save(_ progress: Progress) throws {
+    /// For the app, which saves what it opened: a damaged file is copied first, and one that can't be read is locked.
+    public mutating func openSettings() -> Opened<Settings> {
+        let problem = check(Self.settingsName, as: Settings.self, what: "Your settings")
+        return Opened(value: locked.contains(Self.settingsName) ? Settings() : settings(), problem: problem)
+    }
+
+    /// The same for the reading places.
+    public mutating func openProgress() -> Opened<Progress> {
+        let problem = check(Self.progressName, as: Progress.self, what: "Your reading places")
+        return Opened(value: locked.contains(Self.progressName) ? Progress() : loadProgress(), problem: problem)
+    }
+
+    private mutating func check<T: Decodable>(_ name: String, as _: T.Type, what: String) -> String? {
+        locked.remove(name)
+        let data: Data
+        do {
+            data = try Data(contentsOf: root.appending(path: name))
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        } catch {
+            locked.insert(name)
+            return "\(what) couldn't be read, so nothing new will be saved over them. Quit Asteria and open it again."
+        }
+        if (try? JSONDecoder().decode(T.self, from: data)) != nil { return nil }
+        guard let copy = keep(data, of: name) else {
+            locked.insert(name)
+            return "\(what) are damaged and couldn't be copied, so nothing new will be saved over them."
+        }
+        return "\(what) were damaged. Asteria kept what it could, and a copy of the file in \(copy)."
+    }
+
+    /// Puts a damaged file's bytes beside it under a name of their own, and returns the name. A copy already there will do.
+    private func keep(_ data: Data, of name: String) -> String? {
+        let base = name.replacingOccurrences(of: ".json", with: ".damaged")
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
+        if let same = names.first(where: { $0.hasPrefix(base) && (try? Data(contentsOf: root.appending(path: $0))) == data }) { return same }
+        let time = Date.now.formatted(.verbatim("\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits)-\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)\(second: .twoDigits)", timeZone: .current, calendar: .init(identifier: .gregorian)))
+        guard let free = (1...99).lazy.map({ $0 == 1 ? "\(base)-\(time).json" : "\(base)-\(time)-\($0).json" }).first(where: { !names.contains($0) }),
+            (try? data.write(to: root.appending(path: free), options: .atomic)) != nil
+        else { return nil }
+        return free
+    }
+
+    /// The parts of a damaged places file that still make sense: one bad entry doesn't take the others with it.
+    private static func salvage(_ data: Data) -> Progress {
+        struct Entry: Decodable {
+            let place: Place?
+            init(from decoder: Decoder) { place = try? Place(from: decoder) }
+        }
+        struct Parts: Decodable {
+            var progress = Progress()
+            enum Keys: CodingKey { case wpm, places, minimapHidden }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: Keys.self)
+                if let wpm = try? c.decode(Int.self, forKey: .wpm) { progress.wpm = wpm }
+                progress.minimapHidden = try? c.decode(Bool.self, forKey: .minimapHidden)
+                progress.places = ((try? c.decode([String: Entry].self, forKey: .places)) ?? [:]).compactMapValues(\.place)
+            }
+        }
+        return (try? JSONDecoder().decode(Parts.self, from: data))?.progress ?? Progress()
+    }
+
+    public func save(_ settings: Settings) throws { try write(settings, to: Self.settingsName) }
+
+    public func save(_ progress: Progress) throws { try write(progress, to: Self.progressName) }
+
+    private func write(_ value: some Encodable, to name: String) throws {
+        if locked.contains(name) { throw Locked(file: name) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(progress).write(to: progressFile, options: .atomic)
+        try encoder.encode(value).write(to: root.appending(path: name), options: .atomic)
     }
 }

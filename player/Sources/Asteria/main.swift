@@ -100,7 +100,7 @@ guard SingleInstance.claim(library.root) else {
     exit(0)
 }
 let appModel = AppModel(library: library)
-appModel.problem = startProblem
+if let startProblem { appModel.problem = startProblem }
 let delegate = AppDelegate(model: appModel)
 app.delegate = delegate
 app.run()
