@@ -40,7 +40,7 @@ rules=(
   'secret-assigned*|(password|secret|token|api_?key)[A-Za-z0-9_]*["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'$]{4,}["'"'"']'
   'secret-env|(^|[^A-Za-z0-9_])[A-Z0-9_]*(PASSWORD|SECRET|TOKEN|API_?KEY)=[A-Za-z0-9_/+.-]{12,}'
 )
-# A home folder's name, also as JSON, as a URL, and as Claude's folder names write it.
+# A home folder's name, also as JSON, as a URL, and with dashes for slashes.
 home='(/|\\/|%2[Ff])(Users|home)(/|\\/|%2[Ff])[A-Za-z0-9._-]+|-Users-[A-Za-z0-9._]+'
 # One pass to find files worth a closer look: every rule's pattern, case-blind (a superset).
 first=""

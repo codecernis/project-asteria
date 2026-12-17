@@ -1,7 +1,5 @@
 # Speed Reader Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans. Steps use checkbox syntax.
-
 **Goal:** Import an EPUB once, then speed-read it in a fast native Mac app.
 **Architecture:** A dependency-free Rust CLI turns an EPUB into a "book pack": a folder with `book.json` plus one JSON file per chapter. A SwiftPM package holds `PlayerCore` (packs, positions, scheduling; no UI) and the `SpeedReader` app (SwiftUI shell, Core Text word view on a display link). They share only the pack format.
 **Tech Stack:** Rust stable, std only. Swift 6 / SwiftUI / Core Text via the Command Line Tools, no Xcode. Python stdlib for the `kyle-cli book` wrapper.

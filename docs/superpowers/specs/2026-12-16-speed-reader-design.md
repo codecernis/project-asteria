@@ -1,11 +1,11 @@
-# Speed Reader — Pilot Handover for Claude Code
+# Speed Reader — Pilot Handover
 
 Owner: Kyle · Written: 2026-12-16 · Saved here from Kyle's handover message. Section numbers match the original; section 3's comparison table is condensed.
 
 ## 1. Why this exists
 
 1. **The app.** A fast, snappy, pretty RSVP speed reader for Kyle's own EPUB webnovels. RSVP means words flash one at a time at a fixed spot, with one "anchor" letter highlighted.
-2. **The workflow pilot.** Kyle hands Claude an idea, Claude takes it all the way to *done*, proves it, and Kyle just uses the result. Kyle's time: about 2 minutes to approve this doc, about 5 to try the result.
+2. **The workflow pilot.** Kyle hands over an idea, it's taken all the way to *done* and proved, and Kyle just uses the result. Kyle's time: about 2 minutes to approve this doc, about 5 to try the result.
 
 **Finishing matters more than features.** A small app that is done and proven beats a big one that is 80% there.
 
@@ -31,7 +31,7 @@ Owner: Kyle · Written: 2026-12-16 · Saved here from Kyle's handover message. S
 
 Chosen: **A, Rust book compiler (CLI) + native SwiftUI Mac player.** Rejected: Rust only via Tauri (less crisp), all Swift (clumsy for text cleaning), Python + PWA (superseded).
 
-Decided by Kyle: native speed, and a Mac-only pilot. Claude's calls: approach A, and status windows as auto-advancing cards (5.4).
+Decided by Kyle: native speed, and a Mac-only pilot. The builder's calls: approach A, and status windows as auto-advancing cards (5.4).
 
 ## 4. Part 1 — Book compiler (Rust)
 
@@ -99,7 +99,7 @@ When a `card` token comes up, the flashing pauses and the whole status window ap
 - Font: Literata or Atkinson Hyperlegible, medium weight. Theme: Catppuccin Mocha, red anchor.
 
 ## 6. Prerequisites (Kyle's steps)
-- Install **Xcode**; Claude Code asks Kyle rather than attempting it. (Not needed in the end, see `DECISIONS.md`.)
+- Install **Xcode**; the builder asks Kyle rather than attempting it. (Not needed in the end, see `DECISIONS.md`.)
 - Rust via the kyle-osx toolchain (`rustup`).
 - Test books: Kyle's EPUBs in `~/Downloads` (Lord of Mysteries, Circle of Inevitability, I'm an Infinite Regressor, ORV Side Story).
 
@@ -107,7 +107,7 @@ The app runs locally with ad-hoc signing. No Apple developer account is needed.
 
 ## 7. Definition of done
 
-Claude Code may only call this done when **every** item below is shown to pass, with evidence.
+The builder may only call this done when **every** item below is shown to pass, with evidence.
 
 **Compiler**
 - [x] All 4 test books import without errors; import time is logged for each.
@@ -131,7 +131,7 @@ Claude Code may only call this done when **every** item below is shown to pass, 
 1. **Don't ask Kyle anything you can decide.** Make the call, note it in `DECISIONS.md`, and move on. Only ask about things that change what gets built and that this doc doesn't answer.
 2. **Prove it, don't claim it.** "Done" means the section 7 evidence exists.
 3. **Every correction becomes a check.** When Kyle says "fix X", add a test or check so X can't come back, and log it in `CHECKS.md`.
-4. **No scope creep.** Ideas, Claude's or Kyle's, go in `IDEAS.md` for v2.
+4. **No scope creep.** New ideas go in `IDEAS.md` for v2.
 5. **Hand-off message:** one short summary of what shipped, the calls made, and what Kyle should try first.
 
 ## 9. Left to the builder

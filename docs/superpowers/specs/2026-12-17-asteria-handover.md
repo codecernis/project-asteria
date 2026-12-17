@@ -11,7 +11,7 @@ This task does three things:
 2. Moves Kyle's existing data across **without losing a single reading position or setting**.
 3. Creates a **private** GitHub repo and pushes.
 
-Opus orchestrates with Sonnet subagents, calls go in `DECISIONS.md`, nothing counts as done without proof, every fix becomes a check, and ideas go in `IDEAS.md`. Keep the whole-branch review at the end.
+A lead plans and builders implement, calls go in `DECISIONS.md`, nothing counts as done without proof, every fix becomes a check, and ideas go in `IDEAS.md`. Keep the whole-branch review at the end.
 
 ## 2. Names (decided)
 
