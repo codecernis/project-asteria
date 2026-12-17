@@ -33,6 +33,10 @@ struct Spec<'a> {
     guide: &'a str,
     files: Vec<(&'a str, Vec<u8>)>,
     stored: bool,
+    /// Blank means "Tiny & True".
+    title: &'a str,
+    /// Write the package file as UTF-16.
+    utf16: bool,
 }
 
 impl Spec<'_> {
@@ -55,13 +59,20 @@ impl Spec<'_> {
         }
         let (m, g) = (self.manifest, self.guide);
         let meta = self.metadata;
-        fs::write(src.join("OPS/book.opf"), format!("<package><metadata><dc:title>Tiny &amp; True</dc:title><dc:creator>A. Writer</dc:creator>{meta}</metadata><manifest>{items}{m}</manifest><spine>{refs}</spine><guide>{g}</guide></package>")).unwrap();
+let title = if self.title.is_empty() { "Tiny &amp; True" } else { self.title };
+        let opf = format!("<package><metadata><dc:title>{title}</dc:title><dc:creator>A. Writer</dc:creator>{meta}</metadata><manifest>{items}{m}</manifest><spine>{refs}</spine><guide>{g}</guide></package>");
+        fs::write(src.join("OPS/book.opf"), if self.utf16 { utf16(&opf) } else { opf.into_bytes() }).unwrap();
         let file = dir.join("tiny.epub");
         let _ = fs::remove_file(&file);
         let level = if self.stored { "-0qr" } else { "-qr" };
         assert!(Command::new("/usr/bin/zip").current_dir(&src).arg(level).arg(&file).arg(".").status().unwrap().success());
         file
     }
+}
+
+/// Little-endian, with the mark that says so.
+fn utf16(s: &str) -> Vec<u8> {
+    "\u{feff}".chars().chain(s.chars()).collect::<String>().encode_utf16().flat_map(u16::to_le_bytes).collect()
 }
 
 /// A picture of the given size, made by `sips` from a BMP.
@@ -426,7 +437,7 @@ fn a_read_only_library_says_so() {
     let after = (names(&home.join("books")), names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("asteria-")).count());
     fs::set_permissions(home.join("books"), fs::Permissions::from_mode(0o755)).unwrap();
     assert_eq!(out.status.code(), Some(1));
-    assert!(err_text(&out).ends_with(": The library folder can't be written to.\n"), "{}", err_text(&out));
+    assert!(err_text(&out).ends_with(": The library folder can't be written to: Permission denied.\n"), "{}", err_text(&out));
     assert_eq!(after, (vec![], 0));
 }
 
@@ -502,4 +513,118 @@ fn a_missing_library_folder_is_said_in_porcelain() {
     let out = run_with(&dir.0, &["--porcelain"], &file);
     assert_eq!(out.status.code(), Some(1));
     assert_eq!(out_lines(&out), ["failed Can't find the library folder /nowhere/at/all."]);
+}
+
+// Damaged, oversized and odd files.
+
+fn refused(out: &Output, why: &str) {
+    assert_eq!(out.status.code(), Some(1), "{}{}", String::from_utf8_lossy(&out.stdout), err_text(out));
+    assert!(err_text(out).contains(why), "{}", err_text(out));
+}
+
+/// Where `name`'s entry starts, in the list at the end of the zip or (`local`) beside its data.
+fn header(zip: &[u8], name: &str, local: bool) -> usize {
+    let (mark, size) = if local { (b"PK\x03\x04", 30) } else { (b"PK\x01\x02", 46) };
+    (0..zip.len()).find(|&i| zip[i..].starts_with(mark) && zip[i + size..].starts_with(name.as_bytes())).unwrap()
+}
+
+#[test]
+fn a_chapter_that_unpacks_to_nothing_is_damage() {
+    let dir = Dir::new("lostchapter");
+    let file = epub(&dir.0, &["<h1>One</h1><p>Hi there.</p>", "<h1>Two</h1><p>Gone.</p>", "<h1>Three</h1><p>Bye now.</p>"]);
+    let mut zip = fs::read(&file).unwrap();
+    // `unzip` leaves an empty file for a compression it doesn't know, and only warns.
+    let at = header(&zip, "OPS/ch 1.xhtml", true) + 8;
+    zip[at] = 99;
+    fs::write(&file, zip).unwrap();
+    let home = dir.0.join("home");
+    refused(&run(&home, &file), "This file is damaged.");
+    assert!(books(&home).is_empty());
+}
+
+const TOO_BIG: usize = 201 << 20;
+
+#[test]
+fn a_book_with_too_much_text_is_refused() {
+    let dir = Dir::new("toobig");
+    let file = Spec { files: vec![("OPS/big.xml", vec![b' '; TOO_BIG])], ..Spec::default() }.build(&dir.0, &[CHAPTER]);
+    refused(&run(&dir.0.join("home"), &file), "This book is too big to import.");
+    // One that lies about its size is caught once it's unpacked.
+    let mut zip = fs::read(&file).unwrap();
+    let at = header(&zip, "OPS/big.xml", false) + 24;
+    zip[at..at + 4].copy_from_slice(&9u32.to_le_bytes());
+    fs::write(&file, zip).unwrap();
+    assert_eq!(run(&dir.0.join("home"), &file).status.code(), Some(1));
+    assert!(books(&dir.0.join("home")).is_empty());
+    assert!(names(&dir.0.join("tmp")).is_empty());
+}
+
+#[test]
+fn pictures_dont_count_towards_the_size() {
+    let dir = Dir::new("bigpictures");
+    let file = Spec { files: vec![("OPS/big.jpg", vec![0; TOO_BIG])], ..Spec::default() }.build(&dir.0, &[CHAPTER]);
+    let out = run(&dir.0.join("home"), &file);
+    assert!(out.status.success(), "{}", err_text(&out));
+}
+
+#[test]
+fn a_book_with_links_in_it_is_refused() {
+    let dir = Dir::new("links");
+    let file = epub(&dir.0, &[CHAPTER]);
+    let page = dir.0.join("src/OPS/ch 0.xhtml");
+    fs::remove_file(&page).unwrap();
+    // macOS refuses a link that leads outside, so this one stays inside.
+    std::os::unix::fs::symlink("book.opf", &page).unwrap();
+    assert!(Command::new("/usr/bin/zip").current_dir(dir.0.join("src")).arg("-yq").arg(&file).arg("OPS/ch 0.xhtml").status().unwrap().success());
+    refused(&run(&dir.0.join("home"), &file), "This file is damaged.");
+}
+
+#[test]
+fn utf16_files_are_read() {
+    let dir = Dir::new("utf16");
+    let home = dir.0.join("home");
+    let page = utf16("<html><body><h1>Café</h1><p>Hi there.</p></body></html>");
+    let file = Spec { utf16: true, files: vec![("OPS/ch 0.xhtml", page)], ..Spec::default() }.build(&dir.0, &[CHAPTER]);
+    let out = run(&home, &file);
+    assert!(out.status.success(), "{}", err_text(&out));
+    let book = fs::read_to_string(books(&home)[0].join("book.json")).unwrap();
+    assert!(book.contains(r#""title":"Tiny & True""#) && book.contains(r#""title":"Café""#), "{book}");
+}
+
+#[test]
+fn a_utf16_lock_is_still_a_lock() {
+    let dir = Dir::new("utf16drm");
+    let lock = r#"<encryption><EncryptedData><EncryptionMethod Algorithm="x"/><CipherReference URI="OPS/ch%200.xhtml"/></EncryptedData></encryption>"#;
+    let file = Spec { files: vec![("META-INF/encryption.xml", utf16(lock))], ..Spec::default() }.build(&dir.0, &[CHAPTER]);
+    refused(&run(&dir.0.join("home"), &file), "copy-protected");
+}
+
+#[test]
+fn control_characters_never_reach_the_terminal() {
+    let dir = Dir::new("control");
+    let file = Spec { title: "Red&#27;[31m&#x9b;2J&#7;&#9;title", ..Spec::default() }.build(&dir.0, &["<h1>On&#27;[1me</h1><p>Hi there.</p>"]);
+    for flags in [&[][..], &["--porcelain"]] {
+        let out = run_with(&dir.0.join("home"), flags, &file);
+        assert!(out.status.success(), "{}", err_text(&out));
+        for line in out_lines(&out) {
+            let text = line.replacen('\t', "", if flags.is_empty() { 0 } else { 1 });
+            assert!(!text.chars().any(char::is_control), "{line:?}");
+        }
+    }
+}
+
+#[test]
+fn failures_say_why() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = Dir::new("why");
+    let home = dir.0.join("home");
+    let file = epub(&dir.0, &[CHAPTER]);
+    fs::create_dir_all(home.join("books")).unwrap();
+    let mode = |path: &Path, bits| fs::set_permissions(path, fs::Permissions::from_mode(bits)).unwrap();
+    mode(&home.join("books"), 0o500);
+    let out = run(&home, &file);
+    mode(&home.join("books"), 0o700);
+    refused(&out, "The library folder can't be written to: Permission denied.");
+    mode(&file, 0);
+    refused(&run(&home, &file), "This file can't be opened: Permission denied.");
 }

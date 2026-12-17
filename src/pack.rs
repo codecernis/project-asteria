@@ -1,5 +1,6 @@
 //! Write a compiled book to disk as a versioned pack.
 
+use crate::because;
 use crate::clean::{self, Chapter};
 use crate::epub::Epub;
 use crate::html;
@@ -135,7 +136,7 @@ pub fn write(book: &Book, books_dir: &Path, source: &str, source_path: &str, cov
     let target = books_dir.join(&book.id);
     let temp = books_dir.join(format!(".{}.{}.new", book.id, process::id()));
     let old = books_dir.join(format!(".{}.{}.old", book.id, process::id()));
-    let io = |_: std::io::Error| "The library folder can't be written to.".to_string();
+    let io = |e: std::io::Error| because("The library folder can't be written to", &e);
     let fill = || -> Result<(), String> {
         fs::create_dir_all(temp.join("chapters")).map_err(io)?;
         for (i, (chapter, tokens)) in book.chapters.iter().enumerate() {

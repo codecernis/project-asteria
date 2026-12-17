@@ -1,5 +1,7 @@
 //! Just enough XHTML for EPUB chapters: tags in, text blocks out.
 
+use crate::entities::NAMED;
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Kind {
     Heading,
@@ -18,7 +20,10 @@ pub struct Block {
 pub enum Event<'a> {
     Open { name: String, attrs: &'a str, closed: bool },
     Close(String),
+    /// Still has its entities; see `decode`.
     Text(&'a str),
+    /// From a CDATA section: exactly what it says.
+    Literal(&'a str),
 }
 
 /// Split markup into events. Comments, doctypes and processing instructions are dropped.
@@ -35,7 +40,7 @@ pub fn events(src: &str) -> Vec<Event<'_>> {
             rest = &rest[skip(rest, "-->")..];
         } else if let Some(body) = rest.strip_prefix("<![CDATA[") {
             let end = body.find("]]>").unwrap_or(body.len());
-            out.push(Event::Text(&body[..end]));
+            out.push(Event::Literal(&body[..end]));
             rest = body.get(end + 3..).unwrap_or("");
         } else if rest.starts_with("<!") || rest.starts_with("<?") {
             rest = &rest[skip(rest, ">")..];
@@ -66,18 +71,32 @@ pub fn events(src: &str) -> Vec<Event<'_>> {
     out
 }
 
-/// One past the closing `>`, ignoring any inside quoted attributes.
+/// One past the closing `>`, ignoring any inside quoted attributes. If a quote seems to hold a `>` and then a new tag,
+/// or is closed in the middle of a word, it was never closed and the tag ended at that `>`.
 fn tag_end(s: &str) -> usize {
     let mut quote = None;
+    let mut quoted_end = None;
+    let mut markup = false; // the quote holds tags of its own, as in `title="<b>x</b>"`
     for (i, c) in s.char_indices() {
+        let next = |f: fn(char) -> bool| s[i + c.len_utf8()..].starts_with(f);
         match (quote, c) {
             (None, '>') => return i + 1,
-            (None, '"' | '\'') => quote = Some(c),
-            (Some(q), _) if q == c => quote = None,
+            (None, '"' | '\'') => (quote, quoted_end, markup) = (Some(c), None, false),
+            (Some(q), _) if q == c => {
+                if let (Some(end), false) = (quoted_end, next(|c| c.is_whitespace() || matches!(c, '>' | '/'))) {
+                    return end;
+                }
+                quote = None;
+            }
+            (Some(_), '>') if !markup && quoted_end.is_none() => quoted_end = Some(i + 1),
+            (Some(_), '<') if next(|c| c.is_ascii_alphabetic() || c == '/') => match quoted_end {
+                Some(end) => return end,
+                None => markup = true,
+            },
             _ => {}
         }
     }
-    s.len()
+    quote.and(quoted_end).unwrap_or(s.len())
 }
 
 pub fn attr(attrs: &str, name: &str) -> Option<String> {
@@ -107,7 +126,8 @@ pub fn decode(s: &str) -> String {
     while let Some(amp) = rest.find('&') {
         out.push_str(&rest[..amp]);
         rest = &rest[amp..];
-        let semi = rest.find(';').filter(|&i| i <= 10);
+        // No further: looking through all the rest for every `&` takes minutes on a page full of them.
+        let semi = rest.bytes().take(11).position(|b| b == b';');
         match semi.and_then(|i| entity(&rest[1..i]).map(|c| (i, c))) {
             Some((i, c)) => {
                 out.push(c);
@@ -128,24 +148,9 @@ fn entity(name: &str) -> Option<char> {
             Some(hex) => u32::from_str_radix(hex, 16).ok()?,
             None => n.parse().ok()?,
         };
-        return char::from_u32(code);
+        return if code == 0 { Some(char::REPLACEMENT_CHARACTER) } else { char::from_u32(code) };
     }
-    Some(match name {
-        "amp" => '&',
-        "lt" => '<',
-        "gt" => '>',
-        "quot" => '"',
-        "apos" => '\'',
-        "nbsp" => ' ',
-        "mdash" => '—',
-        "ndash" => '–',
-        "hellip" => '…',
-        "lsquo" => '‘',
-        "rsquo" => '’',
-        "ldquo" => '“',
-        "rdquo" => '”',
-        _ => return None,
-    })
+    NAMED.binary_search_by_key(&name, |e| e.0).ok().and_then(|i| char::from_u32(NAMED[i].1))
 }
 
 const BLOCK_TAGS: &[&str] = &[
@@ -175,7 +180,9 @@ pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
     let mut out: Vec<Block> = Vec::new();
     let mut text = String::new();
     let mut linked = 0; // letters of `text` inside links
-    let mut links = 0usize;
+    // Open blocks, and how many there were when the open link began: a link nobody closed ends with its block.
+    let mut depth = 0usize;
+    let mut link: Option<usize> = None;
     let mut heading = false;
     let mut skip: Option<(String, usize)> = None;
     let mut card: Option<(String, usize, Vec<String>)> = None;
@@ -208,9 +215,13 @@ pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
             continue;
         }
         match event {
-            Event::Text(t) => {
-                let t = decode(t);
-                if links > 0 {
+            Event::Text(_) | Event::Literal(_) => {
+                let t = match event {
+                    Event::Text(t) => decode(t),
+                    Event::Literal(t) => t.to_string(),
+                    _ => unreachable!(),
+                };
+                if link.is_some() {
                     linked += crate::token::letters(&t);
                 }
                 text.push_str(&t);
@@ -227,8 +238,11 @@ pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
                         Some((_, _, lines)) => flush(&mut text, &mut linked, false, Some(lines), &mut out),
                         None => text.push(' '),
                     }
-                } else if name == "a" && !closed {
-                    links += 1;
+                } else if name == "a" {
+                    // Without an address it's only a place to land, not a link.
+                    if !closed {
+                        link = attr(attrs, "href").map(|_| depth);
+                    }
                 } else if name == "hr" || BLOCK_TAGS.contains(&name.as_str()) {
                     flush(&mut text, &mut linked, heading, card.as_mut().map(|c| &mut c.2), &mut out);
                     if name == "hr" && card.is_none() {
@@ -237,6 +251,7 @@ pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
                     if closed {
                         continue;
                     }
+                    depth += usize::from(name != "hr");
                     heading = is_heading(&name);
                     match &mut card {
                         Some((tag, depth, _)) if *tag == name => *depth += 1,
@@ -247,10 +262,12 @@ pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
             }
             Event::Close(name) => {
                 if name == "a" {
-                    links = links.saturating_sub(1);
+                    link = None;
                 } else if BLOCK_TAGS.contains(&name.as_str()) {
                     flush(&mut text, &mut linked, heading, card.as_mut().map(|c| &mut c.2), &mut out);
                     heading = false;
+                    depth = depth.saturating_sub(1);
+                    link = link.filter(|&began| began <= depth);
                     if let Some((tag, depth, _)) = &mut card
                         && *tag == name
                     {
@@ -322,5 +339,52 @@ mod tests {
             blocks(s, false);
         }
         assert_eq!(blocks("<fieldset><p>Open", false)[0].kind, Kind::Card);
+    }
+
+    const STORY: &str = "<p>One more line.</p><p>And the last.</p>";
+
+    #[test]
+    fn an_unclosed_link_ends_with_its_paragraph() {
+        assert_eq!(paras(&format!(r#"<p>Before.</p><p><a href="x">Link</p>{STORY}"#)), ["Before.", "One more line.", "And the last."]);
+        // A link around whole blocks is still one link.
+        assert_eq!(paras(&format!(r#"<a href="x"><p>Next</p><p>Chapter</p></a>{STORY}"#)), ["One more line.", "And the last."]);
+        // A new link ends the one before it.
+        assert_eq!(paras(&format!(r#"<div><a href="x">Back <a href="y">Next</a></div>{STORY}"#)), ["One more line.", "And the last."]);
+    }
+
+    #[test]
+    fn an_anchor_that_goes_nowhere_is_not_a_link() {
+        assert_eq!(paras(r#"<p><a id="p1">Whole paragraph.</a></p><p><a name="p2">Unclosed.</p>"#), ["Whole paragraph.", "Unclosed."]);
+        assert_eq!(paras(&format!(r#"<p><a id="p12"/>Text.</p>{STORY}"#)), ["Text.", "One more line.", "And the last."]);
+        assert_eq!(paras(&format!(r#"<p><a href="x"/>Text.</p>{STORY}"#)), ["Text.", "One more line.", "And the last."]);
+    }
+
+    #[test]
+    fn an_unclosed_quote_ends_with_its_tag() {
+        assert_eq!(paras(&format!(r#"<p>Before.</p><p class="x>Kept.</p>{STORY}"#)), ["Before.", "Kept.", "One more line.", "And the last."]);
+        assert_eq!(paras(r#"<p class="x>Kept.</p><p class="y">Also “kept”.</p>"#), ["Kept.", "Also “kept”."]);
+        assert_eq!(paras(r#"<p class='x>Kept, isn't it?"#), ["Kept, isn't it?"]);
+        // Marks inside a closed quote are fine.
+        assert_eq!(paras(r#"<p title="5 > 3">a</p><p title="<b>x</b>">b</p><p title="a < b">c</p>"#), ["a", "b", "c"]);
+    }
+
+    #[test]
+    fn every_html_entity_is_known() {
+        assert_eq!(decode("Caf&eacute; &copy; &times; &frac12; &Omega; &hearts; &euro; &thetasym;"), "Café © × ½ Ω ♥ € ϑ");
+        assert_eq!(decode("&nbsp;&amp;&apos;&bogus;&Eacute;"), " &'&bogus;É");
+        // NUL isn't a character a page may hold.
+        assert_eq!(decode("a&#0;b&#x0;c"), "a\u{fffd}b\u{fffd}c");
+    }
+
+    #[test]
+    fn cdata_is_literal() {
+        assert_eq!(paras("<p>a &amp; <![CDATA[b &amp; <i>c</i>]]></p>"), ["a & b &amp; <i>c</i>"]);
+    }
+
+    #[test]
+    fn a_run_of_ampersands_is_quick() {
+        let began = std::time::Instant::now();
+        assert_eq!(decode(&"&".repeat(100_000)).len(), 100_000);
+        assert!(began.elapsed().as_secs_f64() < 2.0, "{:?}", began.elapsed());
     }
 }

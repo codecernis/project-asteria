@@ -81,12 +81,16 @@ fn is_field(text: &str) -> bool {
 /// `¹`-style footnote markers, but not powers like `10²`.
 fn strip_superscripts(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
+    // Whether the word so far has anything but digits in it.
+    let mut wordy = false;
     for c in text.chars() {
-        if matches!(c, '¹' | '²' | '³' | '⁰' | '⁴'..='⁹') {
-            let word = out.rsplit(char::is_whitespace).next().unwrap_or("");
-            if !word.is_empty() && !word.chars().all(|p| p.is_ascii_digit()) {
+        if c.is_whitespace() {
+            wordy = false;
+        } else {
+            if matches!(c, '¹' | '²' | '³' | '⁰' | '⁴'..='⁹') && wordy {
                 continue;
             }
+            wordy |= !c.is_ascii_digit();
         }
         out.push(c);
     }
@@ -261,6 +265,13 @@ mod tests {
         assert_eq!(c.cut_words, 4);
         let c = clean("<p>Short.</p><p>Author's Note: hi</p><p>Still here.</p>");
         assert_eq!(c.paras.last().unwrap().text, "Still here.");
+    }
+
+    #[test]
+    fn a_long_run_of_superscripts_is_quick() {
+        let began = std::time::Instant::now();
+        assert_eq!(strip_superscripts(&"a¹".repeat(50_000)).len(), 50_000);
+        assert!(began.elapsed().as_secs_f64() < 2.0, "{:?}", began.elapsed());
     }
 
     #[test]

@@ -1,4 +1,4 @@
-use asteria::{cover, epub, pack, token::Tag};
+use asteria::{because, cover, epub, pack, token::Tag};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -49,9 +49,9 @@ fn say(o: &Opts, line: String) {
     }
 }
 
-/// Titles sit on one tab-separated line.
+/// Titles sit on one tab-separated line, and mustn't steer the terminal.
 fn one_line(s: &str) -> String {
-    s.chars().map(|c| if c == '\t' || c == '\n' || c == '\r' { ' ' } else { c }).collect()
+    s.chars().map(|c| if c.is_control() { ' ' } else { c }).collect()
 }
 
 enum Outcome {
@@ -87,19 +87,19 @@ fn import(file: &Path, o: &Opts, books: &Path) -> Result<Outcome, String> {
 
     let count = |tag: Tag| book.chapters.iter().flat_map(|(_, t)| t).filter(|t| t.tag == tag).count();
     let words: usize = book.chapters.iter().map(|(_, t)| t.len()).sum();
-    println!("Imported {} in {seconds:.2}s", book.title);
+    println!("Imported {title} in {seconds:.2}s");
     println!("  {} chapters, {words} words, {} status windows", book.chapters.len(), count(Tag::Card));
     if !book.boilerplate.is_empty() {
-        println!("  removed repeated lines: {}", book.boilerplate.join(" | "));
+        println!("  removed repeated lines: {}", one_line(&book.boilerplate.join(" | ")));
     }
     let cut: usize = book.chapters.iter().map(|(c, _)| c.cut_words).sum();
     if cut > 0 {
         let (worst, _) = book.chapters.iter().max_by_key(|(c, _)| c.cut_words).expect("has chapters");
-        println!("  removed author's notes: {cut} words (longest: {} in \"{}\")", worst.cut_words, worst.title);
+        println!("  removed author's notes: {cut} words (longest: {} in \"{}\")", worst.cut_words, one_line(&worst.title));
     }
     if let Some(dir) = o.samples.as_deref() {
         let dir = dir.join(&book.id);
-        fs::create_dir_all(&dir).map_err(|_| "The samples folder can't be written to.")?;
+        fs::create_dir_all(&dir).map_err(|e| because("The samples folder can't be written to", &e))?;
         let richest = (0..book.chapters.len())
             .max_by_key(|&i| book.chapters[i].1.iter().filter(|t| t.tag == Tag::Card).count())
             .unwrap_or(0);
@@ -108,7 +108,7 @@ fn import(file: &Path, o: &Opts, books: &Path) -> Result<Outcome, String> {
         picks.retain(|i| seen.insert(*i));
         for i in picks.into_iter().take(3) {
             let file = dir.join(format!("{:04}.txt", i + 1));
-            fs::write(&file, pack::readable(&book.chapters[i].0)).map_err(|_| "The samples folder can't be written to.")?;
+            fs::write(&file, pack::readable(&book.chapters[i].0)).map_err(|e| because("The samples folder can't be written to", &e))?;
         }
         println!("  samples in {}", dir.display());
     }
@@ -171,7 +171,7 @@ fn main() -> ExitCode {
             Ok(Outcome::Exists) => {
                 existed = true;
                 if !o.porcelain {
-                    eprintln!("error: {}: This book is already in the library.", file.file_name().unwrap_or_default().to_string_lossy());
+                    eprintln!("error: {}: This book is already in the library.", one_line(&file.file_name().unwrap_or_default().to_string_lossy()));
                 }
             }
             Err(e) => {
@@ -179,7 +179,7 @@ fn main() -> ExitCode {
                 if o.porcelain {
                     say(&o, format!("failed {}", one_line(&e)));
                 } else {
-                    eprintln!("error: {}: {e}", file.file_name().unwrap_or_default().to_string_lossy());
+                    eprintln!("error: {}: {e}", one_line(&file.file_name().unwrap_or_default().to_string_lossy()));
                 }
             }
         }

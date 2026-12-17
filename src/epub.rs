@@ -1,5 +1,6 @@
 //! Open an EPUB with macOS's own `unzip` and read its chapters in order.
 
+use crate::because;
 use crate::html::{Event, attr, decode, events};
 use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
@@ -39,8 +40,14 @@ pub const NOT_EPUB: &str = "This isn't an EPUB.";
 pub const DAMAGED: &str = "This file is damaged.";
 const DRM: &str = "This book is copy-protected (DRM), so it can't be imported.";
 
+/// The most text a book may unpack to. Compiling takes about 25 times as much memory, and the longest real book so far
+/// is a tenth of this.
+const MOST_TEXT: u64 = 200 << 20;
+const TOO_BIG: &str = "This book is too big to import.";
+
 /// Unzip some entries. Never prompts: stdin is closed and the password is empty.
-/// Exit 1 is a warning and 11 is "pattern matched nothing"; both are fine.
+/// Exit 1 is a warning and 11 is "pattern matched nothing"; both are fine,
+/// but after a warning a file may be empty. False too if a link came out: it could show a file from outside the book.
 pub fn unzip(zip: &Path, patterns: &[String], into: &Path) -> bool {
     let out = Command::new("/usr/bin/unzip")
         .args(["-qq", "-o", "-P", ""])
@@ -50,7 +57,40 @@ pub fn unzip(zip: &Path, patterns: &[String], into: &Path) -> bool {
         .arg(into)
         .stdin(Stdio::null())
         .output();
-    out.is_ok_and(|o| matches!(o.status.code(), Some(0 | 1 | 11)))
+    out.is_ok_and(|o| matches!(o.status.code(), Some(0 | 1 | 11))) && size(into).is_some()
+}
+
+/// Bytes in the files of a folder; `None` if there is a link anywhere in it.
+fn size(dir: &Path) -> Option<u64> {
+    let mut total = 0;
+    for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
+        // Not followed, if it's a link.
+        let meta = entry.metadata().ok()?;
+        if meta.is_symlink() {
+            return None;
+        }
+        total += if meta.is_dir() { size(&entry.path())? } else { meta.len() };
+    }
+    Some(total)
+}
+
+/// What the zip says some entries unpack to, from the last line of its listing: `3 files, 357 bytes uncompressed, …`.
+fn claimed_size(zip: &Path, patterns: &[String]) -> Option<u64> {
+    let out = Command::new("/usr/bin/unzip").args(["-Z", "-t"]).arg(zip).args(patterns).stdin(Stdio::null()).output().ok()?;
+    let text = String::from_utf8_lossy(&out.stdout);
+    text.lines().rev().find_map(|l| l.split_once(", ")?.1.split_once(" bytes uncompressed")?.0.parse().ok())
+}
+
+/// A file's text: UTF-8, or UTF-16 with a mark or a plain `<` at the start to show it.
+fn text(bytes: &[u8]) -> String {
+    let wide = |unit: fn([u8; 2]) -> u16, from: usize| String::from_utf16_lossy(&bytes[from..].chunks_exact(2).map(|b| unit([b[0], b[1]])).collect::<Vec<_>>());
+    match bytes {
+        [0xff, 0xfe, ..] => wide(u16::from_le_bytes, 2),
+        [0xfe, 0xff, ..] => wide(u16::from_be_bytes, 2),
+        [b'<', 0, ..] => wide(u16::from_le_bytes, 0),
+        [0, b'<', ..] => wide(u16::from_be_bytes, 0),
+        _ => String::from_utf8_lossy(bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes)).into_owned(),
+    }
 }
 
 /// Backslash the characters unzip treats as wildcards.
@@ -64,24 +104,31 @@ pub fn read(path: &Path) -> Result<Epub, String> {
         return Err("This file is empty.".into());
     }
     let mut magic = [0u8; 2];
-    let readable = fs::File::open(path).and_then(|mut f| f.read_exact(&mut magic));
-    if readable.is_err() || &magic != b"PK" {
+    let mut file = fs::File::open(path).map_err(|e| because("This file can't be opened", &e))?;
+    if file.read_exact(&mut magic).is_err() || &magic != b"PK" {
         return Err(NOT_EPUB.into());
     }
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     let dir = Scratch(env::temp_dir().join(format!("asteria-{}-{stamp}", process::id())));
-    fs::create_dir_all(&dir.0).map_err(|_| "The temporary folder can't be written to.")?;
+    fs::create_dir_all(&dir.0).map_err(|e| because("The temporary folder can't be written to", &e))?;
     // unzip reads `[1]` in the zip's own path as a pattern and may open a neighbour, so it gets a link with a plain name.
     // The link sits outside the folder being unpacked into, so no entry can write through it.
     let (zip, text_dir) = (dir.0.join("book.epub"), dir.0.join("text"));
     let real = fs::canonicalize(path).map_err(|_| "This file can't be found.")?;
-    fs::create_dir(&text_dir).and_then(|_| std::os::unix::fs::symlink(real, &zip)).map_err(|_| "The temporary folder can't be written to.")?;
+    fs::create_dir(&text_dir).and_then(|_| std::os::unix::fs::symlink(real, &zip)).map_err(|e| because("The temporary folder can't be written to", &e))?;
     // Text only: Lord of Mysteries is 66 MB, nearly all of it pictures.
-    let text = ["*.xhtml", "*.html", "*.htm", "*.opf", "*.xml"].map(String::from);
-    if !unzip(&zip, &text, &text_dir) {
+    let pages = ["*.xhtml", "*.html", "*.htm", "*.opf", "*.xml"].map(String::from);
+    if claimed_size(&zip, &pages).is_some_and(|n| n > MOST_TEXT) {
+        return Err(TOO_BIG.into());
+    }
+    if !unzip(&zip, &pages, &text_dir) {
         return Err(DAMAGED.into());
     }
-    let container = fs::read_to_string(text_dir.join("META-INF/container.xml")).map_err(|_| NOT_EPUB)?;
+    // What the zip says can't be trusted.
+    if size(&text_dir).is_some_and(|n| n > MOST_TEXT) {
+        return Err(TOO_BIG.into());
+    }
+    let container = fs::read(text_dir.join("META-INF/container.xml")).map(|b| text(&b)).map_err(|_| NOT_EPUB)?;
     if text_dir.join("META-INF/rights.xml").exists() || text_dir.join("META-INF/sinf.xml").exists() || encrypted(&text_dir) {
         return Err(DRM.into());
     }
@@ -93,7 +140,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
         })
         .ok_or(NOT_EPUB)?;
     let opf_path = inside(&text_dir, &opf).ok_or(DAMAGED)?;
-    let package = fs::read(&opf_path).map(|b| String::from_utf8_lossy(&b).into_owned()).map_err(|_| DAMAGED)?;
+    let package = fs::read(&opf_path).map(|b| text(&b)).map_err(|_| DAMAGED)?;
 
     let (mut title, mut author) = (String::new(), String::new());
     let mut items: HashMap<String, String> = HashMap::new();
@@ -118,14 +165,18 @@ pub fn read(path: &Path) -> Result<Epub, String> {
                 _ => {}
             },
             Event::Close(_) => field = None,
-            Event::Text(t) => {
+            Event::Text(_) | Event::Literal(_) => {
                 let slot = match field.as_deref() {
                     Some("dc:title") => &mut title,
                     Some("dc:creator") => &mut author,
                     _ => continue,
                 };
                 if slot.is_empty() {
-                    *slot = decode(t).trim().to_string();
+                    *slot = match event {
+                        Event::Text(t) => decode(t).trim().to_string(),
+                        Event::Literal(t) => t.trim().to_string(),
+                        _ => unreachable!(),
+                    };
                 }
             }
         }
@@ -144,7 +195,10 @@ pub fn read(path: &Path) -> Result<Epub, String> {
         let href = percent_decode(href.split('#').next().unwrap_or(""));
         let file = inside(&base, &href).ok_or(DAMAGED)?;
         let bytes = fs::read(&file).map_err(|_| DAMAGED)?;
-        let markup = String::from_utf8_lossy(&bytes).into_owned();
+        if bytes.is_empty() {
+            return Err(DAMAGED.into()); // `unzip` couldn't unpack it, and only warned
+        }
+        let markup = text(&bytes);
         if let Some(page) = inside(&zip_base, &href) {
             fallbacks.extend(images(&markup, page.parent().unwrap_or(Path::new(""))));
         }
@@ -157,7 +211,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
         let Some(target) = inside(&zip_base, &href) else { continue };
         let is_page = matches!(target.extension().and_then(|e| e.to_str()), Some("xhtml" | "html" | "htm"));
         let found = if is_page {
-            let page = fs::read(text_dir.join(&target)).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+            let page = fs::read(text_dir.join(&target)).map(|b| text(&b)).unwrap_or_default();
             images(&page, target.parent().unwrap_or(Path::new(""))).into_iter().next()
         } else {
             Some(target.to_string_lossy().into_owned())
@@ -191,7 +245,7 @@ fn images(markup: &str, page_dir: &Path) -> Vec<String> {
 
 /// True when `encryption.xml` locks anything but fonts. Font obfuscation is not DRM.
 fn encrypted(root: &Path) -> bool {
-    let Ok(xml) = fs::read_to_string(root.join("META-INF/encryption.xml")) else { return false };
+    let Ok(xml) = fs::read(root.join("META-INF/encryption.xml")).map(|b| text(&b)) else { return false };
     let mut method = String::new();
     for event in events(&xml) {
         let Event::Open { name, attrs, .. } = event else { continue };
