@@ -11,7 +11,16 @@ private final class Rig {
     let trash: URL
     let newSuite = "asteria-test-new-\(UUID())"
     let oldSuite = "asteria-test-old-\(UUID())"
-    let defaults: UserDefaults
+    /// Made only when a test asks: each suite makes a plist in ~/Library/Preferences.
+    private var made: [String: UserDefaults] = [:]
+    var defaults: UserDefaults { suite(newSuite) }
+    var oldDefaults: UserDefaults { suite(oldSuite) }
+    private func suite(_ name: String) -> UserDefaults {
+        if let have = made[name] { return have }
+        let fresh = UserDefaults(suiteName: name)!
+        made[name] = fresh
+        return fresh
+    }
     /// What `discard` was asked to remove, and whether the new home was already whole at the time.
     var discarded: [URL] = []
     var newWasWhole: [Bool] = []
@@ -26,19 +35,25 @@ private final class Rig {
         trash = base.appending(path: "trash")
         try fm.createDirectory(at: base, withIntermediateDirectories: true)
         try fm.createDirectory(at: trash, withIntermediateDirectories: true)
-        defaults = UserDefaults(suiteName: newSuite)!
     }
 
     deinit {
         let fm = FileManager.default
         // A test that left a folder unreadable must not leave it behind.
         if let walker = fm.enumerator(at: base, includingPropertiesForKeys: nil) {
-            for case let url as URL in walker { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path) }
+            for case let url as URL in walker {
+                lchflags(url.path, 0)
+                try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+            }
         }
         try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: base.path)
         try? fm.removeItem(at: base)
-        UserDefaults.standard.removePersistentDomain(forName: oldSuite)
-        UserDefaults.standard.removePersistentDomain(forName: newSuite)
+        // Like `defaults delete`: cfprefsd removes the plist itself, and doesn't write it back.
+        for name in made.keys {
+            UserDefaults.standard.removePersistentDomain(forName: name)
+            CFPreferencesAppSynchronize(name as CFString)
+            try? fm.removeItem(at: URL.libraryDirectory.appending(path: "Preferences/\(name).plist"))
+        }
     }
 
     var staging: URL { base.appending(path: "new.migrating") }
@@ -473,7 +488,7 @@ private func shelf(_ rig: Rig, at folder: URL) throws {
 @Test func preferencesAreCarriedButNotOverwritten() throws {
     let rig = try Rig()
     try fillOld(rig)
-    let old = UserDefaults(suiteName: rig.oldSuite)!
+    let old = rig.oldDefaults
     old.set(1, forKey: "carried")
     old.set("theirs", forKey: "both")
     old.set(["a", "b"], forKey: "list")
@@ -491,7 +506,213 @@ private func shelf(_ rig: Rig, at folder: URL) throws {
 @Test func withoutOldPreferencesNothingIsCarried() throws {
     let rig = try Rig()
     try fillOld(rig)
-    UserDefaults(suiteName: rig.oldSuite)!.set(1, forKey: "carried")
+    rig.oldDefaults.set(1, forKey: "carried")
     #expect(rig.migration(preferences: false).run() == .moved(books: 2))
     #expect(rig.defaults.object(forKey: "carried") == nil)
+}
+
+// MARK: the lock, with and without a lock file
+
+@Test func aHomeWithNoLockFileIsLockedAnyway() throws {
+    // v1.1 never made a .lock, and the real home has none.
+    let rig = try Rig()
+    try pack("aaaa", in: rig.old.appending(path: "books"))
+    var held: Bool?
+    rig.afterCopy = { _ in held = !rig.lockIsFree() }
+    #expect(rig.migration().run() == .moved(books: 1))
+    #expect(held == true)
+}
+
+@Test func twoRunsAtOnceNeverLoseOrFail() throws {
+    var moved = 0
+    for _ in 0..<60 {
+        let rig = try Rig()
+        try pack("aaaa", in: rig.old.appending(path: "books"))
+        try write("{\"wpm\":300,\"places\":{}}", rig.old.appending(path: "progress.json"))
+        let before = tree(rig.old)
+        let results = Results()
+        DispatchQueue.concurrentPerform(iterations: 2) { _ in
+            var m = Migration(from: rig.old, to: rig.new)
+            m.discard = { try FileManager.default.moveItem(at: $0, to: rig.trash.appending(path: UUID().uuidString)) }
+            results.add(m.run())
+        }
+        let all = results.all
+        #expect(all.filter { if case .moved = $0 { true } else { false } }.count == 1, "\(all)")
+        #expect(all.allSatisfy { if case .failed = $0 { false } else { true } }, "\(all)")
+        #expect(all.allSatisfy { $0 == .alreadyDone || $0 == .oldAppOpen || $0 == .moved(books: 1) }, "\(all)")
+        var after = tree(rig.new)
+        after.removeValue(forKey: Migration.marker)
+        after.removeValue(forKey: ".lock")
+        var wanted = before
+        wanted.removeValue(forKey: ".lock")
+        #expect(after == wanted)
+        moved += 1
+    }
+    #expect(moved == 60)
+}
+
+private final class Results: @unchecked Sendable {
+    private let lock = NSLock()
+    private var list: [Migration.Outcome] = []
+    func add(_ outcome: Migration.Outcome) { lock.lock(); list.append(outcome); lock.unlock() }
+    var all: [Migration.Outcome] { lock.lock(); defer { lock.unlock() }; return list }
+}
+
+// MARK: links
+
+@Test func anOldHomeThatIsALinkIsFollowed() throws {
+    let rig = try Rig()
+    let real = rig.base.appending(path: "real-old")
+    try pack("aaaa", in: real.appending(path: "books"))
+    try FileManager.default.createSymbolicLink(atPath: rig.old.path, withDestinationPath: real.path)
+    #expect(rig.migration().run() == .moved(books: 1))
+    #expect(Library(root: rig.new).books().map(\.id) == ["aaaa"])
+}
+
+@Test func aBooksFolderLinkedIntoTheOldHomeStopsIt() throws {
+    let rig = try Rig()
+    try pack("aaaa", in: rig.old.appending(path: "Shelf"))
+    try FileManager.default.createSymbolicLink(
+        atPath: rig.old.appending(path: "books").path, withDestinationPath: rig.old.appending(path: "Shelf").path)
+    let before = tree(rig.old, skipping: ignored)
+    guard case .failed = rig.migration().run() else { Issue.record("expected a failure"); return }
+    #expect(tree(rig.old, skipping: ignored) == before && rig.discarded.isEmpty)
+    #expect(!FileManager.default.fileExists(atPath: rig.new.path))
+}
+
+@Test func aBooksFolderLinkedOutsideStopsItWhenThereArePacksToMerge() throws {
+    let rig = try Rig()
+    let outside = rig.base.appending(path: "drive")
+    try pack("aaaa", title: "Theirs", in: outside)
+    try FileManager.default.createDirectory(at: rig.old, withIntermediateDirectories: true)
+    try FileManager.default.createSymbolicLink(atPath: rig.old.appending(path: "books").path, withDestinationPath: outside.path)
+    try pack("aaaa", title: "Newer", in: rig.new.appending(path: "books"))
+    let (driveBefore, newBefore) = (tree(outside), tree(rig.new))
+    guard case .failed = rig.migration().run() else { Issue.record("expected a failure"); return }
+    #expect(tree(outside) == driveBefore && tree(rig.new) == newBefore && rig.discarded.isEmpty)
+}
+
+@Test func aBooksFolderLinkedOutsideIsFineWithNothingToMerge() throws {
+    let rig = try Rig()
+    let outside = rig.base.appending(path: "drive")
+    try pack("aaaa", in: outside)
+    try FileManager.default.createDirectory(at: rig.old, withIntermediateDirectories: true)
+    try FileManager.default.createSymbolicLink(atPath: rig.old.appending(path: "books").path, withDestinationPath: outside.path)
+    let before = tree(outside)
+    // The count is Library.books(), which doesn't list through a linked books folder; the link and packs are what matter.
+    guard case .moved = rig.migration().run() else { Issue.record("expected a move"); return }
+    #expect(tree(outside) == before)
+    #expect(try FileManager.default.destinationOfSymbolicLink(atPath: rig.new.appending(path: "books").path) == outside.path)
+}
+
+// MARK: the watched folder
+
+@Test func aWatchedFolderInsideTheOldHomeFollowsIt() throws {
+    let rig = try Rig()
+    try pack("aaaa", in: rig.old.appending(path: "books"))
+    try FileManager.default.createDirectory(at: rig.old.appending(path: "Drop"), withIntermediateDirectories: true)
+    var settings = Settings()
+    settings.watchFolder = rig.old.appending(path: "Drop").path
+    settings.watching = true
+    settings.defaultWpm = 400
+    try Library(root: rig.old).save(settings)
+    #expect(rig.migration().run() == .moved(books: 1))
+    let now = Library(root: rig.new).settings()
+    #expect(now.watchFolder == rig.new.appending(path: "Drop").path)
+    #expect(now.watching && now.defaultWpm == 400)
+}
+
+@Test func aWatchedFolderOutsideIsLeftAlone() throws {
+    let rig = try Rig()
+    try pack("aaaa", in: rig.old.appending(path: "books"))
+    var settings = Settings()
+    settings.watchFolder = "/Volumes/Gone/Drop"
+    try Library(root: rig.old).save(settings)
+    let bytes = try Data(contentsOf: rig.old.appending(path: "settings.json"))
+    #expect(rig.migration().run() == .moved(books: 1))
+    #expect(try Data(contentsOf: rig.new.appending(path: "settings.json")) == bytes)
+}
+
+// MARK: packs that a chosen folder lacks
+
+private func customHome(_ rig: Rig, folder: URL) throws {
+    try write(folder.path, rig.old.appending(path: "library-folder"))
+    try write("{}", rig.old.appending(path: "progress.json"))
+}
+
+@Test func packsInTheNewHomeReachTheChosenFolder() throws {
+    let rig = try Rig()
+    let drive = rig.base.appending(path: "drive/Books")
+    try pack("sss1", title: "Theirs", in: drive)
+    try pack("sss2", title: "Theirs", in: drive)
+    try customHome(rig, folder: drive)
+    try pack("sss2", title: "Mine, newer", in: rig.new.appending(path: "books"))
+    try pack("nnnn", title: "Imported early", in: rig.new.appending(path: "books"))
+    let kept = tree(drive.appending(path: "sss2"))
+    let early = tree(rig.new.appending(path: "books/nnnn"))
+    #expect(rig.migration().run() == .moved(books: 3))
+    #expect(Library(root: rig.new).books().map(\.id).sorted() == ["nnnn", "sss1", "sss2"])
+    #expect(tree(drive.appending(path: "nnnn")) == early)
+    // Nothing in the chosen folder is replaced.
+    #expect(tree(drive.appending(path: "sss2")) == kept)
+}
+
+@Test func packsStayInTheNewHomeWhenTheChosenFolderCantTakeThem() throws {
+    for mode in ["missing", "readonly"] {
+        let rig = try Rig()
+        let drive = rig.base.appending(path: "drive/Books")
+        if mode == "readonly" {
+            try pack("sss1", in: drive)
+            try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: drive.path)
+        }
+        try customHome(rig, folder: drive)
+        try pack("nnnn", in: rig.new.appending(path: "books"))
+        let outcome = rig.migration().run()
+        #expect(outcome == .moved(books: mode == "readonly" ? 1 : 0), "\(mode)")
+        #expect(FileManager.default.fileExists(atPath: rig.new.appending(path: "books/nnnn/book.json").path), "\(mode)")
+        #expect(!FileManager.default.fileExists(atPath: drive.appending(path: "nnnn").path), "\(mode)")
+        if mode == "missing" { #expect(!FileManager.default.fileExists(atPath: drive.path)) }
+    }
+}
+
+// MARK: a leftover that can't be removed
+
+@Test func aLeftoverHalfCopyWithLockedThingsIsStillThrownAway() throws {
+    let rig = try Rig()
+    try fillOld(rig)
+    let stuck = rig.staging.appending(path: "books/zzzz")
+    try write("half", stuck.appending(path: "book.json"))
+    try FileManager.default.createSymbolicLink(atPath: rig.staging.appending(path: "ln").path, withDestinationPath: rig.base.path)
+    chflags(stuck.appending(path: "book.json").path, UInt32(UF_IMMUTABLE))
+    try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: stuck.path)
+    #expect(rig.migration().run() == .moved(books: 2))
+    #expect(!FileManager.default.fileExists(atPath: rig.staging.path))
+    #expect(!FileManager.default.fileExists(atPath: rig.new.appending(path: "books/zzzz").path))
+    // The link was not followed: the folder it names is whole.
+    #expect(FileManager.default.fileExists(atPath: rig.old.deletingLastPathComponent().path))
+}
+
+@Test func aFailedMoveWithLockedThingsInTheCopyDoesntBlockTheNext() throws {
+    let rig = try Rig()
+    try fillOld(rig)
+    // Locked file and read-only folder in the copy, as copyItem keeps them.
+    let locked = rig.old.appending(path: "books/aaaa/chapters/0000.json")
+    chflags(locked.path, UInt32(UF_IMMUTABLE))
+    defer { lchflags(locked.path, 0) }
+    try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: rig.old.appending(path: "books/aaaa/chapters").path)
+    rig.afterCopy = { _ in throw CocoaError(.fileWriteOutOfSpace) }
+    guard case .failed = rig.migration().run() else { Issue.record("expected a failure"); return }
+    #expect(!FileManager.default.fileExists(atPath: rig.staging.path))
+    rig.afterCopy = nil
+    #expect(rig.migration().run() == .moved(books: 2))
+}
+
+@Test func aSetAsideFolderInTheWayIsLeftAloneAndAnotherNameUsed() throws {
+    let rig = try Rig()
+    try fillOld(rig)
+    try write("someone's", rig.aside.appending(path: "keep.txt"))
+    try pack("nnnn", in: rig.new.appending(path: "books"))
+    #expect(rig.migration().run() == .moved(books: 3))
+    #expect(try String(contentsOf: rig.aside.appending(path: "keep.txt"), encoding: .utf8) == "someone's")
+    #expect(FileManager.default.fileExists(atPath: rig.new.appending(path: "books/nnnn/book.json").path))
 }
