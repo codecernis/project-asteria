@@ -72,3 +72,21 @@ Calls made by the builder. Kyle can overrule any of them.
 | The film's import cuts from two books to five | Your reading places in it are made up, and the other three would be 10 more seconds of bars |
 | The library builds every cover when it opens, not as you scroll | Building a row mid-scroll dropped frames. It costs about 1 ms a book, so it only matters with hundreds |
 | The scrolling test fails on frames the app missed, and only reports the ones it didn't cause | The Mac misses a frame now and then by itself. The test shows what the app was doing in each gap, and measures with nothing scrolling too |
+
+## v1.3, Asteria
+
+| Call | Why |
+| --- | --- |
+| The old commits lost the film, its stills, three home paths and one book quote before the first push | Kyle's brief said both "no book text or home paths on GitHub" and "no rewriting old commits". Asked, he said "the safest and most optimal solution". A push can't be taken back; a rewrite with a backup can. The untouched original is `~/developer/project/asteria-original-history-2026-12-17.bundle` (`git clone` opens it) |
+| The film uses five made-up books | The same reason, from now on. `scripts/make-books` writes them |
+| `scripts/scan` checks every commit before a push | A one-off look can't be repeated. It finds 45 problems in the original history and none in this one |
+| Places and settings always move, even with a custom library folder | That folder holds only book packs. Everything else is in the app's own folder, so "move nothing" would have lost every place |
+| If the move fails, Asteria uses the old folder that time | An empty library would look like a loss, and new places saved in it would block the next try |
+| If the old app is open, Asteria moves nothing and quits | The old app keeps places in memory, so one could be saved after the copy |
+| Books imported by `kyle-cli` before Asteria first opens are kept, and win over an older copy | They're newer |
+| The old window sizes move too, and the old preferences file goes to the Trash | They're the only things kept under the old bundle ID. The settings were never there |
+| Every file is compared byte for byte, so the first launch takes about 2 seconds | It happens once |
+| The code that knows the old name is in files called `Migration…`, which `scripts/rebrand` skips | Otherwise running it again would rewrite the very names the move looks for |
+| `proof/` isn't renamed by the script | It's evidence. Running the tests again rewrites it |
+| The Rust package and library are `asteria`; only the command is `asteria-book` | It matches how they were named before |
+| Version 1.3.0 | The brief calls it v1.3 |
