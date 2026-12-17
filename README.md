@@ -1,5 +1,7 @@
 <img src="docs/icon.png" alt="Asteria's icon: a falling star" width="96">
 
+# Project Asteria
+
 **Asteria** — one word at a time, like falling stars.
 
 An EPUB webnovel reader for Mac. It shows one word at a time, and the red letter holds your eye still. Named after Asteria, the Titaness of falling stars.

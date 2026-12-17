@@ -39,7 +39,7 @@ Both ran on the finished app after a clean build in the renamed folder. Since th
 
 # Earlier versions
 
-The logs these link to now hold v1.3's results. v1.2's own are in git at `08f901b`, without the film.
+The logs these link to now hold v1.3's results. v1.2's own are in git at `a7367f0`, without the film.
 
 ## v1.2
 
@@ -120,4 +120,4 @@ The logs these link to now hold v1.3's results. v1.2's own are in git at `08f901
 - [x] **A v1 progress file keeps its places,** by test and with a copy of Kyle's real one.
 
 
-The logs these link to now hold v1.2's numbers; v1.1's own are in git at `db59268`.
+The logs these link to now hold v1.2's numbers; v1.1's own are in git at `eb173f4`.

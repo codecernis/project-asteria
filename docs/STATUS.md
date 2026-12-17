@@ -4,13 +4,14 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.3 is done: the app is called Asteria.** It's installed in `~/Applications`, on `main`, and backed up to the private GitHub repo `codecernis/asteria`. Kyle's library, places and settings moved across, and every file was checked.
+**v1.3 is done: the app is called Asteria.** It's installed in `~/Applications`, on `main`, and on GitHub as the public repo `codecernis/project-asteria`. Kyle's library, places and settings moved across, and every file was checked.
 
 ## Open
 
 - Kyle: open Asteria and see that the books and places are there. Then a week of reading.
 - `kyle-cli book` is on the unmerged branch `feat/asteria` in `config-kyle-osx`. Merging it is Kyle's call.
 - The old library and the old app are in the Trash. Empty it once Asteria has proved itself.
+- The history from before the co-author lines came out is in `~/developer/project/asteria-before-credit-removal-2026-12-17.bundle` (12 MB). Delete it when it's no longer wanted.
 - The history from before the GitHub clean-up is in `~/developer/project/asteria-original-history-2026-12-17.bundle` (46 MB). It holds the old film with real book pages, so don't upload it. Delete it when it's no longer wanted.
 
 ## Timeline
@@ -25,3 +26,5 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 | 2026-12-17 | `main` created from `feat/v1.2`, on Kyle's yes. v1 and v1.1 are in it too |
 | 2026-12-17 | v1.3: renamed Asteria, new icon. Old commits cleaned of book pages and home paths before the first push. A whole-branch review found 16 faults, all fixed. Kyle's library moved and checked; pushed to GitHub |
 | 2026-12-17 | The random-key stress test passed with the screen unlocked. That was v1.3's last open check, apart from Kyle's own |
+| 2026-12-17 | Books from before v1.2 showed no covers until they were imported again. Kyle did that; all five have one |
+| 2026-12-17 | On Kyle's word: repo renamed `project-asteria`, co-author lines taken out of the commits, then made public. Commit ids changed |
