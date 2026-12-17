@@ -218,7 +218,7 @@ public struct Library: Sendable {
     }
 
     /// Symlinks resolved as far as the path exists: `/tmp/new` is `/private/tmp/new` before `new` is made.
-    private static func resolved(_ url: URL) -> URL {
+    static func resolved(_ url: URL) -> URL {
         var rest: [String] = []
         var base = url.standardizedFileURL
         while !FileManager.default.fileExists(atPath: base.path), base.path != "/" {
