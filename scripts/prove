@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Re-run the evidence for the spec and save it in proof/.
 #   scripts/prove [folder of EPUBs]   (default ~/Downloads)
-# Every row uses a throwaway library, never the real one. Opens the app's window
+# Every row uses a throwaway library, never the real one; the migration row works on a copy of it. Opens the app's window
 # for about 12 minutes; leave it in front and don't type. Nothing runs in
 # parallel: the focus, settings and mouse rows need the app in front.
 #   ASTERIA_PROOF=DIR   write the logs, the film and the stills there instead of proof
@@ -112,6 +112,8 @@ demo() {
 
 scripts/build-app || exit 1
 check tests scripts/test
+# On a copy of the real library, which it only reads.
+check migration scripts/prove-migration
 check import "$tool" import "$epubs"/*.epub --samples samples
 # What the import built, kept clean for the rows that start from five books.
 cp -cR "$work/library/books" "$work/five" || exit 1
