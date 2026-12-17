@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 scripts/test-rebrand
+# The old name only lives where rebrand leaves it alone, or running it again would break the migration.
+[[ "$(scripts/rebrand --dry-run)" == "Nothing to change." ]] || { echo "scripts/rebrand would change something:" >&2; scripts/rebrand --dry-run >&2; exit 1; }
 scripts/test-scan
 cargo test --offline --quiet
 # The Command Line Tools ship Swift Testing's macros outside the default plugin path.
