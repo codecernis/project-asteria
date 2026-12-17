@@ -19,4 +19,4 @@ Not built, on purpose.
 ## Noticed while building v1.2
 
 - `kyle-cli book list` still looks in the default library folder only; it should read `library-folder`
-- Open an EPUB with Speed Reader from Finder or by dropping it on the Dock icon
+- Open an EPUB with Asteria from Finder or by dropping it on the Dock icon

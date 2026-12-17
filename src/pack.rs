@@ -191,7 +191,7 @@ pub fn tidy(books_dir: &Path) {
     }
     for entry in fs::read_dir(env::temp_dir()).into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        let pid = name.strip_prefix("speed-reader-").and_then(|r| r.split('-').next()).unwrap_or("");
+        let pid = name.strip_prefix("asteria-").and_then(|r| r.split('-').next()).unwrap_or("");
         if is_pid(pid) && !alive(pid) {
             let _ = fs::remove_dir_all(entry.path());
         }

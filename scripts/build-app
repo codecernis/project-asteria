@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build dist/Speed Reader.app, signed ad hoc for this Mac. No Xcode needed.
+# Build dist/Asteria.app, signed ad hoc for this Mac. No Xcode needed.
 #   scripts/build-app            build only
 #   scripts/build-app --install  also copy it to ~/Applications
 set -euo pipefail
@@ -10,15 +10,15 @@ log="$(mktemp)"
 swift build --package-path player -c release --quiet >"$log" 2>&1 || { grep -E "error" "$log" >&2; rm -f "$log"; echo "build failed" >&2; exit 1; }
 grep -v "search path" "$log" || true
 rm -f "$log"
-binary="$(swift build --package-path player -c release --show-bin-path 2>/dev/null)/SpeedReader"
+binary="$(swift build --package-path player -c release --show-bin-path 2>/dev/null)/Asteria"
 [[ -x "$binary" ]] || { echo "build failed: $binary is missing" >&2; exit 1; }
 
-app="dist/Speed Reader.app"
+app="dist/Asteria.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Fonts"
-cp "$binary" "$app/Contents/MacOS/Speed Reader"
+cp "$binary" "$app/Contents/MacOS/Asteria"
 # The importer runs this as a child process.
-cp target/release/speed-reader-book "$app/Contents/MacOS/"
+cp target/release/asteria-book "$app/Contents/MacOS/"
 if compgen -G "player/Fonts/*" >/dev/null; then cp player/Fonts/* "$app/Contents/Resources/Fonts/"; fi
 if [[ ! -f dist/AppIcon.icns || scripts/icon.swift -nt dist/AppIcon.icns ]]; then
   swift scripts/icon.swift dist/AppIcon.iconset
@@ -29,12 +29,12 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Speed Reader</string>
-  <key>CFBundleExecutable</key><string>Speed Reader</string>
-  <key>CFBundleIdentifier</key><string>local.kyle.speed-reader</string>
+  <key>CFBundleName</key><string>Asteria</string>
+  <key>CFBundleExecutable</key><string>Asteria</string>
+  <key>CFBundleIdentifier</key><string>local.kyle.asteria</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.2.0</string>
+  <key>CFBundleShortVersionString</key><string>1.3.0</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.books</string>
@@ -45,7 +45,13 @@ codesign --force --sign - "$app"
 echo "Built $app"
 if [[ "${1:-}" == "--install" ]]; then
   mkdir -p ~/Applications
-  rm -rf ~/Applications/"Speed Reader.app"
-  cp -R "$app" ~/Applications/
-  echo "Installed ~/Applications/Speed Reader.app"
+  installed=~/Applications/Asteria.app
+  # Swapped under a running app, it would crash at the next thing it loads.
+  pgrep -f "^$installed/Contents/MacOS/Asteria" >/dev/null && { echo "Asteria is open. Quit it, then install again." >&2; exit 1; }
+  # Copied in full first, so a failed copy leaves the one that works.
+  rm -rf "$installed.new"
+  cp -R "$app" "$installed.new"
+  rm -rf "$installed"
+  mv "$installed.new" "$installed"
+  echo "Installed ~/Applications/Asteria.app"
 fi

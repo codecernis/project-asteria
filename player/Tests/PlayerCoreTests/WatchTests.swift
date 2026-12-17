@@ -4,7 +4,7 @@ import Testing
 @testable import PlayerCore
 
 private func folder() -> URL {
-    let dir = FileManager.default.temporaryDirectory.appending(path: "sr-watch-\(UUID())")
+    let dir = FileManager.default.temporaryDirectory.appending(path: "asteria-watch-\(UUID())")
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     return dir
 }
@@ -109,7 +109,7 @@ private func folder() -> URL {
 
 @Test func aFolderNotMadeYetIsJudgedThroughSymlinks() throws {
     let real = folder()
-    let link = FileManager.default.temporaryDirectory.appending(path: "sr-link-\(UUID())")
+    let link = FileManager.default.temporaryDirectory.appending(path: "asteria-link-\(UUID())")
     try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
     #expect(Library.isInside(link.appending(path: "later/deeper"), real))
     #expect(Library.isInside(real.appending(path: "later"), link))

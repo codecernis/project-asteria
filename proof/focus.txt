@@ -1,4 +1,4 @@
-2026-12-17 09:30:58.749 Speed Reader[23449:2021307] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 11:15:00.625 Asteria[25507:2322035] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   another window: playing stops
   ok   another window: the place is saved
   ok   another window: it doesn't resume by itself

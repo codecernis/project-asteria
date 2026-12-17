@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "SpeedReader",
+    name: "Asteria",
     platforms: [.macOS(.v15)],
     targets: [
         .target(name: "PlayerCore"),
         .executableTarget(
-            name: "SpeedReader", dependencies: ["PlayerCore"],
+            name: "Asteria", dependencies: ["PlayerCore"],
             swiftSettings: [.defaultIsolation(MainActor.self)]),
         .testTarget(name: "PlayerCoreTests", dependencies: ["PlayerCore"]),
     ]

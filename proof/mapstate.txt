@@ -1,4 +1,4 @@
-2026-12-17 09:31:35.397 Speed Reader[23534:2022215] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 11:15:37.620 Asteria[25613:2323014] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   it starts visible
   ok   with no book open, toggling saves at once
   ok   and toggling back saves again
@@ -6,7 +6,7 @@
   ok   and writes that down
   ok   without touching a reading place
 PASS mapstate
-2026-12-17 09:31:36.381 Speed Reader[23547:2022449] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 11:15:38.550 Asteria[25628:2323122] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   it opens hidden
   ok   with no strip on screen
   ok   m shows it again

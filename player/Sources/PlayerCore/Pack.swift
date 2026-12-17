@@ -1,7 +1,7 @@
 import Foundation
 
 /// Book packs as written by the Rust compiler. The format is described in
-/// docs/superpowers/plans/2026-12-16-speed-reader.md.
+/// docs/superpowers/plans/.
 public let packFormatVersion = 1
 
 public enum Tag: String, Decodable, Sendable {
@@ -218,7 +218,7 @@ public struct Library: Sendable {
     }
 
     /// Symlinks resolved as far as the path exists: `/tmp/new` is `/private/tmp/new` before `new` is made.
-    private static func resolved(_ url: URL) -> URL {
+    static func resolved(_ url: URL) -> URL {
         var rest: [String] = []
         var base = url.standardizedFileURL
         while !FileManager.default.fileExists(atPath: base.path), base.path != "/" {
@@ -236,10 +236,10 @@ public struct Library: Sendable {
     }
 
     public static var standard: Library {
-        if let home = ProcessInfo.processInfo.environment["SPEEDREADER_HOME"] {
+        if let home = ProcessInfo.processInfo.environment["ASTERIA_HOME"] {
             return Library(root: URL(filePath: home, directoryHint: .isDirectory))
         }
-        return Library(root: URL.applicationSupportDirectory.appending(path: "SpeedReader", directoryHint: .isDirectory))
+        return Library(root: URL.applicationSupportDirectory.appending(path: "Asteria", directoryHint: .isDirectory))
     }
 
     public enum Access: Equatable, Sendable { case ready, readOnly, missing }

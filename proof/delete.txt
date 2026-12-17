@@ -1,4 +1,4 @@
-2026-12-17 09:31:51.920 Speed Reader[23649:2023096] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 11:15:54.232 Asteria[25733:2323744] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   there is a place to keep
   ok   ⌘⌫ shows a sheet
   ok   it asks the right question
@@ -8,7 +8,7 @@
   ok   Cancel closes the sheet
   ok   and keeps the book
   ok   Move to Trash takes the book away
-  ok   it went to the Trash, named for the pack: ~/.Trash/speedreader-selftest-gone-7d6d5b 09-31-54-547
+  ok   it went to the Trash, named for the pack: ~/.Trash/asteria-selftest-gone-57502a
   ok   the original EPUB is untouched
   ok   the reading place is kept
   ok   put back
@@ -19,13 +19,13 @@
   ok   the screen may sleep again
   ok   the place was saved on the way out
   ok   the Trash is as it was found
-    round 1 pause 0.0s, import was working(0.0): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
-    round 2 pause 0.0s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
-    round 3 pause 0.005s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
-    round 4 pause 0.01s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
-    round 5 pause 0.02s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
-    round 6 pause 0.035s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
-    round 7 pause 0.05s, import was working(0.8): trashed speedreader-selftest-big-a97d4c, clean true, quiet true
-    round 8 pause 0.08s, import was done: trashed speedreader-selftest-big-a97d4c, clean true, quiet true
+    round 1 pause 0.0s, import was working(0.0): trashed asteria-selftest-big-3fc7cb, clean true, quiet true
+    round 2 pause 0.0s, import was working(0.8): trashed asteria-selftest-big-3fc7cb, clean true, quiet true
+    round 3 pause 0.005s, import was working(0.8): trashed asteria-selftest-big-3fc7cb, clean true, quiet true
+    round 4 pause 0.01s, import was working(0.8): trashed asteria-selftest-big-3fc7cb, clean true, quiet true
+    round 5 pause 0.02s, import was working(0.8): trashed asteria-selftest-big-3fc7cb, clean true, quiet true
+    round 6 pause 0.035s, import was working(0.8): trashed asteria-selftest-big-3fc7cb, clean true, quiet true
+    round 7 pause 0.05s, import was working(0.8): trashed asteria-selftest-big-3fc7cb, clean true, quiet true
+    round 8 pause 0.08s, import was done: trashed asteria-selftest-big-3fc7cb, clean true, quiet true
   ok   the book never came back and nothing was left behind, in 8 rounds
 PASS delete

@@ -4,13 +4,14 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.2 is done and installed** in `~/Applications`, and on `main`. Every check and stress test passes. What's left is Kyle's week of reading.
+**v1.3 is done: the app is called Asteria.** It's installed in `~/Applications`, on `main`, and backed up to the private GitHub repo `codecernis/asteria`. Kyle's library, places and settings moved across, and every file was checked.
 
 ## Open
 
-- Kyle's check: used for a week without issues.
-- There's no GitHub backup. Waiting on Kyle.
-- `kyle-cli book` is on the unmerged branch `feat/speed-reader` in `config-kyle-osx`.
+- Kyle: open Asteria and see that the books and places are there. Then a week of reading.
+- `kyle-cli book` is on the unmerged branch `feat/asteria` in `config-kyle-osx`. Merging it is Kyle's call.
+- The old library and the old app are in the Trash. Empty it once Asteria has proved itself.
+- The history from before the GitHub clean-up is in `~/developer/project/asteria-original-history-2026-12-17.bundle` (46 MB). It holds the old film with real book pages, so don't upload it. Delete it when it's no longer wanted.
 
 ## Timeline
 
@@ -22,3 +23,4 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 | 2026-12-17 | v1.2 built and stress-tested; a whole-branch review found ten faults, all fixed; the library grid redrawn for smooth scrolling |
 | 2026-12-17 | Scrolling measured on the new grid: no dropped frames. Everything but the 30-minute read run again, v1.2 installed |
 | 2026-12-17 | `main` created from `feat/v1.2`, on Kyle's yes. v1 and v1.1 are in it too |
+| 2026-12-17 | v1.3: renamed Asteria, new icon. Old commits cleaned of book pages and home paths before the first push. A whole-branch review found 16 faults, all fixed. Kyle's library moved and checked; pushed to GitHub |

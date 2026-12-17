@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Rename the project in a git checkout.   rebrand [--dry-run] [DIR]
+
+DIR defaults to this script's repo. Only files from `git ls-files` are touched,
+nothing is staged or committed. Safe to run again: a second run finds nothing.
+--dry-run prints exactly what a real run prints and writes nothing.
+Standard library only.
+"""
+import os
+import re
+import subprocess
+import sys
+
+# Text rules, in order. Path components get all of them except the first.
+PLAN = "docs/superpowers/plans/2026-12-16-speed-reader.md"
+RULES = [
+    (PLAN, "docs/superpowers/plans/"),
+    ("SPEEDREADER", "ASTERIA"),
+    ("SpeedReader", "Asteria"), ("Speed Reader", "Asteria"), ("Speedreader", "Asteria"),
+    ("speed-reader", "asteria"), ("speed_reader", "asteria"), ("speedreader", "asteria"),
+    ("SR_PROOF", "ASTERIA_PROOF"),
+    ("SR_NO_NUDGE", "ASTERIA_NO_NUDGE"), ("SR_ROWS", "ASTERIA_ROWS"),
+    ('"sr-', '"asteria-'),
+]
+# Evidence and the migration's own files keep the old name.
+SKIP_DIRS = ("docs/superpowers/", "proof/")
+SKIP_FILES = {"scripts/rebrand", "scripts/test-rebrand", "scripts/prove-migration"}
+SKIP_NAME = re.compile(r"Migration.*\.swift|MigrateTest\.swift")
+KEEP_FROM = ("PROOF.md", "# Earlier versions")  # this line and all below stay
+
+
+def apply(text, rules):
+    for old, new in rules:
+        text = text.replace(old, new)
+    return text
+
+
+def skipped(path):
+    return path in SKIP_FILES or path.startswith(SKIP_DIRS)
+
+
+def main(argv):
+    dry = "--dry-run" in argv
+    args = [a for a in argv if a != "--dry-run"]
+    if len(args) > 1:
+        sys.exit("usage: rebrand [--dry-run] [DIR]")
+    root = os.path.abspath(args[0] if args else os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
+    out = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True, check=True).stdout
+    files = sorted(os.fsdecode(p) for p in out.split(b"\0") if p)
+
+    report, edits, moves, changed = [], [], [], 0
+    for path in files:
+        full = os.path.join(root, path)
+        if skipped(path) or os.path.islink(full) or not os.path.exists(full):  # missing: already moved
+            continue
+        name = os.path.basename(path)
+        if not SKIP_NAME.fullmatch(name):
+            data = open(full, "rb").read()
+            try:
+                if b"\0" in data:
+                    raise ValueError
+                lines = data.decode("utf-8").split("\n")
+            except ValueError:  # binary, or not UTF-8
+                lines = None
+            if lines is not None:
+                new_lines, hits = [], 0
+                keep = False
+                for n, line in enumerate(lines, 1):
+                    if path == KEEP_FROM[0] and line.rstrip("\r") == KEEP_FROM[1]:
+                        keep = True
+                    new = line if keep else apply(line, RULES)
+                    if new != line:
+                        report += [f"{path}:{n}: - {line.rstrip(chr(13))}", f"{path}:{n}: + {new.rstrip(chr(13))}"]
+                        hits += 1
+                    new_lines.append(new)
+                if hits:
+                    changed += hits
+                    edits.append((full, "\n".join(new_lines).encode("utf-8"), path))
+        new_path = "/".join(apply(part, RULES[1:]) for part in path.split("/"))
+        if new_path != path:
+            moves.append((path, new_path))
+
+    targets = [new for _, new in moves]
+    for new in targets:
+        if targets.count(new) > 1:
+            sys.exit(f"rebrand: two files would become {new}")
+    for _, new in moves:
+        if os.path.lexists(os.path.join(root, new)) and new not in {o for o, _ in moves}:
+            sys.exit(f"rebrand: {new} already exists")
+    report += [f"rename {old} -> {new}" for old, new in moves]
+    n_files = len({p for _, _, p in edits})
+    report.append(f"{changed} lines in {n_files} files, {len(moves)} renames" if report else "Nothing to change.")
+    print("\n".join(report))
+    if dry:
+        return
+    for full, data, _ in edits:
+        with open(full, "r+b") as f:  # in place: keeps the mode
+            f.write(data)
+            f.truncate()
+    for old, new in moves:
+        dest = os.path.join(root, new)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        os.rename(os.path.join(root, old), dest)
+        d = os.path.dirname(os.path.join(root, old))
+        while d != root and not os.listdir(d):
+            os.rmdir(d)
+            d = os.path.dirname(d)
+
+
+main(sys.argv[1:])

@@ -1,5 +1,5 @@
 //! Book compiler: EPUB in, book pack out. The pack format is described in
-//! `docs/superpowers/plans/2026-12-16-speed-reader.md` and read by `player/`.
+//! `docs/superpowers/plans/` and read by `player/`.
 
 pub mod clean;
 pub mod cover;

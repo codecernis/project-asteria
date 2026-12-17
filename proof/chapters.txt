@@ -1,4 +1,4 @@
-2026-12-17 09:30:54.328 Speed Reader[23427:2021098] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 11:14:56.140 Asteria[25481:2321815] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   Lord of the Mysteries: 1436 chapters
   ok   playing before the list opens
   ok   t opens the list and pauses

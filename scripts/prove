@@ -1,44 +1,49 @@
 #!/usr/bin/env bash
 # Re-run the evidence for the spec and save it in proof/.
 #   scripts/prove [folder of EPUBs]   (default ~/Downloads)
-# Every row uses a throwaway library, never the real one. Opens the app's window
+# Every row uses a throwaway library, never the real one; the migration row works on a copy of it. Opens the app's window
 # for about 12 minutes; leave it in front and don't type. Nothing runs in
 # parallel: the focus, settings and mouse rows need the app in front.
-#   SR_PROOF=DIR   write the logs, the film and the stills there instead of proof
+#   ASTERIA_PROOF=DIR   write the logs, the film and the stills there instead of proof
 set -uo pipefail
 cd "$(dirname "$0")/.."
 epubs="${1:-$HOME/Downloads}"
-proof="${SR_PROOF:-proof}"
+proof="${ASTERIA_PROOF:-proof}"
 work="$(mktemp -d)"
 trap 'chmod -R u+w "$work" 2>/dev/null; rm -rf "$work"' EXIT
+# Nothing is drawn while the screen sleeps or is locked, and the timing rows would blame the app.
+caffeinate -u -t 1
+[[ "$(ioreg -n Root -d1)" == *'"IOConsoleLocked" = Yes'* ]] && { echo "The screen is locked. Unlock it and run this again." >&2; exit 2; }
 caffeinate -d -w $$ &
 # The real library is never the default for anything below: rows that open the app say which home they use.
-export SPEEDREADER_HOME="$work/library"
-app="$PWD/dist/Speed Reader.app/Contents/MacOS/Speed Reader"
-tool="$PWD/target/release/speed-reader-book"
+export ASTERIA_HOME="$work/library"
+app="$PWD/dist/Asteria.app/Contents/MacOS/Asteria"
+tool="$PWD/target/release/asteria-book"
 failed=0
 mkdir -p "$proof/demo" "$work/scratch"
 proof="$(cd "$proof" && pwd)"
 
+home_re="$(printf '%s' "$HOME" | sed 's/[][\.*^$|/]/\\&/g')"
 check() { # name, command...
   local name="$1"; shift
-  if "$@" 2>&1 | tee "$proof/$name.txt"; [[ "${PIPESTATUS[0]}" == 0 ]]; then echo "== $name: pass"; else echo "== $name: FAIL"; failed=1; fi
+  # The logs get published, so they say ~ for the home folder. PIPESTATUS[0] is still the command's own status.
+  if "$@" 2>&1 | LC_ALL=C sed -l "s|$home_re|~|g" | tee "$proof/$name.txt"; [[ "${PIPESTATUS[0]}" == 0 ]]; then echo "== $name: pass"; else echo "== $name: FAIL"; failed=1; fi
 }
 # The app, as a person would start it, in a home of its own and without restoring its last window.
 run() { # home, selftest arguments...
   local home="$1"; shift
   [[ "$home" == "$work"/* ]] || { echo "refusing to run in $home" >&2; return 1; }
-  SPEEDREADER_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch"
+  ASTERIA_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch"
 }
 # Rows that click or watch focus need the app in front, and macOS won't always hand it over to an app started from
 # a shell while another app is active. So these ask System Events to bring it forward, once a second. Without
-# that permission it does nothing, and the row says so itself. SR_NO_NUDGE=1 turns it off.
+# that permission it does nothing, and the row says so itself. ASTERIA_NO_NUDGE=1 turns it off.
 frontrun() { # home, selftest arguments...
   local home="$1" pid status; shift
   [[ "$home" == "$work"/* ]] || { echo "refusing to run in $home" >&2; return 1; }
-  SPEEDREADER_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch" &
+  ASTERIA_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch" &
   pid=$!
-  if [[ -z "${SR_NO_NUDGE:-}" ]]; then
+  if [[ -z "${ASTERIA_NO_NUDGE:-}" ]]; then
     (
       sleep 0.7
       while kill -0 "$pid" 2>/dev/null; do
@@ -60,10 +65,10 @@ fresh() { # home name, "books" to copy them in
 }
 launches() {
   # A fresh copy has never been run or checked by macOS, so its first launch is the cold one.
-  cp -R "dist/Speed Reader.app" "$work/Cold.app"
+  cp -R "dist/Asteria.app" "$work/Cold.app"
   local worst=0 ms
   for kind in cold warm warm warm warm; do
-    ms="$("$work/Cold.app/Contents/MacOS/Speed Reader" -ApplePersistenceIgnoreState YES --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
+    ms="$("$work/Cold.app/Contents/MacOS/Asteria" -ApplePersistenceIgnoreState YES --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
     echo "$kind launch to library on screen: ${ms:-none} ms"
     (( ${ms:-9999} > worst )) && worst="${ms:-9999}"
   done
@@ -83,7 +88,7 @@ timing() { run "$work/library" timing --book lord --wpm 300 --seconds 120 && run
 # Space held is half speed, to within the same 1% as the full-speed rows.
 hold() { run "$work/library" timing --book lord --wpm 400 --hold --seconds 60; }
 before() {
-  SPEEDREADER_HOME="$work/before" "$tool" import "$epubs"/*.epub --keep-notes >/dev/null &&
+  ASTERIA_HOME="$work/before" "$tool" import "$epubs"/*.epub --keep-notes >/dev/null &&
     run "$work/library" reimport --before "$work/before" 2>/dev/null
 }
 # The settings window, then the app opened again on the same home to see what was kept.
@@ -100,14 +105,18 @@ watch() {
   cp "$closed/Watch Closed.epub" "$closed/Drop Here/" || return 1
   run "$home" watch --phase pick
 }
-# The film and its stills, from an empty library.
+# The film and its stills, from an empty library, with five made-up books: nothing in it is from a real one.
 demo() {
+  rm -rf "$work/film-src"
+  scripts/make-books "$work/film-src" >/dev/null || return 1
   rm -f "$proof/demo"/*.png
-  frontrun "$(fresh demo)" demo --book omniscient-readers-viewpoint-main --epubs "$epubs" --out "$proof/demo/demo.mp4"
+  frontrun "$(fresh demo)" demo --book sixty-fallen-stars --epubs "$work/film-src/film" --out "$proof/demo/demo.mp4"
 }
 
 scripts/build-app || exit 1
 check tests scripts/test
+# On a copy of the real library, which it only reads.
+check migration scripts/prove-migration
 check import "$tool" import "$epubs"/*.epub --samples samples
 # What the import built, kept clean for the rows that start from five books.
 cp -cR "$work/library/books" "$work/five" || exit 1

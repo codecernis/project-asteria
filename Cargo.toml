@@ -1,13 +1,13 @@
 [package]
-name = "speed-reader"
+name = "asteria"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "speed_reader"
+name = "asteria"
 
 [[bin]]
-name = "speed-reader-book"
+name = "asteria-book"
 path = "src/main.rs"
 
 [dependencies]

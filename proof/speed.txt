@@ -1,4 +1,4 @@
-2026-12-17 09:31:09.344 Speed Reader[23480:2021587] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 11:15:12.486 Asteria[25544:2322356] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   a place with its own speed opens at it
   ok   a place without one opens at the shared speed
   ok   no place and no default: the shared speed

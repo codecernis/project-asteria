@@ -3,7 +3,7 @@
 #   scripts/stress [--minutes N] [folder of EPUBs]   (default 30 minutes, ~/Downloads)
 # Every run uses a throwaway library, never the real one. Opens the app's window
 # for the better part of an hour; leave it in front and don't type.
-#   SR_PROOF=DIR   write the logs there instead of proof/stress
+#   ASTERIA_PROOF=DIR   write the logs there instead of proof/stress
 set -uo pipefail
 cd "$(dirname "$0")/.."
 minutes=30
@@ -15,29 +15,34 @@ while (( $# )); do
     *) epubs="$1"; shift ;;
   esac
 done
-proof="${SR_PROOF:-proof/stress}"
+proof="${ASTERIA_PROOF:-proof/stress}"
 work="$(mktemp -d)"
 trap 'chmod -R u+w "$work" 2>/dev/null; rm -rf "$work"' EXIT
+# Nothing is drawn while the screen sleeps or is locked, and the timing rows would blame the app.
+caffeinate -u -t 1
+[[ "$(ioreg -n Root -d1)" == *'"IOConsoleLocked" = Yes'* ]] && { echo "The screen is locked. Unlock it and run this again." >&2; exit 2; }
 caffeinate -d -w $$ &
-app="$PWD/dist/Speed Reader.app/Contents/MacOS/Speed Reader"
-tool="$PWD/target/release/speed-reader-book"
+app="$PWD/dist/Asteria.app/Contents/MacOS/Asteria"
+tool="$PWD/target/release/asteria-book"
 failed=0
 mkdir -p "$proof" "$work/scratch"
 
+home_re="$(printf '%s' "$HOME" | sed 's/[][\.*^$|/]/\\&/g')"
 check() { # name, command...
   local name="$1"; shift
-  if "$@" 2>&1 | tee "$proof/$name.txt"; [[ "${PIPESTATUS[0]}" == 0 ]]; then echo "== $name: pass"; else echo "== $name: FAIL"; failed=1; fi
+  # The logs get published, so they say ~ for the home folder. PIPESTATUS[0] is still the command's own status.
+  if "$@" 2>&1 | LC_ALL=C sed -l "s|$home_re|~|g" | tee "$proof/$name.txt"; [[ "${PIPESTATUS[0]}" == 0 ]]; then echo "== $name: pass"; else echo "== $name: FAIL"; failed=1; fi
 }
 # The app, as a person would start it, with a library of its own. Never the real one.
 run() { # home, selftest arguments...
   local home="$1"; shift
-  SPEEDREADER_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch"
+  ASTERIA_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch"
 }
 # Packs compiled once per set, then copied (cloned, so it costs nothing) into each row's library.
 pack() { # set name, epubs...
   local set="$1"; shift
   [[ -d "$work/cache/$set" ]] && return
-  SPEEDREADER_HOME="$work/cache/$set" "$tool" import "$@" >/dev/null 2>&1 || { echo "import of set $set failed" >&2; return 1; }
+  ASTERIA_HOME="$work/cache/$set" "$tool" import "$@" >/dev/null 2>&1 || { echo "import of set $set failed" >&2; return 1; }
 }
 fresh() { # home name, sets...
   local home="$work/homes/$1"; shift
@@ -60,10 +65,10 @@ library() {
   local home; home="$(fresh library many real)"
   echo "$(ls "$home/books" | wc -l | tr -d ' ') books in the library"
   # A fresh copy has never been run or checked by macOS, so its first launch is the cold one.
-  cp -R "dist/Speed Reader.app" "$work/Cold.app"
+  cp -R "dist/Asteria.app" "$work/Cold.app"
   local worst=0 ms
   for kind in cold warm warm warm warm; do
-    ms="$(SPEEDREADER_HOME="$home" "$work/Cold.app/Contents/MacOS/Speed Reader" -ApplePersistenceIgnoreState YES --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
+    ms="$(ASTERIA_HOME="$home" "$work/Cold.app/Contents/MacOS/Asteria" -ApplePersistenceIgnoreState YES --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
     echo "$kind launch to library on screen: ${ms:-none} ms"
     (( ${ms:-9999} > worst )) && worst="${ms:-9999}"
   done
@@ -130,9 +135,9 @@ huge() {
   return $rc
 }
 
-# SR_ROWS="spam folder" runs only those rows, for working on one.
+# ASTERIA_ROWS="spam folder" runs only those rows, for working on one.
 for row in library soak importing badfiles spam deletes folder huge; do
-  [[ -z "${SR_ROWS:-}" || " $SR_ROWS " == *" $row "* ]] && check "$row" "$row"
+  [[ -z "${ASTERIA_ROWS:-}" || " $ASTERIA_ROWS " == *" $row "* ]] && check "$row" "$row"
 done
 (( failed == 0 )) && echo "ALL PASS" || echo "SOMETHING FAILED"
 exit "$failed"
