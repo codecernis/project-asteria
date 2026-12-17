@@ -1,9 +1,9 @@
-2026-12-17 06:32:16.051 Speed Reader[18959:1950056] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 09:41:10.563 Speed Reader[25057:2034211] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
   ok   the library starts with one generated book, open to read
   ok   it is reading at 600 wpm
-600 wpm: 172 words in 20.517 s, formula says 20.523 s, drift 0.0309%, worst single word 7.0 ms off
-  minimap visible, mark on the word 172 of 172 times; work per word 3.52 ms typical, 10.00 ms worst; 1 late for their frame
-  imports ran 6.9 s (from 0.9 s into the read); 55 of 172 words fell inside them
+600 wpm: 174 words in 20.729 s, formula says 20.733 s, drift 0.0185%, worst single word 7.7 ms off
+  minimap visible, mark on the word 174 of 174 times; work per word 3.10 ms typical, 6.99 ms worst; 0 late for their frame
+  imports ran 7.1 s (from 1.0 s into the read); 55 of 174 words fell inside them
   ok   drift under 1% and the strip marked every word (above)
   ok   some words fell inside the import: 55
   ok   all 5 were imported: 5

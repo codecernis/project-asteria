@@ -1,4 +1,4 @@
-2026-12-17 05:52:48.868 Speed Reader[17689:1930411] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 09:31:37.909 Speed Reader[23556:2022513] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
   ok   the library starts empty
   ok   the button is there
   ok   the click opened the panel
@@ -31,7 +31,7 @@ sandbox_extension_consume failed: 1 (Operation not permitted)
   ok   Cancel clears the question
   ok   the close buttons clear the failed rows
   ok   two repeats both ask
-    after replaceAll: [SpeedReader.Importer.State.waiting, SpeedReader.Importer.State.waiting]
+    after replaceAll: [SpeedReader.Importer.State.working(0.0), SpeedReader.Importer.State.waiting]
     settled: [SpeedReader.Importer.State.done, SpeedReader.Importer.State.done]
   ok   Replace All imports both
   ok   a repeat of a real book asks

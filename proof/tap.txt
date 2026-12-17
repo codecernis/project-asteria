@@ -1,6 +1,6 @@
-2026-12-17 05:51:54.606 Speed Reader[17530:1928736] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 09:30:43.528 Speed Reader[23391:2020716] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
   ok   Space down plays at once
-      37 ms from key to playing
+      40 ms from key to playing
   ok   letting go of the key that started it changes nothing
   ok   Space down while playing is half speed from the start
   ok   a tap pauses

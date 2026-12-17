@@ -1,4 +1,4 @@
-2026-12-17 06:42:09.875 Speed Reader[19127:1955119] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 09:51:12.824 Speed Reader[25221:2040652] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
   ok   there is a place to keep
   ok   ⌘⌫ shows a sheet
   ok   it asks the right question
@@ -8,7 +8,7 @@
   ok   Cancel closes the sheet
   ok   and keeps the book
   ok   Move to Trash takes the book away
-  ok   it went to the Trash, named for the pack: ~/.Trash/speedreader-selftest-gone-7d6d5b 06-42-12-480
+  ok   it went to the Trash, named for the pack: ~/.Trash/speedreader-selftest-gone-7d6d5b 09-51-15-429
   ok   the original EPUB is untouched
   ok   the reading place is kept
   ok   put back
@@ -29,7 +29,7 @@
     round 8 pause 0.08s, import was done: trashed speedreader-selftest-big-a97d4c, clean true, quiet true
   ok   the book never came back and nothing was left behind, in 8 rounds
 PASS delete
-2026-12-17 06:42:21.505 Speed Reader[19200:1955545] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 09:51:24.417 Speed Reader[25295:2041135] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
   ok   zoom: holding m opens the zoom
   ok   zoom: back on the library screen, nothing open
   ok   zoom: the zoom, the list and the `m` timer are all closed

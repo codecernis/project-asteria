@@ -1,4 +1,4 @@
-2026-12-17 05:52:22.095 Speed Reader[17631:1929680] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
-2026-12-17 05:52:30.608 Speed Reader[17642:1929783] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
-quit at:     place: chapter 2 token 41 "memory" playing true
-reopened at: place: chapter 2 token 41 "memory" playing false
+2026-12-17 09:31:10.970 Speed Reader[23494:2021664] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 09:31:19.406 Speed Reader[23505:2021765] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+quit at:     place: chapter 2 token 40 "Klein’s" playing true
+reopened at: place: chapter 2 token 40 "Klein’s" playing false

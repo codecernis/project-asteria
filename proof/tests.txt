@@ -1,7 +1,7 @@
 
 running 31 tests
 ...............................
-test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
 running 0 tests
@@ -11,7 +11,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 19 tests
 ...................
-test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
 
 
 running 0 tests
@@ -19,8 +19,6 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 Building for debugging...
-[Pre-planning 1 / 95]
-[Planning deferred tasks]
 [2 / 19]
 [3 / 20] PlayerCore
 [12 / 29] PlayerCore
@@ -47,11 +45,10 @@ Building for debugging...
 
 [#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
 [34 / 47] PlayerCoreTests-product
-[35 / 47] PlayerCoreTests-product
+[37 / 48] PlayerCoreTests-product
 [39 / 48] PlayerCoreTests-product
-[41 / 49] SpeedReader-product
 [42 / 49] SpeedReader-product
-[44 / 49] SpeedReader-product
+[44 / 49] PlayerCoreTests-product
 ~/developer/project/speed-reader/player/Sources/SpeedReader/SelfTest/StressSpamTest.swift:39:13: [1;33mwarning: [1;39minitialization of immutable value 'fm' was never used; consider replacing with assignment to '_' or removing it[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
  [0;36m37 |[0;0m         let model = app.model
  [0;36m38 |[0;0m         let window = app.window!
@@ -61,7 +58,11 @@ Building for debugging...
  [0;36m41 |[0;0m         let total = Int(value("--events") ?? "") ?? 10_000
 
 [#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[44 / 49] SpeedReader-product
 [44 / 49] PlayerCoreTests-product
+~/developer/project/speed-reader/player/Package.swift: PlayerCoreTests-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/usr/lib' not found
+~/developer/project/speed-reader/player/Package.swift: PlayerCoreTests-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found
+[46 / 52] PlayerCoreTests-product
 ~/developer/project/speed-reader/player/Sources/SpeedReader/SelfTest/SettingsTest.swift:9:40: [1;33mwarning: [1;39mconditional cast from 'Any' to 'AnyObject' always succeeds[0;0m
   [0;36m7 |[0;0m     /// Every accessibility element under a window's content, by walking its tree.
   [0;36m8 |[0;0m     static func elements(_ root: Any, _ depth: Int = 0) -> [AnyObject] {
@@ -77,218 +78,213 @@ Building for debugging...
     [0;36m|[0;0m                           `- [1;33mwarning: [1;39muse '#selector' instead of explicitly constructing a 'Selector'[0;0m
  [0;36m12 |[0;0m         return out
  [0;36m13 |[0;0m     }
-[44 / 49] SpeedReader-product
-[44 / 49] PlayerCoreTests-product
-~/developer/project/speed-reader/player/Package.swift: PlayerCoreTests-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/usr/lib' not found
-~/developer/project/speed-reader/player/Package.swift: PlayerCoreTests-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found
-[46 / 52] PlayerCoreTests-product
 [48 / 50] SpeedReader-product
 ~/developer/project/speed-reader/player/Package.swift: SpeedReader-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/usr/lib' not found
 ~/developer/project/speed-reader/player/Package.swift: SpeedReader-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found
 [50 / 52] SpeedReader-product
-Build complete! (6.52 sec)
+Build complete! (6.04 sec)
 ◇ Test run started.
 ↳ Testing Library Version: 2084
 ↳ Target Platform: arm64e-apple-macos14.0
-◇ Test theBooksFolderDefaultsToBooksInTheHome() started.
-◇ Test packFolderAndCover() started.
-◇ Test steppingEndsACardHold() started.
-◇ Test startOfChapterIsItsFirstWordAtTheRightFraction() started.
-◇ Test twoLooksTooCloseTogetherProveNothing() started.
-◇ Test aBigChapterLaysOutQuickly() started.
-◇ Test aFolderNotMadeYetIsJudgedThroughSymlinks() started.
-◇ Test withoutTheRampEveryWordIsFullSpeed() started.
-◇ Test aFreshHomeIsReady() started.
-◇ Test theBandCoversTheWholeParagraph() started.
-◇ Test readableBandAndPickingStillWork() started.
-◇ Test aTitlesOwnNumberBeatsItsRow() started.
-◇ Test aStallDoesNotRaceThroughWords() started.
-◇ Test switchingSpeedByHoldIsInstantAndKeepsTheWordsShare() started.
-◇ Test aPlaceWithoutWpmDecodes() started.
 ◇ Test aSceneBreakAddsOneBlankLine() started.
-◇ Test folderInsideAnother() started.
-◇ Test wordsReadInOrder() started.
-◇ Test defaultFolderIsBooksInTheHome() started.
-◇ Test aShortLineDoesNotMatchInAnotherChapter() started.
-◇ Test samePackSameWord() started.
-◇ Test steppingOntoACardShowsItPaused() started.
-◇ Test readsOnIntoTheNextChapterAndStopsAtTheEnd() started.
-◇ Test aFileThatChangesAfterwardsIsNewAgain() started.
-◇ Test goingToAChapterLandsPausedOnItsFirstWord() started.
-◇ Test chaptersLoadFromTheBooksFolder() started.
-◇ Test aFolderThatCannotBeWrittenIsReadOnlyAndStillLists() started.
-◇ Test chapterMovedFarAway() started.
-◇ Test filesThatAreGoneAreDropped() started.
-◇ Test aFileThatVanishesWhileWaitingIsForgotten() started.
-◇ Test rampStartsSlowAndEndsAtFullSpeed() started.
-◇ Test steppingSkipsBlankPauses() started.
-◇ Test aGrowingFileRestartsTheClock() started.
-◇ Test spaceTogglesAndSpeedSteps() started.
-◇ Test tokensInALineBandMatchABruteForceScan() started.
-◇ Test cardsCoverSeveralLines() started.
-◇ Test theSourcePathIsReadWhenThereIsOne() started.
-◇ Test theFolderFileToleratesNewlinesAndBlanks() started.
+◇ Test aHoldThatRunsIntoACardRunsItAtHalfSpeed() started.
 ◇ Test scanKeepsTopLevelEpubsInAnyCase() started.
-◇ Test aVersionOneProgressFileStillLoads() started.
-◇ Test scrollMovesOnlyWhenNeeded() started.
-◇ Test scanOfAMissingFolderIsNil() started.
-◇ Test aNumberFindsThatChapterThenItsNeighboursByPrefix() started.
-◇ Test everyWordHasAPlaceInsideTheStrip() started.
-◇ Test progressRoundTripsAndDamageIsKept() started.
-◇ Test aGoneCustomFolderIsMissing() started.
-◇ Test settingsDefaults() started.
-◇ Test adoptingMarksEverythingSeenAndForgetsTheRest() started.
-◇ Test aHugeWordIsClipped() started.
-◇ Test readableWordsReadInOrderWithoutOverlap() started.
-◇ Test tappingSpaceSkipsACard() started.
-◇ Test manyPacksKeepTheTitleOrder() started.
+◇ Test fifteenHundredTitlesAreFast() started.
+◇ Test aCustomBooksFolderIsReadWhenTheLibraryIsMade() started.
+◇ Test timeLeftCountsDown() started.
+◇ Test aCardsRectTextsJoinToItsWords() started.
 ◇ Test jumpClampsAndAvoidsPauses() started.
 ◇ Test chaptersJumpAndClamp() started.
-◇ Test existingFilesAreNotNew() started.
-◇ Test aCardsRectTextsJoinToItsWords() started.
-◇ Test fifteenHundredTitlesAreFast() started.
-◇ Test aTapPausesAndAHoldDoesNot() started.
-◇ Test aBlankQueryKeepsEveryChapterInOrder() started.
-◇ Test pausingAnyOtherWayEndsAHold() started.
-◇ Test booksFollowTheFolderAndSkipHiddenAndDamagedPacks() started.
-◇ Test aDamagedSettingsFileGivesDefaultsAndIsKept() started.
-◇ Test cardMovesOnByItself() started.
-◇ Test skipGoesToTheNextSentenceAcrossChaptersAndStopsAtTheEnd() started.
-◇ Test readableStripKeepsEveryWordInsideTheMargins() started.
-◇ Test pickingEmptySpaceFindsTheNearestWord() started.
-◇ Test rewindGoesToSentenceStartThenBack() started.
-◇ Test spacePlaysOnKeyDownAndALongFirstPressChangesNothing() started.
-◇ Test holdingSpaceIsExactlyHalfSpeedThenFullAgain(wpm:hz:) started.
-◇ Test wordsMatchInAnyOrderIgnoringCaseAndAccents() started.
-◇ Test timeLeftCountsDown() started.
-◇ Test aHoldThatRunsIntoACardRunsItAtHalfSpeed() started.
-◇ Test anchorRangeCountsScalarsNotCharacters() started.
-◇ Test speedChangeRescalesTheWordOnScreen() started.
-◇ Test aFileIsHandedOverOnlyWhenTwoLooksAgree() started.
-◇ Test everyMissingKeyTakesItsDefaultAndUnknownKeysAreIgnored() started.
-◇ Test nothingMatchingGivesNothing() started.
-◇ Test aCustomBooksFolderIsReadWhenTheLibraryIsMade() started.
-◇ Test steppingStopsAtChapterEdges() started.
-◇ Test settingsRoundTrip() started.
-◇ Test aNumberAlsoMatchesTitlesContainingIt() started.
-◇ Test paragraphEdited() started.
-◇ Test aPackCopiedInFinderIsNotASecondBook() started.
-◇ Test pickingAWordsRectFindsThatWord() started.
-◇ Test steppingPausesAndMovesOneWord() started.
-◇ Test unseenListsWhatALookWouldWatch() started.
-◇ Test readableWordsAreAsWideAsTheirText() started.
-◇ Test twoMinutesDoNotDrift(wpm:hz:) started.
-◇ Test aGoneDefaultFolderIsMissingOnlyIfThereArePlaces() started.
-◇ Test paragraphMoved() started.
 ◇ Test anOutOfRangeTextScaleClamps() started.
-◇ Test holdingSpaceKeepsACardOpen() started.
-◇ Test chapterGone() started.
+◇ Test adoptingMarksEverythingSeenAndForgetsTheRest() started.
+◇ Test folderInsideAnother() started.
+◇ Test everyMissingKeyTakesItsDefaultAndUnknownKeysAreIgnored() started.
+◇ Test paragraphEdited() started.
+◇ Test tappingSpaceSkipsACard() started.
+◇ Test spaceTogglesAndSpeedSteps() started.
+◇ Test tokensInALineBandMatchABruteForceScan() started.
 ◇ Test skipAndRewindAreOppositesAndKeepPlaying() started.
+◇ Test anchorRangeCountsScalarsNotCharacters() started.
+◇ Test aPackCopiedInFinderIsNotASecondBook() started.
 ◇ Test stableHashIsTheSameEveryRun() started.
-✔ Test steppingEndsACardHold() passed after 0.022 seconds.
-✔ Test twoLooksTooCloseTogetherProveNothing() passed after 0.035 seconds.
+◇ Test steppingPausesAndMovesOneWord() started.
+◇ Test pausingAnyOtherWayEndsAHold() started.
+◇ Test steppingEndsACardHold() started.
+◇ Test scanOfAMissingFolderIsNil() started.
+◇ Test readableStripKeepsEveryWordInsideTheMargins() started.
+◇ Test goingToAChapterLandsPausedOnItsFirstWord() started.
+◇ Test settingsDefaults() started.
+◇ Test cardMovesOnByItself() started.
+◇ Test holdingSpaceIsExactlyHalfSpeedThenFullAgain(wpm:hz:) started.
+◇ Test paragraphMoved() started.
+◇ Test packFolderAndCover() started.
+◇ Test progressRoundTripsAndDamageIsKept() started.
+◇ Test aGoneCustomFolderIsMissing() started.
+◇ Test settingsRoundTrip() started.
+◇ Test nothingMatchingGivesNothing() started.
+◇ Test rampStartsSlowAndEndsAtFullSpeed() started.
+◇ Test rewindGoesToSentenceStartThenBack() started.
+◇ Test twoLooksTooCloseTogetherProveNothing() started.
+◇ Test readableBandAndPickingStillWork() started.
+◇ Test manyPacksKeepTheTitleOrder() started.
+◇ Test speedChangeRescalesTheWordOnScreen() started.
+◇ Test aNumberFindsThatChapterThenItsNeighboursByPrefix() started.
+◇ Test steppingSkipsBlankPauses() started.
+◇ Test spacePlaysOnKeyDownAndALongFirstPressChangesNothing() started.
+◇ Test withoutTheRampEveryWordIsFullSpeed() started.
+◇ Test twoMinutesDoNotDrift(wpm:hz:) started.
+◇ Test aShortLineDoesNotMatchInAnotherChapter() started.
+◇ Test aVersionOneProgressFileStillLoads() started.
+◇ Test scrollMovesOnlyWhenNeeded() started.
+◇ Test wordsReadInOrder() started.
+◇ Test readsOnIntoTheNextChapterAndStopsAtTheEnd() started.
+◇ Test aGoneDefaultFolderIsMissingOnlyIfThereArePlaces() started.
+◇ Test everyWordHasAPlaceInsideTheStrip() started.
+◇ Test steppingOntoACardShowsItPaused() started.
+◇ Test booksFollowTheFolderAndSkipHiddenAndDamagedPacks() started.
+◇ Test aBigChapterLaysOutQuickly() started.
+◇ Test wordsMatchInAnyOrderIgnoringCaseAndAccents() started.
+◇ Test chaptersLoadFromTheBooksFolder() started.
+◇ Test pickingEmptySpaceFindsTheNearestWord() started.
+◇ Test aStallDoesNotRaceThroughWords() started.
+◇ Test aFreshHomeIsReady() started.
+◇ Test aFileIsHandedOverOnlyWhenTwoLooksAgree() started.
+◇ Test aPlaceWithoutWpmDecodes() started.
+◇ Test theFolderFileToleratesNewlinesAndBlanks() started.
+◇ Test aHugeWordIsClipped() started.
+◇ Test aNumberAlsoMatchesTitlesContainingIt() started.
+◇ Test steppingStopsAtChapterEdges() started.
+◇ Test aDamagedSettingsFileGivesDefaultsAndIsKept() started.
+◇ Test aFolderNotMadeYetIsJudgedThroughSymlinks() started.
+◇ Test aBlankQueryKeepsEveryChapterInOrder() started.
+◇ Test aFolderThatCannotBeWrittenIsReadOnlyAndStillLists() started.
+◇ Test cardsCoverSeveralLines() started.
+◇ Test theBooksFolderDefaultsToBooksInTheHome() started.
+◇ Test aFileThatChangesAfterwardsIsNewAgain() started.
+◇ Test skipGoesToTheNextSentenceAcrossChaptersAndStopsAtTheEnd() started.
+◇ Test defaultFolderIsBooksInTheHome() started.
+◇ Test unseenListsWhatALookWouldWatch() started.
+◇ Test readableWordsReadInOrderWithoutOverlap() started.
+◇ Test theSourcePathIsReadWhenThereIsOne() started.
+◇ Test holdingSpaceKeepsACardOpen() started.
+◇ Test aGrowingFileRestartsTheClock() started.
+◇ Test chapterGone() started.
+◇ Test aTapPausesAndAHoldDoesNot() started.
+◇ Test readableWordsAreAsWideAsTheirText() started.
+◇ Test existingFilesAreNotNew() started.
+◇ Test filesThatAreGoneAreDropped() started.
+◇ Test samePackSameWord() started.
+◇ Test switchingSpeedByHoldIsInstantAndKeepsTheWordsShare() started.
+◇ Test chapterMovedFarAway() started.
+◇ Test startOfChapterIsItsFirstWordAtTheRightFraction() started.
+◇ Test aTitlesOwnNumberBeatsItsRow() started.
+◇ Test pickingAWordsRectFindsThatWord() started.
+◇ Test theBandCoversTheWholeParagraph() started.
+◇ Test aFileThatVanishesWhileWaitingIsForgotten() started.
 ◇ Test case passing 2 arguments wpm → 300, hz → 60.0 to holdingSpaceIsExactlyHalfSpeedThenFullAgain(wpm:hz:) started.
 ◇ Test case passing 2 arguments wpm → 300, hz → 120.0 to holdingSpaceIsExactlyHalfSpeedThenFullAgain(wpm:hz:) started.
 ◇ Test case passing 2 arguments wpm → 600, hz → 60.0 to holdingSpaceIsExactlyHalfSpeedThenFullAgain(wpm:hz:) started.
 ◇ Test case passing 2 arguments wpm → 600, hz → 120.0 to holdingSpaceIsExactlyHalfSpeedThenFullAgain(wpm:hz:) started.
-✔ Test aTitlesOwnNumberBeatsItsRow() passed after 0.042 seconds.
-✔ Test theBooksFolderDefaultsToBooksInTheHome() passed after 0.045 seconds.
-✔ Test aFreshHomeIsReady() passed after 0.044 seconds.
-✔ Test aPlaceWithoutWpmDecodes() passed after 0.044 seconds.
-✔ Test aFolderNotMadeYetIsJudgedThroughSymlinks() passed after 0.046 seconds.
 ◇ Test case passing 2 arguments wpm → 300, hz → 60.0 to twoMinutesDoNotDrift(wpm:hz:) started.
 ◇ Test case passing 2 arguments wpm → 300, hz → 120.0 to twoMinutesDoNotDrift(wpm:hz:) started.
 ◇ Test case passing 2 arguments wpm → 300, hz → 59.94 to twoMinutesDoNotDrift(wpm:hz:) started.
 ◇ Test case passing 2 arguments wpm → 600, hz → 60.0 to twoMinutesDoNotDrift(wpm:hz:) started.
 ◇ Test case passing 2 arguments wpm → 600, hz → 120.0 to twoMinutesDoNotDrift(wpm:hz:) started.
 ◇ Test case passing 2 arguments wpm → 600, hz → 59.94 to twoMinutesDoNotDrift(wpm:hz:) started.
-✔ Test aSceneBreakAddsOneBlankLine() passed after 0.054 seconds.
-✔ Test folderInsideAnother() passed after 0.054 seconds.
-✔ Test defaultFolderIsBooksInTheHome() passed after 0.054 seconds.
-✔ Test samePackSameWord() passed after 0.054 seconds.
-✔ Test packFolderAndCover() passed after 0.055 seconds.
-✔ Test steppingOntoACardShowsItPaused() passed after 0.054 seconds.
-✔ Test readsOnIntoTheNextChapterAndStopsAtTheEnd() passed after 0.054 seconds.
-✔ Test aFileThatChangesAfterwardsIsNewAgain() passed after 0.054 seconds.
-✔ Test aShortLineDoesNotMatchInAnotherChapter() passed after 0.055 seconds.
-✔ Test aFolderThatCannotBeWrittenIsReadOnlyAndStillLists() passed after 0.054 seconds.
-✔ Test goingToAChapterLandsPausedOnItsFirstWord() passed after 0.055 seconds.
-✔ Test startOfChapterIsItsFirstWordAtTheRightFraction() passed after 0.055 seconds.
-✔ Test aFileThatVanishesWhileWaitingIsForgotten() passed after 0.055 seconds.
-✔ Test aGrowingFileRestartsTheClock() passed after 0.055 seconds.
-✔ Test steppingSkipsBlankPauses() passed after 0.055 seconds.
-✔ Test chaptersLoadFromTheBooksFolder() passed after 0.055 seconds.
-✔ Test chapterMovedFarAway() passed after 0.055 seconds.
-✔ Test spaceTogglesAndSpeedSteps() passed after 0.055 seconds.
-✔ Test cardsCoverSeveralLines() passed after 0.055 seconds.
-✔ Test rampStartsSlowAndEndsAtFullSpeed() passed after 0.055 seconds.
-✔ Test filesThatAreGoneAreDropped() passed after 0.055 seconds.
-✔ Test switchingSpeedByHoldIsInstantAndKeepsTheWordsShare() passed after 0.055 seconds.
-✔ Test withoutTheRampEveryWordIsFullSpeed() passed after 0.055 seconds.
-✔ Test aStallDoesNotRaceThroughWords() passed after 0.055 seconds.
-✔ Test scrollMovesOnlyWhenNeeded() passed after 0.055 seconds.
-✔ Test scanOfAMissingFolderIsNil() passed after 0.055 seconds.
-✔ Test theFolderFileToleratesNewlinesAndBlanks() passed after 0.055 seconds.
-✔ Test aVersionOneProgressFileStillLoads() passed after 0.055 seconds.
-✔ Test scanKeepsTopLevelEpubsInAnyCase() passed after 0.055 seconds.
-✔ Test settingsDefaults() passed after 0.055 seconds.
-✔ Test adoptingMarksEverythingSeenAndForgetsTheRest() passed after 0.055 seconds.
-✔ Test aGoneCustomFolderIsMissing() passed after 0.055 seconds.
-✔ Test aHugeWordIsClipped() passed after 0.055 seconds.
-✔ Test aNumberFindsThatChapterThenItsNeighboursByPrefix() passed after 0.055 seconds.
-✔ Test tappingSpaceSkipsACard() passed after 0.055 seconds.
-✔ Test jumpClampsAndAvoidsPauses() passed after 0.055 seconds.
-✔ Test progressRoundTripsAndDamageIsKept() passed after 0.055 seconds.
-✔ Test chaptersJumpAndClamp() passed after 0.055 seconds.
-✔ Test existingFilesAreNotNew() passed after 0.055 seconds.
-✔ Test theSourcePathIsReadWhenThereIsOne() passed after 0.055 seconds.
-✔ Test aCardsRectTextsJoinToItsWords() passed after 0.055 seconds.
-✔ Test aBlankQueryKeepsEveryChapterInOrder() passed after 0.055 seconds.
-✔ Test booksFollowTheFolderAndSkipHiddenAndDamagedPacks() passed after 0.055 seconds.
-✔ Test aDamagedSettingsFileGivesDefaultsAndIsKept() passed after 0.055 seconds.
-✔ Test pausingAnyOtherWayEndsAHold() passed after 0.055 seconds.
-✔ Test cardMovesOnByItself() passed after 0.055 seconds.
-✔ Test manyPacksKeepTheTitleOrder() passed after 0.055 seconds.
-✔ Test theBandCoversTheWholeParagraph() passed after 0.055 seconds.
-✔ Test skipGoesToTheNextSentenceAcrossChaptersAndStopsAtTheEnd() passed after 0.055 seconds.
-✔ Test aTapPausesAndAHoldDoesNot() passed after 0.055 seconds.
-✔ Test spacePlaysOnKeyDownAndALongFirstPressChangesNothing() passed after 0.055 seconds.
-✔ Test wordsMatchInAnyOrderIgnoringCaseAndAccents() passed after 0.055 seconds.
-✔ Test timeLeftCountsDown() passed after 0.055 seconds.
-✔ Test everyWordHasAPlaceInsideTheStrip() passed after 0.055 seconds.
-✔ Test aHoldThatRunsIntoACardRunsItAtHalfSpeed() passed after 0.055 seconds.
-✔ Test anchorRangeCountsScalarsNotCharacters() passed after 0.055 seconds.
-✔ Test holdingSpaceIsExactlyHalfSpeedThenFullAgain(wpm:hz:) with 4 test cases passed after 0.055 seconds.
-✔ Test speedChangeRescalesTheWordOnScreen() passed after 0.055 seconds.
-✔ Test aFileIsHandedOverOnlyWhenTwoLooksAgree() passed after 0.055 seconds.
-✔ Test everyMissingKeyTakesItsDefaultAndUnknownKeysAreIgnored() passed after 0.055 seconds.
-✔ Test aCustomBooksFolderIsReadWhenTheLibraryIsMade() passed after 0.055 seconds.
-✔ Test steppingStopsAtChapterEdges() passed after 0.055 seconds.
-✔ Test nothingMatchingGivesNothing() passed after 0.055 seconds.
-✔ Test rewindGoesToSentenceStartThenBack() passed after 0.055 seconds.
-✔ Test settingsRoundTrip() passed after 0.054 seconds.
-✔ Test paragraphEdited() passed after 0.054 seconds.
-✔ Test aNumberAlsoMatchesTitlesContainingIt() passed after 0.054 seconds.
-✔ Test steppingPausesAndMovesOneWord() passed after 0.054 seconds.
-✔ Test aPackCopiedInFinderIsNotASecondBook() passed after 0.054 seconds.
-✔ Test unseenListsWhatALookWouldWatch() passed after 0.053 seconds.
-✔ Test aGoneDefaultFolderIsMissingOnlyIfThereArePlaces() passed after 0.053 seconds.
-✔ Test pickingEmptySpaceFindsTheNearestWord() passed after 0.055 seconds.
-✔ Test readableBandAndPickingStillWork() passed after 0.056 seconds.
-✔ Test paragraphMoved() passed after 0.053 seconds.
-✔ Test readableWordsAreAsWideAsTheirText() passed after 0.053 seconds.
-✔ Test readableStripKeepsEveryWordInsideTheMargins() passed after 0.055 seconds.
-✔ Test holdingSpaceKeepsACardOpen() passed after 0.053 seconds.
-✔ Test anOutOfRangeTextScaleClamps() passed after 0.053 seconds.
-✔ Test twoMinutesDoNotDrift(wpm:hz:) with 6 test cases passed after 0.053 seconds.
-✔ Test chapterGone() passed after 0.053 seconds.
-✔ Test stableHashIsTheSameEveryRun() passed after 0.053 seconds.
-✔ Test skipAndRewindAreOppositesAndKeepPlaying() passed after 0.053 seconds.
-✔ Test pickingAWordsRectFindsThatWord() passed after 0.066 seconds.
-✔ Test fifteenHundredTitlesAreFast() passed after 0.097 seconds.
-✔ Test tokensInALineBandMatchABruteForceScan() passed after 0.180 seconds.
-layout of 56001 tokens: 67.2445 ms
-✔ Test aBigChapterLaysOutQuickly() passed after 0.188 seconds.
-✔ Test wordsReadInOrder() passed after 0.282 seconds.
-✔ Test readableWordsReadInOrderWithoutOverlap() passed after 0.301 seconds.
-✔ Test run with 95 tests in 0 suites passed after 0.301 seconds.
+✔ Test aHoldThatRunsIntoACardRunsItAtHalfSpeed() passed after 0.024 seconds.
+✔ Test aSceneBreakAddsOneBlankLine() passed after 0.025 seconds.
+✔ Test jumpClampsAndAvoidsPauses() passed after 0.027 seconds.
+✔ Test chaptersJumpAndClamp() passed after 0.029 seconds.
+✔ Test adoptingMarksEverythingSeenAndForgetsTheRest() passed after 0.030 seconds.
+✔ Test tappingSpaceSkipsACard() passed after 0.030 seconds.
+✔ Test aCardsRectTextsJoinToItsWords() passed after 0.032 seconds.
+✔ Test folderInsideAnother() passed after 0.032 seconds.
+✔ Test paragraphEdited() passed after 0.033 seconds.
+✔ Test skipAndRewindAreOppositesAndKeepPlaying() passed after 0.033 seconds.
+✔ Test anchorRangeCountsScalarsNotCharacters() passed after 0.033 seconds.
+✔ Test stableHashIsTheSameEveryRun() passed after 0.039 seconds.
+✔ Test everyMissingKeyTakesItsDefaultAndUnknownKeysAreIgnored() passed after 0.039 seconds.
+✔ Test aCustomBooksFolderIsReadWhenTheLibraryIsMade() passed after 0.039 seconds.
+✔ Test steppingEndsACardHold() passed after 0.039 seconds.
+✔ Test scanOfAMissingFolderIsNil() passed after 0.039 seconds.
+✔ Test anOutOfRangeTextScaleClamps() passed after 0.039 seconds.
+✔ Test goingToAChapterLandsPausedOnItsFirstWord() passed after 0.039 seconds.
+✔ Test settingsDefaults() passed after 0.039 seconds.
+✔ Test cardMovesOnByItself() passed after 0.039 seconds.
+✔ Test paragraphMoved() passed after 0.039 seconds.
+✔ Test scanKeepsTopLevelEpubsInAnyCase() passed after 0.039 seconds.
+✔ Test aPackCopiedInFinderIsNotASecondBook() passed after 0.039 seconds.
+✔ Test progressRoundTripsAndDamageIsKept() passed after 0.039 seconds.
+✔ Test packFolderAndCover() passed after 0.039 seconds.
+✔ Test aGoneCustomFolderIsMissing() passed after 0.039 seconds.
+✔ Test settingsRoundTrip() passed after 0.039 seconds.
+✔ Test nothingMatchingGivesNothing() passed after 0.039 seconds.
+✔ Test steppingPausesAndMovesOneWord() passed after 0.039 seconds.
+✔ Test rampStartsSlowAndEndsAtFullSpeed() passed after 0.039 seconds.
+✔ Test spaceTogglesAndSpeedSteps() passed after 0.039 seconds.
+✔ Test rewindGoesToSentenceStartThenBack() passed after 0.039 seconds.
+✔ Test twoLooksTooCloseTogetherProveNothing() passed after 0.039 seconds.
+✔ Test timeLeftCountsDown() passed after 0.040 seconds.
+✔ Test holdingSpaceIsExactlyHalfSpeedThenFullAgain(wpm:hz:) with 4 test cases passed after 0.039 seconds.
+✔ Test speedChangeRescalesTheWordOnScreen() passed after 0.039 seconds.
+✔ Test steppingSkipsBlankPauses() passed after 0.039 seconds.
+✔ Test spacePlaysOnKeyDownAndALongFirstPressChangesNothing() passed after 0.039 seconds.
+✔ Test withoutTheRampEveryWordIsFullSpeed() passed after 0.039 seconds.
+✔ Test aNumberFindsThatChapterThenItsNeighboursByPrefix() passed after 0.039 seconds.
+✔ Test aShortLineDoesNotMatchInAnotherChapter() passed after 0.039 seconds.
+✔ Test scrollMovesOnlyWhenNeeded() passed after 0.039 seconds.
+✔ Test readsOnIntoTheNextChapterAndStopsAtTheEnd() passed after 0.039 seconds.
+✔ Test aVersionOneProgressFileStillLoads() passed after 0.039 seconds.
+✔ Test pausingAnyOtherWayEndsAHold() passed after 0.040 seconds.
+✔ Test twoMinutesDoNotDrift(wpm:hz:) with 6 test cases passed after 0.039 seconds.
+✔ Test aGoneDefaultFolderIsMissingOnlyIfThereArePlaces() passed after 0.039 seconds.
+✔ Test steppingOntoACardShowsItPaused() passed after 0.039 seconds.
+✔ Test wordsMatchInAnyOrderIgnoringCaseAndAccents() passed after 0.039 seconds.
+✔ Test chaptersLoadFromTheBooksFolder() passed after 0.039 seconds.
+✔ Test booksFollowTheFolderAndSkipHiddenAndDamagedPacks() passed after 0.039 seconds.
+✔ Test aFreshHomeIsReady() passed after 0.039 seconds.
+✔ Test aFileIsHandedOverOnlyWhenTwoLooksAgree() passed after 0.039 seconds.
+✔ Test aPlaceWithoutWpmDecodes() passed after 0.039 seconds.
+✔ Test theFolderFileToleratesNewlinesAndBlanks() passed after 0.039 seconds.
+✔ Test aStallDoesNotRaceThroughWords() passed after 0.039 seconds.
+✔ Test aHugeWordIsClipped() passed after 0.039 seconds.
+✔ Test aNumberAlsoMatchesTitlesContainingIt() passed after 0.039 seconds.
+✔ Test aDamagedSettingsFileGivesDefaultsAndIsKept() passed after 0.039 seconds.
+✔ Test steppingStopsAtChapterEdges() passed after 0.039 seconds.
+✔ Test aFolderNotMadeYetIsJudgedThroughSymlinks() passed after 0.039 seconds.
+✔ Test aBlankQueryKeepsEveryChapterInOrder() passed after 0.039 seconds.
+✔ Test aFolderThatCannotBeWrittenIsReadOnlyAndStillLists() passed after 0.039 seconds.
+✔ Test cardsCoverSeveralLines() passed after 0.039 seconds.
+✔ Test theBooksFolderDefaultsToBooksInTheHome() passed after 0.039 seconds.
+✔ Test aFileThatChangesAfterwardsIsNewAgain() passed after 0.039 seconds.
+✔ Test skipGoesToTheNextSentenceAcrossChaptersAndStopsAtTheEnd() passed after 0.039 seconds.
+✔ Test defaultFolderIsBooksInTheHome() passed after 0.039 seconds.
+✔ Test unseenListsWhatALookWouldWatch() passed after 0.039 seconds.
+✔ Test readableStripKeepsEveryWordInsideTheMargins() passed after 0.040 seconds.
+✔ Test theSourcePathIsReadWhenThereIsOne() passed after 0.039 seconds.
+✔ Test holdingSpaceKeepsACardOpen() passed after 0.039 seconds.
+✔ Test aGrowingFileRestartsTheClock() passed after 0.039 seconds.
+✔ Test chapterGone() passed after 0.039 seconds.
+✔ Test manyPacksKeepTheTitleOrder() passed after 0.040 seconds.
+✔ Test pickingEmptySpaceFindsTheNearestWord() passed after 0.040 seconds.
+✔ Test existingFilesAreNotNew() passed after 0.039 seconds.
+✔ Test aTapPausesAndAHoldDoesNot() passed after 0.039 seconds.
+✔ Test filesThatAreGoneAreDropped() passed after 0.039 seconds.
+✔ Test samePackSameWord() passed after 0.039 seconds.
+✔ Test switchingSpeedByHoldIsInstantAndKeepsTheWordsShare() passed after 0.039 seconds.
+✔ Test chapterMovedFarAway() passed after 0.039 seconds.
+✔ Test aTitlesOwnNumberBeatsItsRow() passed after 0.039 seconds.
+✔ Test startOfChapterIsItsFirstWordAtTheRightFraction() passed after 0.039 seconds.
+✔ Test readableWordsAreAsWideAsTheirText() passed after 0.039 seconds.
+✔ Test aFileThatVanishesWhileWaitingIsForgotten() passed after 0.039 seconds.
+✔ Test readableBandAndPickingStillWork() passed after 0.042 seconds.
+✔ Test everyWordHasAPlaceInsideTheStrip() passed after 0.042 seconds.
+✔ Test pickingAWordsRectFindsThatWord() passed after 0.053 seconds.
+✔ Test theBandCoversTheWholeParagraph() passed after 0.053 seconds.
+✔ Test fifteenHundredTitlesAreFast() passed after 0.085 seconds.
+✔ Test tokensInALineBandMatchABruteForceScan() passed after 0.176 seconds.
+layout of 56001 tokens: 64.85875 ms
+✔ Test aBigChapterLaysOutQuickly() passed after 0.194 seconds.
+✔ Test wordsReadInOrder() passed after 0.277 seconds.
+✔ Test readableWordsReadInOrderWithoutOverlap() passed after 0.297 seconds.
+✔ Test run with 95 tests in 0 suites passed after 0.299 seconds.

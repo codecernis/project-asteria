@@ -1,4 +1,4 @@
-2026-12-17 06:00:12.756 Speed Reader[18111:1935558] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 09:39:03.296 Speed Reader[24028:2028920] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
   ok   the app is in front
   ok   the library starts empty
   still 1 empty-library

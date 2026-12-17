@@ -1,4 +1,4 @@
-2026-12-17 05:53:38.200 Speed Reader[17985:1932514] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 09:32:27.226 Speed Reader[23857:2024286] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
   ok   it is on
   ok   a file that was already there is ignored
   ok   and counted as seen, with size and time
@@ -34,14 +34,14 @@
   ok   a file taken away leaves seen
   ok   seen is on disk
 PASS watch
-2026-12-17 05:54:22.597 Speed Reader[18023:1932892] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 09:33:12.194 Speed Reader[23897:2024821] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
   ok   armed on the folder
   ok   what was there is seen, not imported
   ok   five files are handed over
   ok   quitting with 5 unfinished
   ok   which aren't saved as seen
 PASS watch
-2026-12-17 05:54:26.666 Speed Reader[18040:1933053] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+2026-12-17 09:33:16.289 Speed Reader[23914:2024937] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
   ok   the launch scan picks up the file added while closed
   ok   and the five that a quit cut short
   ok   and not the one that was there before

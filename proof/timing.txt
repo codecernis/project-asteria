@@ -1,12 +1,12 @@
-2026-12-17 05:54:30.854 Speed Reader[18055:1933126] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
-  minute 1: 86.9 MB, 250 words
-  minute 2: 88.8 MB, 481 words
-300 wpm: 481 words in 119.800 s, formula says 119.804 s, drift 0.0034%, worst single word 4.8 ms off
-  minimap visible, mark on the word 481 of 481 times; work per word 3.81 ms typical, 8.37 ms worst; 1 late for their frame
+2026-12-17 09:33:20.536 Speed Reader[23929:2025008] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  minute 1: 89.5 MB, 251 words
+  minute 2: 89.5 MB, 482 words
+300 wpm: 482 words in 120.046 s, formula says 120.044 s, drift 0.0015%, worst single word 5.3 ms off
+  minimap visible, mark on the word 482 of 482 times; work per word 3.55 ms typical, 8.64 ms worst; 3 late for their frame
 PASS timing
-2026-12-17 05:56:34.547 Speed Reader[18068:1933908] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
-  minute 1: 87.4 MB, 478 words
-  minute 2: 87.4 MB, 962 words
-600 wpm: 962 words in 120.183 s, formula says 120.188 s, drift 0.0039%, worst single word 8.2 ms off
-  minimap visible, mark on the word 962 of 962 times; work per word 3.93 ms typical, 9.22 ms worst; 3 late for their frame
+2026-12-17 09:35:24.520 Speed Reader[23944:2025998] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+  minute 1: 89.8 MB, 481 words
+  minute 2: 90.0 MB, 965 words
+600 wpm: 965 words in 120.667 s, formula says 120.668 s, drift 0.0011%, worst single word 5.2 ms off
+  minimap visible, mark on the word 965 of 965 times; work per word 3.63 ms typical, 10.15 ms worst; 3 late for their frame
 PASS timing

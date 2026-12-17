@@ -1,4 +1,4 @@
-2026-12-17 05:52:38.593 Speed Reader[17659:1930033] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
-l into "Chapter 16: Rat-Baiting With Dogs" (2999 words), nothing loaded ahead: 21.6 ms typical, 26.4 ms worst of 10
-h into "Chapter 16: Rat-Baiting With Dogs" (2999 words), nothing loaded ahead: 22.6 ms typical, 26.9 ms worst of 10
+2026-12-17 09:31:27.537 Speed Reader[23522:2022006] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.speed-reader.savedState
+l into "Chapter 16: Rat-Baiting With Dogs" (2999 words), nothing loaded ahead: 22.6 ms typical, 26.2 ms worst of 10
+h into "Chapter 16: Rat-Baiting With Dogs" (2999 words), nothing loaded ahead: 22.3 ms typical, 25.9 ms worst of 10
 PASS switch
