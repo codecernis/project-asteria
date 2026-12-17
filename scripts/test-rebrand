@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Test scripts/rebrand on a throwaway repo.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+rebrand="$here/rebrand"
+t="$(mktemp -d)"
+trap 'rm -rf "$t"' EXIT
+fails=0
+check() { if [[ "$2" == "$3" ]]; then echo "ok   $1"; else echo "FAIL $1"; echo "  want: $3"; echo "  got:  $2"; fails=$((fails + 1)); fi; }
+
+r="$t/repo"
+mkdir -p "$r" && cd "$r"
+git init -q && git config core.autocrlf false && git config user.email t@t && git config user.name t
+mkdir -p Sources/SpeedReader scripts docs/superpowers/plans proof sub
+
+# One file per rule, in the order the rules run.
+printf 'see docs/superpowers/plans/2026-12-16-speed-reader.md now\n' > r1.txt
+printf 'SPEEDREADER_HOME\n' > r2.txt
+printf 'SpeedReader|Speed Reader|Speedreader\n' > r3.txt
+printf 'speed-reader speed_reader speedreader\n' > r4.txt
+printf 'SR_PROOF=x SR_NO_NUDGE=1\n' > r5.txt
+printf 'a "sr-tmp" and sr-bare\n' > r6.txt
+printf 'keep\r\nSpeedReader\r\nlast\r\n' > crlf.txt
+printf 'no newline: speed-reader' > nonl.txt
+printf '#!/bin/sh\necho SR_PROOF\n' > run.sh && chmod 755 run.sh
+printf 'struct SpeedReader {}\n' > Sources/SpeedReader/Main.swift
+printf 'x\n' > "Speed Reader notes.txt"
+printf 'x\n' > speed-reader-book.txt
+# Left alone.
+printf 'SpeedReader\n' > docs/superpowers/plans/2026-12-16-speed-reader.md
+printf 'SpeedReader\n' > proof/log.txt
+printf 'Speed\0Reader SpeedReader\n' > blob.bin
+printf 'SpeedReader\n' > scripts/rebrand
+printf 'SpeedReader\n' > scripts/test-rebrand
+printf 'SpeedReader\n' > scripts/prove-migration
+printf 'SpeedReader\n' > Migration.swift
+printf 'SpeedReader\n' > sub/MigrationPlan.swift
+printf 'SpeedReader\n' > sub/MigrateTest.swift
+printf 'SpeedReader\n# Earlier versions\nSpeedReader\n' > PROOF.md
+git add -A && git commit -qm base
+printf 'SpeedReader\n' > untracked.txt
+
+snapshot() { find . -path ./.git -prune -o -type f -print0 | sort -z | xargs -0 shasum | shasum; }
+mode() { stat -f %Lp "$1"; }
+keep=(docs/superpowers/plans/2026-12-16-speed-reader.md proof/log.txt blob.bin scripts/rebrand scripts/test-rebrand scripts/prove-migration Migration.swift sub/MigrationPlan.swift sub/MigrateTest.swift untracked.txt)
+before_keep="$(shasum "${keep[@]}")"
+
+before="$(snapshot)"
+dry="$("$rebrand" --dry-run "$r")"
+check "dry run writes nothing" "$(git status --porcelain | grep -v '^?? untracked.txt' || true)" ""
+check "dry run leaves every byte" "$(snapshot)" "$before"
+
+real="$("$rebrand" "$r")"
+check "dry-run output equals the real run's" "$dry" "$real"
+check "last line counts" "$(tail -n 1 <<<"$real")" "$(tail -n 1 <<<"$real" | grep -E '^[0-9]+ lines in [0-9]+ files, [0-9]+ renames$' || echo 'bad summary')"
+check "a line prints old then new" "$(grep '^r2.txt:1:' <<<"$real")" $'r2.txt:1: - SPEEDREADER_HOME\nr2.txt:1: + ASTERIA_HOME'
+check "a rename prints" "$(grep '^rename Sources' <<<"$real")" "rename Sources/SpeedReader/Main.swift -> Sources/Asteria/Main.swift"
+
+check "rule 1" "$(cat r1.txt)" "see docs/superpowers/plans/ (v1) now"
+check "rule 2" "$(cat r2.txt)" "ASTERIA_HOME"
+check "rule 3" "$(cat r3.txt)" "Asteria|Asteria|Asteria"
+check "rule 4" "$(cat r4.txt)" "asteria asteria asteria"
+check "rule 5" "$(cat r5.txt)" "ASTERIA_PROOF=x ASTERIA_NO_NUDGE=1"
+check "rule 6" "$(cat r6.txt)" 'a "asteria-tmp" and sr-bare'
+check "CRLF kept" "$(od -c crlf.txt | head -n 2 | tr -s ' ')" "$(printf 'keep\r\nAsteria\r\nlast\r\n' | od -c | head -n 2 | tr -s ' ')"
+check "no final newline kept" "$(od -An -c nonl.txt | tail -n 2 | tr -d ' \n')" "$(printf 'no newline: asteria' | od -An -c | tail -n 2 | tr -d ' \n')"
+check "no newline appended" "$(tail -c 1 nonl.txt)" "a"
+check "folder renamed" "$(cat Sources/Asteria/Main.swift)" "struct Asteria {}"
+check "old folder gone" "$(ls Sources)" "Asteria"
+check "file with spaces renamed" "$(ls | grep -E 'notes|book' | sort | tr '\n' ' ')" "Asteria notes.txt asteria-book.txt "
+check "exec mode kept" "$(mode run.sh)" "755"
+check "plain mode kept" "$(mode r1.txt)" "644"
+check "exec content" "$(sed -n 2p run.sh)" "echo ASTERIA_PROOF"
+check "left-alone and untracked are identical" "$(shasum "${keep[@]}")" "$before_keep"
+check "PROOF.md changes only above the marker" "$(cat PROOF.md)" $'Asteria\n# Earlier versions\nSpeedReader'
+check "nothing staged" "$(git diff --cached --name-only)" ""
+
+tree="$(snapshot)"
+check "second run" "$("$rebrand" "$r")" "Nothing to change."
+check "second run changes nothing" "$(snapshot)" "$tree"
+
+(( fails == 0 )) && echo "all passed" || { echo "$fails failed"; exit 1; }
