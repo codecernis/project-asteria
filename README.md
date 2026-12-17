@@ -59,7 +59,8 @@ In the library:
 | `scripts/prove-migration` | Proves the move from the app's old name loses nothing |
 | `scripts/prove` | Re-runs the evidence in `PROOF.md` (about 12 minutes, opens the app) |
 | `scripts/stress` | Stress tests: 30 minutes of reading, 10,000 random keys, bad files, missing folders (about an hour, opens the app) |
-| `scripts/make-books DIR` | Writes the test EPUBs `scripts/stress` uses: 50 small books, one huge one, five broken ones |
+| `scripts/make-books DIR` | Writes the test EPUBs `scripts/stress` uses: 50 small books, one huge one, five broken ones, and the five in the film |
+| `scripts/scan` | Checks every commit for secrets, books and home paths before a push |
 
 - `src/` is the book compiler (Rust, no crates). `player/` is the app (SwiftUI and Core Text, no Xcode needed).
 - Books and reading places live in `~/Library/Application Support/Asteria/`. Tests and stress runs use a folder of their own, never that one. The first launch brings the library across from the app's old name.
