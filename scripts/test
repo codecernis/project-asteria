@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 scripts/test-rebrand
+scripts/test-scan
 cargo test --offline --quiet
 # The Command Line Tools ship Swift Testing's macros outside the default plugin path.
 plugins="$(xcode-select -p)/usr/lib/swift/host/plugins/testing"

@@ -104,15 +104,16 @@ extension SelfTest {
     /// A scripted tour of the app, filmed to `--out` with a numbered still for each state beside it. About 50 seconds:
     /// two EPUBs dragged onto an empty library, a cut to all five books, the arrow keys, the right-click menu,
     /// Settings, then a read: Space held, `m` held, the chapter list, text size, a status window and Esc.
-    /// Needs an empty home, `--epubs` with the five EPUBs, and `--book` (a prefix) for the one to read.
+    /// Needs an empty home, `--epubs` with the five made-up books `scripts/make-books` writes to film/, and `--book`
+    /// (a prefix of the id) for the one to read.
     static func demo(_ app: AppDelegate) async -> Bool {
         let model = app.model
         let importer = model.importer
         guard let out = value("--out").map({ URL(filePath: $0) }), let view = app.window.contentView as? DropView,
-            let circle = epub("Circle"), let regressor = epub("I'm an Infinite"), let side = epub("Omniscient Reader's View Point"),
-            let main = epub("Omniscient Reader's Viewpoint"), let lord = epub("Lord")
+            let circle = epub("The Salt Clock"), let regressor = epub("Tamsin"), let side = epub("A Map"),
+            let main = epub("Sixty"), let lord = epub("The Weaver")
         else {
-            print("needs --out and --epubs with the five EPUBs")
+            print("needs --out and --epubs with the five books from scripts/make-books (film/)")
             return false
         }
         var ok = true
@@ -192,14 +193,14 @@ extension SelfTest {
         check("the other three came in", await until(240) { model.books.count == 5 })
         _ = await importerSettles(importer)
         _ = await until(5) { importer.jobs.isEmpty }
-        let want = value("--book") ?? "omniscient-readers-viewpoint-main"
+        let want = value("--book") ?? "sixty-fallen-stars"
         guard let target = model.books.first(where: { $0.id.hasPrefix(want) }) else {
             print("no book \(want)")
             return false
         }
         for (n, book) in model.books.filter({ $0.id != target.id }).prefix(3).enumerated() {
             model.open(book)
-            model.reader?.jumpChapter(by: 4 + n * 30, 0)
+            model.reader?.jumpChapter(by: 3 + n * 7, 0)
             model.reader?.jump(to: 40 + n * 25)
             model.close()
         }

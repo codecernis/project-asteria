@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Write test EPUBs for stress runs.   make-books DIR
 
-DIR gets many/book-01..50.epub, huge.epub and bad/ (five broken files).
+DIR gets many/book-01..50.epub, huge.epub, bad/ (five broken files) and film/ (the five
+made-up books the demo film uses: nothing in them is from a real book).
 Standard library only. Same arguments, same bytes: everything random is seeded
 and every zip entry carries a fixed date. Refuses a DIR that isn't empty.
 """
@@ -190,8 +191,60 @@ def hsv(h, s, v):
     return bytes((int(r * 255), int(g * 255), int(b * 255)))
 
 
-def cover_png(index):
-    """600x900: a vertical gradient with one shape. The shape cycles, the hue steps by the golden ratio."""
+# A 5x7 pixel font for the film's covers: capitals, space, hyphen and apostrophe.
+FONT = {
+    "A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110",
+    "C": "01110 10001 10000 10000 10000 10001 01110", "D": "11110 10001 10001 10001 10001 10001 11110",
+    "E": "11111 10000 10000 11110 10000 10000 11111", "F": "11111 10000 10000 11110 10000 10000 10000",
+    "G": "01110 10001 10000 10111 10001 10001 01111", "H": "10001 10001 10001 11111 10001 10001 10001",
+    "I": "01110 00100 00100 00100 00100 00100 01110", "J": "00111 00010 00010 00010 00010 10010 01100",
+    "K": "10001 10010 10100 11000 10100 10010 10001", "L": "10000 10000 10000 10000 10000 10000 11111",
+    "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10011 10001 10001 10001",
+    "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000",
+    "Q": "01110 10001 10001 10001 10101 10010 01101", "R": "11110 10001 10001 11110 10100 10010 10001",
+    "S": "01111 10000 10000 01110 00001 00001 11110", "T": "11111 00100 00100 00100 00100 00100 00100",
+    "U": "10001 10001 10001 10001 10001 10001 01110", "V": "10001 10001 10001 10001 10001 01010 00100",
+    "W": "10001 10001 10001 10101 10101 10101 01010", "X": "10001 10001 01010 00100 01010 10001 10001",
+    "Y": "10001 10001 01010 00100 00100 00100 00100", "Z": "11111 00001 00010 00100 01000 10000 11111",
+    "-": "00000 00000 00000 11111 00000 00000 00000", "'": "00100 00100 01000 00000 00000 00000 00000",
+    " ": "00000 00000 00000 00000 00000 00000 00000",
+}
+
+
+def wrap(text, limit):
+    lines, line = [], ""
+    for word in text.upper().split():
+        if line and len(line) + 1 + len(word) > limit:
+            lines.append(line)
+            line = word
+        else:
+            line = (line + " " + word).strip()
+    return lines + [line]
+
+
+def draw_text(rows, text, top, scale, color, shadow, limit):
+    """Centred lines of `text` on rows (a list of bytearrays, 600 pixels wide), from y = top. Returns the y below it."""
+    step = 6 * scale  # one glyph and its gap
+    y = top
+    for line in wrap(text, limit):
+        x0 = (600 - (len(line) * step - scale)) // 2
+        for n, ch in enumerate(line):
+            for gy, bits in enumerate(FONT[ch].split()):
+                for gx, bit in enumerate(bits):
+                    if bit != "1":
+                        continue
+                    for paint, dx in ((shadow, scale // 2), (color, 0)):
+                        for py in range(y + gy * scale + dx, y + (gy + 1) * scale + dx):
+                            if 0 <= py < len(rows):
+                                px = x0 + n * step + gx * scale + dx
+                                rows[py][px * 3: (px + scale) * 3] = paint * scale
+        y += 7 * scale + 2 * scale
+    return y
+
+
+def cover_png(index, title=None, author=None):
+    """600x900: a vertical gradient with one shape. The shape cycles, the hue steps by the golden ratio.
+    With a title and author they are drawn on it."""
     w, h = 600, 900
     hue = (index * 0.618034) % 1.0
     top, bottom = hsv(hue, 0.55, 0.95), hsv(hue + 0.08, 0.8, 0.35)
@@ -227,6 +280,11 @@ def cover_png(index):
             rows.append(bg * l + ink * (r - l) + bg * (w - r))
         else:
             rows.append(bg * w)
+    if title:
+        rows = [bytearray(r) for r in rows]
+        draw_text(rows, title, 60, 5, hsv(hue, 0.6, 0.12), hsv(hue, 0.15, 1.0), 18)
+        draw_text(rows, author, 800, 4, hsv(hue, 0.1, 0.98), hsv(hue, 0.8, 0.12), 22)
+        rows = [bytes(r) for r in rows]
     return png(w, h, rows)
 
 
@@ -270,6 +328,135 @@ def build_epub(path, title, author, chapters, cover=None, extra=None):
 def hash_text(s):
     # Python's hash() is salted per run; this is not.
     return zlib.crc32(s.encode("utf-8"))
+
+
+# ---- film/: the demo's five books, made up for it ----
+# The text is original and has nothing to do with any published book. Chapter 1 of the book that is read is
+# written by hand; every later chapter is built from the pool below, so the film never shows word salad.
+
+FILM_BOOKS = [  # (file name, title, author, hero, place, elder). The first two are dragged in; the last one is read.
+    ("The Salt Clock", "The Salt Clock", "Orsolya Reed", "Pell", "Marrow Bay", "the clockmaker"),
+    ("Tamsin and the Paper Sea", "Tamsin and the Paper Sea", "Bastian Okoro", "Tamsin", "Lowmere", "Aunt Odalys"),
+    ("A Map of Quiet Rooms", "A Map of Quiet Rooms", "Juno Valdez", "Ines", "Greywick", "the caretaker"),
+    ("The Weaver of Hollin Fen", "The Weaver of Hollin Fen", "Corwin Ashgrove", "Doran", "Hollin Fen", "the weaver"),
+    ("Sixty Fallen Stars", "Sixty Fallen Stars", "Ilvane Hartwick", "Neve", "Harrow Quay", "Gran"),
+]
+
+FILM_TITLES = [
+    "The Lamp at the End of the Pier", "A Key and a Button", "Fog on the Water", "What the Ledger Said",
+    "The Baker's Chimney", "A Road Not Yet Drawn", "Cold Tea", "The Narrow Window", "Chalk Across the Square",
+    "The Ferry on Its Chain", "An Unopened Letter", "Frost at the Gate", "A Garden No Bigger Than a Tablecloth",
+    "A Compass Without a Needle", "Two Paths at the Oak", "The Held Breath", "Lanterns of Every Colour",
+    "The Short Way Back", "Rain Testing the Roof", "The Green Beards of the River", "A Promise and Its Weight",
+    "Market Day, Closed Early", "Counting Twice", "The Far Hills", "Stairs in the Dark",
+    "One Candle Left Burning", "The Winter Story", "Something Put Somewhere Safe", "A Gull's Opinion",
+    "The Last Lamp Lit",
+]
+
+FILM_SENTENCES = """
+The wind came off the water at dusk and smelled of rain and cold iron.
+{hero} counted the steps to the top of the hill twice, because the first count had not felt honest.
+Nobody in {place} locked a door, but everybody knew whose door was whose.
+A thin line of smoke rose from the baker's chimney and bent toward the east.
+The lamp on the end of the pier burned low, and somebody had to climb out and trim it.
+{elder} said that a promise was only as heavy as the person carrying it.
+The road out of {place} was muddy in spring and dusty in summer, and in autumn it was both.
+Somewhere behind the wall a bell rang once and then thought better of it.
+{hero} found a button, a key and a folded piece of paper in the pocket of the old coat.
+The paper said only that the way back was shorter than the way there.
+By noon the fog had lifted, and the rooftops stood up out of it like boats left on a beach.
+A cart rattled past, loaded with barrels, and the driver tipped his hat without looking up.
+It was the kind of quiet that makes a person speak softly without knowing why.
+{hero} ate the bread slowly, which was the only way the bread allowed.
+The children had drawn a long chalk line across the square and were arguing about who had crossed it.
+{elder} kept the keys on a ring so large that it clinked like a harness.
+The river was lower than anyone could remember, and the old stones along its edge showed their green beards.
+A gull sat on the rail and watched {hero} with one unimpressed eye.
+There was a map pinned inside the door, and every year someone added a road that was not there yet.
+They walked until the lamps behind them were small, and then until the lamps were gone.
+The tea had gone cold an hour ago, but nobody wanted to be the first to say so.
+{hero} wrote the day's numbers in the ledger in careful, upright letters.
+Rain began to fall, softly at first, as though it were testing the roof.
+At the top of the stairs there was a narrow window, and in the window there was a great deal of sky.
+The ferry swung slowly on its chain, and the water talked quietly beneath it.
+{hero} had learned long ago that the best answer to a hard question was often a short walk.
+A row of lanterns hung from the beams, each one a different colour of tired.
+The market opened late that morning and closed early, and no one could say why.
+Behind the shop there was a garden no bigger than a tablecloth, and every inch of it was growing something.
+On the table lay a compass with no needle, a spoon, and a letter that nobody had dared to open.
+{hero} did not hurry. The night had waited a long time already, and could wait a little more.
+Across the water, the far hills were folded one behind another like sleeping cats.
+The stairs creaked in the same order every time, so {hero} could climb them in the dark by ear.
+Frost made the grass crunch, and the sound followed them all the way to the gate.
+Somebody had left a candle burning in the window, which meant somebody was still expected.
+{elder} told the same story every winter, and every winter it was a little longer.
+The path split in two at the old oak, and both branches looked equally unwilling.
+A little before dawn the whole of {place} sounded like a held breath.
+""".strip().splitlines()
+
+FILM_SAYINGS = [
+    "I think we should go now.", "Is the lamp lit?", "That cannot be right.", "Wait. Listen.",
+    "We have time, but not much of it.", "Tell me again from the beginning.", "It was here yesterday.",
+    "Someone has to go and look.", "You were right, and I am sorry about it.", "Nothing here is lost. It is only put away.",
+]
+
+# Chapter 1 of "Sixty Fallen Stars", about 400 words. Each item is one paragraph; "[Status]" starts a status window.
+STARS_OPENING = [
+    "The first star fell a little after nine, and Neve almost missed it. She was sitting on the roof of the ferry house with a blanket around her shoulders, counting the lamps along the far shore, because counting was what her grandmother had taught her to do when the waiting got heavy.",
+    "It was a small star, no brighter than a spark from the stove. It slid down the dark above the water, left a thin silver line behind it, and went out before it touched the hills.",
+    "“One,” Neve said quietly, to nobody.",
+    "The second came a moment later, and then the third and fourth together, close as two beads on a string. By the time she had stood up, the whole sky over Harrow Quay was moving. Stars came down in dozens, soft and unhurried, like snow that had forgotten which way was up.",
+    "Below her, the town began to wake. Doors opened. A dog barked and was told to stop. Someone on the quay laughed, a short surprised laugh, and then stopped laughing too, because the stars were not fading out the way stars should. The brightest of them were falling slowly enough to follow with a finger, and they were falling toward the river.",
+    "Neve climbed down the ladder with the blanket still trailing from one hand. Her grandmother’s ledger lay open on the kitchen table, where she had left it that afternoon, and beside it sat the old glass tally the ferry used for counting passengers. It had never done anything but click. Tonight it was glowing a pale, steady blue.",
+    "She picked it up. A window of light opened in the air above it, clear as a sheet of ice.",
+    "[Status]",
+    "Name: Neve Tallow",
+    "Title: Keeper of the Ferry Lamp",
+    "Level: 1",
+    "Stamina: 12",
+    "Stars counted: 59",
+    "Neve read it twice. Then she read it a third time, slowly, the way she read anything that frightened her. Fifty-nine. She had been counting under her breath the whole time, and the glass had been counting with her.",
+    "“Gran,” she whispered, although her grandmother had been gone since spring. “What did you leave in here?”",
+    "Outside, the sixtieth star touched the river, and the whole harbour rang like a struck bell.",
+]
+
+
+def film_chapter(rng, hero, place, elder, words):
+    """A chapter's paragraphs from the pool: plain sentences with the odd line of talk."""
+    parts, left = [], words
+    fill = {"hero": hero, "place": place, "elder": elder}
+    while left > 0:
+        if rng.random() < 0.2:
+            who = rng.choice([hero, elder])
+            line = "“%s” %s %s." % (rng.choice(FILM_SAYINGS), who[0].upper() + who[1:], rng.choice(["said", "asked", "whispered", "answered"]))
+        else:
+            sentences = [t.format(**fill) for t in rng.sample(FILM_SENTENCES, rng.randrange(3, 6))]
+            line = " ".join(t[0].upper() + t[1:] for t in sentences)
+        left -= len(line.split())
+        parts.append("<p>%s</p>" % escape(line))
+    return "".join(parts)
+
+
+def stars_opening():
+    return "".join("<p>%s</p>" % escape(text) for text in STARS_OPENING)
+
+
+def write_film(out):
+    os.makedirs(os.path.join(out, "film"))
+    for n, (name, title, author, hero, place, elder) in enumerate(FILM_BOOKS):
+        rng = random.Random(5000 + n)
+        chapters = []
+        for c in range(30):
+            ctitle = "Chapter %d: %s" % (c + 1, FILM_TITLES[(c + n * 7) % len(FILM_TITLES)])
+            if name == "Sixty Fallen Stars":
+                ctitle = "Chapter %d: %s" % (c + 1, "The Night the Stars Came Down" if c == 0 else FILM_TITLES[c])
+            body = "<h1>%s</h1>" % escape(ctitle)
+            if name == "Sixty Fallen Stars" and c == 0:
+                body += stars_opening()
+            else:
+                body += film_chapter(rng, hero, place, elder, rng.randrange(260, 420))
+            chapters.append(body)
+        build_epub(os.path.join(out, "film", name + ".epub"), title, author, chapters, cover_png(n + 11, title, author))
 
 
 def main():
@@ -316,6 +503,8 @@ def main():
     open(os.path.join(out, "bad", "empty.epub"), "wb").close()
     with open(os.path.join(out, "bad", "not-an-epub.epub"), "w") as f:
         f.write("This is only a text file with a new name.\n")
+
+    write_film(out)
 
 
 if __name__ == "__main__":

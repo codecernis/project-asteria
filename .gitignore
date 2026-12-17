@@ -8,3 +8,5 @@ samples/
 dist/
 .superpowers/
 .worktrees/
+*.epub
+.superpowers/sdd/
