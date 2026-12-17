@@ -1,10 +1,10 @@
-# Speed Reader
+# Asteria
 
 Reads EPUB webnovels one word at a time, in a fast native Mac app.
 
 ## How to use it
 
-1. Add a book: drop an `.epub` on the Speed Reader window, click **Import**, or press **⌘O**. Several at once is fine. Each shows a bar while it's added, then a cover appears. A book you already have asks **Replace** or **Cancel**, and Replace keeps your place.
+1. Add a book: drop an `.epub` on the Asteria window, click **Import**, or press **⌘O**. Several at once is fine. Each shows a bar while it's added, then a cover appears. A book you already have asks **Replace** or **Cancel**, and Replace keeps your place.
 2. Click a book, or pick it with the arrow keys and press **Return**. Press **Space** to read. Status windows pause the words and move on by themselves. Tap **Space** to skip one, hold it to keep it open.
 3. Tap **Space** to pause. **Hold** it to read at half speed; let go and it's back to full speed.
 4. Tap **m** to show or hide the minimap, the strip at the right. **Hold** it for a big view of the page around you. Click a word there to jump to it. Click or drag on the strip to jump too.
@@ -58,5 +58,5 @@ In the library:
 | `scripts/make-books DIR` | Writes the test EPUBs `scripts/stress` uses: 50 small books, one huge one, five broken ones |
 
 - `src/` is the book compiler (Rust, no crates). `player/` is the app (SwiftUI and Core Text, no Xcode needed).
-- Books and reading places live in `~/Library/Application Support/SpeedReader/`. Tests and stress runs use a folder of their own, never that one.
+- Books and reading places live in `~/Library/Application Support/Asteria/`. Tests and stress runs use a folder of their own, never that one.
 - [Spec](docs/superpowers/specs/2026-12-16-v1.2-library-design.md) · [Plan](docs/superpowers/plans/2026-12-16-v1.2-library.md) · [Decisions](DECISIONS.md) · [Checks](CHECKS.md) · [Ideas](IDEAS.md)

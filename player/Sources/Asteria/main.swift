@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             contentRect: NSRect(x: 0, y: 0, width: 960, height: 600),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
-        window.title = "Speed Reader"
+        window.title = "Asteria"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.backgroundColor = Theme.base
@@ -64,12 +64,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 func makeMenu() -> NSMenu {
     let main = NSMenu()
     let app = NSMenu()
-    app.addItem(withTitle: "About Speed Reader", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+    app.addItem(withTitle: "About Asteria", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
     app.addItem(.separator())
     app.addItem(withTitle: "Settings…", action: #selector(AppDelegate.openSettings), keyEquivalent: ",")
     app.addItem(.separator())
-    app.addItem(withTitle: "Hide Speed Reader", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-    app.addItem(withTitle: "Quit Speed Reader", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    app.addItem(withTitle: "Hide Asteria", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+    app.addItem(withTitle: "Quit Asteria", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     let window = NSMenu(title: "Window")
     window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
     window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
@@ -93,7 +93,7 @@ app.setActivationPolicy(.regular)
 app.mainMenu = makeMenu()
 let library = Library.standard
 guard SingleInstance.claim(library.root) else {
-    print("Speed Reader is already open on this library.")
+    print("Asteria is already open on this library.")
     SingleInstance.showOther()
     exit(0)
 }

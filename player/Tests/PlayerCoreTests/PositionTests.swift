@@ -51,7 +51,7 @@ func resolved(_ p: Position, _ chapters: [Chapter]) -> (chapter: Int, word: Stri
 }
 
 @Test func progressRoundTripsAndDamageIsKept() throws {
-    let root = FileManager.default.temporaryDirectory.appending(path: "sr-\(UUID())")
+    let root = FileManager.default.temporaryDirectory.appending(path: "asteria-\(UUID())")
     defer { try? FileManager.default.removeItem(at: root) }
     let library = Library(root: root)
     #expect(library.loadProgress() == Library.Progress())
@@ -69,7 +69,7 @@ func resolved(_ p: Position, _ chapters: [Chapter]) -> (chapter: Int, word: Stri
 }
 
 @Test func aVersionOneProgressFileStillLoads() throws {
-    let root = FileManager.default.temporaryDirectory.appending(path: "sr-\(UUID())")
+    let root = FileManager.default.temporaryDirectory.appending(path: "asteria-\(UUID())")
     defer { try? FileManager.default.removeItem(at: root) }
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     let v1 = #"{"places":{"b":{"fraction":0.5,"position":{"chapter":3,"chapterTitle":"T","context":["a"],"hash":"h","paragraph":2,"word":1},"updated":1}},"wpm":400}"#

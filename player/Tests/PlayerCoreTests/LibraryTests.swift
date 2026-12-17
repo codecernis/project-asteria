@@ -4,7 +4,7 @@ import Testing
 @testable import PlayerCore
 
 private func home() -> URL {
-    let root = FileManager.default.temporaryDirectory.appending(path: "sr-\(UUID())")
+    let root = FileManager.default.temporaryDirectory.appending(path: "asteria-\(UUID())")
     try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     return root
 }

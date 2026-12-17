@@ -4,7 +4,7 @@ import PlayerCore
 extension SelfTest {
     /// What the existing `delete` test misses: the open book deleted with the zoom open (held `m`), with a tap of
     /// `m` still pending, with the chapter list open, with Space held, and each of those while the book is being
-    /// replaced. Only packs named `Speedreader Selftest ...` are made, so only they ever reach the Trash.
+    /// replaced. Only packs named `Asteria Selftest ...` are made, so only they ever reach the Trash.
     static func stressdelete(_ app: AppDelegate) async -> Bool {
         let model = app.model
         let importer = model.importer
@@ -17,8 +17,8 @@ extension SelfTest {
         }
         let work = scratch("stressdelete")
         importer.doneSeconds = 0.2
-        let epub = tinyEpub(title: "Speedreader Selftest Doomed", in: work, chapters: 8)
-        let big = tinyEpub(title: "Speedreader Selftest Doomed Big", in: work, chapters: 300)
+        let epub = tinyEpub(title: "Asteria Selftest Doomed", in: work, chapters: 8)
+        let big = tinyEpub(title: "Asteria Selftest Doomed Big", in: work, chapters: 300)
 
         func freshBook(_ file: URL) async -> BookInfo? {
             importer.add([file], replacing: true)
@@ -92,7 +92,7 @@ extension SelfTest {
                 }
                 let url = await model.delete(book)
                 await clean(label, book, url)
-                model.trashed.map { if $0.lastPathComponent.hasPrefix("speedreader-selftest-") { try? fm.removeItem(at: $0) } }
+                model.trashed.map { if $0.lastPathComponent.hasPrefix("asteria-selftest-") { try? fm.removeItem(at: $0) } }
             }
         }
 

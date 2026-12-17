@@ -1,12 +1,12 @@
-use speed_reader::{cover, epub, pack, token::Tag};
+use asteria::{cover, epub, pack, token::Tag};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 use std::{env, fs};
 
-const USAGE: &str = "usage: speed-reader-book import [--books DIR] [--porcelain] [--no-replace] <file.epub>... [--samples DIR] [--keep-notes]
-       speed-reader-book tidy [--books DIR]
+const USAGE: &str = "usage: asteria-book import [--books DIR] [--porcelain] [--no-replace] <file.epub>... [--samples DIR] [--keep-notes]
+       asteria-book tidy [--books DIR]
 
   --books DIR     the library folder (default: the one in library-folder, else <home>/books)
   --porcelain     print only machine-readable progress lines on stdout
@@ -28,9 +28,9 @@ fn books_dir(flag: Option<&Path>) -> Result<PathBuf, String> {
     if let Some(dir) = flag {
         return Ok(dir.to_path_buf());
     }
-    let home = match env::var_os("SPEEDREADER_HOME") {
+    let home = match env::var_os("ASTERIA_HOME") {
         Some(dir) => PathBuf::from(dir),
-        None => PathBuf::from(env::var_os("HOME").ok_or("HOME is not set")?).join("Library/Application Support/SpeedReader"),
+        None => PathBuf::from(env::var_os("HOME").ok_or("HOME is not set")?).join("Library/Application Support/Asteria"),
     };
     let chosen = fs::read_to_string(home.join("library-folder")).unwrap_or_default();
     match chosen.trim() {

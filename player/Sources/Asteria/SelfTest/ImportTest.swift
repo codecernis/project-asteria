@@ -94,7 +94,7 @@ extension SelfTest {
 
     /// A drag that carries only these files, on a pasteboard of its own.
     final class FakeDrag: NSObject, NSDraggingInfo {
-        let pasteboard = NSPasteboard(name: NSPasteboard.Name("speedreader-selftest-\(UUID())"))
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("asteria-selftest-\(UUID())"))
         let window: NSWindow?
 
         init(_ files: [URL], window: NSWindow?) {
@@ -160,7 +160,7 @@ extension SelfTest {
             return false
         }
         let work = scratch("import")
-        let tiny = tinyEpub(title: "Speedreader Selftest Tiny", in: work)
+        let tiny = tinyEpub(title: "Asteria Selftest Tiny", in: work)
         importer.doneSeconds = 0.5
         check("the library starts empty", model.books.isEmpty)
 
@@ -211,8 +211,8 @@ extension SelfTest {
         try? Data("%PDF-1.4".utf8).write(to: pdf)
         let folder = work.appending(path: "A Folder.epub")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let second = tinyEpub(title: "Speedreader Selftest Second", in: work)
-        let third = tinyEpub(title: "Speedreader Selftest Third", in: work)
+        let second = tinyEpub(title: "Asteria Selftest Second", in: work)
+        let third = tinyEpub(title: "Asteria Selftest Third", in: work)
         _ = drop.performDragOperation(FakeDrag([second, third, pdf, folder, second], window: window))
         check("five rows at once", importer.jobs.count == 5)
         check("the pdf and the folder say so at once", importer.jobs.filter { $0.state == .failed("This isn't an EPUB.") }.count == 2)

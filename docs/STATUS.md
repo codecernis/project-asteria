@@ -10,7 +10,7 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 - Kyle's check: used for a week without issues.
 - There's no GitHub backup. Waiting on Kyle.
-- `kyle-cli book` is on the unmerged branch `feat/speed-reader` in `config-kyle-osx`.
+- `kyle-cli book` is on the unmerged branch `feat/asteria` in `config-kyle-osx`.
 
 ## Timeline
 

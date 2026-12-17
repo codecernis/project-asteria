@@ -2,7 +2,7 @@ import AppKit
 import PlayerCore
 
 /// Checks that need the real window, display link and event queue. Run with
-/// `Speed Reader --selftest <name>`; see scripts/prove.
+/// `Asteria --selftest <name>`; see scripts/prove.
 enum SelfTest {
     static let args = CommandLine.arguments
     static var requested: Bool { args.contains("--selftest") || args.contains("--launch-log") }

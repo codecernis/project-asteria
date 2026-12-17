@@ -3,7 +3,7 @@ import PlayerCore
 
 extension SelfTest {
     /// Delete goes to the Trash and keeps the EPUB and the place, and puts back whole. Only packs whose id starts
-    /// `speedreader-selftest-` are used, so anything in the Trash is recognisable; each is removed or put back.
+    /// `asteria-selftest-` are used, so anything in the Trash is recognisable; each is removed or put back.
     static func deleting(_ app: AppDelegate) async -> Bool {
         let model = app.model
         let importer = model.importer
@@ -14,10 +14,10 @@ extension SelfTest {
             ok = ok && passed
         }
         let fm = FileManager.default
-        let prefix = "speedreader-selftest-"
+        let prefix = "asteria-selftest-"
         let work = scratch("delete")
         importer.doneSeconds = 0.2
-        let epub = tinyEpub(title: "Speedreader Selftest Gone", in: work)
+        let epub = tinyEpub(title: "Asteria Selftest Gone", in: work)
         importer.add([epub])
         guard await until(30, { model.books.count == 1 }), let book = model.books.first, book.id.hasPrefix(prefix) else {
             print("no book")
@@ -86,7 +86,7 @@ extension SelfTest {
         }
 
         // Delete during a Replace of the same book, at every moment of the import.
-        let big = tinyEpub(title: "Speedreader Selftest Big", in: work, chapters: 300)
+        let big = tinyEpub(title: "Asteria Selftest Big", in: work, chapters: 300)
         importer.add([big])
         guard await until(60, { model.books.count == 1 }), let target = model.books.first else { return false }
         _ = await until(2) { importer.jobs.isEmpty }

@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "speed-reader"
+name = "asteria"
 version = "0.1.0"

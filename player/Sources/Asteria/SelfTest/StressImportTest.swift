@@ -83,10 +83,10 @@ extension SelfTest {
         let fm = FileManager.default
         // Where the compiler makes its scratch folders: TMPDIR, as Rust reads it (NSTemporaryDirectory ignores it).
         let temp = URL(filePath: ProcessInfo.processInfo.environment["TMPDIR"] ?? "/tmp", directoryHint: .isDirectory)
-        func leftovers() -> [String] { ((try? fm.contentsOfDirectory(atPath: temp.path)) ?? []).filter { $0.hasPrefix("speed-reader-") } }
+        func leftovers() -> [String] { ((try? fm.contentsOfDirectory(atPath: temp.path)) ?? []).filter { $0.hasPrefix("asteria-") } }
         func hidden() -> [String] { ((try? fm.contentsOfDirectory(atPath: model.library.booksFolder.path)) ?? []).filter { $0.hasPrefix(".") } }
         print("  temp folder: \(temp.path)")
-        check("the temp folder has no speed-reader-* to begin with", leftovers().isEmpty)
+        check("the temp folder has no asteria-* to begin with", leftovers().isEmpty)
         importer.doneSeconds = 0.5
         await wait(0.3)
 
@@ -107,7 +107,7 @@ extension SelfTest {
             // Four rows show and the fifth scrolls; all five are in the tree.
             check("round \(round): the messages are on the screen (\(shown) of 5 found)", shown == 5)
             check("round \(round): nothing hidden in the books folder: \(hidden())", hidden().isEmpty)
-            check("round \(round): no speed-reader-* left in the temp folder: \(leftovers())", leftovers().isEmpty)
+            check("round \(round): no asteria-* left in the temp folder: \(leftovers())", leftovers().isEmpty)
             check("round \(round): no book was made", model.books.isEmpty && model.library.books().isEmpty)
             check("round \(round): no import still running", importer.runningProcessID == nil)
             for job in importer.jobs { importer.dismiss(job.id) }
@@ -115,7 +115,7 @@ extension SelfTest {
 
         // Still working: a good book goes in, opens and plays.
         let work = scratch("bad")
-        let good = tinyEpub(title: "Speedreader Selftest After Bad", in: work)
+        let good = tinyEpub(title: "Asteria Selftest After Bad", in: work)
         importer.add([good])
         check("a good book imports after them", await until(30) { model.books.count == 1 })
         _ = await importerSettles(importer)
@@ -130,7 +130,7 @@ extension SelfTest {
         }
         await wait(0.5)
         check("nothing hidden at the end: \(hidden())", hidden().isEmpty)
-        check("no speed-reader-* at the end: \(leftovers())", leftovers().isEmpty)
+        check("no asteria-* at the end: \(leftovers())", leftovers().isEmpty)
         let names = (try? fm.contentsOfDirectory(atPath: model.library.booksFolder.path)) ?? []
         check("the books folder holds only the good book: \(names)", names.count == 1)
         return ok

@@ -42,7 +42,7 @@ final class Importer {
     @ObservationIgnored private var exitWaiters: [CheckedContinuation<Void, Never>] = []
 
     /// The compiler sits beside the app's own executable.
-    static let tool = Bundle.main.executableURL?.deletingLastPathComponent().appending(path: "speed-reader-book")
+    static let tool = Bundle.main.executableURL?.deletingLastPathComponent().appending(path: "asteria-book")
 
     var runningProcessID: Int32? { running?.process.processIdentifier }
 

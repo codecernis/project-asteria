@@ -4,18 +4,18 @@
 # Every row uses a throwaway library, never the real one. Opens the app's window
 # for about 12 minutes; leave it in front and don't type. Nothing runs in
 # parallel: the focus, settings and mouse rows need the app in front.
-#   SR_PROOF=DIR   write the logs, the film and the stills there instead of proof
+#   ASTERIA_PROOF=DIR   write the logs, the film and the stills there instead of proof
 set -uo pipefail
 cd "$(dirname "$0")/.."
 epubs="${1:-$HOME/Downloads}"
-proof="${SR_PROOF:-proof}"
+proof="${ASTERIA_PROOF:-proof}"
 work="$(mktemp -d)"
 trap 'chmod -R u+w "$work" 2>/dev/null; rm -rf "$work"' EXIT
 caffeinate -d -w $$ &
 # The real library is never the default for anything below: rows that open the app say which home they use.
-export SPEEDREADER_HOME="$work/library"
-app="$PWD/dist/Speed Reader.app/Contents/MacOS/Speed Reader"
-tool="$PWD/target/release/speed-reader-book"
+export ASTERIA_HOME="$work/library"
+app="$PWD/dist/Asteria.app/Contents/MacOS/Asteria"
+tool="$PWD/target/release/asteria-book"
 failed=0
 mkdir -p "$proof/demo" "$work/scratch"
 proof="$(cd "$proof" && pwd)"
@@ -28,17 +28,17 @@ check() { # name, command...
 run() { # home, selftest arguments...
   local home="$1"; shift
   [[ "$home" == "$work"/* ]] || { echo "refusing to run in $home" >&2; return 1; }
-  SPEEDREADER_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch"
+  ASTERIA_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch"
 }
 # Rows that click or watch focus need the app in front, and macOS won't always hand it over to an app started from
 # a shell while another app is active. So these ask System Events to bring it forward, once a second. Without
-# that permission it does nothing, and the row says so itself. SR_NO_NUDGE=1 turns it off.
+# that permission it does nothing, and the row says so itself. ASTERIA_NO_NUDGE=1 turns it off.
 frontrun() { # home, selftest arguments...
   local home="$1" pid status; shift
   [[ "$home" == "$work"/* ]] || { echo "refusing to run in $home" >&2; return 1; }
-  SPEEDREADER_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch" &
+  ASTERIA_HOME="$home" "$app" -ApplePersistenceIgnoreState YES --selftest "$@" --scratch "$work/scratch" &
   pid=$!
-  if [[ -z "${SR_NO_NUDGE:-}" ]]; then
+  if [[ -z "${ASTERIA_NO_NUDGE:-}" ]]; then
     (
       sleep 0.7
       while kill -0 "$pid" 2>/dev/null; do
@@ -60,10 +60,10 @@ fresh() { # home name, "books" to copy them in
 }
 launches() {
   # A fresh copy has never been run or checked by macOS, so its first launch is the cold one.
-  cp -R "dist/Speed Reader.app" "$work/Cold.app"
+  cp -R "dist/Asteria.app" "$work/Cold.app"
   local worst=0 ms
   for kind in cold warm warm warm warm; do
-    ms="$("$work/Cold.app/Contents/MacOS/Speed Reader" -ApplePersistenceIgnoreState YES --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
+    ms="$("$work/Cold.app/Contents/MacOS/Asteria" -ApplePersistenceIgnoreState YES --launch-log 2>/dev/null | awk '/launch_ms/ {print $2}')"
     echo "$kind launch to library on screen: ${ms:-none} ms"
     (( ${ms:-9999} > worst )) && worst="${ms:-9999}"
   done
@@ -83,7 +83,7 @@ timing() { run "$work/library" timing --book lord --wpm 300 --seconds 120 && run
 # Space held is half speed, to within the same 1% as the full-speed rows.
 hold() { run "$work/library" timing --book lord --wpm 400 --hold --seconds 60; }
 before() {
-  SPEEDREADER_HOME="$work/before" "$tool" import "$epubs"/*.epub --keep-notes >/dev/null &&
+  ASTERIA_HOME="$work/before" "$tool" import "$epubs"/*.epub --keep-notes >/dev/null &&
     run "$work/library" reimport --before "$work/before" 2>/dev/null
 }
 # The settings window, then the app opened again on the same home to see what was kept.

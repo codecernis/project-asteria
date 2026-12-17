@@ -6,7 +6,7 @@ Calls made by the builder. Kyle can overrule any of them.
 | --- | --- |
 | No Xcode | The Command Line Tools build and test this app. Only SwiftUI's `@State` macro needs Xcode, so the code uses `@Observable` instead |
 | No Rust crates | macOS ships `unzip`, and these books' XHTML is simple. Nothing to download or keep updated |
-| Own repo at `~/developer/project/speed-reader`; `kyle-cli book` is a thin wrapper | The config repo's runtime code is Python stdlib only, and it's live. A Rust and Swift app doesn't belong in it |
+| Own repo at `~/developer/project/asteria`; `kyle-cli book` is a thin wrapper | The config repo's runtime code is Python stdlib only, and it's live. A Rust and Swift app doesn't belong in it |
 | A pack is a folder with one JSON file per chapter | Lord of Mysteries is 2.7M words. The player loads one chapter at a time, so opening is instant |
 | `message` means `「…」` and `【…】` paragraphs | The spec named the tag without defining it. The ORV books use these thousands of times, for story text and special voices |
 | Cards are `<fieldset>`, `div.box`, or a `[Title]` line followed by 2+ `Key: value` lines | That's how the real books mark status windows |
@@ -67,7 +67,7 @@ Calls made by the builder. Kyle can overrule any of them.
 | Changing the library folder restarts unfinished imports in the new one | The other choice was refusing the change until they end |
 | Watched files are only ticked off once they're added, refused or failed | So quitting halfway loses nothing |
 | The settings switches are drawn by the app | The standard ones don't follow the theme, and they hung when accessibility (which VoiceOver and the tests use) read them |
-| The proof script asks System Events to bring its own test window forward | macOS won't let an app started from a script take the front, and the focus tests need it. `SR_NO_NUDGE=1` turns it off |
+| The proof script asks System Events to bring its own test window forward | macOS won't let an app started from a script take the front, and the focus tests need it. `ASTERIA_NO_NUDGE=1` turns it off |
 | The film is a minute long, not 45 seconds | The import, menu and settings need time to be seen |
 | The film's import cuts from two books to five | Your reading places in it are made up, and the other three would be 10 more seconds of bars |
 | The library builds every cover when it opens, not as you scroll | Building a row mid-scroll dropped frames. It costs about 1 ms a book, so it only matters with hundreds |

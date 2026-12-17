@@ -113,13 +113,13 @@ extension SelfTest {
                 fflush(stdout)
             }
             await still("default")
-            model.useLibraryFolder(URL(filePath: NSHomeDirectory()).appending(path: "Books/Speed Reader"))
+            model.useLibraryFolder(URL(filePath: NSHomeDirectory()).appending(path: "Books/Asteria"))
             model.change { $0.defaultWpm = 450; $0.rampUp = false }
             model.useWatchedFolder(watched, enabling: true)
             await still("custom-and-watching")
             model.change { $0.watchFolder = work.appending(path: "Moved Away").path }
             await still("watched-gone")
-            model.useLibraryFolder(URL(filePath: "/Volumes/An External Drive With A Long Name/Documents and Settings/Somebody Else/Reading Material/Books Of Every Kind/Speed Reader Library"))
+            model.useLibraryFolder(URL(filePath: "/Volumes/An External Drive With A Long Name/Documents and Settings/Somebody Else/Reading Material/Books Of Every Kind/Asteria Library"))
             model.change { $0.watchFolder = watched.path }
             await still("long-path")
             model.useLibraryFolder(nil)

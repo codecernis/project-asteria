@@ -69,7 +69,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
         return Err(NOT_EPUB.into());
     }
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
-    let dir = Scratch(env::temp_dir().join(format!("speed-reader-{}-{stamp}", process::id())));
+    let dir = Scratch(env::temp_dir().join(format!("asteria-{}-{stamp}", process::id())));
     fs::create_dir_all(&dir.0).map_err(|_| "The temporary folder can't be written to.")?;
     // unzip reads `[1]` in the zip's own path as a pattern and may open a neighbour, so it gets a link with a plain name.
     // The link sits outside the folder being unpacked into, so no entry can write through it.

@@ -53,7 +53,7 @@ extension SelfTest {
 
         // The two ways a book loses its original: it moves, or it never said where it was.
         let work = scratch("bookmenu")
-        let tiny = tinyEpub(title: "Speedreader Selftest Menu", in: work)
+        let tiny = tinyEpub(title: "Asteria Selftest Menu", in: work)
         importer.add([tiny])
         guard await until(30, { model.books.count == 6 }), let small = model.books.first(where: { $0.title.hasSuffix("Menu") }) else { return false }
         _ = await until(2) { importer.jobs.isEmpty }

@@ -8,7 +8,7 @@ struct Dir(PathBuf);
 
 impl Dir {
     fn new(name: &str) -> Dir {
-        let dir = env::temp_dir().join(format!("speed-reader-test-{name}-{}", std::process::id()));
+        let dir = env::temp_dir().join(format!("asteria-test-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         Dir(dir)
@@ -95,8 +95,8 @@ fn size(file: &Path) -> (u32, u32) {
 }
 
 fn command(home: &Path) -> Command {
-    let mut c = Command::new(env!("CARGO_BIN_EXE_speed-reader-book"));
-    c.env("SPEEDREADER_HOME", home).env("TMPDIR", home.with_file_name("tmp"));
+    let mut c = Command::new(env!("CARGO_BIN_EXE_asteria-book"));
+    c.env("ASTERIA_HOME", home).env("TMPDIR", home.with_file_name("tmp"));
     fs::create_dir_all(home.with_file_name("tmp")).unwrap();
     c
 }
@@ -367,7 +367,7 @@ fn fails_with(name: &str, make: impl FnOnce(&Path) -> PathBuf, message: &str) {
     assert_eq!(out.status.code(), Some(1), "{name}: {}", err_text(&out));
     assert_eq!(err_text(&out), format!("error: {shown}: {message}\n"), "{name}");
     assert_eq!(names(&home.join("books")), Vec::<String>::new(), "{name}");
-    let left: Vec<String> = names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("speed-reader-")).collect();
+    let left: Vec<String> = names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("asteria-")).collect();
     assert!(left.is_empty(), "{name}: {left:?}");
 }
 
@@ -423,7 +423,7 @@ fn a_read_only_library_says_so() {
     fs::create_dir_all(home.join("books")).unwrap();
     fs::set_permissions(home.join("books"), fs::Permissions::from_mode(0o555)).unwrap();
     let out = run(&home, &epub(&dir.0, &[CHAPTER]));
-    let after = (names(&home.join("books")), names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("speed-reader-")).count());
+    let after = (names(&home.join("books")), names(&dir.0.join("tmp")).into_iter().filter(|n| n.starts_with("asteria-")).count());
     fs::set_permissions(home.join("books"), fs::Permissions::from_mode(0o755)).unwrap();
     assert_eq!(out.status.code(), Some(1));
     assert!(err_text(&out).ends_with(": The library folder can't be written to.\n"), "{}", err_text(&out));
@@ -460,14 +460,14 @@ fn tidy_removes_leftovers_of_dead_imports() {
         fs::create_dir_all(shelf.join(&name)).unwrap();
         fs::write(shelf.join(&name).join("book.json"), name.as_bytes()).unwrap();
     }
-    for name in [format!("speed-reader-{dead}-1"), format!("speed-reader-{live}-2"), "speed-reader-test-x-1".to_string()] {
+    for name in [format!("asteria-{dead}-1"), format!("asteria-{live}-2"), "asteria-test-x-1".to_string()] {
         fs::create_dir_all(tmp.join(name)).unwrap();
     }
     let out = command(&home).args(["tidy", "--books"]).arg(&shelf).output().unwrap();
     assert!(out.status.success(), "{}", err_text(&out));
     assert_eq!(names(&shelf), [format!(".d.{live}.new"), format!(".e.{live}.old"), "b".to_string(), "c".into()]);
     assert_eq!(fs::read_to_string(shelf.join("c/book.json")).unwrap(), format!(".c.{dead}.old"));
-    assert_eq!(names(&tmp), [format!("speed-reader-{live}-2"), "speed-reader-test-x-1".into()]);
+    assert_eq!(names(&tmp), [format!("asteria-{live}-2"), "asteria-test-x-1".into()]);
 
     // Every import tidies first.
     fs::create_dir_all(shelf.join(format!(".z.{dead}.new"))).unwrap();
