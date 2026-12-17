@@ -105,6 +105,13 @@ watch() {
   cp "$closed/Watch Closed.epub" "$closed/Drop Here/" || return 1
   run "$home" watch --phase pick
 }
+# A places file that can't be read, then one that is damaged.
+damage() {
+  local home; home="$(fresh damage books)"
+  echo '{"places":{"lost":{}},"wpm":450}' > "$home/progress.json"
+  chmod 000 "$home/progress.json"
+  run "$home" damage --phase unreadable && run "$home" damage --phase damaged
+}
 # The film and its stills, from an empty library, with five made-up books: nothing in it is from a real one.
 demo() {
   rm -rf "$work/film-src"
@@ -135,6 +142,7 @@ check mapstate mapstate
 check import-ui frontrun "$(fresh import)" import --epubs "$epubs"
 check delete run "$(fresh delete)" delete
 check safety run "$(fresh safety)" safety
+check damage damage
 check bookmenu frontrun "$(fresh bookmenu books)" bookmenu
 check settings settings
 check watch watch

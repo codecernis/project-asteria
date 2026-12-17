@@ -42,6 +42,7 @@ enum SelfTest {
         "stressspam": stressspam,
         "stressdelete": stressdelete,
         "stressfolder": stressfolder,
+        "damage": damage,
         "migrate": { await migrate($0) },
     ]
 
