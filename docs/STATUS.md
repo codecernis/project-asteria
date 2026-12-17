@@ -20,4 +20,4 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 | 2026-12-16 | v1.1: minimap and H J K L, accepted by Kyle (`feat/minimap`) |
 | 2026-12-16 | v1.2 started (`feat/v1.2`, on top of v1.1) |
 | 2026-12-17 | v1.2 built and stress-tested; a whole-branch review found ten faults, all fixed; the library grid redrawn for smooth scrolling |
-| 2026-12-17 | Scrolling measured on the new grid: no dropped frames. Everything run again, v1.2 installed |
+| 2026-12-17 | Scrolling measured on the new grid: no dropped frames. Everything but the 30-minute read run again, v1.2 installed |
