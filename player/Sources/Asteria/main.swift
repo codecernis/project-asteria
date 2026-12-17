@@ -91,6 +91,7 @@ func makeMenu() -> NSMenu {
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
 app.mainMenu = makeMenu()
+refuseUnsafeLaunch()
 let (library, startProblem) = openLibrary()
 // The move let go of the old home's lock, so this can take it if the move failed.
 guard SingleInstance.claim(library.root) else {

@@ -25,6 +25,13 @@ public struct Migration {
         self.new = new
     }
 
+    /// Whether a launch would move the real library when it shouldn't: a self-test or launch measurement, or an old
+    /// home named, without a home of its own to work in.
+    public static func refusesLaunch(environment: [String: String], arguments: [String]) -> Bool {
+        guard environment["ASTERIA_HOME"] == nil else { return false }
+        return environment["ASTERIA_OLD_HOME"] != nil || arguments.contains("--selftest") || arguments.contains("--launch-log")
+    }
+
     /// Why the move stopped, in a line.
     private struct Stop: Error { let why: String }
 

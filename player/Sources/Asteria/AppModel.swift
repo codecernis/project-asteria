@@ -87,6 +87,7 @@ final class AppModel {
 
     init(library: Library) {
         self.library = library
+        importer.home = library.root
         libraryFolder = library.booksFolder
         progress = library.loadProgress()
         wpm = progress.wpm

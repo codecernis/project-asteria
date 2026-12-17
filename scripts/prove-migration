@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prove the first launch brings the old library across, on a copy of the real one.
-#   scripts/prove-migration [HOME_TO_COPY]
+#   scripts/prove-migration [HOME_TO_COPY [PART]]   (PART: only the parts whose name contains it)
 # Default HOME_TO_COPY: ~/Library/Application Support/SpeedReader, else .../Asteria. It is only ever read, and only
 # by `cp -cR` into a temp folder (a free clone on APFS). Every launch below sets ASTERIA_HOME and ASTERIA_OLD_HOME
 # to folders in that temp folder, so the real library, ~/Applications and the preferences are never touched.
@@ -11,6 +11,7 @@ cd "$(dirname "$0")/.."
 app="$PWD/dist/Asteria.app/Contents/MacOS/Asteria"
 [[ -x "$app" ]] || { echo "build the app first: scripts/build-app" >&2; exit 1; }
 source="${1:-}"
+only="${2:-}"
 if [[ -z "$source" ]]; then
   for candidate in "$HOME/Library/Application Support/SpeedReader" "$HOME/Library/Application Support/Asteria"; do
     [[ -d "$candidate" ]] && { source="$candidate"; break; }
@@ -87,9 +88,34 @@ launch() { # new, old, outfile, app arguments...
 
 part() { # name, then the result of its checks
   local name="$1"; shift
+  [[ -z "$only" || "$name" == *"$only"* ]] || return 0
   if "$@"; then echo "== $name: pass"; else echo "== $name: FAIL"; failed=1; fi
 }
-copy() { cp -cR "$source" "$1"; }  # the only reading of the real library
+# The only reading of the real library. A copy must never lead back to the real books or watch the real folder:
+# a library folder inside the home follows the copy, one elsewhere is cloned into the temp folder (a missing one,
+# an unplugged drive, is left as it is), and watching is turned off.
+copy() { # destination, name
+  cp -cR "$source" "$1" || { echo "  couldn't copy the library" >&2; return 1; }
+  mkdir -p "$work/clones"
+  python3 -I - "$source" "$1" "$work/clones/$2" <<'PY' || return 1
+import json, os, subprocess, sys
+source, home, clone = (os.path.realpath(a) if i < 2 else a for i, a in enumerate(sys.argv[1:]))
+file = os.path.join(home, "library-folder")
+if os.path.exists(file):
+    path = open(file).read().strip()
+    real = os.path.realpath(path) if path else ""
+    if real == source or real.startswith(source + os.sep):
+        open(file, "w").write(home + real[len(source):])
+    elif path and os.path.isdir(path):
+        subprocess.run(["cp", "-cR", path, clone], check=True)
+        open(file, "w").write(clone)
+settings = os.path.join(home, "settings.json")
+if os.path.exists(settings):
+    data = json.load(open(settings))
+    data["watching"] = False
+    json.dump(data, open(settings, "w"), indent=2, sort_keys=True)
+PY
+}
 old_home() { echo "$work/asteria-selftest-old-$run-$1"; }  # in its own folder so the Trash name stays ours
 say() { sed 's/^/    /' "$1"; }
 differ() { # what, a, b: the first lines that differ
@@ -100,7 +126,8 @@ differ() { # what, a, b: the first lines that differ
 moves() { # part, "rich" to fill in the speeds and settings
   local part="$1" old before new out="$work/$1.out" status
   old="$(old_home "$part")"; before="$work/before-$part"; new="$work/new-$part"
-  copy "$old"
+  copy "$old" "$part" || return 1
+  [[ "${2:-}" == nolock ]] && rm -f "$old/.lock"
   if [[ "${2:-}" == rich ]]; then
     python3 -I - "$old" <<'PY'
 import json, os, sys
@@ -119,9 +146,10 @@ PY
   fi
   cp -cR "$old" "$before"
   local was; was="$(snapshot "$before")"
+  local ok=0
+  [[ -n "$was" ]] || { echo "  nothing to compare: the copy is empty"; ok=1; }
   launch "$new" "$old" "$out" --selftest migrate --before "$before"; status=$?
   say "$out"
-  local ok=0
   [[ $status == 0 ]] || { echo "  the app exited $status"; ok=1; }
   grep -q "^PASS migrate" "$out" || { echo "  no PASS line"; ok=1; }
   [[ -f "$new/.migrated" ]] || { echo "  no marker in the new home"; ok=1; }
@@ -153,9 +181,11 @@ second_launch() {
 forced_failure() {
   local old before new out="$work/failure.out" status
   old="$(old_home failure)"; before="$work/before-failure"; new="$work/new-failure"
-  copy "$old"; cp -cR "$old" "$before"
-  local victim; victim="$(find "$old/books" -path '*/chapters/*.json' | sort | head -1)"
-  [[ -n "$victim" ]] || { echo "  no chapter file to spoil"; return 1; }
+  copy "$old" failure || return 1; cp -cR "$old" "$before"
+  local victim; victim="$(find "$old/books" -path '*/chapters/*.json' 2>/dev/null | sort | head -1)"
+  if [[ -z "$victim" ]]; then  # a library folder elsewhere: any unreadable file in the home stops the copy
+    victim="$old/unreadable.dat"; echo x > "$victim"; cp -c "$victim" "$before/"
+  fi
   chmod 000 "$victim" "$before/${victim#"$old"/}"
   local was; was="$(snapshot "$old")"
   launch "$new" "$old" "$out" --selftest migrate --before "$before" --failed; status=$?
@@ -166,6 +196,11 @@ forced_failure() {
   [[ ! -e "$new/.migrated" ]] || { echo "  a marker was left"; ok=1; }
   [[ ! -e "$new.migrating" ]] || { echo "  a half copy was left"; ok=1; }
   grep -q "migration failed" "$out" || { echo "  the reason wasn't printed"; ok=1; }
+  # In that session an import goes to the library in use: the old home, not a new one nobody is looking at.
+  launch "$new" "$old" "$work/failure-import.out" --selftest migrate --before "$before" --failed --import; status=$?
+  say "$work/failure-import.out"
+  [[ $status == 0 ]] || { echo "  the app with an import exited $status"; ok=1; }
+  [[ ! -e "$new/books" ]] || { echo "  the import went to the new home"; ok=1; }
   chmod 644 "$victim"
   return $ok
 }
@@ -174,7 +209,7 @@ forced_failure() {
 custom_folder() {
   local old before new out="$work/custom.out" status shelf="$work/shelf"
   old="$(old_home custom)"; before="$work/before-custom"; new="$work/new-custom"
-  copy "$old"
+  copy "$old" custom || return 1
   mv "$old/books" "$shelf"
   printf '%s' "$shelf" > "$old/library-folder"
   cp -cR "$old" "$before"
@@ -193,7 +228,7 @@ custom_folder() {
 old_app_open() {
   local old new out="$work/open.out" status
   old="$(old_home open)"; new="$work/new-open"
-  copy "$old"
+  copy "$old" open || return 1
   python3 -I -c '
 import fcntl, sys, time
 f = open(sys.argv[1] + "/.lock", "a+")
@@ -219,7 +254,7 @@ time.sleep(120)' "$old" > "$work/holder.out" &
 launch_time() {
   local old new out="$work/time.out" first second
   old="$(old_home time)"; new="$work/new-time"
-  copy "$old"
+  copy "$old" time || return 1
   launch "$new" "$old" "$out" --launch-log; first="$(awk '/launch_ms/ {print $2}' "$out")"
   launch "$new" "$old" "$out" --launch-log; second="$(awk '/launch_ms/ {print $2}' "$out")"
   echo "  migrating launch ${first:-none} ms; next launch ${second:-none} ms"
@@ -228,6 +263,7 @@ launch_time() {
 
 echo "copying from: $source ($(du -sk "$source" | cut -f1) KB, $(find "$source" -type f | wc -l | tr -d ' ') files)"
 part real moves real
+part "no lock file" moves nolock nolock
 part rich moves rich rich
 part "second launch" second_launch
 part "forced failure" forced_failure

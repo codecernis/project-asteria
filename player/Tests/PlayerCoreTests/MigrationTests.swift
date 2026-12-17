@@ -9,8 +9,9 @@ private final class Rig {
     let old: URL
     let new: URL
     let trash: URL
-    let newSuite = "asteria-test-new-\(UUID())"
-    let oldSuite = "asteria-test-old-\(UUID())"
+    /// An absolute path as a suite name keeps the plist there, in the temp folder, and out of ~/Library/Preferences.
+    var newSuite: String { base.appending(path: "prefs-new").path }
+    var oldSuite: String { base.appending(path: "prefs-old").path }
     /// Made only when a test asks: each suite makes a plist in ~/Library/Preferences.
     private var made: [String: UserDefaults] = [:]
     var defaults: UserDefaults { suite(newSuite) }
@@ -39,20 +40,17 @@ private final class Rig {
 
     deinit {
         let fm = FileManager.default
-        // A test that left a folder unreadable must not leave it behind.
-        if let walker = fm.enumerator(at: base, includingPropertiesForKeys: nil) {
-            for case let url as URL in walker {
-                lchflags(url.path, 0)
-                try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
-            }
-        }
-        try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: base.path)
-        try? fm.removeItem(at: base)
-        // Like `defaults delete`: cfprefsd removes the plist itself, and doesn't write it back.
+        // A test that left a folder unreadable or a file locked must not leave it behind.
+        // Remove the domains before the folder goes, so cfprefsd has nothing to write back.
         for name in made.keys {
             UserDefaults.standard.removePersistentDomain(forName: name)
             CFPreferencesAppSynchronize(name as CFString)
-            try? fm.removeItem(at: URL.libraryDirectory.appending(path: "Preferences/\(name).plist"))
+        }
+        Migration.remove(base)
+        // cfprefsd writes the emptied domains a moment later, into a folder it makes again.
+        if !made.isEmpty {
+            usleep(400_000)
+            Migration.remove(base)
         }
     }
 
@@ -518,7 +516,8 @@ private func shelf(_ rig: Rig, at folder: URL) throws {
     let rig = try Rig()
     try pack("aaaa", in: rig.old.appending(path: "books"))
     var held: Bool?
-    rig.afterCopy = { _ in held = !rig.lockIsFree() }
+    // Weak, or the rig and its closure keep each other alive and the folder is never removed.
+    rig.afterCopy = { [weak rig] _ in held = rig.map { !$0.lockIsFree() } }
     #expect(rig.migration().run() == .moved(books: 1))
     #expect(held == true)
 }
@@ -715,4 +714,17 @@ private func customHome(_ rig: Rig, folder: URL) throws {
     #expect(rig.migration().run() == .moved(books: 3))
     #expect(try String(contentsOf: rig.aside.appending(path: "keep.txt"), encoding: .utf8) == "someone's")
     #expect(FileManager.default.fileExists(atPath: rig.new.appending(path: "books/nnnn/book.json").path))
+}
+
+// MARK: launches that must not touch the real library
+
+@Test func aTestLaunchWithoutAHomeOfItsOwnIsRefused() {
+    let home = ["ASTERIA_HOME": "/tmp/x"]
+    #expect(Migration.refusesLaunch(environment: [:], arguments: ["Asteria", "--selftest", "keys"]))
+    #expect(Migration.refusesLaunch(environment: [:], arguments: ["Asteria", "--launch-log"]))
+    #expect(Migration.refusesLaunch(environment: ["ASTERIA_OLD_HOME": "/tmp/old"], arguments: ["Asteria"]))
+    #expect(!Migration.refusesLaunch(environment: home, arguments: ["Asteria", "--selftest", "keys"]))
+    #expect(!Migration.refusesLaunch(environment: home.merging(["ASTERIA_OLD_HOME": "/tmp/o"]) { $1 }, arguments: ["Asteria"]))
+    // An ordinary launch is the real one.
+    #expect(!Migration.refusesLaunch(environment: [:], arguments: ["Asteria", "-ApplePersistenceIgnoreState", "YES"]))
 }
