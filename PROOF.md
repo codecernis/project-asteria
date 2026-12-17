@@ -1,10 +1,45 @@
 # Proof
 
-v1.2, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 12 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
+v1.3, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
-All of it was run on the finished app, except the 30-minute read. That one is from commit `3098d76`, before the library grid was redrawn. Nothing in the reading screen has changed since.
+Both ran on the finished app after a clean build in the renamed folder. Since then only a test and three scripts have changed, not the app itself.
 
-v1.2 is installed in `~/Applications`, and the copy there matches the one tested.
+## v1.3 — Asteria
+
+- [x] **`scripts/rebrand --dry-run` on a fresh checkout of the old `main` lists every change:** 93 lines in 28 files and 55 renames. The real run printed the same, and a second run changed nothing. [rebrand.txt](proof/rebrand.txt)
+- [x] **The old name is gone,** except where it has to be. [old-name.txt](proof/old-name.txt)
+- [x] **`scripts/prove` passes in full:** 24 of 24 rows, with 50 Rust and 134 Swift tests (135 now). [tests.txt](proof/tests.txt)
+- [x] **The move works on a copy of Kyle's real library:** every book, place, speed and setting is the same, also with per-book speeds and every setting filled in. A second launch moves nothing. A forced failure keeps the old library, shows the message, and imports still land in it. [migration.txt](proof/migration.txt)
+- [x] **A custom library folder** is carried over as a setting, and the folder isn't touched. [migration.txt](proof/migration.txt)
+- [x] **The real move:** all 4,179 files identical, both places on the same word. [real-move.txt](proof/real-move.txt)
+- [x] **`Asteria.app` is in `~/Applications`** and the old app is in the Trash. The library shows in 0.36 s the first time, then about 0.24 s. The one launch that moves the library takes about 1.7 s. [launch.txt](proof/launch.txt)
+- [x] **Icon** at [16](proof/icon/16.png), [32](proof/icon/32.png), [128](proof/icon/128.png) and [512](proof/icon/512.png) px, and [all together](proof/icon/sheet.png).
+- [x] **Film** with made-up books: [demo.mp4](proof/demo/demo.mp4). Every still was looked at.
+- [ ] **GitHub:** GITHUB_LINE
+- [x] **Whole-branch review:** seven important faults and nine minor ones, all fixed. [CHECKS.md](CHECKS.md)
+- [ ] **Opened Asteria and my books and places were all there.** (Kyle)
+- [ ] **Used for a week without issues.** (Kyle)
+
+### Stress tests
+
+| Test | Result |
+| --- | --- |
+| 55 books in the library | Opens in 0.7 s the first time. No dropped frames. [library.txt](proof/stress/library.txt) |
+| 30 minutes at 600 wpm | 14,464 words, 0.0002% drift, memory flat. [soak.txt](proof/stress/soak.txt) |
+| Reading while 5 books import | Pass. [importing.txt](proof/stress/importing.txt) |
+| Broken files, deletes, missing folders | Pass. [badfiles.txt](proof/stress/badfiles.txt), [deletes.txt](proof/stress/deletes.txt), [folder.txt](proof/stress/folder.txt) |
+| A 50,000-word chapter | Opens in 88 ms at worst (limit 100). [huge.txt](proof/stress/huge.txt) |
+| 10,000 random keys, three times | SPAM_LINE |
+
+### What this doesn't show
+
+- **The "still open" message as a window.** The check behind it is tested, but nobody has seen it on screen.
+- **A full disk, or a library on another drive.** Neither was tried.
+- **A real mouse, trackpad and keyboard,** as in v1.2.
+
+# Earlier versions
+
+The logs these link to now hold v1.3's results. v1.2's own are in git at `08f901b`, without the film.
 
 ## v1.2
 
@@ -31,7 +66,7 @@ v1.2 is installed in `~/Applications`, and the copy there matches the one tested
 - [x] **Covers for all 5 real books,** from the books themselves. Two were WebP. [05-five-books.png](proof/demo/05-five-books.png)
 - [x] **The whole-branch review's faults stay fixed.** [safety.txt](proof/safety.txt)
 - [x] **Recording:** [demo.mp4](proof/demo/demo.mp4), one minute: import by drag, cover grid, right-click menu, settings, then the reading keys.
-- [ ] **Used for a week without issues.**
+- [ ] **Used for a week without issues.** Carried over to v1.3.
 
 ### Stress tests
 
@@ -52,8 +87,6 @@ v1.2 is installed in `~/Applications`, and the copy there matches the one tested
 - **A few words appear one screen refresh late:** 69 of 14,463 in the 30-minute read. It doesn't add up.
 - **The focus tests had help:** the script asks macOS to bring its own window forward, because an app started from a script may not.
 - **Launch after a restart.** That needs a reboot.
-
-# Earlier versions
 
 ## v1.1, as run on 2026-12-16
 
@@ -87,4 +120,4 @@ v1.2 is installed in `~/Applications`, and the copy there matches the one tested
 - [x] **A v1 progress file keeps its places,** by test and with a copy of Kyle's real one.
 
 
-The logs these link to now hold v1.2's numbers; v1.1's own are in git at `b6119dd`.
+The logs these link to now hold v1.2's numbers; v1.1's own are in git at `db59268`.

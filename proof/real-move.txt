@@ -1,0 +1,27 @@
+Kyle's real library, moved by Asteria 1.3.0's first launch on 2026-12-17 at 12:34.
+
+4,179 files before, 4,179 after. SHA-256 of every file compared: all identical.
+Marker: 2026-12-17T04:34:14Z
+Second launch: marker untouched, every file still identical, old folder not recreated.
+A test launch with no folder of its own: "This launch needs ASTERIA_HOME set to a folder of its own.", exit 2
+Window position, open-panel size and last folder: carried across.
+
+Books, places and settings: a copy of the moved library against the copy taken before:
+ok   5 books, now 5
+ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
+ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 291 "experienced", 500 wpm
+ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 60 "process!", 500 wpm
+ok   Omniscient Reader's Viewpoint [Main Story]: 552 chapters, has no place, 500 wpm
+ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, has no place, 500 wpm
+ok   every reading place is the same (2)
+ok   the shared speed is 500, now 500
+ok   the minimap is shown
+ok   default speed none
+ok   ramp up true
+ok   text scale 1.0
+ok   watched folder none
+ok   watching false
+ok   0 files seen
+ok   all of the settings are equal
+ok   books folder is the default
+PASS migrate

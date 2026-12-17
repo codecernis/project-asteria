@@ -1,0 +1,19 @@
+$ git grep -nE "Speed Reader|speed-reader|SpeedReader|speed_reader"   (every tracked file, 2026-12-17)
+Expected: the migration, the rename script and its test, dated docs and the evidence of the rename.
+
+docs/superpowers/plans/2026-12-16-speed-reader.md:5
+docs/superpowers/plans/2026-12-16-v1.1-minimap.md:5
+docs/superpowers/plans/2026-12-16-v1.2-library.md:8
+docs/superpowers/plans/2026-12-17-asteria.md:5
+docs/superpowers/specs/2026-12-16-speed-reader-design.md:2
+docs/superpowers/specs/2026-12-16-v1.1-minimap-design.md:1
+docs/superpowers/specs/2026-12-16-v1.2-library-design.md:1
+docs/superpowers/specs/2026-12-17-asteria-handover.md:10
+player/Sources/Asteria/MigrationLaunch.swift:3
+proof/migration.txt:2
+scripts/prove-migration:3
+scripts/rebrand:3
+scripts/test-rebrand:25
+
+Anywhere else:
+nothing
