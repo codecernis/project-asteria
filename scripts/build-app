@@ -45,7 +45,13 @@ codesign --force --sign - "$app"
 echo "Built $app"
 if [[ "${1:-}" == "--install" ]]; then
   mkdir -p ~/Applications
-  rm -rf ~/Applications/"Asteria.app"
-  cp -R "$app" ~/Applications/
+  installed=~/Applications/Asteria.app
+  # Swapped under a running app, it would crash at the next thing it loads.
+  pgrep -f "^$installed/Contents/MacOS/Asteria" >/dev/null && { echo "Asteria is open. Quit it, then install again." >&2; exit 1; }
+  # Copied in full first, so a failed copy leaves the one that works.
+  rm -rf "$installed.new"
+  cp -R "$app" "$installed.new"
+  rm -rf "$installed"
+  mv "$installed.new" "$installed"
   echo "Installed ~/Applications/Asteria.app"
 fi

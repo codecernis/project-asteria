@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Look for what must not be published: secrets, books, the film's old stills, a home folder's name.
-#   scripts/scan [REF...]    (default: every local branch)
-# Reads every file version in every commit reachable from the refs, and the tracked files as they are on
-# disk. Prints what it checked and each hit as `RULE commit path:line`, never the text that matched, then
+#   scripts/scan [REF...]    (default: every local branch and tag)
+# Reads every file version in every commit reachable from the refs, binary ones included, then the commit messages,
+# the authors' addresses, the names of the refs, and the tracked files as they are on disk. Prints what it checked and each hit as `RULE commit path:line`, never the text that matched, then
 # CLEAN, or exits 1. Run it in the repo to be published, before the push.
 #   SCAN_FILM_SINCE=COMMIT   proof/demo files in commits before COMMIT are hits (older films showed real books)
 # No file is exempt, not even this one: its rules are written so they don't match themselves, and the test
@@ -11,7 +11,7 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 2
 
 if (( $# )); then refs=("$@"); else
-  refs=(); while IFS= read -r r; do refs+=("$r"); done < <(git for-each-ref --format='%(refname)' refs/heads)
+  refs=(); while IFS= read -r r; do refs+=("$r"); done < <(git for-each-ref --format='%(refname)' refs/heads refs/tags)
 fi
 (( ${#refs[@]} )) || { echo "scan: no refs to look at" >&2; exit 2; }
 
@@ -30,7 +30,7 @@ fi
 
 # name | pattern (extended regex, case-sensitive unless the name ends in *)
 rules=(
-  'private-key|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----'
+  'private-key|-----BEGIN ([A-Z]+ )*PRIVATE KEY( BLOCK)?-----'
   'github-token|(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})'
   'aws-key|(AKIA|ASIA)[0-9A-Z]{16}'
   'slack-token|xox[abprs]-[A-Za-z0-9-]{10,}'
@@ -38,11 +38,14 @@ rules=(
   'anthropic-key|sk-ant-[A-Za-z0-9_-]{20,}'
   'openai-key|(^|[^A-Za-z0-9_-])sk-(proj-)?[A-Za-z0-9][A-Za-z0-9_-]{31,}'
   'secret-assigned*|(password|secret|token|api_?key)[A-Za-z0-9_]*["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'$]{4,}["'"'"']'
+  'secret-env|(^|[^A-Za-z0-9_])[A-Z0-9_]*(PASSWORD|SECRET|TOKEN|API_?KEY)=[A-Za-z0-9_/+.-]{12,}'
 )
+# A home folder's name, also as JSON, as a URL, and as Claude's folder names write it.
+home='(/|\\/|%2[Ff])(Users|home)(/|\\/|%2[Ff])[A-Za-z0-9._-]+|-Users-[A-Za-z0-9._]+'
 # One pass to find files worth a closer look: every rule's pattern, case-blind (a superset).
 first=""
 for r in "${rules[@]}"; do first+="|${r#*|}"; done
-first="${first#|}|/Users/[A-Za-z0-9._-]+"
+first="${first#|}|$home"
 
 # Report one hit. rule, where (commit or "worktree"), path, line
 hit() { printf '%s %s %s:%s\n' "$1" "$2" "$3" "$4" >>"$hits"; }
@@ -50,19 +53,19 @@ hit() { printf '%s %s %s:%s\n' "$1" "$2" "$3" "$4" >>"$hits"; }
 # Look inside one file on disk.
 look() { # file, where, path
   local file="$1" where="$2" path="$3" r name re n flag
-  LC_ALL=C grep -IiqE -e "$first" "$file" 2>/dev/null || return 0
+  LC_ALL=C grep -aiqE -e "$first" "$file" 2>/dev/null || return 0
   for r in "${rules[@]}"; do
     name="${r%%|*}"; re="${r#*|}"
     if [[ "$name" == *'*' ]]; then
-      name="${name%\*}"; flag=-iInE
+      name="${name%\*}"; flag=-ianE
     else
-      flag=-InE
+      flag=-anE
     fi
     while IFS= read -r n; do [[ -n "$n" ]] && hit "$name" "$where" "$path" "$n"; done < <(LC_ALL=C grep $flag -e "$re" "$file" 2>/dev/null | cut -d: -f1)
   done
   # A home folder's name. The test strings /Users/k/ are made up and fine.
   while IFS= read -r n; do [[ -n "$n" ]] && hit username "$where" "$path" "$n"; done \
-    < <(LC_ALL=C grep -IonE '/Users/[A-Za-z0-9._-]+' "$file" 2>/dev/null | grep -v ':/Users/k$' | cut -d: -f1 | sort -un)
+    < <(LC_ALL=C grep -aonE -e "$home" "$file" 2>/dev/null | grep -v ':/Users/k$' | cut -d: -f1 | sort -un)
 }
 
 # What the path alone gives away. where, path, whether this commit may carry the film
@@ -90,9 +93,21 @@ while IFS= read -r line; do
     seen+="$blob "; blobs=$((blobs + 1))
     git cat-file blob "$blob" >"$tmp/blob" && look "$tmp/blob" "${commit:0:10}" "$path"
   fi
-done < <(git -c core.quotepath=off log "${refs[@]}" --reverse -m --raw --no-abbrev --diff-filter=AM --format='commit %H')
+done < <(git -c core.quotepath=off log "${refs[@]}" --reverse -m --raw --no-abbrev --no-renames --diff-filter=AMT --format='commit %H')
 
-# 2. The tracked files as they are now, uncommitted edits included.
+# 2. What each commit says, and who it says wrote it. Only addresses that give nobody away are fine.
+while IFS= read -r commit; do
+  git log -1 --format='%B' "$commit" >"$tmp/message" && look "$tmp/message" "${commit:0:10}" "(message)"
+  git log -1 --format='%ae%n%ce' "$commit" | grep -qvE '(^|[@.])noreply\.[a-z]+\.com$|@users\.noreply\.github\.com$|^noreply@' &&
+    hit author-email "${commit:0:10}" "(author)" 0
+done < <(git rev-list "${refs[@]}")
+for r in "${refs[@]}"; do
+  printf '%s\n' "$r" >"$tmp/ref"; look "$tmp/ref" ref "(name)"
+  # An annotated tag has a message and an author of its own.
+  if [[ "$(git cat-file -t "$r")" == tag ]]; then git cat-file tag "$r" >"$tmp/ref" && look "$tmp/ref" tag "(message)"; fi
+done
+
+# 3. The tracked files as they are now, uncommitted edits included.
 files=0
 while IFS= read -r -d '' path; do
   [[ -f "$path" && ! -L "$path" ]] || continue

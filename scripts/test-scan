@@ -11,7 +11,7 @@ check() { if [[ "$2" == "$3" ]]; then echo "ok   $1"; else echo "FAIL $1"; echo 
 ten() { printf '%s' "ABCDEFGHIJ"; }
 many() { for _ in $(seq "$1"); do ten; done; }   # 10 * $1 letters
 
-cd "$t" && git init -q -b main && git config user.email t@t && git config user.name t
+cd "$t" && git init -q -b main && git config user.email t@users.noreply.github.com && git config user.name t
 add() { git add -A && git commit -q -m "$1"; }
 
 # Clean first: the made-up paths the tests use are fine.
@@ -43,6 +43,20 @@ mkdir -p proof/demo && plant film proof/demo/01.png "x"
 mkdir -p proof/demo
 since="$(git rev-parse HEAD)"
 plant later proof/demo/02.png "y"
+# Shapes the first version missed.
+plant pgp pgp.txt "-----BEGIN PGP PRIVATE ""KEY BLOCK-----"
+plant envline envline.txt "export MY_TO""KEN=abcdefghij0123"
+plant json json.txt '"path": "\/Us''ers\/alice\/x"'
+plant url url.txt "file:%2FUs""ers%2Falice%2Fx"
+plant dashed dashed.txt "projects/-Us""ers-alice-dev"
+plant linux linux.txt "in /ho""me/alice/x"
+printf 'a\0b AK''IA%sABCDEF\0' "$(ten)" > bin.dat; add binary
+# Renamed and edited in one commit, then cleaned: only that commit has it.
+seq 1 40 > old-name.txt; add before; git mv old-name.txt new-name.txt; printf 'AK''IA%sMNOPQR\n' "$(ten)" >> new-name.txt; add renamed
+seq 1 40 > new-name.txt; add cleaned
+git commit -q --allow-empty -m "from /Us""ers/alice/notes"
+git -c user.email=alice@example.com commit -q --allow-empty -m "another address"
+git tag -a v0 -m "tagged in /Us""ers/alice"
 # A secret that was removed again is still in history.
 plant gone gone.txt "AK""IA$(ten)GHIJKL"; git rm -q gone.txt; git commit -q -m removed
 # And one only in the working tree, in a tracked file.
@@ -51,9 +65,14 @@ printf 'clean\n' > edit.txt; add edit; printf 'xo''xp-1234567890-abcdefghij\n' >
 out="$("$scan" 2>&1)" && code=0 || code=$?
 check "planted cases exit 1" "$code" 1
 for want in private-key:key.txt github-token:gh.txt aws-key:aws.txt slack-token:slack.txt google-key:google.txt anthropic-key:ant.txt \
-  openai-key:openai.txt secret-assigned:assign.txt env-file:.env epub:book.epub samples:samples/a.txt username:user.txt; do
+  openai-key:openai.txt private-key:pgp.txt secret-env:envline.txt username:json.txt username:url.txt username:dashed.txt \
+  username:linux.txt aws-key:bin.dat secret-assigned:assign.txt env-file:.env epub:book.epub samples:samples/a.txt username:user.txt; do
   check "finds ${want%%:*} in ${want#*:}, in its commit and on disk" "$(grep -c "^${want%%:*} .* ${want#*:}:" <<<"$out" | tr -d ' ')" 2
 done
+check "a file renamed and edited at once is read" "$(grep -c '^aws-key [0-9a-f]\{10\} new-name.txt:41$' <<<"$out" | tr -d ' ')" 1
+check "a commit message is read" "$(grep -c '^username [0-9a-f]\{10\} (message):1$' <<<"$out" | tr -d ' ')" 1
+check "a real address is a hit" "$(grep -c '^author-email' <<<"$out" | tr -d ' ')" 1
+check "a tag's message is read" "$(grep -c '^username tag (message)' <<<"$out" | tr -d ' ')" 1
 check "the secret removed later is found in its commit" "$(grep -c '^aws-key [0-9a-f]\{10\} gone.txt:1$' <<<"$out" | tr -d ' ')" 1
 check "the working-tree edit is found" "$(grep -c '^slack-token worktree edit.txt:2$' <<<"$out" | tr -d ' ')" 1
 check "a hit says commit path:line" "$(grep -c '^github-token [0-9a-f]\{10\} gh.txt:1$' <<<"$out" | tr -d ' ')" 1
