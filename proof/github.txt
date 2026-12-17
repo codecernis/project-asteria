@@ -1,0 +1,10 @@
+$ gh repo view codecernis/asteria --json visibility,defaultBranchRef,url
+{"defaultBranchRef":{"name":"main"},"url":"https://github.com/codecernis/asteria","visibility":"PRIVATE"}
+
+First push, 2026-12-17:
+local  4dc979025b4258299dc3497822e0554c351becd3
+remote 4dc979025b4258299dc3497822e0554c351becd3
+
+$ scripts/scan   (before the push)
+scan: 5 refs, 98 commits, 544 file versions in them, 180 tracked files on disk
+CLEAN

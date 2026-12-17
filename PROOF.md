@@ -15,7 +15,7 @@ Both ran on the finished app after a clean build in the renamed folder. Since th
 - [x] **`Asteria.app` is in `~/Applications`** and the old app is in the Trash. The library shows in 0.36 s the first time, then about 0.24 s. The one launch that moves the library takes about 1.7 s. [launch.txt](proof/launch.txt)
 - [x] **Icon** at [16](proof/icon/16.png), [32](proof/icon/32.png), [128](proof/icon/128.png) and [512](proof/icon/512.png) px, and [all together](proof/icon/sheet.png).
 - [x] **Film** with made-up books: [demo.mp4](proof/demo/demo.mp4). Every still was looked at.
-- [ ] **GitHub:** GITHUB_LINE
+- [x] **GitHub:** private, default branch `main`, local and remote commits match, and the scan is clean. [github.txt](proof/github.txt)
 - [x] **Whole-branch review:** seven important faults and nine minor ones, all fixed. [CHECKS.md](CHECKS.md)
 - [ ] **Opened Asteria and my books and places were all there.** (Kyle)
 - [ ] **Used for a week without issues.** (Kyle)
@@ -29,7 +29,7 @@ Both ran on the finished app after a clean build in the renamed folder. Since th
 | Reading while 5 books import | Pass. [importing.txt](proof/stress/importing.txt) |
 | Broken files, deletes, missing folders | Pass. [badfiles.txt](proof/stress/badfiles.txt), [deletes.txt](proof/stress/deletes.txt), [folder.txt](proof/stress/folder.txt) |
 | A 50,000-word chapter | Opens in 88 ms at worst (limit 100). [huge.txt](proof/stress/huge.txt) |
-| 10,000 random keys, three times | SPAM_LINE |
+| 10,000 random keys, three times | The first full run found 1 problem in 303 checks: a test that was too strict, since fixed ([CHECKS.md](CHECKS.md)). The re-run had 0 problems in 303, but the screen was locked, so its closing timing check couldn't run. **Being run again once the Mac is unlocked.** [spam.txt](proof/stress/spam.txt) |
 
 ### What this doesn't show
 
