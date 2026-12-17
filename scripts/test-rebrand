@@ -56,7 +56,7 @@ check "last line counts" "$(tail -n 1 <<<"$real")" "$(tail -n 1 <<<"$real" | gre
 check "a line prints old then new" "$(grep '^r2.txt:1:' <<<"$real")" $'r2.txt:1: - SPEEDREADER_HOME\nr2.txt:1: + ASTERIA_HOME'
 check "a rename prints" "$(grep '^rename Sources' <<<"$real")" "rename Sources/SpeedReader/Main.swift -> Sources/Asteria/Main.swift"
 
-check "rule 1" "$(cat r1.txt)" "see docs/superpowers/plans/ (v1) now"
+check "rule 1" "$(cat r1.txt)" "see docs/superpowers/plans/ now"
 check "rule 2" "$(cat r2.txt)" "ASTERIA_HOME"
 check "rule 3" "$(cat r3.txt)" "Asteria|Asteria|Asteria"
 check "rule 4" "$(cat r4.txt)" "asteria asteria asteria"

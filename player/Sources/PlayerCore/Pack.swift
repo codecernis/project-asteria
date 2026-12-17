@@ -1,7 +1,7 @@
 import Foundation
 
 /// Book packs as written by the Rust compiler. The format is described in
-/// docs/superpowers/plans/ (v1).
+/// docs/superpowers/plans/.
 public let packFormatVersion = 1
 
 public enum Tag: String, Decodable, Sendable {

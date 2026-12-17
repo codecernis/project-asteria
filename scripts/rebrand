@@ -14,7 +14,7 @@ import sys
 # Text rules, in order. Path components get all of them except the first.
 PLAN = "docs/superpowers/plans/2026-12-16-speed-reader.md"
 RULES = [
-    (PLAN, "docs/superpowers/plans/ (v1)"),
+    (PLAN, "docs/superpowers/plans/"),
     ("SPEEDREADER", "ASTERIA"),
     ("SpeedReader", "Asteria"), ("Speed Reader", "Asteria"), ("Speedreader", "Asteria"),
     ("speed-reader", "asteria"), ("speed_reader", "asteria"), ("speedreader", "asteria"),
