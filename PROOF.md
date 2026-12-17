@@ -15,7 +15,7 @@ Both ran on the finished app after a clean build in the renamed folder. Since th
 - [x] **`Asteria.app` is in `~/Applications`** and the old app is in the Trash. The library shows in 0.36 s the first time, then about 0.24 s. The one launch that moves the library takes about 1.7 s. [launch.txt](proof/launch.txt)
 - [x] **Icon** at [16](proof/icon/16.png), [32](proof/icon/32.png), [128](proof/icon/128.png) and [512](proof/icon/512.png) px, and [all together](proof/icon/sheet.png).
 - [x] **Film** with made-up books: [demo.mp4](proof/demo/demo.mp4). Every still was looked at.
-- [x] **GitHub:** private, default branch `main`, local and remote commits match, and the scan is clean. [github.txt](proof/github.txt)
+- [x] **GitHub:** pushed private first, made public later the same day as `project-asteria`. Checked signed out: a fresh clone matches the local commit, and the scan is clean. [github.txt](proof/github.txt)
 - [x] **Whole-branch review:** seven important faults and nine minor ones, all fixed. [CHECKS.md](CHECKS.md)
 - [ ] **Opened Asteria and my books and places were all there.** (Kyle)
 - [ ] **Used for a week without issues.** (Kyle)

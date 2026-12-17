@@ -8,3 +8,14 @@ remote 4dc979025b4258299dc3497822e0554c351becd3
 $ scripts/scan   (before the push)
 scan: 5 refs, 98 commits, 544 file versions in them, 180 tracked files on disk
 CLEAN
+
+Made public as project-asteria, 2026-12-17. The commits were rewritten first, so the ids above are the old ones.
+
+$ scripts/scan   (before it went public)
+scan: 5 refs, 101 commits, 553 file versions in them, 181 tracked files on disk
+CLEAN
+$ gh repo view codecernis/project-asteria --json visibility   (before)
+PRIVATE
+Signed out, after: visibility public, page 200, old address redirects (301)
+local        c879dd72530c6c9a1c718785c4453fc10e6536c0
+fresh clone  c879dd72530c6c9a1c718785c4453fc10e6536c0
