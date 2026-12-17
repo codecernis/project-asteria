@@ -30,7 +30,8 @@ extension SelfTest {
 
         let oldBooks = before.books()
         let nowBooks = now.books()
-        check("\(oldBooks.count) books, now \(nowBooks.count)", oldBooks.map(\.id) == nowBooks.map(\.id))
+        // Two empty libraries are equal, which proves nothing.
+        check("\(oldBooks.count) books, now \(nowBooks.count)", !oldBooks.isEmpty && oldBooks.map(\.id) == nowBooks.map(\.id))
 
         let (was, has) = (before.loadProgress(), model.progress)
         func resumes(_ library: Library, _ book: BookInfo, _ progress: Library.Progress) -> (chapter: Int, token: Int, word: String)? {
@@ -87,6 +88,18 @@ extension SelfTest {
             folder = now.booksFolder == before.booksFolder
         }
         check("books folder is \(custom ? "the chosen one" : "the default")", folder)
+
+        // `--import`: a made-up book imported now goes where the library is, not to a home the app isn't using.
+        if args.contains("--import"), let home = ProcessInfo.processInfo.environment["ASTERIA_HOME"] {
+            let importer = model.importer
+            importer.doneSeconds = 0.3
+            importer.add([tinyEpub(title: "Migration Fallback Book", in: scratch("migrate"))])
+            _ = await importerSettles(importer)
+            let id = importer.jobs.first?.bookID
+            let landed = id.map { FileManager.default.fileExists(atPath: now.packFolder(of: $0).appending(path: "book.json").path) } ?? false
+            check("the imported book is in \(now.booksFolder.lastPathComponent) of the library in use", landed)
+            check("and the other home has none", !FileManager.default.fileExists(atPath: URL(filePath: home).appending(path: "books").path))
+        }
         return ok
     }
 }

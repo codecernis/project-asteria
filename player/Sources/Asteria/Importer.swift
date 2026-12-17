@@ -41,6 +41,10 @@ final class Importer {
     @ObservationIgnored private var paused = false
     @ObservationIgnored private var exitWaiters: [CheckedContinuation<Void, Never>] = []
 
+    /// The home the app opened, which the compiler must use too: it works out its own otherwise, and a session on the
+    /// old home would import into the new one.
+    @ObservationIgnored var home: URL?
+
     /// The compiler sits beside the app's own executable.
     static let tool = Bundle.main.executableURL?.deletingLastPathComponent().appending(path: "asteria-book")
 
@@ -163,6 +167,7 @@ final class Importer {
         let process = Process()
         process.executableURL = tool
         process.arguments = arguments
+        if let home { process.environment = ProcessInfo.processInfo.environment.merging(["ASTERIA_HOME": home.path]) { $1 } }
         process.qualityOfService = .utility
         process.standardOutput = output ?? FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice

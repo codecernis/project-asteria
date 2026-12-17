@@ -10,7 +10,7 @@ public struct Migration {
     /// In the new home once the move is whole.
     public static let marker = ".migrated"
 
-    let old: URL
+    var old: URL
     let new: URL
     /// The old app's bundle ID; nil leaves preferences alone.
     public var oldPreferences: String?
@@ -25,49 +25,119 @@ public struct Migration {
         self.new = new
     }
 
+    /// Whether a launch would move the real library when it shouldn't: a self-test or launch measurement, or an old
+    /// home named, without a home of its own to work in.
+    public static func refusesLaunch(environment: [String: String], arguments: [String]) -> Bool {
+        guard environment["ASTERIA_HOME"] == nil else { return false }
+        return environment["ASTERIA_OLD_HOME"] != nil || arguments.contains("--selftest") || arguments.contains("--launch-log")
+    }
+
     /// Why the move stopped, in a line.
     private struct Stop: Error { let why: String }
 
     private static let ignored: Set<String> = [".lock", ".DS_Store"]
-    private var staging: URL { sibling(".migrating") }
-    private var aside: URL { sibling(".replaced") }
+    /// Where the copy is built, and where the new home waits while the copy takes its place. Both are chosen in
+    /// `run`: the first free name, so a leftover that can't be removed never blocks a move.
+    private var staging: URL { sibling(stagingName) }
+    private var aside: URL { sibling(asideName) }
+    private var stagingName = ".migrating"
+    private var asideName = ".replaced"
     private func sibling(_ suffix: String) -> URL {
         new.deletingLastPathComponent().appending(path: new.lastPathComponent + suffix)
     }
+    private func named(_ base: String, _ n: Int) -> String { n == 1 ? base : base + "\(n)" }
 
     private func exists(_ url: URL) -> Bool { (try? FileManager.default.attributesOfItem(atPath: url.path)) != nil }
 
     public func run() -> Outcome {
+        // A home that is itself a link: everything below works on the folder it names.
+        var me = self
+        if (try? FileManager.default.attributesOfItem(atPath: old.path))?[.type] as? FileAttributeType == .typeSymbolicLink {
+            me.old = old.resolvingSymlinksInPath()
+        }
+        return me.attempt()
+    }
+
+    private func attempt() -> Outcome {
         let fm = FileManager.default
-        // A crash between setting the new home aside and putting the copy in its place left its packs only there.
-        if !exists(new), exists(aside) { try? fm.moveItem(at: aside, to: new) }
         if exists(new.appending(path: Self.marker)) { return .alreadyDone }
         if Library.isInside(new, old) || Library.isInside(old, new) { return .failed("The old and new homes overlap.") }
 
         guard exists(old) else { return finish(.nothingToMove, from: "nothing") }
-        let names: [String]
-        do { names = try fm.contentsOfDirectory(atPath: old.path) } catch { return .failed("Can't read the old library.") }
-
-        // Without O_CREAT: a missing lock means no app has it, and the old home stays exactly as it was.
-        let fd = open(old.appending(path: ".lock").path, O_RDONLY | O_CLOEXEC)
-        if fd < 0 && errno != ENOENT { return .failed("Can't check whether the old app is open.") }
-        // Let go on every way out, or the app opening the old home next would lock itself out.
+        // O_CREAT: v1.1 never made a lock file, and a missing one would protect nothing. Only a home that can't be
+        // written to goes without. Let go on every way out, or the app opening the old home next would lock itself out.
+        let fd = open(old.appending(path: ".lock").path, O_CREAT | O_RDWR | O_CLOEXEC, 0o644)
+        if fd < 0 {
+            switch errno {
+            case ENOENT: return finish(.nothingToMove, from: "nothing")  // gone since: finish sees the marker if it was moved
+            case EACCES, EROFS: break
+            default: return .failed("Can't check whether the old app is open.")
+            }
+        }
         defer { if fd >= 0 { close(fd) } }
         if fd >= 0 && flock(fd, LOCK_EX | LOCK_NB) != 0 {
             return errno == EWOULDBLOCK ? .oldAppOpen : .failed("Can't check whether the old app is open.")
         }
+        // Someone may have finished the move while this waited for the lock.
+        if exists(new.appending(path: Self.marker)) { return .alreadyDone }
+        var me = self
+        me.choosePlaces()
+        return me.locked()
+    }
+
+    /// With the lock held.
+    private func locked() -> Outcome {
+        let fm = FileManager.default
+        // A crash between setting the new home aside and putting the copy in its place left its packs only there.
+        if !exists(new), let left = (1...9).map({ sibling(named(".replaced", $0)) }).first(where: exists) { try? fm.moveItem(at: left, to: new) }
+        guard exists(old) else { return finish(.nothingToMove, from: "nothing") }
+        let names: [String]
+        do { names = try fm.contentsOfDirectory(atPath: old.path) } catch { return .failed("Can't read the old library.") }
         if names.allSatisfy(Self.ignored.contains) { return finish(.nothingToMove, from: "nothing") }
 
         do {
             let books = try move(names.filter { !Self.ignored.contains($0) })
             return .moved(books: books)
         } catch let stop as Stop {
-            try? fm.removeItem(at: staging)
+            Self.remove(staging)
             return .failed(stop.why)
         } catch {
-            try? fm.removeItem(at: staging)
+            Self.remove(staging)
             return .failed(Self.oneLine(error.localizedDescription))
         }
+    }
+
+    /// The first names nothing is using. A leftover staging copy is removed first; one that won't go is passed by.
+    private mutating func choosePlaces() {
+        for n in 1...99 {
+            stagingName = named(".migrating", n)
+            Self.remove(staging)
+            if !exists(staging) { break }
+        }
+        asideName = ".replaced"
+        for n in 1...99 {
+            asideName = named(".replaced", n)
+            if !exists(aside) { break }
+        }
+    }
+
+    /// Removes a tree that may hold locked files and read-only folders, as a copy of such a tree does. Links are
+    /// never followed.
+    static func remove(_ url: URL) {
+        func open(_ url: URL) {
+            var info = stat()
+            guard lstat(url.path, &info) == 0 else { return }
+            lchflags(url.path, 0)
+            guard info.st_mode & S_IFMT != S_IFLNK else { return }
+            chmod(url.path, info.st_mode | S_IRWXU)
+            if info.st_mode & S_IFMT == S_IFDIR {
+                for child in (try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? [] {
+                    open(url.appending(path: child))
+                }
+            }
+        }
+        open(url)
+        try? FileManager.default.removeItem(at: url)
     }
 
     private static func oneLine(_ text: String) -> String {
@@ -76,6 +146,7 @@ public struct Migration {
 
     /// Leaves the marker in a new home that has nothing to bring.
     private func finish(_ outcome: Outcome, from source: String) -> Outcome {
+        if exists(new.appending(path: Self.marker)) { return .alreadyDone }
         do {
             try FileManager.default.createDirectory(at: new, withIntermediateDirectories: true)
             try markerText(from: source).write(to: new.appending(path: Self.marker), atomically: true, encoding: .utf8)
@@ -99,7 +170,7 @@ public struct Migration {
                 throw Stop(why: "The new library folder already holds its own data.")
             }
         }
-        try? fm.removeItem(at: staging)
+        try checkBooksLink()
         try fm.createDirectory(at: staging.deletingLastPathComponent(), withIntermediateDirectories: true)
         try fm.createDirectory(at: staging, withIntermediateDirectories: false)
         for name in children {
@@ -111,12 +182,13 @@ public struct Migration {
             throw Stop(why: "The copy didn't match the original: \(difference).")
         }
         try checkDecodes()
-        try followLibraryFolder()
+        try followFolders()
         try keepNewerPacks()
         try carryPreferences()
 
         try markerText(from: old.path).write(to: staging.appending(path: Self.marker), atomically: true, encoding: .utf8)
         try swap()
+        offerPacksToChosenFolder()
 
         // The copy is whole: a trash that won't take the old home is not a failure.
         try? discard(old)
@@ -125,6 +197,22 @@ public struct Migration {
             if exists(plist) { try? discard(plist) }
         }
         return Library(root: new).books().count
+    }
+
+    /// A `books` that is a link would be copied as a link. Into the old home, it would point at the trash; outside, the
+    /// merge of packs from the new home would write into somebody's folder.
+    private func checkBooksLink() throws {
+        let fm = FileManager.default
+        let books = old.appending(path: "books")
+        guard (try? fm.attributesOfItem(atPath: books.path))?[.type] as? FileAttributeType == .typeSymbolicLink,
+            let target = try? fm.destinationOfSymbolicLink(atPath: books.path)
+        else { return }
+        let absolute = target.hasPrefix("/") ? URL(filePath: target) : old.appending(path: target)
+        if target.hasPrefix("/"), Library.isInside(absolute, old) {
+            throw Stop(why: "The books folder is a link into the library.")
+        }
+        let waiting = (try? fm.contentsOfDirectory(atPath: new.appending(path: "books").path))?.filter { $0 != ".DS_Store" } ?? []
+        if !waiting.isEmpty { throw Stop(why: "The books folder is a link, and packs are waiting in the new one.") }
     }
 
     /// The two files that hold places and choices read the same on both sides, not just byte for byte.
@@ -141,18 +229,30 @@ public struct Migration {
         try same("settings.json", as: Settings.self)
     }
 
-    /// A folder chosen inside the old home is the same place in the new one; any other is left exactly as it is,
-    /// also when it isn't there (an unplugged drive).
-    private func followLibraryFolder() throws {
-        let file = staging.appending(path: "library-folder")
-        guard let text = try? String(contentsOf: file, encoding: .utf8) else { return }
-        let path = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !path.isEmpty else { return }
+    /// Where a path inside the old home is in the new one; nil for any other.
+    private func moved(_ path: String) -> String? {
         let folder = URL(filePath: path, directoryHint: .isDirectory)
-        guard Library.isInside(folder, old) else { return }
+        guard Library.isInside(folder, old) else { return nil }
         let inside = Library.resolved(folder).pathComponents.dropFirst(Library.resolved(old).pathComponents.count)
-        let moved = inside.reduce(new) { $0.appending(path: $1) }
-        try Data(moved.path.utf8).write(to: file, options: .atomic)
+        return inside.reduce(new) { $0.appending(path: $1) }.path
+    }
+
+    /// A folder chosen inside the old home is the same place in the new one; any other is left exactly as it is,
+    /// also when it isn't there (an unplugged drive). The watched folder is the same.
+    private func followFolders() throws {
+        let file = staging.appending(path: "library-folder")
+        if let text = try? String(contentsOf: file, encoding: .utf8) {
+            let path = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !path.isEmpty, let there = moved(path) { try Data(there.utf8).write(to: file, options: .atomic) }
+        }
+        let settings = staging.appending(path: "settings.json")
+        if let data = try? Data(contentsOf: settings),
+            var object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+            let path = object["watchFolder"] as? String, !path.isEmpty, let there = moved(path)
+        {
+            object["watchFolder"] = there
+            try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys]).write(to: settings, options: .atomic)
+        }
     }
 
     /// Packs made in the new home before the first launch (by the importer) are newer than the old home's,
@@ -169,6 +269,28 @@ public struct Migration {
             try fm.copyItem(at: theirs.appending(path: name), to: copy)
             if let difference = try Self.firstDifference(theirs.appending(path: name), copy, skipping: []) {
                 throw Stop(why: "A pack made earlier came out different: \(difference).")
+            }
+        }
+    }
+
+    /// With a chosen folder, packs waiting in the new home's own `books` are invisible. The chosen folder gets the ones
+    /// it lacks if it is there and can be written to, each checked; nothing in it is replaced. Any other case leaves
+    /// them where they are, which is safe, and never fails the move.
+    private func offerPacksToChosenFolder() {
+        let fm = FileManager.default
+        let library = Library(root: new)
+        let chosen = library.booksFolder
+        let ours = library.defaultFolder
+        guard chosen.path != ours.path, fm.isWritableFile(atPath: chosen.path),
+            let waiting = try? fm.contentsOfDirectory(atPath: ours.path)
+        else { return }
+        for name in waiting where name != ".DS_Store" && !exists(chosen.appending(path: name)) {
+            let copy = chosen.appending(path: name)
+            do {
+                try fm.copyItem(at: ours.appending(path: name), to: copy)
+                if try Self.firstDifference(ours.appending(path: name), copy, skipping: []) != nil { Self.remove(copy) }
+            } catch {
+                Self.remove(copy)
             }
         }
     }
