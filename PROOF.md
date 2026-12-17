@@ -29,7 +29,7 @@ Both ran on the finished app after a clean build in the renamed folder. Since th
 | Reading while 5 books import | Pass. [importing.txt](proof/stress/importing.txt) |
 | Broken files, deletes, missing folders | Pass. [badfiles.txt](proof/stress/badfiles.txt), [deletes.txt](proof/stress/deletes.txt), [folder.txt](proof/stress/folder.txt) |
 | A 50,000-word chapter | Opens in 88 ms at worst (limit 100). [huge.txt](proof/stress/huge.txt) |
-| 10,000 random keys, three times | The first full run found 1 problem in 303 checks: a test that was too strict, since fixed ([CHECKS.md](CHECKS.md)). The re-run had 0 problems in 303, but the screen was locked, so its closing timing check couldn't run. **Being run again once the Mac is unlocked.** [spam.txt](proof/stress/spam.txt) |
+| 10,000 random keys, three times | The first full run found 1 problem in 303 checks: a test that was too strict, since fixed ([CHECKS.md](CHECKS.md)). The second had 0, but the screen was locked, so its closing timing check couldn't run. The third, with the screen unlocked, passed everything: 0 problems in 303, every key delivered, timing drift 0.04% at worst. [spam.txt](proof/stress/spam.txt) |
 
 ### What this doesn't show
 

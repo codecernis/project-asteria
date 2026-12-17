@@ -24,3 +24,4 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 | 2026-12-17 | Scrolling measured on the new grid: no dropped frames. Everything but the 30-minute read run again, v1.2 installed |
 | 2026-12-17 | `main` created from `feat/v1.2`, on Kyle's yes. v1 and v1.1 are in it too |
 | 2026-12-17 | v1.3: renamed Asteria, new icon. Old commits cleaned of book pages and home paths before the first push. A whole-branch review found 16 faults, all fixed. Kyle's library moved and checked; pushed to GitHub |
+| 2026-12-17 | The random-key stress test passed with the screen unlocked. That was v1.3's last open check, apart from Kyle's own |
