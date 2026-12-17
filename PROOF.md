@@ -4,6 +4,20 @@ v1.3, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 14 mi
 
 Both ran on the finished app after a clean build in the renamed folder. Since then only a test and three scripts have changed, not the app itself.
 
+## The audit fixes, 2026-12-17 (`fix/audit`, not merged or installed)
+
+- [x] **Every fix had a test that failed first.** `scripts/test` passes: 66 Rust and 143 Swift tests.
+- [x] **Places that can't be read are left alone, and damaged ones are copied,** in the real app, with the message on screen. [damage.txt](proof/damage.txt)
+- [x] **Kyle's five books import exactly as before:** 4,173 chapters, byte for byte the same.
+- [x] **Every chapter in Kyle's library still opens,** and his three places are there. Opened read-only.
+- [x] **No silent loss from damage:** two small EPUBs damaged in 4,851 ways. 15 used to import with a chapter missing; now none do.
+- [x] **No crashes:** 1.5 million random pages and as many random books.
+- [x] **The 400 MB book is refused at once.** It used to take 37 s and 10 GB. A million `&` takes 0.02 s, was 23 s.
+- [x] **Opening a 50,000-word chapter is no slower:** 81 ms at worst (limit 100).
+- [x] **In the app:** broken files, safety, delete, the map's state and speed all pass.
+
+Not shown: the whole of `scripts/prove` and `scripts/stress` on this version, and anything older than macOS 27. A book just under the size limit still takes about 5 GB of memory.
+
 ## v1.3 — Asteria
 
 - [x] **`scripts/rebrand --dry-run` on a fresh checkout of the old `main` lists every change:** 93 lines in 28 files and 55 renames. The real run printed the same, and a second run changed nothing. [rebrand.txt](proof/rebrand.txt)

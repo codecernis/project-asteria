@@ -50,3 +50,15 @@ Every correction gets a check, so it can't come back.
 | v1.3, 2026-12-17 | `build-app --install` deleted the installed app before copying the new one, even while it was open | It copies first, then swaps, and refuses if Asteria is open |
 | v1.3, 2026-12-17 | The random-key test called a saved place wrong when it was on the silent pause that ends a chapter. Reopening there lands on the last word, which is right; all 56,177 words of a test book came back to themselves. The test was too strict, not the app | `everyPlaceComesBackToItsWord`; `--selftest stressspam` |
 | v1.3, 2026-12-17 | A stress row ran with the screen locked, so no words were drawn and it looked like a timing fault | `prove` and `stress` wake the screen, and refuse to start if it's locked |
+| Audit, 2026-12-17 | A places or settings file that couldn't be read was replaced by an empty one at the next save, with no copy | `aFileThatCantBeReadIsNeverReplaced`, `aDamagedFileThatCantBeCopiedIsNeverReplaced`; `--selftest damage` |
+| Audit, 2026-12-17 | A second damaged file replaced the copy of the first | `aSecondDamagedFileDoesntReplaceTheFirstCopy` |
+| Audit, 2026-12-17 | One bad entry in `progress.json` lost every place | `oneDamagedPlaceDoesntTakeTheOthers` |
+| Audit, 2026-12-17 | A pack with paragraphs out of order, or a word in a paragraph that isn't there, crashed the player | `aChapterThatDoesntAddUpIsRefused` |
+| Audit, 2026-12-17 | A damaged EPUB could import with a chapter missing and say nothing | `a_chapter_that_unpacks_to_nothing_is_damage` |
+| Audit, 2026-12-17 | A 1.2 MB EPUB could take 10 GB of memory | `a_book_with_too_much_text_is_refused` |
+| Audit, 2026-12-17 | An unclosed link or quote dropped the rest of the chapter | `an_unclosed_link_ends_with_its_paragraph`, `an_unclosed_quote_ends_with_its_tag` |
+| Audit, 2026-12-17 | A page full of `&` or `¹` took minutes | `a_run_of_ampersands_is_quick`, `a_long_run_of_superscripts_is_quick` |
+| Audit, 2026-12-17 | `&eacute;` and most other named characters stayed as code | `every_html_entity_is_known` |
+| Audit, 2026-12-17 | UTF-16 pages came out as garbage, and a UTF-16 copy-protection file was ignored | `utf16_files_are_read`, `a_utf16_lock_is_still_a_lock` |
+| Audit, 2026-12-17 | A book title could send control codes to the terminal | `control_characters_never_reach_the_terminal` |
+| Audit, 2026-12-17 | Failures didn't say why | `failures_say_why` |

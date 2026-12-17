@@ -1,0 +1,15 @@
+The damage self-test, on a throwaway library with made-up books.
+== unreadable
+  ok   the library says so: "Your reading places couldn't be read, so nothing new will be saved over them. Quit Asteria and open it again."
+  ok   opening a book clears the message
+  ok   Esc goes back to the library
+  ok   the file is untouched
+  ok   and it says nothing was saved: "Couldn't save your place: progress.json couldn't be read, so it was left as it is. Quit Asteria and open it again."
+PASS damage
+== damaged
+  ok   the library says so: "Your reading places were damaged. Asteria kept what it could, and a copy of the file in progress.damaged-2026-12-17-232841.json."
+  ok   opening a book clears the message
+  ok   Esc goes back to the library
+  ok   one copy of the damaged file is kept
+  ok   the new place is saved
+PASS damage

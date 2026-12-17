@@ -8,6 +8,8 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Open
 
+- **The audit fixes are on the unmerged, unpushed branch `fix/audit`.** They aren't in the installed app yet. Next: Kyle's yes to merge, then `scripts/build-app --install`. Pushing is a separate yes.
+- `scripts/prove` and `scripts/stress` haven't been run in full since the audit fixes.
 - Kyle: open Asteria and see that the books and places are there. Then a week of reading.
 - `kyle-cli book` is on the unmerged branch `feat/asteria` in `config-kyle-osx`. Merging it is Kyle's call.
 - The old library and the old app are in the Trash. Empty it once Asteria has proved itself.
@@ -30,3 +32,4 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 | 2026-12-17 | On Kyle's word: repo renamed `project-asteria`, co-author lines taken out of the commits, then made public. Commit ids changed |
 | 2026-12-17 | MIT licence added |
 | 2026-12-17 | README and repo description rewritten in Kyle's voice, with a demo GIF cut from the film |
+| 2026-12-17 | An outside audit checked claim by claim. Six groups of faults fixed on `fix/audit`, the rest turned down with reasons ([DECISIONS.md](../DECISIONS.md)) |

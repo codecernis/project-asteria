@@ -92,3 +92,21 @@ Calls made by the builder. Kyle can overrule any of them.
 | `proof/` isn't renamed by the script | It's evidence. Running the tests again rewrites it |
 | The Rust package and library are `asteria`; only the command is `asteria-book` | It matches how they were named before |
 | Version 1.3.0 | The brief calls it v1.3 |
+
+## The audit, 2026-12-17
+
+| Call | Why |
+| --- | --- |
+| A places or settings file that can't be read or copied is locked until Asteria is opened again | What the app holds is empty by then, so any save would wipe the real file, even if the file has become readable since |
+| Damaged files are kept under dated names, and the same damage only once | One fixed name meant a second failure replaced the first copy |
+| A damaged places file gives back the entries that still make sense. Damaged settings go back to the defaults | Places can't be made again; settings take a minute |
+| A chapter whose words and paragraphs don't add up is refused | The player would crash on it. All 4,173 chapters in Kyle's library pass |
+| An EPUB with an empty chapter file is refused, but `unzip`'s warnings alone are not | Many files that only warn import correctly. The empty file is the sign that a chapter was lost |
+| At most 200 MB of text in a book | It takes about 25 times that in memory while importing. Kyle's longest book has 19 MB |
+| Any link inside an EPUB means it's refused | macOS 27's `unzip` refuses links that lead outside, but Asteria runs on macOS 15 too, which wasn't tested. Books have no use for them |
+| An `<a>` with no address isn't a link | It only marks a place, and whole paragraphs wrapped in one were dropped as navigation |
+| UTF-8 and UTF-16 only | They're the two EPUB allows |
+| **Turned down:** changes to the migration | Kyle's library has moved and nobody else had the old app. The new copy winning was already decided, and the old one goes to the Trash |
+| **Turned down:** the two Rust panics | They can't happen: a chapter always starts with its title and ends with a pause. 2 million random pages and as many random books found none |
+| **Turned down:** new book IDs | They would cut every saved place loose. The chance of a clash among 100 books with no English letters or digits in their titles is 0.03% |
+| **Turned down:** leaving out `source_path`, and the temp folder check | Re-import, Delete and Open With need the path. The temp folder belongs to one user |
