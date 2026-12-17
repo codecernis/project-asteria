@@ -11,6 +11,9 @@ epubs="${1:-$HOME/Downloads}"
 proof="${ASTERIA_PROOF:-proof}"
 work="$(mktemp -d)"
 trap 'chmod -R u+w "$work" 2>/dev/null; rm -rf "$work"' EXIT
+# Nothing is drawn while the screen sleeps or is locked, and the timing rows would blame the app.
+caffeinate -u -t 1
+[[ "$(ioreg -n Root -d1)" == *'"IOConsoleLocked" = Yes'* ]] && { echo "The screen is locked. Unlock it and run this again." >&2; exit 2; }
 caffeinate -d -w $$ &
 # The real library is never the default for anything below: rows that open the app say which home they use.
 export ASTERIA_HOME="$work/library"

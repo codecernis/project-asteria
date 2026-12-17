@@ -49,3 +49,4 @@ Every correction gets a check, so it can't come back.
 | v1.3, 2026-12-17 | `rebrand` overwrote a file when two names became the same | `scripts/test-rebrand` |
 | v1.3, 2026-12-17 | `build-app --install` deleted the installed app before copying the new one, even while it was open | It copies first, then swaps, and refuses if Asteria is open |
 | v1.3, 2026-12-17 | The random-key test called a saved place wrong when it was on the silent pause that ends a chapter. Reopening there lands on the last word, which is right; all 56,177 words of a test book came back to themselves. The test was too strict, not the app | `everyPlaceComesBackToItsWord`; `--selftest stressspam` |
+| v1.3, 2026-12-17 | A stress row ran with the screen locked, so no words were drawn and it looked like a timing fault | `prove` and `stress` wake the screen, and refuse to start if it's locked |
