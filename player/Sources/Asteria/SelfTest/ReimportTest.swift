@@ -33,12 +33,13 @@ extension SelfTest {
                         let word = now.tokens[found.token].text
                         if word != chapter.tokens[token].text {
                             shifted += 1
-                            print("    cleaned word: ch \(c) ¶\(p) \"\(chapter.tokens[token].text)\" -> \"\(word)\" in \"\(now.tokens[now.range(ofParagraph: p)].map(\.text).joined(separator: " ").suffix(90))\"")
+                            // Where and which words, never the passage: logs get published.
+                            print("    cleaned word: ch \(c) \u{B6}\(p) \"\(chapter.tokens[token].text)\" -> \"\(word)\"")
                         }
                         if found.chapter != c || p != place.paragraph { moved += 1 }
                     } else if now.paragraphs.indices.contains(where: { letters(now, $0) == wanted }) {
                         wrong += 1
-                        if wrong < 4 { print("    wrong: ch \(c) ¶\(place.paragraph) \(place.context.prefix(8)) -> \(now.tokens[found.token].text)") }
+                        if wrong < 4 { print("    wrong: ch \(c) ¶\(place.paragraph) -> ch \(found.chapter) ¶\(p)") }
                     } else {
                         gone += 1
                     }

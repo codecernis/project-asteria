@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Look for what must not be published: secrets, books, the film's old stills, a home folder's name.
+#   scripts/scan [REF...]    (default: every local branch)
+# Reads every file version in every commit reachable from the refs, and the tracked files as they are on
+# disk. Prints what it checked and each hit as `RULE commit path:line`, never the text that matched, then
+# CLEAN, or exits 1. Run it in the repo to be published, before the push.
+#   SCAN_FILM_SINCE=COMMIT   proof/demo files in commits before COMMIT are hits (older films showed real books)
+# No file is exempt, not even this one: its rules are written so they don't match themselves, and the test
+# (scripts/test-scan) builds its planted secrets from pieces. A secret anywhere else is always a hit.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 2
+
+if (( $# )); then refs=("$@"); else
+  refs=(); while IFS= read -r r; do refs+=("$r"); done < <(git for-each-ref --format='%(refname)' refs/heads)
+fi
+(( ${#refs[@]} )) || { echo "scan: no refs to look at" >&2; exit 2; }
+
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+hits="$tmp/hits"; : >"$hits"
+commits="$(git rev-list "${refs[@]}" | wc -l | tr -d ' ')"
+
+# Commits from SCAN_FILM_SINCE on: it and everything built on it. Any other commit may not carry a film.
+: >"$tmp/film-ok"
+if [[ -n "${SCAN_FILM_SINCE:-}" ]]; then
+  since="$(git rev-parse --verify --quiet "$SCAN_FILM_SINCE^{commit}")" || { echo "scan: no commit $SCAN_FILM_SINCE" >&2; exit 2; }
+  echo "$since" >"$tmp/film-ok"
+  # With several refs: what descends from `since` on any of them.
+  for r in "${refs[@]}"; do git rev-list --ancestry-path "$since..$r" 2>/dev/null; done >>"$tmp/film-ok"
+fi
+
+# name | pattern (extended regex, case-sensitive unless the name ends in *)
+rules=(
+  'private-key|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----'
+  'github-token|(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})'
+  'aws-key|(AKIA|ASIA)[0-9A-Z]{16}'
+  'slack-token|xox[abprs]-[A-Za-z0-9-]{10,}'
+  'google-key|AIza[0-9A-Za-z_-]{35}'
+  'anthropic-key|sk-ant-[A-Za-z0-9_-]{20,}'
+  'openai-key|(^|[^A-Za-z0-9_-])sk-(proj-)?[A-Za-z0-9][A-Za-z0-9_-]{31,}'
+  'secret-assigned*|(password|secret|token|api_?key)[A-Za-z0-9_]*["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'$]{4,}["'"'"']'
+)
+# One pass to find files worth a closer look: every rule's pattern, case-blind (a superset).
+first=""
+for r in "${rules[@]}"; do first+="|${r#*|}"; done
+first="${first#|}|/Users/[A-Za-z0-9._-]+"
+
+# Report one hit. rule, where (commit or "worktree"), path, line
+hit() { printf '%s %s %s:%s\n' "$1" "$2" "$3" "$4" >>"$hits"; }
+
+# Look inside one file on disk.
+look() { # file, where, path
+  local file="$1" where="$2" path="$3" r name re n flag
+  LC_ALL=C grep -IiqE -e "$first" "$file" 2>/dev/null || return 0
+  for r in "${rules[@]}"; do
+    name="${r%%|*}"; re="${r#*|}"
+    if [[ "$name" == *'*' ]]; then
+      name="${name%\*}"; flag=-iInE
+    else
+      flag=-InE
+    fi
+    while IFS= read -r n; do [[ -n "$n" ]] && hit "$name" "$where" "$path" "$n"; done < <(LC_ALL=C grep $flag -e "$re" "$file" 2>/dev/null | cut -d: -f1)
+  done
+  # A home folder's name. The test strings /Users/k/ are made up and fine.
+  while IFS= read -r n; do [[ -n "$n" ]] && hit username "$where" "$path" "$n"; done \
+    < <(LC_ALL=C grep -IonE '/Users/[A-Za-z0-9._-]+' "$file" 2>/dev/null | grep -v ':/Users/k$' | cut -d: -f1 | sort -un)
+}
+
+# What the path alone gives away. where, path, whether this commit may carry the film
+by_path() {
+  local where="$1" path="$2" film_ok="$3" base="${2##*/}"
+  case "$base" in .env|.env.*) hit env-file "$where" "$path" 0 ;; esac
+  case "$base" in *.epub|*.EPUB) hit epub "$where" "$path" 0 ;; esac
+  case "$path" in samples/*) hit samples "$where" "$path" 0 ;; esac
+  if [[ -n "${SCAN_FILM_SINCE:-}" && "$film_ok" == no ]]; then
+    case "$path" in proof/demo/*) hit old-film "$where" "$path" 0 ;; esac
+  fi
+}
+
+# 1. Every file version in every commit: the ones each commit added or changed, each looked into once.
+seen=" "; blobs=0; commit=""
+while IFS= read -r line; do
+  if [[ "$line" == commit\ * ]]; then commit="${line#commit }"; continue; fi
+  [[ "$line" == :* ]] || continue
+  meta="${line%%$'\t'*}"; path="${line#*$'\t'}"
+  set -- $meta; mode="$2"; blob="$4"
+  [[ "$mode" == 160000 ]] && continue
+  ok=no; grep -qx "$commit" "$tmp/film-ok" && ok=yes
+  by_path "${commit:0:10}" "$path" "$ok"
+  if [[ "$seen" != *" $blob "* ]]; then
+    seen+="$blob "; blobs=$((blobs + 1))
+    git cat-file blob "$blob" >"$tmp/blob" && look "$tmp/blob" "${commit:0:10}" "$path"
+  fi
+done < <(git -c core.quotepath=off log "${refs[@]}" --reverse -m --raw --no-abbrev --diff-filter=AM --format='commit %H')
+
+# 2. The tracked files as they are now, uncommitted edits included.
+files=0
+while IFS= read -r -d '' path; do
+  [[ -f "$path" && ! -L "$path" ]] || continue
+  files=$((files + 1))
+  by_path worktree "$path" yes
+  look "$path" worktree "$path"
+done < <(git ls-files -z)
+
+echo "scan: ${#refs[@]} refs, $commits commits, $blobs file versions in them, $files tracked files on disk"
+if [[ -s "$hits" ]]; then
+  sort -u "$hits"
+  echo "$(sort -u "$hits" | wc -l | tr -d ' ') hits"
+  exit 1
+fi
+echo CLEAN
