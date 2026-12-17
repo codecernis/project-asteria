@@ -31,6 +31,11 @@ struct LibraryView: View {
             }
         }
         .padding(.horizontal, 40).padding(.top, 36)
+        // The window has no title of its own, so the name sits in the bar, level with the traffic lights.
+        .overlay(alignment: .top) {
+            Text("Asteria").font(Font(Theme.reading(13))).foregroundStyle(Color(\.subtext))
+                .frame(height: 28).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+        }
         .overlay {
             if model.dropping {
                 RoundedRectangle(cornerRadius: 12).strokeBorder(Color(\.teal), lineWidth: 2).padding(EdgeInsets(top: 34, leading: 10, bottom: 10, trailing: 10)).ignoresSafeArea().allowsHitTesting(false)
