@@ -2,9 +2,42 @@
 
 # Project Asteria
 
-**Asteria** — one word at a time, like falling stars.
+A Mac app that force-feeds you webnovels one word at a time, because you have 1,436 chapters left, no self-control, and work in the morning.
 
-An EPUB webnovel reader for Mac. It shows one word at a time, and the red letter holds your eye still. Named after Asteria, the Titaness of falling stars.
+![Books dropped into the library, words flashing past one at a time, a status window, the page view and the chapter search](docs/demo.gif)
+
+<sub>The books in the demo are made up. The real ones have copyright lawyers.</sub>
+
+## What Is This
+
+You give it an EPUB. It shows you one word, then another word, and keeps doing that until the book is over or the sun comes up. One letter in each word is red and never moves, so your eyes get to sit still for once in their lives.
+
+Regular reading apps make you drag your eyeballs across every line like it's manual labour. Asteria cuts out the commute.
+
+## The Good Bits
+
+- **Status windows get their own screen.** If `[Skill Acquired]` means nothing to you, congratulations on your social life.
+- **Footnotes and author's notes get binned.** You came for the plot, not the translator's feelings about a pun.
+- **Hold Space for half speed,** for when the plot twist deserves better than 0.2 seconds of your attention.
+- **A minimap,** like a code editor's, so you can watch the chapter refuse to end.
+- **Chapter search,** because nobody has ever scrolled to chapter 847 and felt good about it.
+- **It remembers your exact word.** Not the chapter, not the page. The word. Your excuses for losing your place are over.
+- **Timing drift of 0.0002% over 30 minutes.** Nobody asked for this. You're welcome.
+- **Stress-tested with 30,000 random keypresses,** or roughly one cat.
+
+## Why "Asteria"
+
+I name my projects after Greek mythology. Asteria is the Titaness of falling stars, and here the words fall one by one until you look up and it's 4am. She also turned herself into a quail to get away from Zeus, which has nothing to do with the app, but I think about it a lot.
+
+## Install
+
+There's no download. You build it yourself, like furniture, but with fewer leftover screws. You need macOS 15 or newer, Rust, and Apple's Command Line Tools. Not Xcode. Nobody should need Xcode.
+
+```bash
+scripts/build-app --install
+```
+
+It lands in `~/Applications`. It has been tested on exactly one Mac: mine.
 
 ## How to use it
 
@@ -62,6 +95,7 @@ In the library:
 | `scripts/prove` | Re-runs the evidence in `PROOF.md` (about 14 minutes, opens the app) |
 | `scripts/stress` | Stress tests: 30 minutes of reading, 10,000 random keys, bad files, missing folders (about an hour, opens the app) |
 | `scripts/make-books DIR` | Writes the test EPUBs `scripts/stress` uses: 50 small books, one huge one, five broken ones, and the five in the film |
+| `swift scripts/demo-gif.swift proof/demo/demo.mp4 docs/demo.gif` | Cuts the demo at the top of this page from the film |
 | `scripts/scan` | Checks every commit for secrets, books and home paths before a push |
 
 - `src/` is the book compiler (Rust, no crates). `player/` is the app (SwiftUI and Core Text, no Xcode needed).

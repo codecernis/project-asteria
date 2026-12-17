@@ -29,3 +29,4 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 | 2026-12-17 | Books from before v1.2 showed no covers until they were imported again. Kyle did that; all five have one |
 | 2026-12-17 | On Kyle's word: repo renamed `project-asteria`, co-author lines taken out of the commits, then made public. Commit ids changed |
 | 2026-12-17 | MIT licence added |
+| 2026-12-17 | README and repo description rewritten in Kyle's voice, with a demo GIF cut from the film |
