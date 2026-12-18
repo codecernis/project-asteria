@@ -4,14 +4,13 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.0 is ready to release, on the unmerged branch `release/v1.0`.** Everything passes on it: tests, scan, clippy, and `scripts/prove` and `scripts/stress` in full. The version is 1.0.0 and the release notes are in [release-notes-v1.0.md](release-notes-v1.0.md). Merging, tagging, pushing and publishing are Kyle's: the commands are under Open.
+**v1.0.0 is released** on GitHub: `main` and the tag `v1.0.0` are pushed and the release page uses [release-notes-v1.0.md](release-notes-v1.0.md). Tests, scan, clippy, and `scripts/prove` and `scripts/stress` in full all passed on it.
 
 Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/Applications`, on `main`, and on GitHub as the public repo `codecernis/project-asteria`. Kyle's library, places and settings moved across, and every file was checked.
 
 ## Open
 
-- Kyle: release v1.0. Read the release notes first, then, from the repo:
-  `git switch main && git merge --no-ff release/v1.0` · `git tag -a v1.0.0 -m "Asteria 1.0"` · `git push origin main v1.0.0` · `gh release create v1.0.0 --title "Asteria 1.0" --notes-file docs/release-notes-v1.0.md`. The installed app still says 1.3.0 until `scripts/build-app --install` runs again; nothing else differs.
+- The installed app still says 1.3.0. `scripts/build-app --install` brings it to 1.0.0; nothing else differs.
 - Second audit, 2026-12-18 (read-only): nothing blocking. Small faults, not fixed, shipping as known issues in v1.0: an attribute with a `>` in it and no space before the next one (`title="5 > 3"class="x"`) puts tag text into the book; when both the places and the settings files are damaged, only the places warning shows; an EPUB's text is unpacked before its real size is checked, so a lying zip can fill the temp folder before it's refused. The clippy warning it noted is gone (clean on 2026-12-18).
 - Attack audit, 2026-12-18: five agents found 8 faults worth fixing, the worst a hostile EPUB copying any readable file into a book. See [audit-2026-12-18.md](audit-2026-12-18.md). All eight fixed, merged into `main` and installed on 2026-12-18. The quit alert was checked on screen. Ten chapters of his books get lost dialogue back once they're imported again.
 - Kyle: a week of reading. He opened Asteria on 2026-12-18 and the books and places were there.
@@ -44,3 +43,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-18 | The eight fixed on `fix/attack-audit` by four streams built in parallel, each fix shown to be needed by its own test. Plan in [plans/2026-12-18-audit-fixes.md](plans/2026-12-18-audit-fixes.md) |
 | 2026-12-18 | On Kyle's yes: `fix/attack-audit` merged into `main` and installed. The installed copy matches the build, has the quit alert, and refuses the escape EPUB. Pushed to GitHub on his word |
 | 2026-12-18 | v1.0 prepared on `release/v1.0`: version 1.0.0, release notes, the pre-v1.2 README line out. `scripts/prove` (33 rows) and `scripts/stress` (8 rows) pass in full for the first time since the audit fixes. Not merged, tagged or pushed |
+| 2026-12-18 | On Kyle's word: `release/v1.0` merged into `main`, tagged `v1.0.0`, pushed, and published as the GitHub release "Asteria 1.0" |
