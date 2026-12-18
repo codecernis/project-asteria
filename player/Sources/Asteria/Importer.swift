@@ -13,6 +13,8 @@ final class Importer {
         var title: String?
         var bookID: String?
         var state: State
+        /// Came from the watched folder, so it comes back at the next launch if quit first.
+        var watched = false
         var needsYou: Bool {
             switch state {
             case .asking, .failed: true
@@ -48,12 +50,15 @@ final class Importer {
     /// The compiler sits beside the app's own executable.
     static let tool = Bundle.main.executableURL?.deletingLastPathComponent().appending(path: "asteria-book")
 
+    /// Books added by hand that quitting now would lose.
+    var unfinishedByHand: Int { jobs.filter { $0.unfinished && !$0.watched }.count }
+
     var runningProcessID: Int32? { running?.process.processIdentifier }
 
     /// A file that can't be an EPUB still gets a row saying so.
-    func add(_ files: [URL], replacing replace: Bool = false) {
+    func add(_ files: [URL], replacing replace: Bool = false, watched: Bool = false) {
         for file in files {
-            var job = Job(id: UUID(), file: file, title: nil, bookID: nil, state: .waiting)
+            var job = Job(id: UUID(), file: file, title: nil, bookID: nil, state: .waiting, watched: watched)
             let folder = (try? file.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
             if folder || file.pathExtension.lowercased() != "epub" {
                 job.state = .failed("This isn't an EPUB.")
@@ -128,7 +133,7 @@ final class Importer {
         if let old, old.replace { replacing.insert(old.id) }
         jobs = jobs.map { job in
             guard job.unfinished else { return job }
-            let fresh = Job(id: UUID(), file: job.file, title: nil, bookID: nil, state: .waiting)
+            let fresh = Job(id: UUID(), file: job.file, title: nil, bookID: nil, state: .waiting, watched: job.watched)
             if replacing.remove(job.id) != nil { replacing.insert(fresh.id) }
             return fresh
         }
