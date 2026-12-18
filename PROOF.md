@@ -2,7 +2,7 @@
 
 v1.3, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
-Both ran on the finished app after a clean build in the renamed folder. Since then only a test and three scripts have changed, not the app itself.
+Both ran on the v1.3 app after a clean build in the renamed folder, at commit `8e470d2`. The app has changed since: the audit fixes (`cc8ab12`, `5900bcf`, 2026-12-17) and the attack-audit fixes (2026-12-18) came later. So the 30-minute drift figure, the random-key runs and the other rows below are from the build before those fixes. Neither script has been run in full since.
 
 ## The audit fixes, 2026-12-17 (merged and installed 2026-12-18)
 
