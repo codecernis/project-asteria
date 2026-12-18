@@ -49,8 +49,21 @@ fn is_notice(text: &str) -> bool {
         "t/n", "tl/n", "tn:", "tl:", "tl note", "t.n", "translator note", "translator's note", "translator:",
         "translated by", "editor's note", "editor:", "note [", "ctrl+",
     ];
-    let advert = ["http://", "https://", "www.", "discord.gg", "patreon.com", "webnovel.com", "read at ", "read latest", "read more at"];
-    starts.iter().any(|s| lower.starts_with(s)) || text.len() < 250 && advert.iter().any(|s| lower.contains(s))
+    let address = ["http://", "https://", "www.", "discord.gg", "patreon.com", "webnovel.com"];
+    let phrase = ["read at ", "read latest", "read more at"];
+    starts.iter().any(|s| lower.starts_with(s))
+        || text.len() < 250
+            && (address.iter().any(|s| lower.contains(s)) || phrase.iter().any(|s| lower.contains(s)) && has_domain(&lower))
+}
+
+/// A word like `novelsite.com` or `www.x`: a dot, then a common ending, then no more letters.
+fn has_domain(lower: &str) -> bool {
+    lower.split_whitespace().any(|w| {
+        w.starts_with("www.")
+            || [".com", ".net", ".org", ".io", ".co"].iter().any(|tld| {
+                w.match_indices(tld).any(|(i, _)| !w[i + tld.len()..].starts_with(char::is_alphabetic))
+            })
+    })
 }
 
 fn is_author_note(text: &str) -> bool {
@@ -103,8 +116,12 @@ pub fn chapter(blocks: &[Block], boiler: &HashSet<String>, keep_notes: bool) -> 
     let mut paras: Vec<Para> = Vec::new();
     let mut body_words = 0;
     let mut cut_words = 0;
+    // The same lines `boilerplate()` counted: the first and last few Para and Heading blocks.
+    let lines: Vec<usize> =
+        blocks.iter().enumerate().filter(|(_, b)| matches!(b.kind, Kind::Para | Kind::Heading)).map(|(i, _)| i).collect();
+    let edge: HashSet<usize> = lines.iter().take(EDGE).chain(lines.iter().rev().take(EDGE)).copied().collect();
     for (i, b) in blocks.iter().enumerate() {
-        if !keep_notes && b.kind != Kind::Card && (boiler.contains(&b.text) || is_notice(&b.text)) {
+        if !keep_notes && b.kind != Kind::Card && (edge.contains(&i) && boiler.contains(&b.text) || is_notice(&b.text)) {
             continue;
         }
         let text = if keep_notes { b.text.clone() } else { strip_superscripts(&b.text) };
@@ -293,5 +310,31 @@ mod tests {
         let empty = |src: &str| chapter(&blocks(src, false), &HashSet::new(), false).is_none();
         assert!(empty("<h1>Volume 1</h1><img src='x'/>"));
         assert!(empty("<h1>Volume 4: Undying</h1><p>!</p>"));
+    }
+
+    #[test]
+    fn ordinary_sentences_are_not_adverts() {
+        for t in ["She bought bread at the market.", "She liked to read at night.", "The thread at the hem came loose."] {
+            assert!(!is_notice(t), "{t}");
+        }
+        for t in ["Read at www.example.com for more", "Read latest chapters at novelsite.com", "Support me on patreon.com/x", "https://example.com"] {
+            assert!(is_notice(t), "{t}");
+        }
+    }
+
+    #[test]
+    fn boilerplate_in_the_middle_is_story() {
+        let filler = |n: usize| -> String { (0..12).map(|i| format!("<p>Line {i} of story {n}.</p>")).collect() };
+        let docs: Vec<Vec<Block>> =
+            (0..16).map(|n| blocks(&format!("{}<p>Silence.</p><p>No.</p>", filler(n)), false)).collect();
+        let boiler = boilerplate(&docs);
+        assert!(boiler.contains("No."));
+        let texts = |src: &str| -> Vec<String> {
+            chapter(&blocks(src, false), &boiler, false).unwrap().paras.into_iter().map(|p| p.text).collect()
+        };
+        let f = filler(99);
+        let (a, b) = f.split_at(f.find("<p>Line 6 ").unwrap());
+        assert!(texts(&format!("{a}<p>No.</p>{b}")).iter().any(|t| t == "No."));
+        assert!(!texts(&format!("{f}<p>No.</p>")).iter().any(|t| t == "No."));
     }
 }
