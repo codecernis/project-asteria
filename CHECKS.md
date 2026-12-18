@@ -71,3 +71,5 @@ Every correction gets a check, so it can't come back.
 | Attack audit, 2026-12-18 | A chapter whose first paragraph started after word 0 passed the damage check, then crashed | `aChapterWhoseFirstParagraphStartsLateIsRefused` |
 | Attack audit, 2026-12-18 | Quitting or closing the window threw away books still importing that Kyle had added by hand | `QuitCheckTests`; the alert itself is checked by eye (PROOF.md) |
 | Attack audit, 2026-12-18 | The fix plan quoted a full home-folder path; `scripts/scan` caught it before any push and the local history was rewritten | `scripts/scan` (already in place) |
+| Attack audit, 2026-12-18 | "Awww." and "Ewwww." were cut as web addresses, because `www.` counted anywhere in a word | `awww_is_not_an_address` |
+| Attack audit, 2026-12-18 | A test-revert check put a file back with an old timestamp, so cargo ran a stale build and a test looked broken | Touch files after restoring them, and trust a fresh build only |

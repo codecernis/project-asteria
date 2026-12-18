@@ -10,7 +10,7 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 - `scripts/prove` and `scripts/stress` haven't been run in full since the audit fixes.
 - Second audit, 2026-12-18 (read-only): nothing blocking. Small faults, not fixed yet: an attribute with a `>` in it and no space before the next one (`title="5 > 3"class="x"`) puts tag text into the book; when both the places and the settings files are damaged, only the places warning shows; an EPUB's text is unpacked before its real size is checked, so a lying zip can fill the temp folder before it's refused; one clippy warning in `src/epub.rs`.
-- Attack audit, 2026-12-18: five agents found 8 faults worth fixing, the worst a hostile EPUB copying any readable file into a book. See [audit-2026-12-18.md](audit-2026-12-18.md). All eight fixed on `fix/attack-audit`, not merged or installed. Kyle still has to look at the quit alert. Seven chapters of his books get a lost line back once they're imported again.
+- Attack audit, 2026-12-18: five agents found 8 faults worth fixing, the worst a hostile EPUB copying any readable file into a book. See [audit-2026-12-18.md](audit-2026-12-18.md). All eight fixed on `fix/attack-audit`, not merged or installed. Kyle still has to look at the quit alert. Ten chapters of his books get lost dialogue back once they're imported again.
 - Kyle: a week of reading. He opened Asteria on 2026-12-18 and the books and places were there.
 - `kyle-cli book` is on the unmerged branch `feat/asteria` in `config-kyle-osx`. Merging it is Kyle's call.
 - The old library and the old app are in the Trash. Empty it once Asteria has proved itself.

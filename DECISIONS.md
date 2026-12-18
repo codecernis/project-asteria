@@ -128,3 +128,4 @@ Calls made by the builder. Kyle can overrule any of them.
 | Four streams built in parallel worktrees, merged in turn | Their files didn't overlap. Each fix was re-tested alone by putting its old line back |
 | The plan's commit was rewritten on the local branch to drop a home path | `scripts/scan` flagged it. Nothing had been pushed |
 | **Not this round:** NaN `chapterFraction`, the re-import gap, double-queued watch files, `scripts/scan`'s narrow rules, `build-app`'s swap | The audit's "small" list. Kyle asked for the eight |
+| `www.` counts as an address only where it starts a word | "Awww." and "Ewwww." are dialogue. Found by the verifier |

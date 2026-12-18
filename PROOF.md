@@ -8,8 +8,8 @@ Both ran on the v1.3 app after a clean build in the renamed folder, at commit `8
 
 Faults from [docs/audit-2026-12-18.md](docs/audit-2026-12-18.md). Reasons are in [DECISIONS.md](DECISIONS.md) and checks in [CHECKS.md](CHECKS.md).
 
-- [x] **`scripts/test` passes:** 42 + 31 Rust tests and 151 Swift tests. `cargo clippy --all-targets` has no warnings.
-- [x] **Each fault's test fails without its fix.** Each fix was put back to its old line on its own, in a separate worktree, and its tests run. All 11 failed (faults 1–8, with 2 and 6 covered by more than one test). With the fixes in, all pass.
+- [x] **`scripts/test` passes:** 43 + 31 Rust tests and 151 Swift tests. `cargo clippy --all-targets` has no warnings.
+- [x] **Each fault's test fails without its fix.** Each fix was put back to its old line on its own, in a separate worktree, and its tests run. All 12 failed (faults 1–8, with 2 and 6 covered by more than one test, plus the "Awww." fix the verifier asked for). With the fixes in, all pass.
 - [x] **The original attacks now fail safely, re-run on the release build:**
   - The canary EPUB that climbed out with `../` is refused as damaged, and nothing leaked.
   - The 4 GB fake cover imports in 0.11 s with no cover. It took 21 s and 4 GB of temp space before.
@@ -18,7 +18,8 @@ Faults from [docs/audit-2026-12-18.md](docs/audit-2026-12-18.md). Reasons are in
   - 1,100,000 fuzzed pages, plus 800,000 documents and 400,000 tokenizer calls: no failure, and no fuzz case slower than 200 ms. The separate 0.4–5 MB timing inputs took up to 0.3 s, as before.
   - The `../`, link and zip-bomb tests pass, and so do the damaged-places tests.
   - `scripts/scan` gives CLEAN, and no script changed.
-- [x] **Kyle's five books, compiled with the old and new importer from `~/Documents/Books`:** 7 of 4,173 chapters change, each by one paragraph, and each is a real story line the advert filter had cut because it held "bread at", "spread at", "thread at" or "read at". Nothing else changed. The installed library keeps the old copies until a book is imported again; places find their paragraph by its fingerprint, so they survive.
+- [x] **Kyle's five books, compiled with the old and new importer from `~/Documents/Books`:** 10 of 4,173 chapters change. Each gains back one or two real story lines that the advert filter had cut, and loses nothing. Seven held "bread at", "spread at", "thread at" or "read at", and three held a drawn-out "Ewwww." or "nowww.". Nothing else changed. The installed library keeps the old copies until a book is imported again; places find their paragraph by its fingerprint, so they survive.
+- [x] **An independent Sonnet verifier** checked items 1–9 and the four invariants against the diff: all passed. It found "Awww." cut as an advert (a bare `www.`, already wrong on `main`), now fixed and re-checked: tests, the old-code check, the fuzz run and Kyle's books again. The wiring behind the quit alert has no automated test, only the message text.
 - [ ] **Kyle: the quit alert on screen.** Drop a few EPUBs, press ⌘Q while they import, and expect "Keep Importing" / "Quit". Then do the same by closing the window. Not looked at: it needs the app driven by hand.
 - [ ] **Kyle: `scripts/prove` and `scripts/stress`** haven't been run since either round of fixes (about an hour, and they need the screen).
 
