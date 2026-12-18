@@ -13,7 +13,7 @@ extension AppModel {
         guard settings.watching, let path = settings.watchFolder else { return }
         let watcher = Watcher(
             folder: URL(filePath: path, directoryHint: .isDirectory), seen: settings.seen,
-            onNew: { [unowned self] in importer.add($0) },
+            onNew: { [unowned self] in importer.add($0, watched: true) },
             onSeen: { [unowned self] _ in saveSeen() })
         importer.onJobs = { [unowned self] in saveSeen() }
         // A missing or read-only library would only turn each file into a failed row.

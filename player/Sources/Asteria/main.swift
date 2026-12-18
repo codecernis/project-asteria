@@ -6,6 +6,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let model: AppModel
     private(set) var window: NSWindow!
     private var keys: KeyMonitor!
+    /// The window's close already asked, so the quit it causes mustn't ask again.
+    private var quitConfirmed = false
 
     init(model: AppModel) { self.model = model }
 
@@ -34,6 +36,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         keys.install()
         installLibrary(model, in: NSApp.mainMenu)
         SelfTest.run(self)
+    }
+
+    /// Asks before books added by hand are lost. Never during a self-test, which must not wait for a click.
+    private func confirmQuit() -> Bool {
+        if quitConfirmed { return true }
+        guard !SelfTest.requested, let message = QuitCheck.warning(handAdded: model.importer.unfinishedByHand) else { return true }
+        let alert = NSAlert()
+        alert.messageText = "Quit Asteria?"
+        alert.informativeText = message
+        alert.addButton(withTitle: "Keep Importing")
+        alert.addButton(withTitle: "Quit")
+        return alert.runModal() == .alertSecondButtonReturn
+    }
+
+    func applicationShouldTerminate(_: NSApplication) -> NSApplication.TerminateReply {
+        confirmQuit() ? .terminateNow : .terminateCancel
+    }
+
+    /// Closing the book window quits the app, so it asks the same thing.
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        guard sender === window else { return true }
+        quitConfirmed = confirmQuit()
+        return quitConfirmed
     }
 
     func applicationDidBecomeActive(_: Notification) {
