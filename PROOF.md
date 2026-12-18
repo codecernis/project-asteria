@@ -32,7 +32,7 @@ Not shown: the whole of `scripts/prove` and `scripts/stress` on this version, an
 - [x] **Film** with made-up books: [demo.mp4](proof/demo/demo.mp4). Every still was looked at.
 - [x] **GitHub:** pushed private first, made public later the same day as `project-asteria`. Checked signed out: a fresh clone matches the local commit, and the scan is clean. [github.txt](proof/github.txt)
 - [x] **Whole-branch review:** seven important faults and nine minor ones, all fixed. [CHECKS.md](CHECKS.md)
-- [ ] **Opened Asteria and my books and places were all there.** (Kyle)
+- [x] **Opened Asteria and my books and places were all there.** (Kyle, 2026-12-18, on the version with the audit fixes: "its there")
 - [ ] **Used for a week without issues.** (Kyle)
 
 ### Stress tests
