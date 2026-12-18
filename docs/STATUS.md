@@ -39,4 +39,4 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 | 2026-12-18 | Second audit of the audit fixes: `scripts/test` (Rust and 143 Swift tests) and `scripts/scan` pass; four small faults noted under Open |
 | 2026-12-18 | Attack audit by five agents: 8 faults worth fixing, none fixed yet ([audit-2026-12-18.md](audit-2026-12-18.md)) |
 | 2026-12-18 | The eight fixed on `fix/attack-audit` by four streams built in parallel, each fix shown to be needed by its own test. Plan in [plans/2026-12-18-audit-fixes.md](plans/2026-12-18-audit-fixes.md) |
-| 2026-12-18 | On Kyle's yes: `fix/attack-audit` merged into `main` and installed. The installed copy matches the build, has the quit alert, and refuses the escape EPUB. Not pushed |
+| 2026-12-18 | On Kyle's yes: `fix/attack-audit` merged into `main` and installed. The installed copy matches the build, has the quit alert, and refuses the escape EPUB. Pushed to GitHub on his word |
