@@ -110,3 +110,21 @@ Calls made by the builder. Kyle can overrule any of them.
 | **Turned down:** the two Rust panics | They can't happen: a chapter always starts with its title and ends with a pause. 2 million random pages and as many random books found none |
 | **Turned down:** new book IDs | They would cut every saved place loose. The chance of a clash among 100 books with no English letters or digits in their titles is 0.03% |
 | **Turned down:** leaving out `source_path`, and the temp folder check | Re-import, Delete and Open With need the path. The temp folder belongs to one user |
+
+## The attack audit, 2026-12-18
+
+| Call | Why |
+| --- | --- |
+| Paths are checked against the unpack root itself, not just `/` | An OPF in `OEBPS/` may point to `../Text/c1.xhtml`. That's legal, so `..` stays allowed while it stays inside |
+| Covers are streamed out of the zip with `unzip -p` and cut off at 20 MB | The size in the zip's listing can lie. Reading the stream ourselves means nothing past the limit is ever written |
+| Covers over 40 million pixels are skipped, and the book still imports | `sips -g` reads only the header. A missing cover is better than a 3.6 GB spike |
+| `read at `, `read latest` and `read more at` only count as an advert with a web address in the line | That's what the rule was for. Plain English never trips it |
+| Boilerplate is only removed among a chapter's first and last 5 lines | The same windows it was counted in. The middle is story |
+| Heading text is never thrown away as a link | Headings aren't navigation |
+| A place's chapter and paragraph are clamped to the book before any arithmetic | They come from a file that can be edited by hand. Clamping keeps the nearest real place |
+| A chapter's first paragraph must start at word 0 | Otherwise the words before it have no paragraph |
+| Quit and window close ask "Keep Importing" / "Quit" only for books added by hand | Watched-folder files come back on the next launch, so they need no warning |
+| `PROOF.md` was corrected, not re-proved | `scripts/prove` and `scripts/stress` take about an hour and need the screen. Re-running them is Kyle's check |
+| Four streams built in parallel worktrees, merged in turn | Their files didn't overlap. Each fix was re-tested alone by putting its old line back |
+| The plan's commit was rewritten on the local branch to drop a home path | `scripts/scan` flagged it. Nothing had been pushed |
+| **Not this round:** NaN `chapterFraction`, the re-import gap, double-queued watch files, `scripts/scan`'s narrow rules, `build-app`'s swap | The audit's "small" list. Kyle asked for the eight |

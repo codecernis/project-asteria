@@ -4,6 +4,24 @@ v1.3, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 14 mi
 
 Both ran on the v1.3 app after a clean build in the renamed folder, at commit `8e470d2`. The app has changed since: the audit fixes (`cc8ab12`, `5900bcf`, 2026-12-17) and the attack-audit fixes (2026-12-18) came later. So the 30-minute drift figure, the random-key runs and the other rows below are from the build before those fixes. Neither script has been run in full since.
 
+## The attack-audit fixes, 2026-12-18 (branch `fix/attack-audit`, not merged or installed)
+
+Faults from [docs/audit-2026-12-18.md](docs/audit-2026-12-18.md). Reasons are in [DECISIONS.md](DECISIONS.md) and checks in [CHECKS.md](CHECKS.md).
+
+- [x] **`scripts/test` passes:** 42 + 31 Rust tests and 151 Swift tests. `cargo clippy --all-targets` has no warnings.
+- [x] **Each fault's test fails without its fix.** Each fix was put back to its old line on its own, in a separate worktree, and its tests run. All 11 failed (faults 1–8, with 2 and 6 covered by more than one test). With the fixes in, all pass.
+- [x] **The original attacks now fail safely, re-run on the release build:**
+  - The canary EPUB that climbed out with `../` is refused as damaged, and nothing leaked.
+  - The 4 GB fake cover imports in 0.11 s with no cover. It took 21 s and 4 GB of temp space before.
+  - The 30000×30000 cover imports in 0.04 s with no cover. It took 4.4 s and 3.6 GB before.
+- [x] **Still held:**
+  - 1,100,000 fuzzed pages, plus 800,000 documents and 400,000 tokenizer calls: no failure, nothing slower than 200 ms.
+  - The `../`, link and zip-bomb tests pass, and so do the damaged-places tests.
+  - `scripts/scan` gives CLEAN, and no script changed.
+- [x] **Kyle's five books, compiled with the old and new importer from `~/Documents/Books`:** 7 of 4,173 chapters change, each by one paragraph, and each is a real story line the advert filter had cut because it held "bread at", "spread at", "thread at" or "read at". Nothing else changed. The installed library keeps the old copies until a book is imported again; places find their paragraph by its fingerprint, so they survive.
+- [ ] **Kyle: the quit alert on screen.** Drop a few EPUBs, press ⌘Q while they import, and expect "Keep Importing" / "Quit". Then do the same by closing the window. Not looked at: it needs the app driven by hand.
+- [ ] **Kyle: `scripts/prove` and `scripts/stress`** haven't been run since either round of fixes (about an hour, and they need the screen).
+
 ## The audit fixes, 2026-12-17 (merged and installed 2026-12-18)
 
 - [x] **Every fix had a test that failed first.** `scripts/test` passes: 66 Rust and 143 Swift tests.
