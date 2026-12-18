@@ -49,17 +49,24 @@ fn is_notice(text: &str) -> bool {
         "t/n", "tl/n", "tn:", "tl:", "tl note", "t.n", "translator note", "translator's note", "translator:",
         "translated by", "editor's note", "editor:", "note [", "ctrl+",
     ];
-    let address = ["http://", "https://", "www.", "discord.gg", "patreon.com", "webnovel.com"];
+    let address = ["http://", "https://", "discord.gg", "patreon.com", "webnovel.com"];
     let phrase = ["read at ", "read latest", "read more at"];
     starts.iter().any(|s| lower.starts_with(s))
         || text.len() < 250
-            && (address.iter().any(|s| lower.contains(s)) || phrase.iter().any(|s| lower.contains(s)) && has_domain(&lower))
+            && (address.iter().any(|s| lower.contains(s)) || www_starts_word(&lower) || phrase.iter().any(|s| lower.contains(s)) && has_domain(&lower))
+}
+
+/// `www.` counts only where it starts a word: line start, or after whitespace or one of `([<"'/:`.
+fn www_starts_word(lower: &str) -> bool {
+    lower.match_indices("www.").any(|(i, _)| {
+        lower[..i].chars().next_back().is_none_or(|c| c.is_whitespace() || "([<\"'/:".contains(c))
+    })
 }
 
 /// A word like `novelsite.com` or `www.x`: a dot, then a common ending, then no more letters.
 fn has_domain(lower: &str) -> bool {
     lower.split_whitespace().any(|w| {
-        w.starts_with("www.")
+        www_starts_word(w)
             || [".com", ".net", ".org", ".io", ".co"].iter().any(|tld| {
                 w.match_indices(tld).any(|(i, _)| !w[i + tld.len()..].starts_with(char::is_alphabetic))
             })
@@ -318,6 +325,16 @@ mod tests {
             assert!(!is_notice(t), "{t}");
         }
         for t in ["Read at www.example.com for more", "Read latest chapters at novelsite.com", "Support me on patreon.com/x", "https://example.com"] {
+            assert!(is_notice(t), "{t}");
+        }
+    }
+
+    #[test]
+    fn awww_is_not_an_address() {
+        for t in ["Awww. That was sweet.", "Swwww."] {
+            assert!(!is_notice(t), "{t}");
+        }
+        for t in ["Read at www.example.com", "Visit www.site.net now", "(www.site.com)"] {
             assert!(is_notice(t), "{t}");
         }
     }
