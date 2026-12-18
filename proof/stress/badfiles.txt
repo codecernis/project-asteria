@@ -1,6 +1,6 @@
-2026-12-17 11:55:19.789 Asteria[27165:2353512] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-18 12:32:52.526 Asteria[8486:1009159] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   all five broken files are there
-  temp folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.vpM5hPlPbU/tmp-bad
+  temp folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.t88Bp7aqPP/tmp-bad
   ok   the temp folder has no asteria-* to begin with
 sandbox_extension_consume failed: 1 (Operation not permitted)
 sandbox_extension_consume failed: 1 (Operation not permitted)

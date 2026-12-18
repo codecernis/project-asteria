@@ -1,4 +1,4 @@
-2026-12-17 11:14:22.002 Asteria[25422:2321115] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-18 11:51:38.126 Asteria[6750:982787] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   Space plays
   ok   the screen is kept awake while reading
   ok   Space pauses
@@ -31,7 +31,7 @@
   ok   k onto the status window shows it paused
   ok   k again moves past it
   ok   status window shows as a card
-  ok   card moves on by itself (3.59 s, formula 3.60 s)
+  ok   card moves on by itself (3.60 s, formula 3.60 s)
   ok   back at the card
   ok   tapping Space skips the card
   ok   back at the card

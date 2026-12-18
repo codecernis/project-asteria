@@ -129,3 +129,13 @@ Calls made by the builder. Kyle can overrule any of them.
 | The plan's commit was rewritten on the local branch to drop a home path | `scripts/scan` flagged it. Nothing had been pushed |
 | **Not this round:** NaN `chapterFraction`, the re-import gap, double-queued watch files, `scripts/scan`'s narrow rules, `build-app`'s swap | The audit's "small" list. Kyle asked for the eight |
 | `www.` counts as an address only where it starts a word | "Awww." and "Ewwww." are dialogue. Found by the verifier |
+
+## The v1.0 release, 2026-12-18
+
+| Call | Why |
+| --- | --- |
+| The first public release is 1.0.0, not 1.3.0 | Kyle asked for v1.0. v1 to v1.3 were private milestones that mean nothing to anyone reading GitHub. The app and the Rust package now both say 1.0.0; nothing in the code reads the version |
+| Source only: no `.app` attached to the release | An unsigned app is blocked by Gatekeeper on other Macs, and signing and notarising needs a paid developer account. The README already says to build it yourself |
+| The second audit's three small faults ship as known issues, not fixed | They're old, low risk and recoverable. A late change to import would make the release's evidence weaker. Listed in the release notes |
+| The "book from before v1.2" line came out of the README | Only Kyle ever had such a book, and he re-imported all five |
+| Nothing pushed, tagged or published | Kyle's rule. The branch, the tag and the release are his to do; the commands are in `docs/release-notes-v1.0.md` |

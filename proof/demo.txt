@@ -1,4 +1,4 @@
-2026-12-17 11:23:08.568 Asteria[26188:2330157] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-18 12:00:33.137 Asteria[7564:990892] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   the app is in front
   ok   the library starts empty
   still 1 empty-library
@@ -28,8 +28,8 @@ sandbox_extension_consume failed: 1 (Operation not permitted)
   ok   the menu is the book's: ["Open With", "Reset Chapter Progress", "Reset Book Progress…", "Re-import", "Delete…"]
   still 7 right-click-menu
   still 8 open-with
-  ok   the menu was a window of its own (1)
-  ok   and Open With opened a second one (2)
+  ok   the menu was a window of its own (2)
+  ok   and Open With opened a second one (4)
   ok   Open With was the highlighted item
   ok   the menu is gone
   ok   settings fits in the filmed window (460x386)

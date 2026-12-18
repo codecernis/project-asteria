@@ -1,8 +1,18 @@
 # Proof
 
-v1.3, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
+1.0.0, run on 2026-12-18 on kyle-osx (macOS 27.3), at commit `bc6ef8e` on `release/v1.0`. `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
-Both ran on the v1.3 app after a clean build in the renamed folder, at commit `8e470d2`. The app has changed since: the audit fixes (`cc8ab12`, `5900bcf`, 2026-12-17) and the attack-audit fixes (2026-12-18) came later. So the 30-minute drift figure, the random-key runs and the other rows below are from the build before those fixes. Neither script has been run in full since.
+## The v1.0 release, 2026-12-18 (on `release/v1.0`, not merged)
+
+The code is `main` with the audit and attack-audit fixes, plus the version set to 1.0.0. Run by Claude while Kyle was out, on his five books in `~/Documents/Books`.
+
+- [x] **`scripts/test` passes:** 43 + 31 Rust tests and 151 Swift tests. `cargo clippy --all-targets` has no warnings. `scripts/scan` gives CLEAN.
+- [x] **`scripts/prove` passes in full:** 33 of 33 rows, 470 checks, none failed. [tests.txt](proof/tests.txt)
+- [x] **`scripts/stress` passes in full:** all 8 rows. 30 minutes at 600 wpm drifted 0.0002% (14,464 words, worst single word 14.3 ms off), memory flat at 85–88 MB. Two runs of about 10,000 random keys, every one reaching the window. No dropped frames that were the app's while scrolling the library. [soak.txt](proof/stress/soak.txt) · [spam.txt](proof/stress/spam.txt) · [library.txt](proof/stress/library.txt)
+- [x] **The film's stills looked at on screen:** the library with covers, a word with its red letter, a status window and the zoom all draw properly. [demo/](proof/demo/)
+- [ ] **Kyle:** a look at the release notes ([docs/release-notes-v1.0.md](docs/release-notes-v1.0.md)) before the tag is pushed.
+
+Not shown: any Mac but this one, or a macOS older than 27. The three small faults from the second audit are still there, listed as known issues in the release notes.
 
 ## The attack-audit fixes, 2026-12-18 (merged into `main` and installed 2026-12-18)
 
@@ -26,7 +36,7 @@ Faults from [docs/audit-2026-12-18.md](docs/audit-2026-12-18.md). Reasons are in
   - Closing the window during an import shows the same alert.
   - "Quit" closes the app at once, with no second alert and no importer left running.
   - Not looked at on screen: that books from the watched folder don't trigger the alert.
-- [ ] **Kyle: `scripts/prove` and `scripts/stress`** haven't been run since either round of fixes (about an hour, and they need the screen).
+- [x] **`scripts/prove` and `scripts/stress`** ran in full on 2026-12-18, on the v1.0 branch: all pass (above).
 
 ## The audit fixes, 2026-12-17 (merged and installed 2026-12-18)
 
