@@ -15,7 +15,7 @@ Faults from [docs/audit-2026-12-18.md](docs/audit-2026-12-18.md). Reasons are in
   - The 4 GB fake cover imports in 0.11 s with no cover. It took 21 s and 4 GB of temp space before.
   - The 30000×30000 cover imports in 0.04 s with no cover. It took 4.4 s and 3.6 GB before.
 - [x] **Still held:**
-  - 1,100,000 fuzzed pages, plus 800,000 documents and 400,000 tokenizer calls: no failure, nothing slower than 200 ms.
+  - 1,100,000 fuzzed pages, plus 800,000 documents and 400,000 tokenizer calls: no failure, and no fuzz case slower than 200 ms. The separate 0.4–5 MB timing inputs took up to 0.3 s, as before.
   - The `../`, link and zip-bomb tests pass, and so do the damaged-places tests.
   - `scripts/scan` gives CLEAN, and no script changed.
 - [x] **Kyle's five books, compiled with the old and new importer from `~/Documents/Books`:** 7 of 4,173 chapters change, each by one paragraph, and each is a real story line the advert filter had cut because it held "bread at", "spread at", "thread at" or "read at". Nothing else changed. The installed library keeps the old copies until a book is imported again; places find their paragraph by its fingerprint, so they survive.
