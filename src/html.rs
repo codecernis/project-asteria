@@ -190,7 +190,7 @@ pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
     fn flush(text: &mut String, linked: &mut usize, heading: bool, lines: Option<&mut Vec<String>>, out: &mut Vec<Block>) {
         let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
         // Contents pages put the number outside the link, so allow a little plain text.
-        let all_link = *linked > 0 && *linked * 10 >= crate::token::letters(&line) * 8;
+        let all_link = !heading && *linked > 0 && *linked * 10 >= crate::token::letters(&line) * 8;
         text.clear();
         *linked = 0;
         if line.is_empty() || all_link {
@@ -297,6 +297,16 @@ mod tests {
 
     fn paras(src: &str) -> Vec<String> {
         blocks(src, false).into_iter().map(|b| b.text).collect()
+    }
+
+    #[test]
+    fn a_heading_that_is_a_link_is_kept() {
+        let got: Vec<(Kind, String)> = blocks(r#"<h1><a href="toc.html">Chapter 1</a></h1><p>Hello there friend.</p>"#, false)
+            .into_iter()
+            .map(|b| (b.kind, b.text))
+            .collect();
+        assert_eq!(got, [(Kind::Heading, "Chapter 1".to_string()), (Kind::Para, "Hello there friend.".to_string())]);
+        assert!(paras(r#"<p><a href="next.html">Next chapter</a></p>"#).is_empty());
     }
 
     #[test]
