@@ -741,7 +741,7 @@ fn zeros_deflated(len: u64) -> Vec<u8> {
     impl Bits {
         fn low_first(&mut self, value: u32, count: u32) {
             for i in 0..count {
-                if self.1 % 8 == 0 {
+                if self.1.is_multiple_of(8) {
                     self.0.push(0);
                 }
                 *self.0.last_mut().unwrap() |= (((value >> i) & 1) as u8) << (self.1 % 8);

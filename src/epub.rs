@@ -83,7 +83,7 @@ fn claimed_size(zip: &Path, patterns: &[String]) -> Option<u64> {
 
 /// A file's text: UTF-8, or UTF-16 with a mark or a plain `<` at the start to show it.
 fn text(bytes: &[u8]) -> String {
-    let wide = |unit: fn([u8; 2]) -> u16, from: usize| String::from_utf16_lossy(&bytes[from..].chunks_exact(2).map(|b| unit([b[0], b[1]])).collect::<Vec<_>>());
+    let wide = |unit: fn([u8; 2]) -> u16, from: usize| String::from_utf16_lossy(&bytes[from..].as_chunks::<2>().0.iter().map(|&b| unit(b)).collect::<Vec<_>>());
     match bytes {
         [0xff, 0xfe, ..] => wide(u16::from_le_bytes, 2),
         [0xfe, 0xff, ..] => wide(u16::from_be_bytes, 2),
