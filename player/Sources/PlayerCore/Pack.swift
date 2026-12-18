@@ -108,9 +108,9 @@ public struct Chapter: Decodable, Sendable {
     }
 
     /// Every paragraph has at least one word, and they follow each other with no gaps. Everything that looks up a
-    /// paragraph or a word counts on it.
+    /// paragraph or a word counts on it. The first one starts at word 0, or the words before it have no paragraph.
     private static func addUp(_ paragraphs: [Paragraph], _ tokens: [Token]) -> Bool {
-        guard !paragraphs.isEmpty, paragraphs.count <= tokens.count else { return false }
+        guard !paragraphs.isEmpty, paragraphs.count <= tokens.count, paragraphs[0].start == 0 else { return false }
         var p = -1
         for (i, token) in tokens.enumerated() {
             if p + 1 < paragraphs.count, paragraphs[p + 1].start == i { p += 1 }
