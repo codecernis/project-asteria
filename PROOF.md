@@ -4,7 +4,7 @@ v1.3, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 14 mi
 
 Both ran on the v1.3 app after a clean build in the renamed folder, at commit `8e470d2`. The app has changed since: the audit fixes (`cc8ab12`, `5900bcf`, 2026-12-17) and the attack-audit fixes (2026-12-18) came later. So the 30-minute drift figure, the random-key runs and the other rows below are from the build before those fixes. Neither script has been run in full since.
 
-## The attack-audit fixes, 2026-12-18 (branch `fix/attack-audit`, not merged or installed)
+## The attack-audit fixes, 2026-12-18 (merged into `main` and installed 2026-12-18)
 
 Faults from [docs/audit-2026-12-18.md](docs/audit-2026-12-18.md). Reasons are in [DECISIONS.md](DECISIONS.md) and checks in [CHECKS.md](CHECKS.md).
 
