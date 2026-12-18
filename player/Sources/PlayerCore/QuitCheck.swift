@@ -1,4 +1,4 @@
-/// What to tell Kyle before the app quits with books he added by hand still importing.
+/// What to say before the app quits with books added by hand still importing.
 public enum QuitCheck {
     /// nil when quitting loses nothing; otherwise the alert's message.
     public static func warning(handAdded unfinished: Int) -> String? {
