@@ -139,7 +139,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
             _ => None,
         })
         .ok_or(NOT_EPUB)?;
-    let opf_path = inside(&text_dir, &opf).ok_or(DAMAGED)?;
+    let opf_path = inside(&text_dir, &text_dir, &opf).ok_or(DAMAGED)?;
     let package = fs::read(&opf_path).map(|b| text(&b)).map_err(|_| DAMAGED)?;
 
     let (mut title, mut author) = (String::new(), String::new());
@@ -185,7 +185,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
         title = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     }
     // Where things are inside the zip, for finding pictures later.
-    let zip_opf = inside(Path::new(""), &opf).ok_or(DAMAGED)?;
+    let zip_opf = inside(Path::new(""), Path::new(""), &opf).ok_or(DAMAGED)?;
     let zip_base = zip_opf.parent().unwrap_or(Path::new("")).to_path_buf();
     let base = opf_path.parent().unwrap_or(&text_dir).to_path_buf();
     let mut docs = Vec::with_capacity(spine.len());
@@ -193,13 +193,13 @@ pub fn read(path: &Path) -> Result<Epub, String> {
     for id in &spine {
         let href = items.get(id).ok_or(DAMAGED)?;
         let href = percent_decode(href.split('#').next().unwrap_or(""));
-        let file = inside(&base, &href).ok_or(DAMAGED)?;
+        let file = inside(&text_dir, &base, &href).ok_or(DAMAGED)?;
         let bytes = fs::read(&file).map_err(|_| DAMAGED)?;
         if bytes.is_empty() {
             return Err(DAMAGED.into()); // `unzip` couldn't unpack it, and only warned
         }
         let markup = text(&bytes);
-        if let Some(page) = inside(&zip_base, &href) {
+        if let Some(page) = inside(Path::new(""), &zip_base, &href) {
             fallbacks.extend(images(&markup, page.parent().unwrap_or(Path::new(""))));
         }
         docs.push(markup);
@@ -208,7 +208,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
     let mut covers: Vec<Cover> = Vec::new();
     for href in [by_property, by_meta.and_then(|id| items.get(&id).cloned()), by_guide].into_iter().flatten() {
         let href = percent_decode(href.split('#').next().unwrap_or(""));
-        let Some(target) = inside(&zip_base, &href) else { continue };
+        let Some(target) = inside(Path::new(""), &zip_base, &href) else { continue };
         let is_page = matches!(target.extension().and_then(|e| e.to_str()), Some("xhtml" | "html" | "htm"));
         let found = if is_page {
             let page = fs::read(text_dir.join(&target)).map(|b| text(&b)).unwrap_or_default();
@@ -238,7 +238,7 @@ fn images(markup: &str, page_dir: &Path) -> Vec<String> {
         if src.contains(':') {
             continue; // data: and web addresses
         }
-        out.extend(inside(page_dir, &src).map(|p| p.to_string_lossy().into_owned()));
+        out.extend(inside(Path::new(""), page_dir, &src).map(|p| p.to_string_lossy().into_owned()));
     }
     out
 }
@@ -265,14 +265,18 @@ fn encrypted(root: &Path) -> bool {
     false
 }
 
-/// Join `rel` to `base`, refusing absolute paths. `..` is resolved by name.
-fn inside(base: &Path, rel: &str) -> Option<PathBuf> {
+/// Join `rel` to `base`, refusing absolute paths. `base` is `root` or a folder under it, and `..` is resolved by name.
+/// `None` if the result would climb above `root`.
+fn inside(root: &Path, base: &Path, rel: &str) -> Option<PathBuf> {
     let mut out = base.to_path_buf();
+    if !out.starts_with(root) {
+        return None;
+    }
     for part in Path::new(rel).components() {
         match part {
             Component::Normal(p) => out.push(p),
             Component::CurDir => {}
-            Component::ParentDir if out.pop() => {}
+            Component::ParentDir if out != root && out.pop() => {}
             _ => return None,
         }
     }
@@ -307,8 +311,12 @@ mod tests {
     fn hrefs_are_decoded_and_resolved() {
         assert_eq!(percent_decode("a%20b%C3%A9.xhtml"), "a bé.xhtml");
         assert_eq!(percent_decode("100%"), "100%");
-        assert_eq!(inside(Path::new("/t/OPS"), "../text/a.html"), Some(PathBuf::from("/t/text/a.html")));
-        assert_eq!(inside(Path::new("/t"), "/etc/passwd"), None);
+        let (root, ops) = (Path::new("/t"), Path::new("/t/OPS"));
+        assert_eq!(inside(root, ops, "../text/a.html"), Some(PathBuf::from("/t/text/a.html")));
+        assert_eq!(inside(root, root, "/etc/passwd"), None);
+        assert_eq!(inside(root, ops, "../../etc/passwd"), None);
+        assert_eq!(inside(Path::new(""), Path::new("OPS"), "../../x"), None);
+        assert_eq!(inside(Path::new(""), Path::new("OPS"), "../x"), Some(PathBuf::from("x")));
     }
 
     #[test]

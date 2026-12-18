@@ -628,3 +628,61 @@ fn failures_say_why() {
     mode(&file, 0);
     refused(&run(&home, &file), "This file can't be opened: Permission denied.");
 }
+
+/// Zip `dir/src` again after a test has changed what's in it.
+fn rezip(dir: &Path) -> PathBuf {
+    let file = dir.join("tiny.epub");
+    let _ = fs::remove_file(&file);
+    assert!(Command::new("/usr/bin/zip").current_dir(dir.join("src")).arg("-qr").arg(&file).arg(".").status().unwrap().success());
+    file
+}
+
+/// Every file under a folder, with its size.
+fn files_under(dir: &Path, out: &mut Vec<(PathBuf, u64)>) {
+    for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
+        let Ok(meta) = entry.metadata() else { continue };
+        if meta.is_dir() {
+            files_under(&entry.path(), out);
+        } else {
+            out.push((entry.path(), meta.len()));
+        }
+    }
+}
+
+#[test]
+fn a_chapter_path_cannot_leave_the_book() {
+    let dir = Dir::new("escape");
+    let home = dir.0.join("home");
+    let canary = dir.0.join("canary.xhtml");
+    fs::write(&canary, "<html><body><p>CANARY-TEXT-FROM-OUTSIDE</p></body></html>").unwrap();
+    epub(&dir.0, &[CHAPTER]);
+    let opf = dir.0.join("src/OPS/book.opf");
+    // Exactly enough `..` to reach the top: the scratch folder, `asteria-…`, `text` and `OPS` sit below the temp folder.
+    let depth = dir.0.join("tmp").components().filter(|c| matches!(c, std::path::Component::Normal(_))).count() + 3;
+    let way = format!("{}{}", "../".repeat(depth), canary.to_str().unwrap().trim_start_matches('/'));
+    let text = fs::read_to_string(&opf).unwrap().replace("ch%200.xhtml", &way);
+    fs::write(&opf, text).unwrap();
+    let out = run(&home, &rezip(&dir.0));
+    refused(&out, "This file is damaged.");
+    let mut found = Vec::new();
+    files_under(&home, &mut found);
+    for (path, _) in found {
+        let bytes = fs::read(&path).unwrap_or_default();
+        assert!(!String::from_utf8_lossy(&bytes).contains("CANARY-TEXT"), "leaked into {path:?}");
+    }
+}
+
+#[test]
+fn a_chapter_in_a_sibling_folder_imports() {
+    let dir = Dir::new("sibling");
+    let home = dir.0.join("home");
+    epub(&dir.0, &["<h1>One</h1><p>Sibling words.</p>"]);
+    fs::create_dir_all(dir.0.join("src/Text")).unwrap();
+    fs::rename(dir.0.join("src/OPS/ch 0.xhtml"), dir.0.join("src/Text/c1.xhtml")).unwrap();
+    let opf = dir.0.join("src/OPS/book.opf");
+    let text = fs::read_to_string(&opf).unwrap().replace("ch%200.xhtml", "../Text/c1.xhtml");
+    fs::write(&opf, text).unwrap();
+    let out = run(&home, &rezip(&dir.0));
+    assert!(out.status.success(), "{}", err_text(&out));
+    assert_eq!(books(&home).len(), 1);
+}
