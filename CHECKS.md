@@ -62,3 +62,14 @@ Every correction gets a check, so it can't come back.
 | Audit, 2026-12-17 | UTF-16 pages came out as garbage, and a UTF-16 copy-protection file was ignored | `utf16_files_are_read`, `a_utf16_lock_is_still_a_lock` |
 | Audit, 2026-12-17 | A book title could send control codes to the terminal | `control_characters_never_reach_the_terminal` |
 | Audit, 2026-12-17 | Failures didn't say why | `failures_say_why` |
+| Attack audit, 2026-12-18 | A chapter path of `../` could climb out of the book and copy any readable file into it | `a_chapter_path_cannot_leave_the_book`, and the `inside` asserts in `hrefs_are_decoded_and_resolved` |
+| Attack audit, 2026-12-18 | A 4 GB fake cover was written to the temp folder, and a 30000×30000 one took 3.6 GB to decode | `a_huge_cover_file_is_skipped`, `a_cover_with_too_many_pixels_is_skipped` |
+| Attack audit, 2026-12-18 | "She bought bread at the market." was cut as an advert | `ordinary_sentences_are_not_adverts` |
+| Attack audit, 2026-12-18 | A short line repeated at chapter edges ("No.") was cut from the middle of chapters too | `boilerplate_in_the_middle_is_story` |
+| Attack audit, 2026-12-18 | A heading that was a link was dropped, leaving "Untitled" | `a_heading_that_is_a_link_is_kept` |
+| Attack audit, 2026-12-18 | A hand-edited place with a huge or negative chapter or paragraph number crashed the app | `AbsurdPlaceTests` |
+| Attack audit, 2026-12-18 | A chapter whose first paragraph started after word 0 passed the damage check, then crashed | `aChapterWhoseFirstParagraphStartsLateIsRefused` |
+| Attack audit, 2026-12-18 | Quitting or closing the window threw away books still importing that Kyle had added by hand | `QuitCheckTests`; the alert itself is checked by eye (PROOF.md) |
+| Attack audit, 2026-12-18 | The fix plan quoted a full home-folder path; `scripts/scan` caught it before any push and the local history was rewritten | `scripts/scan` (already in place) |
+| Attack audit, 2026-12-18 | "Awww." and "Ewwww." were cut as web addresses, because `www.` counted anywhere in a word | `awww_is_not_an_address` |
+| Attack audit, 2026-12-18 | A test-revert check put a file back with an old timestamp, so cargo ran a stale build and a test looked broken | Touch files after restoring them, and trust a fresh build only |

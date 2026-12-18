@@ -2,7 +2,31 @@
 
 v1.3, run on 2026-12-17 on kyle-osx (macOS 27.0.1). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
-Both ran on the finished app after a clean build in the renamed folder. Since then only a test and three scripts have changed, not the app itself.
+Both ran on the v1.3 app after a clean build in the renamed folder, at commit `8e470d2`. The app has changed since: the audit fixes (`cc8ab12`, `5900bcf`, 2026-12-17) and the attack-audit fixes (2026-12-18) came later. So the 30-minute drift figure, the random-key runs and the other rows below are from the build before those fixes. Neither script has been run in full since.
+
+## The attack-audit fixes, 2026-12-18 (branch `fix/attack-audit`, not merged or installed)
+
+Faults from [docs/audit-2026-12-18.md](docs/audit-2026-12-18.md). Reasons are in [DECISIONS.md](DECISIONS.md) and checks in [CHECKS.md](CHECKS.md).
+
+- [x] **`scripts/test` passes:** 43 + 31 Rust tests and 151 Swift tests. `cargo clippy --all-targets` has no warnings.
+- [x] **Each fault's test fails without its fix.** Each fix was put back to its old line on its own, in a separate worktree, and its tests run. All 12 failed (faults 1–8, with 2 and 6 covered by more than one test, plus the "Awww." fix the verifier asked for). With the fixes in, all pass.
+- [x] **The original attacks now fail safely, re-run on the release build:**
+  - The canary EPUB that climbed out with `../` is refused as damaged, and nothing leaked.
+  - The 4 GB fake cover imports in 0.11 s with no cover. It took 21 s and 4 GB of temp space before.
+  - The 30000×30000 cover imports in 0.04 s with no cover. It took 4.4 s and 3.6 GB before.
+- [x] **Still held:**
+  - 1,100,000 fuzzed pages, plus 800,000 documents and 400,000 tokenizer calls: no failure, and no fuzz case slower than 200 ms. The separate 0.4–5 MB timing inputs took up to 0.3 s, as before.
+  - The `../`, link and zip-bomb tests pass, and so do the damaged-places tests.
+  - `scripts/scan` gives CLEAN, and no script changed.
+- [x] **Kyle's five books, compiled with the old and new importer from `~/Documents/Books`:** 10 of 4,173 chapters change. Each gains back one or two real story lines that the advert filter had cut, and loses nothing. Seven held "bread at", "spread at", "thread at" or "read at", and three held a drawn-out "Ewwww." or "nowww.". Nothing else changed. The installed library keeps the old copies until a book is imported again; places find their paragraph by its fingerprint, so they survive.
+- [x] **An independent Sonnet verifier** checked items 1–9 and the four invariants against the diff: all passed. It found "Awww." cut as an advert (a bare `www.`, already wrong on `main`), now fixed and re-checked: tests, the old-code check, the fuzz run and Kyle's books again. The wiring behind the quit alert has no automated test, only the message text.
+- [x] **The quit alert, on screen** (checked by Claude on a `scripts/build-app` copy of this branch, not installed, with a throwaway library):
+  - ⌘Q during an import shows "Quit Asteria?" / "A book is still importing. Quit anyway, and it won't be added." with "Keep Importing" and "Quit".
+  - "Keep Importing" keeps the app open, and the book finishes.
+  - Closing the window during an import shows the same alert.
+  - "Quit" closes the app at once, with no second alert and no importer left running.
+  - Not looked at on screen: that books from the watched folder don't trigger the alert.
+- [ ] **Kyle: `scripts/prove` and `scripts/stress`** haven't been run since either round of fixes (about an hour, and they need the screen).
 
 ## The audit fixes, 2026-12-17 (merged and installed 2026-12-18)
 

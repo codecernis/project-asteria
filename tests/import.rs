@@ -628,3 +628,190 @@ fn failures_say_why() {
     mode(&file, 0);
     refused(&run(&home, &file), "This file can't be opened: Permission denied.");
 }
+
+/// Zip `dir/src` again after a test has changed what's in it.
+fn rezip(dir: &Path) -> PathBuf {
+    let file = dir.join("tiny.epub");
+    let _ = fs::remove_file(&file);
+    assert!(Command::new("/usr/bin/zip").current_dir(dir.join("src")).arg("-qr").arg(&file).arg(".").status().unwrap().success());
+    file
+}
+
+/// Every file under a folder, with its size.
+fn files_under(dir: &Path, out: &mut Vec<(PathBuf, u64)>) {
+    for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
+        let Ok(meta) = entry.metadata() else { continue };
+        if meta.is_dir() {
+            files_under(&entry.path(), out);
+        } else {
+            out.push((entry.path(), meta.len()));
+        }
+    }
+}
+
+#[test]
+fn a_chapter_path_cannot_leave_the_book() {
+    let dir = Dir::new("escape");
+    let home = dir.0.join("home");
+    let canary = dir.0.join("canary.xhtml");
+    fs::write(&canary, "<html><body><p>CANARY-TEXT-FROM-OUTSIDE</p></body></html>").unwrap();
+    epub(&dir.0, &[CHAPTER]);
+    let opf = dir.0.join("src/OPS/book.opf");
+    // Exactly enough `..` to reach the top: the scratch folder, `asteria-…`, `text` and `OPS` sit below the temp folder.
+    let depth = dir.0.join("tmp").components().filter(|c| matches!(c, std::path::Component::Normal(_))).count() + 3;
+    let way = format!("{}{}", "../".repeat(depth), canary.to_str().unwrap().trim_start_matches('/'));
+    let text = fs::read_to_string(&opf).unwrap().replace("ch%200.xhtml", &way);
+    fs::write(&opf, text).unwrap();
+    let out = run(&home, &rezip(&dir.0));
+    refused(&out, "This file is damaged.");
+    let mut found = Vec::new();
+    files_under(&home, &mut found);
+    for (path, _) in found {
+        let bytes = fs::read(&path).unwrap_or_default();
+        assert!(!String::from_utf8_lossy(&bytes).contains("CANARY-TEXT"), "leaked into {path:?}");
+    }
+}
+
+#[test]
+fn a_chapter_in_a_sibling_folder_imports() {
+    let dir = Dir::new("sibling");
+    let home = dir.0.join("home");
+    epub(&dir.0, &["<h1>One</h1><p>Sibling words.</p>"]);
+    fs::create_dir_all(dir.0.join("src/Text")).unwrap();
+    fs::rename(dir.0.join("src/OPS/ch 0.xhtml"), dir.0.join("src/Text/c1.xhtml")).unwrap();
+    let opf = dir.0.join("src/OPS/book.opf");
+    let text = fs::read_to_string(&opf).unwrap().replace("ch%200.xhtml", "../Text/c1.xhtml");
+    fs::write(&opf, text).unwrap();
+    let out = run(&home, &rezip(&dir.0));
+    assert!(out.status.success(), "{}", err_text(&out));
+    assert_eq!(books(&home).len(), 1);
+}
+
+/// The biggest file under `watch` while the command runs, and how long it took.
+fn import_watching(home: &Path, file: &Path, watch: &Path) -> (Output, u64, std::time::Duration) {
+    let started = std::time::Instant::now();
+    let child = command(home).arg("import").arg(file).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped()).spawn().unwrap();
+    let pid = child.id();
+    let watch = watch.to_path_buf();
+    let poll = std::thread::spawn(move || {
+        let (mut most, mut idle) = (0, false);
+        while !idle {
+            let mut found = Vec::new();
+            files_under(&watch, &mut found);
+            most = found.iter().map(|f| f.1).fold(most, u64::max);
+            // `kill -0` says whether the command is still there.
+            idle = !Command::new("/bin/kill").args(["-0", &pid.to_string()]).output().is_ok_and(|o| o.status.success());
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        most
+    });
+    let out = child.wait_with_output().unwrap();
+    (out, poll.join().unwrap(), started.elapsed())
+}
+
+#[test]
+fn a_huge_cover_file_is_skipped() {
+    let dir = Dir::new("hugecover");
+    let home = dir.0.join("home");
+    let spec = Spec { manifest: r#"<item id="a" href="a.jpg" properties="cover-image"/>"#, files: vec![("OPS/a.jpg", vec![0; 64 << 20])], ..Spec::default() };
+    let file = spec.build(&dir.0, &[CHAPTER]);
+    assert!(fs::metadata(&file).unwrap().len() < 5 << 20, "the zip should squash the zeros");
+    let (out, most, took) = import_watching(&home, &file, &dir.0.join("tmp"));
+    assert!(out.status.success(), "{}", err_text(&out));
+    assert_eq!(books(&home).len(), 1);
+    assert!(!books(&home)[0].join("cover.jpg").exists());
+    assert!(most <= 21 << 20, "a file of {most} bytes was written");
+    assert!(took.as_secs() < 10, "took {took:?}");
+}
+
+fn crc32(bytes: &[u8]) -> u32 {
+    let mut crc = !0u32;
+    for &b in bytes {
+        crc ^= u32::from(b);
+        for _ in 0..8 {
+            crc = if crc & 1 == 1 { (crc >> 1) ^ 0xedb8_8320 } else { crc >> 1 };
+        }
+    }
+    !crc
+}
+
+/// Deflate's fixed-code blocks, built bit by bit: one zero byte, then copies of it.
+fn zeros_deflated(len: u64) -> Vec<u8> {
+    struct Bits(Vec<u8>, u32);
+    impl Bits {
+        fn low_first(&mut self, value: u32, count: u32) {
+            for i in 0..count {
+                if self.1.is_multiple_of(8) {
+                    self.0.push(0);
+                }
+                *self.0.last_mut().unwrap() |= (((value >> i) & 1) as u8) << (self.1 % 8);
+                self.1 += 1;
+            }
+        }
+        fn code(&mut self, value: u32, count: u32) {
+            for i in (0..count).rev() {
+                self.low_first((value >> i) & 1, 1);
+            }
+        }
+    }
+    const BASE: [u32; 28] = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227];
+    let mut bits = Bits(Vec::new(), 0);
+    bits.low_first(1, 1); // last block
+    bits.low_first(1, 2); // fixed codes
+    bits.code(0x30, 8); // literal 0
+    let mut left = len - 1;
+    while left > 0 {
+        let run = left.min(258) as u32;
+        let symbol = if run == 258 { 285 } else { 257 + BASE.iter().rposition(|&b| b <= run).unwrap() as u32 };
+        if symbol < 280 { bits.code(symbol - 256, 7) } else { bits.code(0xc0 + symbol - 280, 8) }
+        if symbol != 285 {
+            let index = (symbol - 257) as usize;
+            let extra = if index < 8 { 0 } else { (index as u32 - 4) / 4 };
+            bits.low_first(run - BASE[index], extra);
+        }
+        bits.code(0, 5); // one byte back
+        left -= u64::from(run);
+    }
+    bits.code(0, 7); // end of block
+    let mut out = vec![0x78, 0x01];
+    out.extend(bits.0);
+    out.extend((((len % 65521) as u32) << 16 | 1).to_be_bytes()); // Adler-32 of all zeros
+    out
+}
+
+/// A valid black-and-white PNG of the given size, written by hand. It is small, but a decoder must build every pixel.
+fn big_png(w: u32, h: u32) -> Vec<u8> {
+    let chunk = |kind: &[u8; 4], data: &[u8]| {
+        let mut c = (data.len() as u32).to_be_bytes().to_vec();
+        let body: Vec<u8> = kind.iter().chain(data).copied().collect();
+        c.extend(&body);
+        c.extend(crc32(&body).to_be_bytes());
+        c
+    };
+    let mut header = [w.to_be_bytes(), h.to_be_bytes()].concat();
+    header.extend([1, 0, 0, 0, 0]); // one bit, grey
+    let row = u64::from(w).div_ceil(8) + 1;
+    let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
+    png.extend(chunk(b"IHDR", &header));
+    png.extend(chunk(b"IDAT", &zeros_deflated(row * u64::from(h))));
+    png.extend(chunk(b"IEND", b""));
+    png
+}
+
+#[test]
+fn a_cover_with_too_many_pixels_is_skipped() {
+    let dir = Dir::new("manypixels");
+    let home = dir.0.join("home");
+    let png = big_png(30000, 30000);
+    let loose = dir.0.join("big.png");
+    fs::write(&loose, &png).unwrap();
+    assert_eq!(size(&loose), (30000, 30000));
+    let spec = Spec { manifest: r#"<item id="a" href="a.png" properties="cover-image"/>"#, files: vec![("OPS/a.png", png)], ..Spec::default() };
+    let file = spec.build(&dir.0, &[CHAPTER]);
+    let started = std::time::Instant::now();
+    let out = run(&home, &file);
+    assert!(out.status.success(), "{}", err_text(&out));
+    assert_eq!(books(&home).len(), 1);
+    assert!(!books(&home)[0].join("cover.jpg").exists());
+    assert!(started.elapsed().as_secs() < 10, "took {:?}", started.elapsed());
+}

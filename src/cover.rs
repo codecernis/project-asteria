@@ -1,7 +1,8 @@
 //! Pick a cover picture and shrink it to a small JPEG with macOS's `sips`.
 
-use crate::epub::{Epub, literal, unzip};
+use crate::epub::{Epub, literal};
 use std::fs;
+use std::io::Read;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -10,6 +11,10 @@ const LONGEST_SIDE: u32 = 600;
 const SMALLEST_GUESS: u32 = 150;
 /// A book can have hundreds of pictures; don't unpack them all hunting for a cover.
 const MAX_GUESSES: usize = 10;
+/// The most a cover may unpack to. The size in the zip's listing can lie, so this is counted as it comes out.
+const MOST_COVER_BYTES: u64 = 20 << 20;
+/// The most pixels a cover may have. Decoding takes about 4 bytes a pixel, so a huge one would swamp memory.
+const MOST_COVER_PIXELS: u64 = 40_000_000;
 
 fn sips() -> Command {
     let mut c = Command::new("/usr/bin/sips");
@@ -25,6 +30,25 @@ fn size(file: &Path) -> Option<(u32, u32)> {
     Some((get("pixelWidth")?, get("pixelHeight")?)).filter(|&(w, h)| w > 0 && h > 0)
 }
 
+/// Stream one entry out of the zip into `to`, and give up, writing no more, once it passes `MOST_COVER_BYTES`.
+fn extract(zip: &Path, entry: &str, to: &Path) -> bool {
+    let Ok(mut child) = Command::new("/usr/bin/unzip").args(["-p", "-P", ""]).arg(zip).arg(literal(entry)).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn() else {
+        return false;
+    };
+    let Some(stdout) = child.stdout.take() else { return false };
+    let copied = fs::File::create(to).and_then(|mut file| std::io::copy(&mut stdout.take(MOST_COVER_BYTES + 1), &mut file));
+    let within = copied.is_ok_and(|n| n > 0 && n <= MOST_COVER_BYTES);
+    if !within {
+        let _ = child.kill();
+    }
+    let status = child.wait();
+    let done = within && status.is_ok_and(|s| matches!(s.code(), Some(0 | 1)));
+    if !done {
+        let _ = fs::remove_file(to);
+    }
+    done
+}
+
 /// Try each candidate in turn and write the first one that works to `dest`.
 /// Only the picture being tried is ever unpacked.
 pub fn make(epub: &Epub, dest: &Path) -> bool {
@@ -37,7 +61,9 @@ pub fn make(epub: &Epub, dest: &Path) -> bool {
             }
         }
         let dir = epub.scratch.0.join(format!("picture-{n}"));
-        let ok = fs::create_dir_all(&dir).is_ok() && unzip(&epub.zip, &[literal(&cover.path)], &dir) && shrink(&dir.join(&cover.path), dest, cover.fallback);
+        let ext = Path::new(&cover.path).extension().and_then(|e| e.to_str()).filter(|e| e.len() <= 5 && e.chars().all(|c| c.is_ascii_alphanumeric())).unwrap_or("img");
+        let file = dir.join(format!("cover.{ext}"));
+        let ok = fs::create_dir_all(&dir).is_ok() && extract(&epub.zip, &cover.path, &file) && shrink(&file, dest, cover.fallback);
         let _ = fs::remove_dir_all(&dir);
         if ok {
             return true;
@@ -48,6 +74,9 @@ pub fn make(epub: &Epub, dest: &Path) -> bool {
 
 fn shrink(file: &Path, dest: &Path, guess: bool) -> bool {
     let Some((w, h)) = size(file) else { return false };
+    if u64::from(w) * u64::from(h) > MOST_COVER_PIXELS {
+        return false;
+    }
     if guess && w.min(h) < SMALLEST_GUESS {
         return false;
     }

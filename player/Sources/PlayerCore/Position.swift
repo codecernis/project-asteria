@@ -32,6 +32,9 @@ public struct Position: Codable, Equatable, Sendable {
     public func resolve(in book: BookInfo, load: (Int) -> Chapter?) -> (chapter: Int, token: Int)? {
         let count = book.chapters.count
         guard count > 0 else { return nil }
+        // These come from a file that can be edited by hand: keep the nearest real place.
+        let chapter = min(max(self.chapter, 0), count - 1)
+        let paragraph = min(max(self.paragraph, 0), Int(Int32.max))
         // Chapters worth searching: the same title (nearest first), then the neighbours.
         var order = book.chapters.indices.filter { book.chapters[$0].title == chapterTitle }
             .sorted { abs($0 - chapter) < abs($1 - chapter) }
@@ -64,9 +67,9 @@ public struct Position: Codable, Equatable, Sendable {
             return (best.chapter, token(in: c, paragraph: best.paragraph))
         }
         // Nothing matches: the nearest place that exists.
-        let index = order.first { loaded[$0] != nil } ?? min(max(chapter, 0), count - 1)
+        let index = order.first { loaded[$0] != nil } ?? chapter
         guard let c = loaded[index] ?? load(index) else { return nil }
-        return (index, token(in: c, paragraph: min(max(paragraph, 0), c.paragraphs.count - 1)))
+        return (index, token(in: c, paragraph: min(paragraph, c.paragraphs.count - 1)))
     }
 
     /// A short line such as “Yes.” proves nothing in another chapter.
@@ -76,7 +79,7 @@ public struct Position: Codable, Equatable, Sendable {
 
     private func token(in c: Chapter, paragraph p: Int) -> Int {
         let range = c.range(ofParagraph: p)
-        return min(range.lowerBound + max(word, 0), range.upperBound - 1)
+        return range.lowerBound + min(max(word, 0), range.count - 1)
     }
 
     /// Shared words over all words, 0 to 1.

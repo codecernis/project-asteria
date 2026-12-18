@@ -156,3 +156,8 @@ private func word(_ paragraph: Int, anchor: Int = 0, extra: String = "") -> Stri
         #expect(throws: DecodingError.self, "\(what)") { try decode(starts: starts, tokens) }
     }
 }
+
+@Test func aChapterWhoseFirstParagraphStartsLateIsRefused() {
+    let json = #"{"format_version":1,"title":"T","paragraphs":[{"start":2,"hash":"h"}],"tokens":[["a","normal",0,1,0,-1,0],["b","normal",0,1,0,-1,0],["c","normal",0,1,0,0,0]]}"#
+    #expect(throws: (any Error).self) { try JSONDecoder().decode(Chapter.self, from: Data(json.utf8)) }
+}
