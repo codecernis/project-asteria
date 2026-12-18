@@ -78,7 +78,6 @@ In the library:
 - Switching to another window pauses reading and saves your place. It doesn't start again by itself; press **Space**.
 - Each book remembers its own speed. The text size is remembered too.
 - Deleting a book moves it to the Trash. Your EPUB file and your reading place are kept.
-- A book from before v1.2 has no cover yet. Drop its EPUB on the window again and click **Replace**. Your place is kept.
 
 ## Settings and the watched folder
 

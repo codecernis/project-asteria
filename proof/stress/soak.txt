@@ -1,35 +1,35 @@
-2026-12-17 11:24:51.547 Asteria[27007:2334631] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-  minute 1: 86.2 MB, 489 words
-  minute 2: 88.5 MB, 964 words
-  minute 3: 86.6 MB, 1442 words
-  minute 4: 86.7 MB, 1931 words
-  minute 5: 86.8 MB, 2432 words
-  minute 6: 86.8 MB, 2942 words
-  minute 7: 86.8 MB, 3427 words
-  minute 8: 87.9 MB, 3907 words
-  minute 9: 88.0 MB, 4389 words
-  minute 10: 89.8 MB, 4889 words
-  minute 11: 89.7 MB, 5372 words
-  minute 12: 87.9 MB, 5867 words
-  minute 13: 87.3 MB, 6361 words
-  minute 14: 87.3 MB, 6845 words
-  minute 15: 89.3 MB, 7335 words
-  minute 16: 89.3 MB, 7823 words
-  minute 17: 89.4 MB, 8306 words
-  minute 18: 89.3 MB, 8787 words
-  minute 19: 89.5 MB, 9282 words
-  minute 20: 89.4 MB, 9782 words
-  minute 21: 87.5 MB, 10282 words
-  minute 22: 89.4 MB, 10776 words
-  minute 23: 87.5 MB, 11248 words
-  minute 24: 89.5 MB, 11729 words
-  minute 25: 87.5 MB, 12222 words
-  minute 26: 87.5 MB, 12705 words
-  minute 27: 89.4 MB, 13182 words
-  minute 28: 87.5 MB, 13672 words
-  minute 29: 89.4 MB, 14155 words
-  minute 30: 87.5 MB, 14464 words
-600 wpm: 14464 words in 1799.991 s, formula says 1799.987 s, drift 0.0002%, worst single word 18.3 ms off
-  minimap visible, mark on the word 14464 of 14464 times; work per word 3.64 ms typical, 11.84 ms worst; 44 late for their frame
-  memory 86.8 MB early, 87.5 MB at the end: flat
+2026-12-18 12:02:24.472 Asteria[8295:994857] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+  minute 1: 85.5 MB, 489 words
+  minute 2: 87.7 MB, 964 words
+  minute 3: 85.7 MB, 1434 words
+  minute 4: 88.4 MB, 1922 words
+  minute 5: 86.5 MB, 2426 words
+  minute 6: 86.5 MB, 2935 words
+  minute 7: 86.5 MB, 3411 words
+  minute 8: 87.1 MB, 3900 words
+  minute 9: 87.2 MB, 4381 words
+  minute 10: 87.2 MB, 4881 words
+  minute 11: 89.1 MB, 5364 words
+  minute 12: 87.1 MB, 5859 words
+  minute 13: 88.4 MB, 6352 words
+  minute 14: 86.5 MB, 6845 words
+  minute 15: 88.5 MB, 7326 words
+  minute 16: 86.5 MB, 7815 words
+  minute 17: 86.5 MB, 8299 words
+  minute 18: 88.8 MB, 8780 words
+  minute 19: 86.8 MB, 9274 words
+  minute 20: 86.8 MB, 9773 words
+  minute 21: 88.8 MB, 10266 words
+  minute 22: 86.8 MB, 10753 words
+  minute 23: 88.8 MB, 11231 words
+  minute 24: 86.8 MB, 11715 words
+  minute 25: 86.9 MB, 12207 words
+  minute 26: 89.0 MB, 12689 words
+  minute 27: 85.1 MB, 13167 words
+  minute 28: 85.0 MB, 13659 words
+  minute 29: 85.0 MB, 14140 words
+  minute 30: 85.1 MB, 14464 words
+600 wpm: 14464 words in 1799.991 s, formula says 1799.987 s, drift 0.0002%, worst single word 14.3 ms off
+  minimap visible, mark on the word 14464 of 14464 times; work per word 3.73 ms typical, 10.08 ms worst; 46 late for their frame
+  memory 88.4 MB early, 85.0 MB at the end: flat
 PASS timing

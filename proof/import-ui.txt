@@ -1,4 +1,4 @@
-2026-12-17 11:15:40.006 Asteria[25637:2323170] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-18 11:52:56.996 Asteria[6973:984906] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   the library starts empty
   ok   the button is there
   ok   the click opened the panel
@@ -31,7 +31,7 @@ sandbox_extension_consume failed: 1 (Operation not permitted)
   ok   Cancel clears the question
   ok   the close buttons clear the failed rows
   ok   two repeats both ask
-    after replaceAll: [Asteria.Importer.State.waiting, Asteria.Importer.State.waiting]
+    after replaceAll: [Asteria.Importer.State.working(0.0), Asteria.Importer.State.waiting]
     settled: [Asteria.Importer.State.done, Asteria.Importer.State.done]
   ok   Replace All imports both
   ok   a repeat of a real book asks

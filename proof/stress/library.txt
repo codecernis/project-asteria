@@ -1,27 +1,29 @@
 55 books in the library
-cold launch to library on screen: 706 ms
-warm launch to library on screen: 344 ms
-warm launch to library on screen: 332 ms
-warm launch to library on screen: 357 ms
-warm launch to library on screen: 340 ms
-slowest launch 706 ms, under 1000
-2026-12-17 11:24:25.169 Asteria[26982:2334070] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+cold launch to library on screen: 705 ms
+warm launch to library on screen: 387 ms
+warm launch to library on screen: 387 ms
+warm launch to library on screen: 384 ms
+warm launch to library on screen: 393 ms
+slowest launch 705 ms, under 1000
+2026-12-18 12:01:58.727 Asteria[8270:994483] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   window in front: true
   ok   the library is on screen with its books: 55
   ok   the grid is taller than the window: 3147 px to scroll
   display: Built-in Retina Display, nominal 8.3 ms a frame
-  cold down: 242 events, 344 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 7.7 ms
+  cold down: 242 events, 340 frames, refresh 8.33 ms, longest gap 12.5 ms, 1 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 4.8 ms
+    long gaps: #8 13 ms (app worked 2.1)
   ok   cold: the grid went to the bottom (offset 3146 of 3147)
-  cold back up: 242 events, 343 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 8.1 ms
+  cold back up: 242 events, 340 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 8.5 ms
   ok   cold: and back to the top (offset 0)
   ok   cold: no frame dropped by the app
   cold: 0 covers decoded
-  warm down: 242 events, 348 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 6.6 ms
+  warm down: 242 events, 337 frames, refresh 8.33 ms, longest gap 12.5 ms, 1 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 4.5 ms
+    long gaps: #23 13 ms (app worked 2.3)
   ok   warm: the grid went to the bottom (offset 3146 of 3147)
-  warm back up: 242 events, 348 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 6.8 ms
+  warm back up: 242 events, 338 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 7.6 ms
   ok   warm: and back to the top (offset 0)
   ok   warm: no frame dropped by the app
   warm: 0 covers decoded
-  control, 12 s with no scrolling: 1524 frames, 0 gaps over 1.5 frames
-  ok   longest gap in the whole run 8 ms
+  control, 12 s with no scrolling: 1468 frames, 0 gaps over 1.5 frames
+  ok   longest gap in the whole run 12 ms
 PASS stressgrid

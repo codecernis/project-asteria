@@ -1,54 +1,54 @@
-copying from: ~/Library/Application Support/SpeedReader (285360 KB, 4179 files)
-    2026-12-17 11:12:42.763 Asteria[25045:2318452] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+copying from: ~/Library/Application Support/Asteria (285816 KB, 4187 files)
+    2026-12-18 11:50:00.860 Asteria[6318:979745] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
-    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 291 "experienced", 500 wpm
-    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 60 "process!", 500 wpm
+    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
+    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
     ok   Omniscient Reader's Viewpoint [Main Story]: 552 chapters, has no place, 500 wpm
-    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, has no place, 500 wpm
-    ok   every reading place is the same (2)
+    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, resumes at chapter 6, word 187 "There", 400 wpm
+    ok   every reading place is the same (3)
     ok   the shared speed is 500, now 500
     ok   the minimap is shown
     ok   default speed none
     ok   ramp up true
-    ok   text scale 1.0
+    ok   text scale 0.8
     ok   watched folder none
     ok   watching false
     ok   0 files seen
     ok   all of the settings are equal
     ok   books folder is the default
     PASS migrate
-  4190 paths compared, 285364 KB
+  4196 paths compared, 285816 KB
 == real: pass
-    2026-12-17 11:12:47.873 Asteria[25079:2318679] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-18 11:50:06.189 Asteria[6373:980124] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
-    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 291 "experienced", 500 wpm
-    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 60 "process!", 500 wpm
+    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
+    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
     ok   Omniscient Reader's Viewpoint [Main Story]: 552 chapters, has no place, 500 wpm
-    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, has no place, 500 wpm
-    ok   every reading place is the same (2)
+    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, resumes at chapter 6, word 187 "There", 400 wpm
+    ok   every reading place is the same (3)
     ok   the shared speed is 500, now 500
     ok   the minimap is shown
     ok   default speed none
     ok   ramp up true
-    ok   text scale 1.0
+    ok   text scale 0.8
     ok   watched folder none
     ok   watching false
     ok   0 files seen
     ok   all of the settings are equal
     ok   books folder is the default
     PASS migrate
-  4190 paths compared, 285364 KB
+  4196 paths compared, 285816 KB
 == no lock file: pass
-    2026-12-17 11:12:53.605 Asteria[25119:2318931] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-18 11:50:11.582 Asteria[6418:980289] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 427 wpm
-    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 291 "experienced", 333 wpm
-    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 60 "process!", 344 wpm
+    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 0, word 0 "Chapter", 333 wpm
+    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 0 "Chapter", 344 wpm
     ok   Omniscient Reader's Viewpoint [Main Story]: 552 chapters, has no place, 427 wpm
-    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, has no place, 427 wpm
-    ok   every reading place is the same (2)
+    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, resumes at chapter 6, word 187 "There", 355 wpm
+    ok   every reading place is the same (3)
     ok   the shared speed is 345, now 345
     ok   the minimap is hidden
     ok   default speed 427
@@ -60,21 +60,21 @@ copying from: ~/Library/Application Support/SpeedReader (285360 KB, 4179 files)
     ok   all of the settings are equal
     ok   books folder is the default
     PASS migrate
-  4191 paths compared, 285368 KB
+  4196 paths compared, 285816 KB
 == rich: pass
-    2026-12-17 11:12:56.469 Asteria[25150:2319042] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-18 11:50:14.902 Asteria[6463:980532] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
-    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 291 "experienced", 500 wpm
-    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 60 "process!", 500 wpm
+    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
+    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
     ok   Omniscient Reader's Viewpoint [Main Story]: 552 chapters, has no place, 500 wpm
-    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, has no place, 500 wpm
-    ok   every reading place is the same (2)
+    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, resumes at chapter 6, word 187 "There", 400 wpm
+    ok   every reading place is the same (3)
     ok   the shared speed is 500, now 500
     ok   the minimap is shown
     ok   default speed none
     ok   ramp up true
-    ok   text scale 1.0
+    ok   text scale 0.8
     ok   watched folder none
     ok   watching false
     ok   0 files seen
@@ -83,22 +83,22 @@ copying from: ~/Library/Application Support/SpeedReader (285360 KB, 4179 files)
     PASS migrate
 == second launch: pass
     migration failed: “0000.json” couldn’t be copied because you don’t have permission to access “chapters”.
-    2026-12-17 11:13:00.443 Asteria[25174:2319123] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-18 11:50:19.027 Asteria[6489:980657] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   the old home is the one open
     ok   the message is showing
     ok   the old home can be written
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
-    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 291 "experienced", 500 wpm
-    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 60 "process!", 500 wpm
+    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
+    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
     ok   Omniscient Reader's Viewpoint [Main Story]: 552 chapters, has no place, 500 wpm
-    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, has no place, 500 wpm
-    ok   every reading place is the same (2)
+    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, resumes at chapter 6, word 187 "There", 400 wpm
+    ok   every reading place is the same (3)
     ok   the shared speed is 500, now 500
     ok   the minimap is shown
     ok   default speed none
     ok   ramp up true
-    ok   text scale 1.0
+    ok   text scale 0.8
     ok   watched folder none
     ok   watching false
     ok   0 files seen
@@ -106,22 +106,22 @@ copying from: ~/Library/Application Support/SpeedReader (285360 KB, 4179 files)
     ok   books folder is the default
     PASS migrate
     migration failed: “0000.json” couldn’t be copied because you don’t have permission to access “chapters”.
-    2026-12-17 11:13:02.141 Asteria[25186:2319175] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-18 11:50:20.685 Asteria[6514:980759] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   the old home is the one open
     ok   the message is showing
     ok   the old home can be written
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
-    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 291 "experienced", 500 wpm
-    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 60 "process!", 500 wpm
+    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
+    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
     ok   Omniscient Reader's Viewpoint [Main Story]: 552 chapters, has no place, 500 wpm
-    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, has no place, 500 wpm
-    ok   every reading place is the same (2)
+    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, resumes at chapter 6, word 187 "There", 400 wpm
+    ok   every reading place is the same (3)
     ok   the shared speed is 500, now 500
     ok   the minimap is shown
     ok   default speed none
     ok   ramp up true
-    ok   text scale 1.0
+    ok   text scale 0.8
     ok   watched folder none
     ok   watching false
     ok   0 files seen
@@ -131,19 +131,19 @@ copying from: ~/Library/Application Support/SpeedReader (285360 KB, 4179 files)
     ok   and the other home has none
     PASS migrate
 == forced failure: pass
-    2026-12-17 11:13:04.991 Asteria[25210:2319241] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-18 11:50:23.604 Asteria[6537:980859] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
-    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 291 "experienced", 500 wpm
-    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 60 "process!", 500 wpm
+    ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
+    ok   Lord of the Mysteries: 1436 chapters, resumes at chapter 0, word 0 "Chapter", 500 wpm
     ok   Omniscient Reader's Viewpoint [Main Story]: 552 chapters, has no place, 500 wpm
-    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, has no place, 500 wpm
-    ok   every reading place is the same (2)
+    ok   Omniscient Reader's Viewpoint [Sequel]: 517 chapters, resumes at chapter 6, word 187 "There", 400 wpm
+    ok   every reading place is the same (3)
     ok   the shared speed is 500, now 500
     ok   the minimap is shown
     ok   default speed none
     ok   ramp up true
-    ok   text scale 1.0
+    ok   text scale 0.8
     ok   watched folder none
     ok   watching false
     ok   0 files seen
@@ -153,7 +153,7 @@ copying from: ~/Library/Application Support/SpeedReader (285360 KB, 4179 files)
 == custom folder: pass
     Speed Reader is still open. Quit it, then open Asteria again.
 == old app open: pass
-  migrating launch 1742 ms; next launch 255 ms
+  migrating launch 1778 ms; next launch 300 ms
 == launch time: pass
 ALL PASS
 asked Finder to remove this run's test homes from the Trash

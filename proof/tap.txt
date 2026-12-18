@@ -1,6 +1,6 @@
-2026-12-17 11:14:46.499 Asteria[25443:2321483] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-18 11:52:03.067 Asteria[6758:983126] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   Space down plays at once
-      38 ms from key to playing
+      60 ms from key to playing
   ok   letting go of the key that started it changes nothing
   ok   Space down while playing is half speed from the start
   ok   a tap pauses
