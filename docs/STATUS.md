@@ -10,6 +10,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 
 ## Open
 
+- Market landscape and edges, 2026-12-18: [market-2026-12-18.md](market-2026-12-18.md), on the unmerged branch `docs/market-2026-12-18`. Nothing decided from it yet.
 - The installed app still says 1.3.0. `scripts/build-app --install` brings it to 1.0.0; nothing else differs.
 - Second audit, 2026-12-18 (read-only): nothing blocking. Small faults, not fixed, shipping as known issues in v1.0: an attribute with a `>` in it and no space before the next one (`title="5 > 3"class="x"`) puts tag text into the book; when both the places and the settings files are damaged, only the places warning shows; an EPUB's text is unpacked before its real size is checked, so a lying zip can fill the temp folder before it's refused. The clippy warning it noted is gone (clean on 2026-12-18).
 - Attack audit, 2026-12-18: five agents found 8 faults worth fixing, the worst a hostile EPUB copying any readable file into a book. See [audit-2026-12-18.md](audit-2026-12-18.md). All eight fixed, merged into `main` and installed on 2026-12-18. The quit alert was checked on screen. Ten chapters of his books get lost dialogue back once they're imported again.
@@ -44,3 +45,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-18 | On Kyle's yes: `fix/attack-audit` merged into `main` and installed. The installed copy matches the build, has the quit alert, and refuses the escape EPUB. Pushed to GitHub on his word |
 | 2026-12-18 | v1.0 prepared on `release/v1.0`: version 1.0.0, release notes, the pre-v1.2 README line out. `scripts/prove` (33 rows) and `scripts/stress` (8 rows) pass in full for the first time since the audit fixes. Not merged, tagged or pushed |
 | 2026-12-18 | On Kyle's word: `release/v1.0` merged into `main`, tagged `v1.0.0`, pushed, and published as the GitHub release "Asteria 1.0" |
+| 2026-12-18 | Market landscape by four separate research agents, cross-checked: weak demand for "read faster", the one real edge is webnovel cleaning, the biggest gap is that there's no download. In `docs/market-2026-12-18.md` |
