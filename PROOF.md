@@ -2,7 +2,7 @@
 
 `proof/` is from 1.0.1, run on 2026-12-21 at commit `c74b865` on `release/v1.0.1`; `proof/stress/` is from 1.0.0, run on 2026-12-18 at `bc6ef8e`. Both on kyle-osx (macOS 27.3). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
-## v1.0.1, 2026-12-21 (on `release/v1.0.1`, not merged)
+## v1.0.1, 2026-12-21 (merged into `main` and released 2026-12-21)
 
 - [x] **Tests pass:** 44 + 32 Rust and 151 Swift, plus the rebrand and scan scripts' own tests. Clippy has no warnings.
 - [x] **Each fix's test failed first:** tag text in the paragraph; 1.6 GB written by a lying EPUB; one warning where there should be two.
@@ -11,6 +11,7 @@
 - [x] **Both warnings looked at in a still:** two lines, nothing cut off.
 - [x] **`scripts/prove` passes in full**, on commit `c74b865` and Kyle's five books: 33 of 33 rows, none failed. Drift was 0.0006% at 300 wpm and 0.0037% at 600; the cold launch took 399 ms. The zip holds exactly the app it tested. [tests.txt](proof/tests.txt)
 - [x] **Six of the film's stills looked at:** library, settings, a word, the zoom, the chapter list and a status window all draw properly.
+- [x] **The published zip is the tested one:** downloaded from the release page without a login, same SHA-256 (`4fa4f4b2…`), signature valid.
 - [ ] **Kyle:** the Open Anyway steps, on a copy downloaded with a browser.
 
 Not shown: `scripts/stress` (not run again), any other Mac, or any macOS older than 27.
