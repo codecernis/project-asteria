@@ -1,6 +1,6 @@
 # Proof
 
-1.0.0, run on 2026-12-18 on kyle-osx (macOS 27.3), at commit `bc6ef8e` on `release/v1.0`. `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
+`proof/` is from 1.0.1, run on 2026-12-21 at commit `c74b865` on `release/v1.0.1`; `proof/stress/` is from 1.0.0, run on 2026-12-18 at `bc6ef8e`. Both on kyle-osx (macOS 27.3). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
 ## v1.0.1, 2026-12-21 (on `release/v1.0.1`, not merged)
 
@@ -9,7 +9,8 @@
 - [x] **Kyle's five books import the same:** 4,183 files, identical between the installed 1.3.0 importer and this one, apart from the import time. 7.2 s for both.
 - [x] **The zip was unpacked and run:** version 1.0.1, signature valid, no home folder in it, and it passes `--selftest damage --phase both`. Its importer turns the README's example into what the README shows.
 - [x] **Both warnings looked at in a still:** two lines, nothing cut off.
-- [ ] `scripts/prove` in full.
+- [x] **`scripts/prove` passes in full**, on commit `c74b865` and Kyle's five books: 33 of 33 rows, none failed. Drift was 0.0006% at 300 wpm and 0.0037% at 600; the cold launch took 399 ms. The zip holds exactly the app it tested. [tests.txt](proof/tests.txt)
+- [x] **Six of the film's stills looked at:** library, settings, a word, the zoom, the chapter list and a status window all draw properly.
 - [ ] **Kyle:** the Open Anyway steps, on a copy downloaded with a browser.
 
 Not shown: `scripts/stress` (not run again), any other Mac, or any macOS older than 27.

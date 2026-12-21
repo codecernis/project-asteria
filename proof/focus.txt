@@ -1,4 +1,4 @@
-2026-12-18 11:52:18.338 Asteria[6843:983758] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-21 10:51:10.925 Asteria[61716:1538710] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   another window: playing stops
   ok   another window: the place is saved
   ok   another window: it doesn't resume by itself

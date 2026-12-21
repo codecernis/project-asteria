@@ -1,4 +1,4 @@
-2026-12-18 11:53:11.199 Asteria[7085:985343] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-21 10:52:05.534 Asteria[61995:1540643] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   there is a place to keep
   ok   ⌘⌫ shows a sheet
   ok   it asks the right question

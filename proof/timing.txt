@@ -1,12 +1,12 @@
-2026-12-18 11:54:47.468 Asteria[7449:987473] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-  minute 1: 86.8 MB, 251 words
-  minute 2: 87.3 MB, 483 words
-300 wpm: 483 words in 120.621 s, formula says 120.616 s, drift 0.0040%, worst single word 9.1 ms off
-  minimap visible, mark on the word 483 of 483 times; work per word 3.73 ms typical, 8.82 ms worst; 4 late for their frame
+2026-12-21 10:53:43.792 Asteria[62356:1542723] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+  minute 1: 87.4 MB, 251 words
+  minute 2: 87.6 MB, 483 words
+300 wpm: 483 words in 120.617 s, formula says 120.616 s, drift 0.0006%, worst single word 5.2 ms off
+  minimap visible, mark on the word 483 of 483 times; work per word 3.66 ms typical, 9.02 ms worst; 3 late for their frame
 PASS timing
-2026-12-18 11:56:51.970 Asteria[7472:988456] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-  minute 1: 87.5 MB, 480 words
-  minute 2: 87.6 MB, 966 words
-600 wpm: 966 words in 120.712 s, formula says 120.708 s, drift 0.0037%, worst single word 8.0 ms off
-  minimap visible, mark on the word 966 of 966 times; work per word 3.81 ms typical, 8.65 ms worst; 3 late for their frame
+2026-12-21 10:55:48.282 Asteria[62376:1543726] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+  minute 1: 87.4 MB, 480 words
+  minute 2: 87.4 MB, 967 words
+600 wpm: 967 words in 120.812 s, formula says 120.808 s, drift 0.0037%, worst single word 6.8 ms off
+  minimap visible, mark on the word 967 of 967 times; work per word 3.74 ms typical, 8.77 ms worst; 6 late for their frame
 PASS timing

@@ -12,7 +12,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 
 ## Open
 
-- v1.0.1 before release: `scripts/prove` in full (about 14 minutes, needs the app in front), and Kyle's go to merge, tag, push and publish. The README's download link has no zip behind it until then.
+- v1.0.1 is ready to release: `scripts/prove` passed in full on 2026-12-21. It needs Kyle's go to merge, tag, push and publish, with `dist/Asteria-1.0.1.zip` attached. The README's download link has no zip behind it until then.
 - Kyle: download the published zip once in a browser and try the **Open Anyway** steps. They come from how macOS 15 and later treat apps that aren't notarised; nobody has tried them on this zip.
 - The installed app still says 1.3.0. `scripts/build-app --install` updates it; Asteria has to be closed first.
 - Market research is on the unmerged branch `docs/market-2026-12-18`.
@@ -49,3 +49,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-18 | v1.0 prepared on `release/v1.0`: version 1.0.0, release notes, the pre-v1.2 README line out. `scripts/prove` (33 rows) and `scripts/stress` (8 rows) pass in full for the first time since the audit fixes. Not merged, tagged or pushed |
 | 2026-12-18 | On Kyle's word: `release/v1.0` merged into `main`, tagged `v1.0.0`, pushed, and published as the GitHub release "Asteria 1.0" |
 | 2026-12-21 | v1.0.1 built on `release/v1.0.1`: three audit faults fixed test-first, a release zip, README opening rewritten. Tests, clippy and scan pass; Kyle's five books import exactly as before |
+| 2026-12-21 | `scripts/prove` passed in full on v1.0.1, 33 of 33 rows |
