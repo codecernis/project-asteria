@@ -4,15 +4,14 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.0.1 is built on `release/v1.0.1`, not merged, tagged or pushed.** It fixes the second audit's three small faults, adds a download (`scripts/build-app --zip`) and rewrites the README's opening around webnovels. Notes: [release-notes-v1.0.1.md](release-notes-v1.0.1.md).
+**v1.0.1 is released** on GitHub, with a zip to download: `main` and the tag `v1.0.1` are pushed. It fixes the second audit's three small faults, adds a download (`scripts/build-app --zip`) and rewrites the README's opening around webnovels. Notes: [release-notes-v1.0.1.md](release-notes-v1.0.1.md).
 
-**v1.0.0 is released** on GitHub: `main` and the tag `v1.0.0` are pushed and the release page uses [release-notes-v1.0.md](release-notes-v1.0.md). Tests, scan, clippy, and `scripts/prove` and `scripts/stress` in full all passed on it.
+Before that: **v1.0.0**, the first public release: `main` and the tag `v1.0.0` are pushed and the release page uses [release-notes-v1.0.md](release-notes-v1.0.md). Tests, scan, clippy, and `scripts/prove` and `scripts/stress` in full all passed on it.
 
 Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/Applications`, on `main`, and on GitHub as the public repo `codecernis/project-asteria`. Kyle's library, places and settings moved across, and every file was checked.
 
 ## Open
 
-- v1.0.1 is ready to release: `scripts/prove` passed in full on 2026-12-21. It needs Kyle's go to merge, tag, push and publish, with `dist/Asteria-1.0.1.zip` attached. The README's download link has no zip behind it until then.
 - Kyle: download the published zip once in a browser and try the **Open Anyway** steps. They come from how macOS 15 and later treat apps that aren't notarised; nobody has tried them on this zip.
 - The installed app still says 1.3.0. `scripts/build-app --install` updates it; Asteria has to be closed first.
 - Market research is on the unmerged branch `docs/market-2026-12-18`.
@@ -50,3 +49,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-18 | On Kyle's word: `release/v1.0` merged into `main`, tagged `v1.0.0`, pushed, and published as the GitHub release "Asteria 1.0" |
 | 2026-12-21 | v1.0.1 built on `release/v1.0.1`: three audit faults fixed test-first, a release zip, README opening rewritten. Tests, clippy and scan pass; Kyle's five books import exactly as before |
 | 2026-12-21 | `scripts/prove` passed in full on v1.0.1, 33 of 33 rows |
+| 2026-12-21 | On Kyle's word: `release/v1.0.1` merged into `main`, tagged `v1.0.1`, pushed, and published as "Asteria 1.0.1". The public zip was downloaded and matches the tested one |
