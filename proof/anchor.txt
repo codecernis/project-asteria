@@ -1,4 +1,4 @@
-2026-12-18 11:50:56.387 Asteria[6722:982084] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-21 10:49:42.954 Asteria[61527:1536666] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
 minimap on, text 65 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.02, furthest 0.02 pt (Awwa), 1 target position(s)
 minimap on, text 39 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.01, furthest 0.02 pt (Awwa), 1 target position(s)
 minimap on, text 105 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.02, furthest 0.02 pt (so), 1 target position(s)

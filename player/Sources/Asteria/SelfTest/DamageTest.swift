@@ -3,7 +3,8 @@ import PlayerCore
 
 extension SelfTest {
     /// Opened on a home whose `progress.json` is spoilt. `--phase unreadable`: it can't be read, and must be left alone.
-    /// `--phase damaged`: it can be, and must be copied before anything is saved. `--out DIR` keeps stills.
+    /// `--phase damaged`: it can be, and must be copied before anything is saved.
+    /// `--phase both`: so is `settings.json`, and the library must say both. `--out DIR` keeps stills.
     static func damage(_ app: AppDelegate) async -> Bool {
         let model = app.model
         var ok = true
@@ -23,6 +24,11 @@ extension SelfTest {
         }
 
         check("the library says so: \"\(model.problem ?? "none")\"", await shown("library"))
+        if phase == "both" {
+            let said = model.problem ?? ""
+            check("it names the places and the settings", said.contains("Your reading places") && said.contains("Your settings"))
+            return ok
+        }
         if phase == "unreadable" {
             // Readable from here on, as after a passing fault: what the app holds is still empty.
             try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)

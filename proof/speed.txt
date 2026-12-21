@@ -1,4 +1,4 @@
-2026-12-18 11:52:29.102 Asteria[6885:984042] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-21 10:51:22.738 Asteria[61762:1539043] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   a place with its own speed opens at it
   ok   a place without one opens at the shared speed
   ok   no place and no default: the shared speed

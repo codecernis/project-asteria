@@ -97,7 +97,8 @@ final class AppModel {
         settings = choices.value
         wordView.textScale = settings.textScale
         reload()
-        problem = places.problem ?? choices.problem
+        let problems = [places.problem, choices.problem].compactMap(\.self)
+        problem = problems.isEmpty ? nil : problems.joined(separator: "\n")
         wordView.onFrame = { [unowned self] in frame($0, $1) }
         minimapView.onPick = { [unowned self] in pick($0) }
         minimapView.onRelease = { [unowned self] in releaseMap() }

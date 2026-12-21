@@ -560,6 +560,23 @@ fn a_book_with_too_much_text_is_refused() {
 }
 
 #[test]
+fn a_book_that_lies_about_its_size_is_stopped_early() {
+    let dir = Dir::new("liar");
+    epub(&dir.0, &[CHAPTER]);
+    // A file with a hole in it: 1 GB of zeros that take no room here.
+    fs::File::create(dir.0.join("src/OPS/big.xml")).unwrap().set_len(1024 << 20).unwrap();
+    let file = rezip(&dir.0);
+    let mut zip = fs::read(&file).unwrap();
+    let at = header(&zip, "OPS/big.xml", false) + 24;
+    zip[at..at + 4].copy_from_slice(&9u32.to_le_bytes());
+    fs::write(&file, zip).unwrap();
+    let (out, most, _) = import_watching(&dir.0.join("home"), &file, &dir.0.join("tmp"));
+    refused(&out, "This book is too big to import.");
+    assert!(most < 600 << 20, "a file of {most} bytes was written");
+    assert!(names(&dir.0.join("tmp")).is_empty());
+}
+
+#[test]
 fn pictures_dont_count_towards_the_size() {
     let dir = Dir::new("bigpictures");
     let file = Spec { files: vec![("OPS/big.jpg", vec![0; TOO_BIG])], ..Spec::default() }.build(&dir.0, &[CHAPTER]);

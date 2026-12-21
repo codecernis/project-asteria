@@ -6,7 +6,8 @@ use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
 use std::io::Read;
 use std::process::{Command, Stdio};
-use std::{env, fs, process};
+use std::time::Duration;
+use std::{env, fs, process, thread};
 
 pub struct Epub {
     pub title: String,
@@ -44,20 +45,44 @@ const DRM: &str = "This book is copy-protected (DRM), so it can't be imported.";
 /// is a tenth of this.
 const MOST_TEXT: u64 = 200 << 20;
 const TOO_BIG: &str = "This book is too big to import.";
+/// How often to measure a book while it unpacks.
+const LOOK_EVERY: Duration = Duration::from_millis(10);
 
 /// Unzip some entries. Never prompts: stdin is closed and the password is empty.
 /// Exit 1 is a warning and 11 is "pattern matched nothing"; both are fine,
-/// but after a warning a file may be empty. False too if a link came out: it could show a file from outside the book.
-pub fn unzip(zip: &Path, patterns: &[String], into: &Path) -> bool {
-    let out = Command::new("/usr/bin/unzip")
+/// but after a warning a file may be empty. Refused too if a link came out: it could show a file from outside the book.
+/// The size in the zip's listing can lie, so what comes out is measured on the way, and `unzip` is stopped past `MOST_TEXT`.
+fn unzip(zip: &Path, patterns: &[String], into: &Path) -> Result<(), &'static str> {
+    let mut child = Command::new("/usr/bin/unzip")
         .args(["-qq", "-o", "-P", ""])
         .arg(zip)
         .args(patterns)
         .arg("-d")
         .arg(into)
         .stdin(Stdio::null())
-        .output();
-    out.is_ok_and(|o| matches!(o.status.code(), Some(0 | 1 | 11))) && size(into).is_some()
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|_| DAMAGED)?;
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if size(into).is_none_or(|n| n <= MOST_TEXT) => thread::sleep(LOOK_EVERY),
+            stopped => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(if stopped.is_ok() { TOO_BIG } else { DAMAGED });
+            }
+        }
+    };
+    if !matches!(status.code(), Some(0 | 1 | 11)) {
+        return Err(DAMAGED);
+    }
+    match size(into) {
+        Some(n) if n <= MOST_TEXT => Ok(()),
+        Some(_) => Err(TOO_BIG),
+        None => Err(DAMAGED),
+    }
 }
 
 /// Bytes in the files of a folder; `None` if there is a link anywhere in it.
@@ -121,13 +146,7 @@ pub fn read(path: &Path) -> Result<Epub, String> {
     if claimed_size(&zip, &pages).is_some_and(|n| n > MOST_TEXT) {
         return Err(TOO_BIG.into());
     }
-    if !unzip(&zip, &pages, &text_dir) {
-        return Err(DAMAGED.into());
-    }
-    // What the zip says can't be trusted.
-    if size(&text_dir).is_some_and(|n| n > MOST_TEXT) {
-        return Err(TOO_BIG.into());
-    }
+    unzip(&zip, &pages, &text_dir)?;
     let container = fs::read(text_dir.join("META-INF/container.xml")).map(|b| text(&b)).map_err(|_| NOT_EPUB)?;
     if text_dir.join("META-INF/rights.xml").exists() || text_dir.join("META-INF/sinf.xml").exists() || encrypted(&text_dir) {
         return Err(DRM.into());
