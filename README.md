@@ -2,7 +2,9 @@
 
 # Project Asteria
 
-A Mac app that force-feeds you webnovels one word at a time, because you have 1,436 chapters left, no self-control, and work in the morning.
+A Mac reader for webnovels and LitRPG. It bins the adverts and translator's notes, gives status windows their own screen, and force-feeds you the rest one word at a time, because you have 1,436 chapters left, no self-control, and work in the morning.
+
+**[Download it](https://github.com/codecernis/project-asteria/releases/latest)** (Apple silicon, macOS 15 or newer), then read [Install](#install), because macOS will object.
 
 ![Books dropped into the library, words flashing past one at a time, a status window, the page view and the chapter search](docs/demo.gif)
 
@@ -13,6 +15,38 @@ A Mac app that force-feeds you webnovels one word at a time, because you have 1,
 You give it an EPUB. It shows you one word, then another word, and keeps doing that until the book is over or the sun comes up. One letter in each word is red and never moves, so your eyes get to sit still for once in their lives.
 
 Regular reading apps make you drag your eyeballs across every line like it's manual labour. Asteria cuts out the commute.
+
+## What It Cleans Up
+
+What's in the EPUB:
+
+```text
+Read latest chapters at freenovelplace.com
+T/N: "Dog" is a pun here. It isn't funny in English either.
+The goblin king fell.¹
+[Level Up!]
+Name: Dave
+Class: Accountant
+Strength: 4
+Dave checked twice. Still four.
+```
+
+What you get:
+
+```text
+The goblin king fell.
+
+┌──────────────────────┐
+│ [Level Up!]          │
+│ Name: Dave           │
+│ Class: Accountant    │
+│ Strength: 4          │
+└──────────────────────┘
+
+Dave checked twice. Still four.
+```
+
+It works by spotting patterns, so a new site's nonsense may get through.
 
 ## The Good Bits
 
@@ -31,7 +65,15 @@ I name my projects after Greek mythology. Asteria is the Titaness of falling sta
 
 ## Install
 
-There's no download. You build it yourself, like furniture, but with fewer leftover screws. You need macOS 15 or newer, Rust, and Apple's Command Line Tools. Not Xcode. Nobody should need Xcode.
+You need an Apple silicon Mac on macOS 15 or newer.
+
+1. Download the zip from the [latest release](https://github.com/codecernis/project-asteria/releases/latest), open it, and drag Asteria into Applications.
+2. Open it. macOS will refuse, because I haven't paid Apple $99 a year to vouch for me.
+3. If you're fine with that, go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. You only do this once per version.
+
+### Or build it yourself
+
+Like furniture, but with fewer leftover screws. macOS doesn't object to apps you built. You need Rust and Apple's Command Line Tools. Not Xcode. Nobody should need Xcode.
 
 ```bash
 scripts/build-app --install
@@ -89,6 +131,7 @@ In the library:
 | --- | --- |
 | `scripts/test` | Runs the Rust and Swift tests |
 | `scripts/build-app --install` | Builds the app and puts it in `~/Applications` |
+| `scripts/build-app --zip` | Builds the app and packs it for a release, as `dist/Asteria-VERSION.zip` |
 | `scripts/rebrand` | Renames the project to Asteria; safe to run again |
 | `scripts/prove-migration` | Proves the move from the app's old name loses nothing |
 | `scripts/prove` | Re-runs the evidence in `PROOF.md` (about 14 minutes, opens the app) |

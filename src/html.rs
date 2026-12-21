@@ -72,7 +72,8 @@ pub fn events(src: &str) -> Vec<Event<'_>> {
 }
 
 /// One past the closing `>`, ignoring any inside quoted attributes. If a quote seems to hold a `>` and then a new tag,
-/// or is closed in the middle of a word, it was never closed and the tag ended at that `>`.
+/// or is closed in the middle of a word, it was never closed and the tag ended at that `>`. Another attribute straight
+/// after the quote, as in `title="5 > 3"class="x"`, shows that it was closed.
 fn tag_end(s: &str) -> usize {
     let mut quote = None;
     let mut quoted_end = None;
@@ -83,7 +84,7 @@ fn tag_end(s: &str) -> usize {
             (None, '>') => return i + 1,
             (None, '"' | '\'') => (quote, quoted_end, markup) = (Some(c), None, false),
             (Some(q), _) if q == c => {
-                if let (Some(end), false) = (quoted_end, next(|c| c.is_whitespace() || matches!(c, '>' | '/'))) {
+                if let (Some(end), false) = (quoted_end, next(|c| c.is_whitespace() || matches!(c, '>' | '/')) || starts_attr(&s[i + 1..])) {
                     return end;
                 }
                 quote = None;
@@ -97,6 +98,12 @@ fn tag_end(s: &str) -> usize {
         }
     }
     quote.and(quoted_end).unwrap_or(s.len())
+}
+
+/// Whether this begins with `name="` or `name='`.
+fn starts_attr(s: &str) -> bool {
+    let name = s.trim_start_matches(|c: char| c.is_ascii_alphanumeric() || matches!(c, ':' | '-' | '_' | '.'));
+    name.len() < s.len() && name.trim_start().strip_prefix('=').is_some_and(|v| v.trim_start().starts_with(['"', '\'']))
 }
 
 pub fn attr(attrs: &str, name: &str) -> Option<String> {
@@ -376,6 +383,14 @@ mod tests {
         assert_eq!(paras(r#"<p class='x>Kept, isn't it?"#), ["Kept, isn't it?"]);
         // Marks inside a closed quote are fine.
         assert_eq!(paras(r#"<p title="5 > 3">a</p><p title="<b>x</b>">b</p><p title="a < b">c</p>"#), ["a", "b", "c"]);
+    }
+
+    #[test]
+    fn attributes_that_touch_are_still_attributes() {
+        assert_eq!(paras(r#"<p title="5 > 3"class="x">Kept.</p>"#), ["Kept."]);
+        assert_eq!(paras(r#"<p title='5 > 3'epub:type = 'z' id="a">Kept.</p>"#), ["Kept."]);
+        // A quote nobody closed, then speech: the words are still the story's.
+        assert_eq!(paras(r#"<p class="x>He said "hello there" and left.</p>"#), [r#"He said "hello there" and left."#]);
     }
 
     #[test]

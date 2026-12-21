@@ -4,14 +4,18 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
+**v1.0.1 is built on `release/v1.0.1`, not merged, tagged or pushed.** It fixes the second audit's three small faults, adds a download (`scripts/build-app --zip`) and rewrites the README's opening around webnovels. Notes: [release-notes-v1.0.1.md](release-notes-v1.0.1.md).
+
 **v1.0.0 is released** on GitHub: `main` and the tag `v1.0.0` are pushed and the release page uses [release-notes-v1.0.md](release-notes-v1.0.md). Tests, scan, clippy, and `scripts/prove` and `scripts/stress` in full all passed on it.
 
 Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/Applications`, on `main`, and on GitHub as the public repo `codecernis/project-asteria`. Kyle's library, places and settings moved across, and every file was checked.
 
 ## Open
 
-- The installed app still says 1.3.0. `scripts/build-app --install` brings it to 1.0.0; nothing else differs.
-- Second audit, 2026-12-18 (read-only): nothing blocking. Small faults, not fixed, shipping as known issues in v1.0: an attribute with a `>` in it and no space before the next one (`title="5 > 3"class="x"`) puts tag text into the book; when both the places and the settings files are damaged, only the places warning shows; an EPUB's text is unpacked before its real size is checked, so a lying zip can fill the temp folder before it's refused. The clippy warning it noted is gone (clean on 2026-12-18).
+- v1.0.1 before release: `scripts/prove` in full (about 14 minutes, needs the app in front), and Kyle's go to merge, tag, push and publish. The README's download link has no zip behind it until then.
+- Kyle: download the published zip once in a browser and try the **Open Anyway** steps. They come from how macOS 15 and later treat apps that aren't notarised; nobody has tried them on this zip.
+- The installed app still says 1.3.0. `scripts/build-app --install` updates it; Asteria has to be closed first.
+- Market research is on the unmerged branch `docs/market-2026-12-18`.
 - Attack audit, 2026-12-18: five agents found 8 faults worth fixing, the worst a hostile EPUB copying any readable file into a book. See [audit-2026-12-18.md](audit-2026-12-18.md). All eight fixed, merged into `main` and installed on 2026-12-18. The quit alert was checked on screen. Ten chapters of his books get lost dialogue back once they're imported again.
 - Kyle: a week of reading. He opened Asteria on 2026-12-18 and the books and places were there.
 - `kyle-cli book` is on the unmerged branch `feat/asteria` in `config-kyle-osx`. Merging it is Kyle's call.
@@ -44,3 +48,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-18 | On Kyle's yes: `fix/attack-audit` merged into `main` and installed. The installed copy matches the build, has the quit alert, and refuses the escape EPUB. Pushed to GitHub on his word |
 | 2026-12-18 | v1.0 prepared on `release/v1.0`: version 1.0.0, release notes, the pre-v1.2 README line out. `scripts/prove` (33 rows) and `scripts/stress` (8 rows) pass in full for the first time since the audit fixes. Not merged, tagged or pushed |
 | 2026-12-18 | On Kyle's word: `release/v1.0` merged into `main`, tagged `v1.0.0`, pushed, and published as the GitHub release "Asteria 1.0" |
+| 2026-12-21 | v1.0.1 built on `release/v1.0.1`: three audit faults fixed test-first, a release zip, README opening rewritten. Tests, clippy and scan pass; Kyle's five books import exactly as before |

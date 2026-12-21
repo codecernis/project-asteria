@@ -2,6 +2,18 @@
 
 1.0.0, run on 2026-12-18 on kyle-osx (macOS 27.3), at commit `bc6ef8e` on `release/v1.0`. `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
+## v1.0.1, 2026-12-21 (on `release/v1.0.1`, not merged)
+
+- [x] **Tests pass:** 44 + 32 Rust and 151 Swift, plus the rebrand and scan scripts' own tests. Clippy has no warnings.
+- [x] **Each fix's test failed first:** tag text in the paragraph; 1.6 GB written by a lying EPUB; one warning where there should be two.
+- [x] **Kyle's five books import the same:** 4,183 files, identical between the installed 1.3.0 importer and this one, apart from the import time. 7.2 s for both.
+- [x] **The zip was unpacked and run:** version 1.0.1, signature valid, no home folder in it, and it passes `--selftest damage --phase both`. Its importer turns the README's example into what the README shows.
+- [x] **Both warnings looked at in a still:** two lines, nothing cut off.
+- [ ] `scripts/prove` in full.
+- [ ] **Kyle:** the Open Anyway steps, on a copy downloaded with a browser.
+
+Not shown: `scripts/stress` (not run again), any other Mac, or any macOS older than 27.
+
 ## The v1.0 release, 2026-12-18 (on `release/v1.0`, not merged)
 
 The code is `main` with the audit and attack-audit fixes, plus the version set to 1.0.0. Run by Claude while Kyle was out, on his five books in `~/Documents/Books`.

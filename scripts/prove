@@ -105,12 +105,15 @@ watch() {
   cp "$closed/Watch Closed.epub" "$closed/Drop Here/" || return 1
   run "$home" watch --phase pick
 }
-# A places file that can't be read, then one that is damaged.
+# A places file that can't be read, then one that is damaged, then damaged places and settings together.
 damage() {
   local home; home="$(fresh damage books)"
   echo '{"places":{"lost":{}},"wpm":450}' > "$home/progress.json"
   chmod 000 "$home/progress.json"
-  run "$home" damage --phase unreadable && run "$home" damage --phase damaged
+  run "$home" damage --phase unreadable && run "$home" damage --phase damaged || return 1
+  home="$(fresh damage-both)"
+  echo '{' > "$home/progress.json"; echo '{' > "$home/settings.json"
+  run "$home" damage --phase both
 }
 # The film and its stills, from an empty library, with five made-up books: nothing in it is from a real one.
 demo() {

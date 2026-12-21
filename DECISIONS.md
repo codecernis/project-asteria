@@ -139,3 +139,15 @@ Calls made by the builder. Kyle can overrule any of them.
 | The second audit's three small faults ship as known issues, not fixed | They're old, low risk and recoverable. A late change to import would make the release's evidence weaker. Listed in the release notes |
 | The "book from before v1.2" line came out of the README | Only Kyle ever had such a book, and he re-imported all five |
 | Nothing pushed, tagged or published | Kyle's rule. The branch, the tag and the release are his to do; the commands are in `docs/release-notes-v1.0.md` |
+
+## v1.0.1, 2026-12-21
+
+| Call | Why |
+| --- | --- |
+| The release gets a zip after all, signed ad hoc and not notarised | Reverses the 1.0.0 call. Market research put "no download" as the biggest weakness. Notarising costs $99 a year; wait for signs that people want the app |
+| The steps say **Open Anyway** in System Settings, not right-click → Open | macOS 15 took the right-click way out, and 15 is the oldest version Asteria runs on. The market research has the old advice |
+| Apple silicon only | The build makes arm64 only. An Intel build needs another Rust target downloaded and a Mac to test it on |
+| `build-app` strips debug entries and remaps Rust's source paths; `--zip` refuses if the home folder is still named | Both programs named `/Users/…` inside. Fine on one Mac, not in a public download |
+| Unpacking is measured every 10 ms and stopped past the limit | `unzip` has no limit of its own. One process per chapter, as covers do it, would be slow on 1,400 chapters. It can overshoot by what's written between two looks |
+| The version comes from `Cargo.toml` | It was typed in two places |
+| An attribute touching the one before it doesn't end the tag, but its value still isn't read | The fault was tag text in the book. `attr` still wants a space before a name, so a `class="box"` stuck to another attribute isn't seen as a card |

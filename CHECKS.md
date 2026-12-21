@@ -73,3 +73,7 @@ Every correction gets a check, so it can't come back.
 | Attack audit, 2026-12-18 | The fix plan quoted a full home-folder path; `scripts/scan` caught it before any push and the local history was rewritten | `scripts/scan` (already in place) |
 | Attack audit, 2026-12-18 | "Awww." and "Ewwww." were cut as web addresses, because `www.` counted anywhere in a word | `awww_is_not_an_address` |
 | Attack audit, 2026-12-18 | A test-revert check put a file back with an old timestamp, so cargo ran a stale build and a test looked broken | Touch files after restoring them, and trust a fresh build only |
+| Second audit, fixed 2026-12-21 | `title="5 > 3"class="x"` put tag text into the book | `attributes_that_touch_are_still_attributes` |
+| Second audit, fixed 2026-12-21 | An EPUB that lied about its size was unpacked in full before it was refused | `a_book_that_lies_about_its_size_is_stopped_early` |
+| Second audit, fixed 2026-12-21 | With places and settings both damaged, only the places warning showed | `--selftest damage --phase both`, in `scripts/prove` |
+| v1.0.1, 2026-12-21 | The built app named the home folder: Rust's panic paths and the debug entries. `strings` missed the second | `scripts/build-app --zip` greps the raw bytes and refuses |
