@@ -4,9 +4,9 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.1.0 is merged into `main` and installed**, not pushed or released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are Claude's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
+**v1.1.0 is on `main`, installed and pushed to GitHub**, not released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are Claude's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
 
-Before that: **v1.0.2**, never pushed or released by itself. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Repeated words blink, and Space after a break starts the sentence again. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` passed in full on it, 34 of 34; `scripts/stress` hasn't been run on it.
+Before that: **v1.0.2**, never released by itself. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Repeated words blink, and Space after a break starts the sentence again. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` passed in full on it, 34 of 34; `scripts/stress` hasn't been run on it.
 
 **v1.0.1 is released** on GitHub, with a zip to download: `main` and the tag `v1.0.1` are pushed. It fixes the second audit's three small faults, adds a download (`scripts/build-app --zip`) and rewrites the README's opening around webnovels. Notes: [release-notes-v1.0.1.md](release-notes-v1.0.1.md).
 
@@ -23,7 +23,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 - Kyle: his five books date from 2026-12-17, before the lost-dialogue fix and 1.1's lone-mark fix. Their EPUBs moved to `~/Documents/Books`: drop them on Asteria and choose Replace, or use Re-import, which asks for the file.
 - The speed setting counts plain words. Pauses and long words add time, so 400 is about 300 to 320 real words a minute in his books. Say so in the README, or show the real speed? Not decided.
 - Kyle: download the published zip once in a browser and try the **Open Anyway** steps. They come from how macOS 15 and later treat apps that aren't notarised; nobody has tried them on this zip.
-- Market research: [market-2026-12-18.md](market-2026-12-18.md). Nothing decided from it yet. This repo is public, so pushing `main` publishes it.
+- Market research: [market-2026-12-18.md](market-2026-12-18.md). Nothing decided from it yet.
 - Attack audit, 2026-12-18: five agents found 8 faults worth fixing, the worst a hostile EPUB copying any readable file into a book. See [audit-2026-12-18.md](audit-2026-12-18.md). All eight fixed, merged into `main` and installed on 2026-12-18. The quit alert was checked on screen. Ten chapters of his books get lost dialogue back once they're imported again.
 - Kyle: a week of reading. He opened Asteria on 2026-12-18 and the books and places were there.
 - `kyle-cli book` is on the unmerged branch `feat/asteria` in `config-kyle-osx`. Merging it is Kyle's call.
@@ -70,3 +70,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-23 | On Kyle's word: 1.1.0 installed. The installed copy matches the build and opens a clone of his library; his places and settings are unchanged |
 | 2026-12-23 | Kyle didn't like the key hints in 1.1: now one plain row, no boxes, on `fix/one-row-hints`. A key pressed right after the chapter list closes no longer gets lost. The self-tests for both pass; `scripts/prove` in full wasn't run again. Not merged or installed |
 | 2026-12-23 | On Kyle's word: `fix/one-row-hints` merged into `main` and installed, still as version 1.1.0. The installed copy matches the build; his places and settings are unchanged. Not pushed |
+| 2026-12-23 | On Kyle's word: `main` pushed to GitHub, with 1.0.2, 1.1.0 and the market notes. No tag or release: the download is still 1.0.1 |
