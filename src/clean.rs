@@ -187,7 +187,7 @@ pub fn chapter(blocks: &[Block], boiler: &HashSet<String>, keep_notes: bool) -> 
     }
     let title = if title.is_empty() { "Untitled".to_string() } else { title.join(": ") };
     let mut all = vec![Para { tag: Tag::Title, text: title.clone() }];
-    all.extend(join_windows(paras));
+    all.extend(join_windows(paras).into_iter().flat_map(split_tall));
     Some(Chapter { title, paras: all, cut_words })
 }
 
@@ -225,6 +225,19 @@ fn join_windows(paras: Vec<Para>) -> Vec<Para> {
         }
     }
     out
+}
+
+/// The most lines a card shows at once. At its smallest text the player fits these in its smallest window.
+const CARD_LINES: usize = 20;
+
+/// A taller card becomes several of about the same height, or its ends would be off the screen.
+fn split_tall(para: Para) -> Vec<Para> {
+    let lines: Vec<&str> = para.text.lines().collect();
+    if para.tag != Tag::Card || lines.len() <= CARD_LINES {
+        return vec![para];
+    }
+    let height = lines.len().div_ceil(lines.len().div_ceil(CARD_LINES));
+    lines.chunks(height).map(|c| Para { tag: Tag::Card, text: c.join("\n") }).collect()
 }
 
 /// `Status` or `Dave's Stats`, but not a sentence.
@@ -475,6 +488,17 @@ mod tests {
         assert!(cards("<p>Notes</p><p>Present: Dave, Kim, Lee, the goblin king, two of his guards and a cook</p><p>Place: the hall</p><p>Votes: 4</p>").is_empty());
         assert!(cards("<p>x</p><p>June 1st, 13:00. Dave wakes.</p><p>June 2nd, 16:00. Dave sleeps.</p><p>June 3rd, 17:11. Dave wakes.</p>").is_empty());
         assert!(cards("<p>x</p><p>Time: 4 pm</p><p>Place: the square</p><p>He read it twice.</p>").is_empty());
+    }
+
+    #[test]
+    fn a_window_too_tall_for_the_screen_is_split() {
+        let rows = |n: usize| -> String { (1..=n).map(|i| format!("<tr><td>Skill {i}</td><td>{i}</td></tr>")).collect() };
+        let heights = |n: usize| -> Vec<usize> { cards(&format!("<p>x</p><table>{}</table>", rows(n))).iter().map(|c| c.lines().count()).collect() };
+        assert_eq!(heights(20), [20]);
+        assert_eq!(heights(21), [11, 10]);
+        assert_eq!(heights(48), [16, 16, 16]);
+        let all = cards(&format!("<p>x</p><fieldset><table>{}</table></fieldset>", rows(48))).join("\n");
+        assert!(all.starts_with("Skill 1\n1\n") && all.ends_with("Skill 48\n48"));
     }
 
     #[test]
