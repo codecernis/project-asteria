@@ -3,6 +3,7 @@ Asteria 1.0.2: more status windows, fewer lost lines.
 ## Fixed
 
 - Status windows written as tables, as `<pre>` blocks, or as plain `Name: value` lines now get their own screen. Before, they flashed past one word at a time, and `<pre>` text was thrown away.
+- A status window too tall for the screen is split into several.
 - Story text in a `<pre>` block is read. Drawings made of characters are still skipped.
 - "T.N.T." at the start of a line isn't taken for a translator's note.
 - Curly quotes and dashes written the old Windows way (`&#147;`) show up.

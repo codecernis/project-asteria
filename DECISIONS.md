@@ -162,3 +162,4 @@ Calls made by the builder. Kyle can overrule any of them.
 | A `<pre>` is a drawing if less than half its letters are in words of three or more | Infinite Regressor has five drawings of rain that shouldn't be read out |
 | `TL: …` still goes, even in dialogue | Nothing tells a translator's note from a character called TL, and in webnovels it's nearly always the note |
 | The speed setting is left alone | It's a choice about what the number means, not a cleaner fault. Under Open in STATUS |
+| A card holds at most 20 lines; a taller one becomes several | 48 lines ran off the window even at the smallest text. 20 fit in the smallest window |

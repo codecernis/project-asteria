@@ -4,7 +4,7 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.0.2 is built on the unmerged branch `fix/cleaner-gaps`**, not released or installed. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` hasn't been run on it.
+**v1.0.2 is merged into `main` and installed**, not pushed or released. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` hasn't been run on it.
 
 **v1.0.1 is released** on GitHub, with a zip to download: `main` and the tag `v1.0.1` are pushed. It fixes the second audit's three small faults, adds a download (`scripts/build-app --zip`) and rewrites the README's opening around webnovels. Notes: [release-notes-v1.0.1.md](release-notes-v1.0.1.md).
 
@@ -17,7 +17,6 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 - Kyle: his five books date from 2026-12-17, before the lost-dialogue fix. Their EPUBs moved to `~/Documents/Books`, so Re-import can't find them: drop them on Asteria and choose Replace.
 - The speed setting counts plain words. Pauses and long words add time, so 400 is about 300 to 320 real words a minute in his books. Say so in the README, or show the real speed? Not decided.
 - Kyle: download the published zip once in a browser and try the **Open Anyway** steps. They come from how macOS 15 and later treat apps that aren't notarised; nobody has tried them on this zip.
-- The installed app still says 1.3.0. `scripts/build-app --install` updates it; Asteria has to be closed first.
 - Market research is on the unmerged branch `docs/market-2026-12-18`.
 - Attack audit, 2026-12-18: five agents found 8 faults worth fixing, the worst a hostile EPUB copying any readable file into a book. See [audit-2026-12-18.md](audit-2026-12-18.md). All eight fixed, merged into `main` and installed on 2026-12-18. The quit alert was checked on screen. Ten chapters of his books get lost dialogue back once they're imported again.
 - Kyle: a week of reading. He opened Asteria on 2026-12-18 and the books and places were there.
@@ -55,3 +54,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-21 | `scripts/prove` passed in full on v1.0.1, 33 of 33 rows |
 | 2026-12-21 | On Kyle's word: `release/v1.0.1` merged into `main`, tagged `v1.0.1`, pushed, and published as "Asteria 1.0.1". The public zip was downloaded and matches the tested one |
 | 2026-12-23 | A review by a newer model found the cleaner missing common webnovel markup. Fixed test-first on `fix/cleaner-gaps`, version 1.0.2. Not merged, installed or released |
+| 2026-12-23 | On Kyle's word: `fix/cleaner-gaps` merged into `main` and installed. Looking at it on screen showed very long cards running off the window; fixed on `fix/tall-cards`, merged and installed again |
