@@ -1,4 +1,9 @@
-Asteria 1.0.2: more status windows, fewer lost lines.
+Asteria 1.0.2: more status windows, fewer lost lines, and repeated words that move.
+
+## New
+
+- A word that looks the same as the last one ("Bang! Bang! Bang!") blinks, so it no longer seems stuck.
+- After a pause of more than five seconds, or when you open a book again, **Space** starts the sentence again. It still shows the word you stopped at. A word you picked yourself is where it starts.
 
 ## Fixed
 

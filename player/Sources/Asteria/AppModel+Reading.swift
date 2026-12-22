@@ -13,6 +13,9 @@ extension AppModel {
             if shownAt - savedAt > 5 { save() }
         } else if reader.token.tag == .card {
             refreshCard(at: shownAt)
+        } else if wordView.blank, !reader.blank(at: shownAt) {
+            wordView.blank = false
+            wordView.flush()
         }
     }
 
@@ -72,6 +75,7 @@ extension AppModel {
     func refresh(at now: Double = CACurrentMediaTime()) {
         guard let reader else { return }
         wordView.token = reader.token
+        wordView.blank = reader.blank(at: now)
         wordView.running = reader.playing
         wordView.flush()
         if mapChapter != reader.chapterIndex {

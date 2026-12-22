@@ -1,4 +1,4 @@
-2026-12-21 10:51:24.276 Asteria[61774:1539102] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-2026-12-21 10:51:32.658 Asteria[61788:1539241] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-quit at:     place: chapter 2 token 41 "memory" playing true
-reopened at: place: chapter 2 token 41 "memory" playing false
+2026-12-23 01:31:18.494 Asteria[78173:3881736] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 01:31:26.885 Asteria[78245:3882136] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+quit at:     place: chapter 592 token 39 "behind." playing true
+reopened at: place: chapter 592 token 39 "behind." playing false

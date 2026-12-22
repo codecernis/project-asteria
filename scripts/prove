@@ -138,6 +138,7 @@ check tap frontrun "$work/library" tap --book lord
 check chapters frontrun "$work/library" chapters --book lord
 check focus frontrun "$work/library" focus --book lord
 check speed run "$work/library" speed
+check blink run "$work/library" blink --book lord
 check resume resume
 check minimap run "$work/library" minimap --book lord
 check switch run "$work/library" switch --book lord

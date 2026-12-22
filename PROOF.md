@@ -2,6 +2,16 @@
 
 `proof/` is from 1.0.1, run on 2026-12-21 at commit `c74b865` on `release/v1.0.1`; `proof/stress/` is from 1.0.0, run on 2026-12-18 at `bc6ef8e`. Both on kyle-osx (macOS 27.3). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
+## Reading feel, 2026-12-23 (on `feat/reading-feel`, not merged)
+
+- [x] **`scripts/prove` passes in full** at commit `018e4d6`: 34 of 34, with the v1.0.2 cleaner in it. This is what `proof/` now holds. Drift 0.0029% at 300 wpm and 0.0002% at 600.
+- [x] **The blink is on screen:** six of the same word gave five blinks of 49 to 59 ms, with no red letter during each and one after. [blink.txt](proof/blink.txt)
+- [x] **A 6 s break starts the sentence again, a 1 s one doesn't.** Same file.
+- [x] **Tests:** 56 + 32 Rust, 159 Swift. The new ones failed first.
+- [ ] **Kyle:** whether the blink feels right.
+
+Not shown: `scripts/stress` on this version.
+
 ## v1.0.2, 2026-12-23 (merged into `main` and installed, not released)
 
 - [x] **Tests pass:** 56 + 32 Rust and 151 Swift, plus the rebrand and scan scripts' own tests. Clippy has no warnings.

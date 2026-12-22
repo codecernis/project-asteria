@@ -33,6 +33,11 @@ public struct Token: Decodable, Equatable, Sendable {
         self.glue = glue
     }
 
+    /// Drawn word for word the same. Cards have a countdown of their own, and a pause draws nothing.
+    func looksLike(_ other: Token) -> Bool {
+        tag != .card && tag != .pause && text == other.text && tag == other.tag && anchor == other.anchor
+    }
+
     public init(from decoder: Decoder) throws {
         var c = try decoder.unkeyedContainer()
         text = try c.decode(String.self)

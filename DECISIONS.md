@@ -163,3 +163,13 @@ Calls made by the builder. Kyle can overrule any of them.
 | `TL: …` still goes, even in dialogue | Nothing tells a translator's note from a character called TL, and in webnovels it's nearly always the note |
 | The speed setting is left alone | It's a choice about what the number means, not a cleaner fault. Under Open in STATUS |
 | A card holds at most 20 lines; a taller one becomes several | 48 lines ran off the window even at the smallest text. 20 fit in the smallest window |
+
+## How reading feels, 2026-12-23
+
+| Call | Why |
+| --- | --- |
+| The blink is 50 ms at the start of the repeat, and a third of its time at most | Long enough to see at 60 Hz, and the word is still up for most of its time. Timing doesn't change |
+| A break is five seconds | Shorter ones are for a thought or a speed change, and the sentence is still in mind |
+| No going back after `j`, `k`, `[`, `]`, a click or a chapter jump | You picked that word |
+| The page still shows the exact word you stopped at; only playing goes back | The saved place stays exact |
+| Not a setting | One behaviour, no switch. If it gets in the way, change the number |

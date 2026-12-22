@@ -53,6 +53,10 @@ final class WordView: NSView {
     var token: Token? {
         didSet { if token != oldValue { needsDisplay = true } }
     }
+    /// Leaves the word out for a moment, between two that look the same.
+    var blank = false {
+        didSet { if blank != oldValue { needsDisplay = true } }
+    }
     /// Called each frame with the time it will be on screen and its length.
     var onFrame: ((_ shownAt: Double, _ frame: Double) -> Void)?
     var running = false {
@@ -119,7 +123,7 @@ final class WordView: NSView {
         context.fill(CGRect(x: x - 1, y: y + reach - 12, width: 2, height: 12))
         context.fill(CGRect(x: x - 1, y: y - reach, width: 2, height: 12))
 
-        guard let token, let word = WordLayout(token, font: font, anchorX: x, width: bounds.width) else { return }
+        guard !blank, let token, let word = WordLayout(token, font: font, anchorX: x, width: bounds.width) else { return }
         // By default glyphs snap to whole pixels, which moves the anchor by up
         // to a pixel from word to word.
         context.setAllowsFontSubpixelPositioning(true)
