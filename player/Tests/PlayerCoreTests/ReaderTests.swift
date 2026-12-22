@@ -395,3 +395,92 @@ func holdingSpaceIsExactlyHalfSpeedThenFullAgain(wpm: Int, hz: Double) {
     r.go(toChapter: -1)
     #expect(r.chapterIndex == 2)
 }
+
+// MARK: A word that looks like the one before it
+
+@Test func aRepeatedWordBlinks() {
+    let r = reader([chapter("Loud", ["Bang! Bang! went it"])], wpm: 300)
+    r.rampEnabled = false
+    r.play(0)
+    #expect(!r.blank(at: 0), "nothing came before it")
+    r.tick(0.2)
+    #expect(r.index == 1 && r.blank(at: 0.2) && r.blank(at: 0.24))
+    #expect(!r.blank(at: 0.27), "back well before its time is up")
+    r.tick(0.47)
+    #expect(r.index == 2 && !r.blank(at: 0.47), "a new word needs no blink")
+}
+
+@Test func aBlinkNeverTakesMostOfAWord() {
+    let r = reader([chapter("Loud", ["I I I I"])], wpm: 1000)
+    r.rampEnabled = false
+    r.play(0)
+    r.tick(0.0601)
+    #expect(r.index == 1 && r.blank(at: 0.0601))
+    #expect(!r.blank(at: 0.09), "a 78 ms word is blank for a third of it at most")
+}
+
+@Test func aPausedWordIsNeverBlank() {
+    let r = reader([chapter("Loud", ["Bang! Bang! went it"])], wpm: 300)
+    r.rampEnabled = false
+    r.play(0)
+    r.tick(0.2)
+    r.pause()
+    #expect(!r.blank(at: 0.2))
+}
+
+// MARK: Playing again after a break
+
+private let story = chapter("Story", ["one two three | four five six seven eight nine"])
+
+/// Playing, then stopped on "seven" at about 1.5 s.
+private func stoppedOnSeven() -> (Reader, Double) {
+    let r = reader([story])
+    r.rampEnabled = false
+    r.play(0)
+    var now = 0.0
+    while r.token.text != "seven" { now += 0.01; r.tick(now) }
+    r.pause()
+    return (r, now)
+}
+
+@Test func aLongBreakStartsTheSentenceAgain() {
+    let (r, now) = stoppedOnSeven()
+    #expect(r.token.text == "seven", "it still shows the word you stopped at")
+    r.play(now + 60)
+    #expect(r.token.text == "four")
+}
+
+@Test func aShortBreakCarriesOnFromTheSameWord() {
+    let (r, now) = stoppedOnSeven()
+    r.play(now + 2)
+    #expect(r.token.text == "seven")
+}
+
+@Test func aBookOpenedAgainStartsTheSentenceAgain() {
+    let (old, _) = stoppedOnSeven()
+    let r = reader([story], at: old.position)
+    #expect(r.token.text == "seven")
+    r.play(0)
+    #expect(r.token.text == "four")
+}
+
+@Test func aWordYouPickedIsWhereItStarts() {
+    for pick in [{ $0.jump(to: 7) }, { $0.step(by: 1); $0.step(by: -1) }] as [(Reader) -> Void] {
+        let (r, now) = stoppedOnSeven()
+        pick(r)
+        let picked = r.index
+        r.play(now + 60)
+        #expect(r.index == picked)
+    }
+}
+
+@Test func aLongBreakOnACardStaysOnIt() {
+    let r = reader([chapter("Card", ["one two", "Name: Dave", "three"], cards: [1])])
+    r.rampEnabled = false
+    r.play(0)
+    var now = 0.0
+    while r.token.tag != .card { now += 0.01; r.tick(now) }
+    r.pause()
+    r.play(now + 60)
+    #expect(r.token.tag == .card)
+}

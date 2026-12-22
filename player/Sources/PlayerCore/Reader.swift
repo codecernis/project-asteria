@@ -16,6 +16,10 @@ public final class Reader {
     public static let stallSeconds = 0.25
     /// A key press shorter than this is a tap, longer is a hold.
     public static let holdSeconds = 0.25
+    /// A word that looks like the one before it starts with a blink this long, or it would seem stuck.
+    public static let blinkSeconds = 0.05
+    /// After a longer break than this, reading starts the sentence again.
+    public static let breakSeconds = 5.0
 
     public let book: BookInfo
     private let load: (Int) -> Chapter?
@@ -32,6 +36,12 @@ public final class Reader {
     private var hold: (since: Double, remaining: Double)?
     /// Space went down on a word: half speed until it comes up.
     private var slowSince: Double?
+    /// This word looks just like the one it replaced.
+    private var repeated = false
+    /// The last time seen while playing.
+    private var seenAt = 0.0
+    /// When reading stopped, if the place hasn't been moved by hand since.
+    private var stoppedAt: Double?
     /// Off: words start at full speed after a pause.
     public var rampEnabled = true
 
@@ -44,6 +54,8 @@ public final class Reader {
         self.chapter = chapter
         chapterIndex = place.chapter
         index = place.token
+        // Opened again at a saved place: that's a break too.
+        if position != nil { stoppedAt = -.infinity }
     }
 
     public var token: Token { chapter.tokens[index] }
@@ -81,7 +93,10 @@ public final class Reader {
     /// Returns true when the token changed or reading stopped.
     @discardableResult
     public func tick(_ now: Double, frame: Double = 0) -> Bool {
-        guard playing, hold == nil else { return false }
+        guard playing else { return false }
+        seenAt = now
+        guard hold == nil else { return false }
+        let before = token
         if now - deadline > Self.stallSeconds { deadline = now }
         var changed = false
         while playing, now + frame / 2 >= deadline {
@@ -93,6 +108,7 @@ public final class Reader {
             }
             show(at: due)
         }
+        if changed { repeated = token.looksLike(before) }
         return changed
     }
 
@@ -101,8 +117,14 @@ public final class Reader {
         deadline = time + duration(at: time)
     }
 
+    /// Whether to leave the word out for now: it's about to look the same as the last one.
+    public func blank(at now: Double) -> Bool {
+        playing && repeated && now - shownAt < min(Self.blinkSeconds, (deadline - shownAt) / 3)
+    }
+
     private func restart(at now: Double) {
         hold = nil
+        repeated = false
         rampStart = now
         show(at: now)
     }
@@ -125,11 +147,17 @@ public final class Reader {
 
     public func play(_ now: Double) {
         guard !playing, !atEnd else { return }
+        if let stoppedAt, now - stoppedAt > Self.breakSeconds, let start = start(ofSentence: token.sentence, in: chapter), start < index {
+            index = start
+        }
+        stoppedAt = nil
+        seenAt = now
         playing = true
         restart(at: now)
     }
 
     public func pause() {
+        if playing { stoppedAt = seenAt }
         playing = false
         hold = nil
         slowSince = nil
@@ -188,6 +216,7 @@ public final class Reader {
     /// Back to the start of this sentence, or of the one before when already
     /// within its first few words.
     public func rewind(_ now: Double) {
+        stoppedAt = nil
         let sentence = token.sentence
         if let start = start(ofSentence: sentence, in: chapter), index > start + 2 {
             index = start
@@ -203,6 +232,7 @@ public final class Reader {
 
     /// On to the start of the next sentence, into the next chapter if need be.
     public func skip(_ now: Double) {
+        stoppedAt = nil
         let here = token.sentence
         if let next = chapter.tokens[index...].firstIndex(where: { $0.sentence > here && $0.tag != .pause }) {
             index = next
@@ -230,6 +260,7 @@ public final class Reader {
     /// skipped so one press is always one change on screen.
     public func step(by delta: Int) {
         pause()
+        stoppedAt = nil
         var at = index + delta
         while chapter.tokens.indices.contains(at) {
             if chapter.tokens[at].tag != .pause {
@@ -243,6 +274,7 @@ public final class Reader {
     /// Land on `target` in this chapter, clamped and off any blank pause.
     public func jump(to target: Int) {
         pause()
+        stoppedAt = nil
         var at = min(max(target, 0), chapter.tokens.count - 1)
         while at > 0, chapter.tokens[at].tag == .pause { at -= 1 }
         if chapter.tokens[at].tag == .pause { at = chapter.tokens.firstIndex { $0.tag != .pause } ?? 0 }
@@ -252,10 +284,12 @@ public final class Reader {
     /// The first word of any chapter, paused. Does nothing if it can't be read.
     public func go(toChapter target: Int) {
         pause()
+        stoppedAt = nil
         _ = open(target, at: { _ in 0 })
     }
 
     public func jumpChapter(by delta: Int, _ now: Double) {
+        stoppedAt = nil
         if !open(chapterIndex + delta, at: { _ in 0 }), delta < 0 { index = 0 }
         if playing { restart(at: now) }
     }

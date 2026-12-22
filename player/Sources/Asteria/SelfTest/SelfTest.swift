@@ -28,6 +28,7 @@ enum SelfTest {
         "chapters": chapters,
         "focus": focus,
         "speed": speed,
+        "blink": blink,
         "readlook": readlook,
         "demo": demo,
         "import": { await importing($0) },

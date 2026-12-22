@@ -85,10 +85,10 @@ It lands in `~/Applications`. It has been tested on exactly one Mac: mine.
 
 1. Add a book: drop an `.epub` on the Asteria window, click **Import**, or press **⌘O**. Several at once is fine. Each shows a bar while it's added, then a cover appears. A book you already have asks **Replace** or **Cancel**, and Replace keeps your place.
 2. Click a book, or pick it with the arrow keys and press **Return**. Press **Space** to read. Status windows pause the words and move on by themselves. Tap **Space** to skip one, hold it to keep it open.
-3. Tap **Space** to pause. **Hold** it to read at half speed; let go and it's back to full speed.
+3. Tap **Space** to pause. After more than five seconds, it starts the sentence again, because you've forgotten how it began. **Hold** it to read at half speed; let go and it's back to full speed.
 4. Tap **m** to show or hide the minimap, the strip at the right. **Hold** it for a big view of the page around you. Click a word there to jump to it. Click or drag on the strip to jump too.
 5. Press **t** for the chapter list. Type a number or a word to find a chapter, then **Return**.
-6. Right-click a book for its menu: Open With, reset progress, Re-import, Delete. **Esc** goes back to the library. Quit whenever you like; it reopens at the same word.
+6. Right-click a book for its menu: Open With, reset progress, Re-import, Delete. **Esc** goes back to the library. Quit whenever you like; it reopens at the same word, and **Space** starts that sentence again.
 
 | Key | Does |
 | --- | --- |
