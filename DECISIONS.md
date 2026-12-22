@@ -173,3 +173,25 @@ Calls made by the builder. Kyle can overrule any of them.
 | No going back after `j`, `k`, `[`, `]`, a click or a chapter jump | You picked that word |
 | The page still shows the exact word you stopped at; only playing goes back | The saved place stays exact |
 | Not a setting | One behaviour, no switch. If it gets in the way, change the number |
+
+## v1.1: settings, look and motion, 2026-12-23
+
+Kyle was asleep and had said to build and merge it, so these are Claude's calls, for him to veto. The why behind the whole is in [the design](docs/superpowers/specs/2026-12-23-premium-design.md).
+
+| Call | Why |
+| --- | --- |
+| Pauses and status windows are timed in the player, over what the importer wrote | They apply at once, to books already in the library. The importer's rule can be undone exactly: 5 words in 8.3 million don't fit it, all glitch text |
+| Stopping after a nod-off is on, at 20 minutes; stopping at every chapter is off | The first only matters when nobody's there. The second would interrupt people who are |
+| It stops at a chapter's end, not mid-chapter | Someone who's awake but still would lose a word for nothing |
+| `b` goes to the last place you *read*, not the last place you were | Three quick jumps in a row are one mistake |
+| Red means your place, and nothing else | It meant seven things |
+| Scene titles are yellow, not mauve (changes a v1.1 minimap call; both changed together) | Red on mauve hid the anchor letter: 1.14 to 1 |
+| The picked cover's ring is a view of its own | In each cover, one arrow key made all of them redraw |
+| Four themes and three built-in typefaces | Rosé Pine is another dark purple beside Mocha. Dyslexia typefaces would be a download |
+| The opening cover is one picture moved by Core Animation, taken off by any key | It can't hold up a word, and nothing covers the word once a key is pressed |
+| Chapter changes, text size, stepping and the minimap don't move | They repeat, or happen while words are playing |
+| No sounds. One tap on the trackpad, when a drag on the map reaches the chapter's edge | Anything more is noise in a reading app |
+| Self-tests run with the animations on | Off, they'd test a different app |
+| The timing check turns the slow start off once it's at speed | A slow start now follows every status window, and the formula has none |
+| Merged with the 30-minute read unfinished, at about 24 good minutes | Kyle's call: he closed the Mac during it and was about to fly |
+| No setting for the blink, the slow start's length, the minimap's side, or animations | Nobody can judge the first two by a number, the third earns nothing, and macOS has the fourth |

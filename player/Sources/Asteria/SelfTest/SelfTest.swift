@@ -29,6 +29,8 @@ enum SelfTest {
         "focus": focus,
         "speed": speed,
         "blink": blink,
+        "premium": premium,
+        "themes": themes,
         "readlook": readlook,
         "demo": demo,
         "import": { await importing($0) },

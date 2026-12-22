@@ -1,4 +1,4 @@
-2026-12-23 01:39:23.331 Asteria[79488:3892419] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:21:11.642 Asteria[35930:4165259] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   the app is in front
   ok   the library starts empty
   still 1 empty-library
@@ -9,7 +9,7 @@ sandbox_extension_consume failed: 1 (Operation not permitted)
   ok   it is still up after a second
   ok   the drop is taken
   still 3 importing
-  ok   both books came in, with progress rising: [0.0, 0.5, 0.8, 0.0, 0.5]
+  ok   both books came in, with progress rising: [0.0, 0.5, 0.0, 0.5, 0.8]
   ok   the rows say Added and go
   ok   both have a cover
   still 4 covers
@@ -32,7 +32,7 @@ sandbox_extension_consume failed: 1 (Operation not permitted)
   ok   and Open With opened a second one (4)
   ok   Open With was the highlighted item
   ok   the menu is gone
-  ok   settings fits in the filmed window (460x386)
+  ok   settings fits in the filmed window (520x524)
   ok   settings is key
   still 9 settings
   ok   it shows 300 wpm

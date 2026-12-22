@@ -45,13 +45,41 @@ public final class Reader {
     /// Off: words start at full speed after a pause.
     public var rampEnabled = true
 
+    /// Why reading stopped by itself at the start of a chapter.
+    public enum Stop: Sendable { case chapterEnd, idle }
+    /// Set until reading goes on or the place moves.
+    public private(set) var stop: Stop?
+    /// Stop before the next chapter instead of reading on.
+    public var stopsAtChapterEnd = false
+    /// Stop there anyway when nobody has touched anything for this long.
+    public var idleSeconds: Double?
+    /// The last key or click, and the word on screen then.
+    private var touch: (at: Double, place: Place) = (0, Place(chapter: 0, index: 0))
+
+    private struct Place: Equatable { var chapter, index: Int }
+    /// Where reading was before the last jump away from it.
+    private var back: Place?
+    /// This is a place that's been read, not one only passed through on the way to somewhere else.
+    private var settled = true
+    private var wordsSinceJump = 0
+    /// This many words after a jump, it's where you're reading.
+    private static let settleWords = 20
+
+    /// The chapter as imported; `chapter` is this with the reader's own timing.
+    private var written: Chapter
+    /// Takes effect from the next word.
+    public var pacing = Pacing() {
+        didSet { if pacing != oldValue { chapter = written.paced(pacing) } }
+    }
+
     public init?(book: BookInfo, at position: Position? = nil, wpm: Int = 300, load: @escaping (Int) -> Chapter?) {
         self.book = book
         self.load = load
         self.wpm = min(max(wpm, Self.speeds.lowerBound), Self.speeds.upperBound)
         let place = position?.resolve(in: book, load: load) ?? (0, 0)
         guard let chapter = load(place.chapter) else { return nil }
-        self.chapter = chapter
+        written = chapter
+        self.chapter = chapter.paced(Pacing())
         chapterIndex = place.chapter
         index = place.token
         // Opened again at a saved place: that's a break too.
@@ -69,6 +97,14 @@ public final class Reader {
     public var bookFraction: Double { atEnd ? 1 : book.fraction(chapter: chapterIndex, within: chapterFraction) }
     public var secondsLeftInChapter: Double { (chapter.weightAfter[index] + token.weight) * 60 / Double(wpm) }
 
+    /// As the chapters to come were imported: at another pacing it's a little off, like any guess at time.
+    public var secondsLeftInBook: Double {
+        secondsLeftInChapter + book.chapters.dropFirst(chapterIndex + 1).reduce(0) { $0 + $1.weight } * 60 / Double(wpm)
+    }
+
+    /// A status window that stays until Space.
+    public var waiting: Bool { pacing.cards == .wait && token.tag == .card }
+
     public func ramp(at time: Double) -> Double {
         guard rampEnabled else { return 1 }
         let p = min(max((time - rampStart) / Self.rampSeconds, 0), 1)
@@ -83,6 +119,7 @@ public final class Reader {
 
     /// How much of a card's time is left, 1 to 0, and in seconds.
     public func cardRemaining(at time: Double) -> (fraction: Double, seconds: Double) {
+        if waiting { return (1, 0) }
         let total = max(deadline - shownAt, 0.001)
         let left = playing ? min(max(hold?.remaining ?? deadline - time, 0), total) : token.weight * 60 / Double(wpm)
         return playing ? (left / total, left) : (1, left)
@@ -95,18 +132,26 @@ public final class Reader {
     public func tick(_ now: Double, frame: Double = 0) -> Bool {
         guard playing else { return false }
         seenAt = now
-        guard hold == nil else { return false }
+        guard hold == nil, !waiting else { return false }
+        return turn(now, frame: frame)
+    }
+
+    private func turn(_ now: Double, frame: Double = 0) -> Bool {
         let before = token
         if now - deadline > Self.stallSeconds { deadline = now }
         var changed = false
         while playing, now + frame / 2 >= deadline {
             let due = deadline
             changed = true
-            guard advance() else {
+            let from = token.tag
+            guard advance(at: due) else {
                 pause()
                 break
             }
+            // Your eyes are still on the window, not where the words come.
+            if from == .card, token.tag != .card { rampStart = due }
             show(at: due)
+            if waiting { break }
         }
         if changed { repeated = token.looksLike(before) }
         return changed
@@ -129,17 +174,62 @@ public final class Reader {
         show(at: now)
     }
 
-    private func advance() -> Bool {
+    /// False when reading can't go on: the end of the book, a chapter that can't be read, or a `stop`.
+    private func advance(at time: Double) -> Bool {
+        wordsSinceJump += 1
+        if wordsSinceJump > Self.settleWords { settled = true }
         if index + 1 < chapter.tokens.count {
             index += 1
             return true
         }
-        return open(chapterIndex + 1, at: { _ in 0 })
+        guard open(chapterIndex + 1, at: { _ in 0 }) else { return false }
+        if let idleSeconds, time - touch.at > idleSeconds {
+            stop = .idle
+            back = touch.place
+        } else if stopsAtChapterEnd {
+            stop = .chapterEnd
+        }
+        return stop == nil
+    }
+
+    /// Someone's there: a key or a click.
+    public func touched(_ now: Double) { touch = (now, Place(chapter: chapterIndex, index: index)) }
+
+    /// Runs something that moves the place, and remembers where reading was. A row of jumps keeps the first one's start.
+    private func jumping(_ move: () -> Void) {
+        let from = Place(chapter: chapterIndex, index: index)
+        move()
+        let to = Place(chapter: chapterIndex, index: index)
+        guard from != to else { return }
+        // Whoever jumped is here now.
+        touch.place = to
+        stop = nil
+        stoppedAt = nil
+        if settled { back = from }
+        settled = false
+        wordsSinceJump = 0
+    }
+
+    public var canGoBack: Bool { back.map { $0 != Place(chapter: chapterIndex, index: index) } ?? false }
+
+    /// To the word you were reading before the last jump, paused. Again, and you're where you jumped to.
+    public func goBack() {
+        guard canGoBack, let target = back else { return }
+        let from = Place(chapter: chapterIndex, index: index)
+        guard target.chapter == chapterIndex || open(target.chapter, at: { _ in 0 }) else { return }
+        pause()
+        index = min(max(target.index, 0), chapter.tokens.count - 1)
+        back = from
+        settled = true
+        stop = nil
+        // You've been away from it, so it starts the sentence again.
+        stoppedAt = -.infinity
     }
 
     private func open(_ target: Int, at token: (Chapter) -> Int) -> Bool {
         guard book.chapters.indices.contains(target), let next = load(target) else { return false }
-        chapter = next
+        written = next
+        chapter = next.paced(pacing)
         chapterIndex = target
         index = token(next)
         return true
@@ -151,6 +241,9 @@ public final class Reader {
             index = start
         }
         stoppedAt = nil
+        stop = nil
+        settled = true
+        touched(now)
         seenAt = now
         playing = true
         restart(at: now)
@@ -190,7 +283,7 @@ public final class Reader {
         hold = nil
         if now - held.since < Self.holdSeconds {
             deadline = now
-            tick(now)
+            _ = turn(now)
         } else {
             // Never snatch the card away the moment the key is released.
             deadline = now + max(held.remaining, 0.5)
@@ -217,6 +310,7 @@ public final class Reader {
     /// within its first few words.
     public func rewind(_ now: Double) {
         stoppedAt = nil
+        stop = nil
         let sentence = token.sentence
         if let start = start(ofSentence: sentence, in: chapter), index > start + 2 {
             index = start
@@ -233,6 +327,7 @@ public final class Reader {
     /// On to the start of the next sentence, into the next chapter if need be.
     public func skip(_ now: Double) {
         stoppedAt = nil
+        stop = nil
         let here = token.sentence
         if let next = chapter.tokens[index...].firstIndex(where: { $0.sentence > here && $0.tag != .pause }) {
             index = next
@@ -244,7 +339,7 @@ public final class Reader {
 
     /// Step one token without any timing, for self-tests.
     public func skipForTest() {
-        _ = advance()
+        _ = advance(at: touch.at)
     }
 
     private func start(ofSentence id: Int, in chapter: Chapter) -> Int? {
@@ -261,6 +356,7 @@ public final class Reader {
     public func step(by delta: Int) {
         pause()
         stoppedAt = nil
+        stop = nil
         var at = index + delta
         while chapter.tokens.indices.contains(at) {
             if chapter.tokens[at].tag != .pause {
@@ -278,19 +374,19 @@ public final class Reader {
         var at = min(max(target, 0), chapter.tokens.count - 1)
         while at > 0, chapter.tokens[at].tag == .pause { at -= 1 }
         if chapter.tokens[at].tag == .pause { at = chapter.tokens.firstIndex { $0.tag != .pause } ?? 0 }
-        index = at
+        jumping { index = at }
     }
 
     /// The first word of any chapter, paused. Does nothing if it can't be read.
     public func go(toChapter target: Int) {
         pause()
         stoppedAt = nil
-        _ = open(target, at: { _ in 0 })
+        jumping { _ = open(target, at: { _ in 0 }) }
     }
 
     public func jumpChapter(by delta: Int, _ now: Double) {
         stoppedAt = nil
-        if !open(chapterIndex + delta, at: { _ in 0 }), delta < 0 { index = 0 }
+        jumping { if !open(chapterIndex + delta, at: { _ in 0 }), delta < 0 { index = 0 } }
         if playing { restart(at: now) }
     }
 }

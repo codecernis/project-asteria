@@ -1,4 +1,4 @@
-2026-12-23 01:31:27.865 Asteria[78272:3882301] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:13:10.193 Asteria[35124:4158377] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   started in chapter 15 of 1436
   ok   the strip is 110 wide and starts 28 below the top (height 572 of 1147)
   ok   paused: opacity 1

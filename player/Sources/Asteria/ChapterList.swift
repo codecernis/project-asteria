@@ -14,7 +14,7 @@ struct ChapterList: View {
 
     var body: some View {
         GeometryReader { g in
-            ZStack {
+            ZStack(alignment: .top) {
                 // Dims the page, and a click outside closes the list.
                 Color.black.opacity(0.35).contentShape(.rect).onTapGesture { model.closeChapterList() }
                 VStack(spacing: 0) {
@@ -22,12 +22,20 @@ struct ChapterList: View {
                     Rectangle().fill(Color(\.surface)).frame(height: 1)
                     rows
                 }
-                .frame(width: Self.width, height: (g.size.height * 0.7).rounded())
+                .frame(width: Self.width, height: height(in: g.size))
                 .background(Color(\.mantle), in: .rect(cornerRadius: 14))
                 .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color(\.surface)))
                 .clipShape(.rect(cornerRadius: 14))
+                .panelShadow()
+                .padding(.top, (g.size.height * 0.15).rounded())
             }
         }
+    }
+
+    /// As tall as its rows, up to 70% of the window. The top stays put as you type.
+    private func height(in size: CGSize) -> CGFloat {
+        let rows = CGFloat(max(model.chapterMatches.count, 2)) * Self.rowHeight + 12
+        return min((size.height * 0.7).rounded(), Self.headerHeight + 1 + rows)
     }
 
     private var field: some View {
@@ -68,11 +76,11 @@ struct ChapterList: View {
     private func row(_ row: Int, _ chapter: Int) -> some View {
         let current = chapter == model.reader?.chapterIndex
         return HStack(spacing: 12) {
-            Text(verbatim: String(chapter + 1)).font(.callout.monospacedDigit()).foregroundStyle(Color(\.overlay))
-                .frame(width: 44, alignment: .trailing)
             Text(titles.indices.contains(chapter) ? titles[chapter].title : "").lineLimit(1)
-                .foregroundStyle(Color(current ? \.teal : \.text))
+                .foregroundStyle(Color(\.text))
             Spacer(minLength: 0)
+            Text(verbatim: String(chapter + 1)).font(.callout.monospacedDigit())
+                .foregroundStyle(Color(row == model.chapterSelected ? \.subtext : \.faint))
         }
         .font(.system(size: 14, weight: current ? .semibold : .regular))
         .padding(.horizontal, 14).frame(height: Self.rowHeight)

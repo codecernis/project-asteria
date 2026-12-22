@@ -57,6 +57,14 @@ final class WordView: NSView {
     var blank = false {
         didSet { if blank != oldValue { needsDisplay = true } }
     }
+    /// The lines and ticks that show where to look.
+    var guides = true {
+        didSet { if guides != oldValue { needsDisplay = true } }
+    }
+    /// A set size, for the sample in Settings. Otherwise the window decides.
+    var fixedSize: CGFloat? {
+        didSet { if fixedSize != oldValue { needsDisplay = true } }
+    }
     /// Called each frame with the time it will be on screen and its length.
     var onFrame: ((_ shownAt: Double, _ frame: Double) -> Void)?
     var running = false {
@@ -96,13 +104,15 @@ final class WordView: NSView {
         displayIfNeeded()
     }
 
+    /// Where the guide lines start and how far they go, as shares of the width. The paused text starts there too.
+    static let column = (start: 0.12, width: 0.76)
     var anchorX: CGFloat { (bounds.width * 0.42).rounded() }
-    var centreY: CGFloat { (bounds.height * 0.58).rounded() }
+    var centreY: CGFloat { (bounds.height * (fixedSize == nil ? 0.58 : 0.5)).rounded() }
     /// The reader's chosen text size, on top of what suits the window.
     var textScale: CGFloat = 1 {
         didSet { if textScale != oldValue { needsDisplay = true } }
     }
-    var fontSize: CGFloat { Self.fontSize(in: bounds.size, scale: textScale) }
+    var fontSize: CGFloat { fixedSize.map { ($0 * textScale).rounded() } ?? Self.fontSize(in: bounds.size, scale: textScale) }
     static func fontSize(in size: CGSize, scale: CGFloat) -> CGFloat {
         (min(max(min(size.width / 13, size.height / 6.5), 32), 110) * scale).rounded()
     }
@@ -115,13 +125,15 @@ final class WordView: NSView {
 
         let font = Theme.reading(fontSize)
         let (x, y) = (anchorX, centreY)
-        context.setFillColor(Theme.surface.cgColor)
-        let reach = fontSize * 1.05
-        for edge in [y + reach, y - reach] {
-            context.fill(CGRect(x: bounds.width * 0.12, y: edge, width: bounds.width * 0.76, height: 1))
+        if guides {
+            context.setFillColor(Theme.surface.cgColor)
+            let reach = fontSize * 1.05
+            for edge in [y + reach, y - reach] {
+                context.fill(CGRect(x: bounds.width * Self.column.start, y: edge, width: bounds.width * Self.column.width, height: 1))
+            }
+            context.fill(CGRect(x: x - 1, y: y + reach - 12, width: 2, height: 12))
+            context.fill(CGRect(x: x - 1, y: y - reach, width: 2, height: 12))
         }
-        context.fill(CGRect(x: x - 1, y: y + reach - 12, width: 2, height: 12))
-        context.fill(CGRect(x: x - 1, y: y - reach, width: 2, height: 12))
 
         guard !blank, let token, let word = WordLayout(token, font: font, anchorX: x, width: bounds.width) else { return }
         // By default glyphs snap to whole pixels, which moves the anchor by up

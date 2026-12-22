@@ -1,51 +1,51 @@
 --- seed 1
-2026-12-18 12:32:58.109 Asteria[8539:1009403] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:53:32.281 Asteria[36912:4184089] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
 seed 1, 10000 events
-  sent 10011 events; 10011 reached the window's key handling; 3314 of those it used up (bound keys), 6697 went on
-  what was sent: Esc 141, auto-repeat 382, hold started 971, key-up with a modifier 333, library keys 310, modifier change 88, tap of a bound key 1511, tap of an unbound key 325, ⌃ or ⌥ with a bound key 368, ⌘ chord 350, ⌘ down mid-hold, up lost 108
-  visits (samples): chapter list 185, library 89, playing 225, reader 684, slowed 40, zoom 14; books opened 133
-  ⌘ down mid-hold with the up lost: 68 trials judged at once, 0 left something stuck
-  101 checks, 0 problems
-  ok   the checks every 100 events all held
-  ok   both screens were visited: library 89, reader 684
-  ok   every event sent was delivered to the window: 10011 of 10011
-  ok   no overlay is left over
-  ok   Space plays
-600 wpm: 87 words in 9.921 s, formula says 9.926 s, drift 0.0521%, worst single word 7.5 ms off
-  minimap visible, mark on the word 87 of 87 times; work per word 3.61 ms typical, 8.10 ms worst; 0 late for their frame
-  ok   the words keep time at 600 wpm (drift, below)
-PASS stressspam
---- seed 2
-2026-12-18 12:36:15.577 Asteria[8575:1011219] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-seed 2, 10000 events
-  sent 10003 events; 10003 reached the window's key handling; 3114 of those it used up (bound keys), 6889 went on
-  what was sent: Esc 135, auto-repeat 387, hold started 994, key-up with a modifier 341, library keys 274, modifier change 101, tap of a bound key 1548, tap of an unbound key 358, ⌃ or ⌥ with a bound key 374, ⌘ chord 360, ⌘ down mid-hold, up lost 96
-  visits (samples): chapter list 209, library 69, playing 203, reader 750, slowed 43, zoom 4; books opened 126
-  ⌘ down mid-hold with the up lost: 55 trials judged at once, 0 left something stuck
-  101 checks, 0 problems
-  ok   the checks every 100 events all held
-  ok   both screens were visited: library 69, reader 750
-  ok   every event sent was delivered to the window: 10003 of 10003
-  ok   no overlay is left over
-  ok   Space plays
-600 wpm: 87 words in 9.896 s, formula says 9.898 s, drift 0.0219%, worst single word 6.2 ms off
-  minimap visible, mark on the word 87 of 87 times; work per word 3.64 ms typical, 8.67 ms worst; 1 late for their frame
-  ok   the words keep time at 600 wpm (drift, below)
-PASS stressspam
---- seed 3
-2026-12-18 12:39:13.718 Asteria[8618:1012926] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-seed 3, 10000 events
-  sent 10009 events; 10009 reached the window's key handling; 3334 of those it used up (bound keys), 6675 went on
-  what was sent: Esc 156, auto-repeat 395, hold started 951, key-up with a modifier 317, library keys 304, modifier change 91, tap of a bound key 1543, tap of an unbound key 342, ⌃ or ⌥ with a bound key 358, ⌘ chord 340, ⌘ down mid-hold, up lost 96
-  visits (samples): chapter list 203, library 76, playing 241, reader 737, slowed 38, zoom 14; books opened 148
+  sent 10003 events; 9998 reached the window's key handling; 3529 of those it used up (bound keys), 6469 went on
+  what was sent: Esc 137, auto-repeat 391, hold started 953, key-up with a modifier 320, library keys 330, modifier change 92, tap of a bound key 1514, tap of an unbound key 329, ⌃ or ⌥ with a bound key 358, ⌘ chord 336, ⌘ down mid-hold, up lost 107
+  visits (samples): chapter list 191, library 89, playing 254, reader 694, slowed 50, zoom 15; books opened 138
   ⌘ down mid-hold with the up lost: 72 trials judged at once, 0 left something stuck
   101 checks, 0 problems
   ok   the checks every 100 events all held
-  ok   both screens were visited: library 76, reader 737
+  ok   both screens were visited: library 89, reader 694
+  ok   every event sent was delivered to the window: 9998 of 10003
+  ok   no overlay is left over
+  ok   Space plays
+600 wpm: 83 words in 10.008 s, formula says 10.011 s, drift 0.0266%, worst single word 6.0 ms off
+  minimap visible, mark on the word 83 of 83 times; work per word 7.65 ms typical, 12.19 ms worst; 16 late for their frame
+  ok   the words keep time at 600 wpm (drift, below)
+PASS stressspam
+--- seed 2
+2026-12-23 04:56:57.092 Asteria[36963:4186867] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+seed 2, 10000 events
+  sent 10004 events; 10004 reached the window's key handling; 3388 of those it used up (bound keys), 6616 went on
+  what was sent: Esc 128, auto-repeat 384, hold started 1011, key-up with a modifier 337, library keys 270, modifier change 101, tap of a bound key 1556, tap of an unbound key 355, ⌃ or ⌥ with a bound key 368, ⌘ chord 357, ⌘ down mid-hold, up lost 96
+  visits (samples): chapter list 210, library 64, playing 224, reader 748, slowed 37, zoom 7; books opened 132
+  ⌘ down mid-hold with the up lost: 57 trials judged at once, 0 left something stuck
+  101 checks, 0 problems
+  ok   the checks every 100 events all held
+  ok   both screens were visited: library 64, reader 748
+  ok   every event sent was delivered to the window: 10004 of 10004
+  ok   no overlay is left over
+  ok   Space plays
+600 wpm: 84 words in 10.242 s, formula says 10.240 s, drift 0.0163%, worst single word 4.2 ms off
+  minimap visible, mark on the word 84 of 84 times; work per word 8.39 ms typical, 15.00 ms worst; 43 late for their frame
+  ok   the words keep time at 600 wpm (drift, below)
+PASS stressspam
+--- seed 3
+2026-12-23 05:00:05.702 Asteria[37016:4189485] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+seed 3, 10000 events
+  sent 10009 events; 10009 reached the window's key handling; 3528 of those it used up (bound keys), 6481 went on
+  what was sent: Esc 151, auto-repeat 398, hold started 969, key-up with a modifier 320, library keys 291, modifier change 87, tap of a bound key 1536, tap of an unbound key 343, ⌃ or ⌥ with a bound key 371, ⌘ chord 349, ⌘ down mid-hold, up lost 94
+  visits (samples): chapter list 171, library 83, playing 268, reader 714, slowed 39, zoom 11; books opened 139
+  ⌘ down mid-hold with the up lost: 66 trials judged at once, 0 left something stuck
+  101 checks, 0 problems
+  ok   the checks every 100 events all held
+  ok   both screens were visited: library 83, reader 714
   ok   every event sent was delivered to the window: 10009 of 10009
   ok   no overlay is left over
   ok   Space plays
-600 wpm: 83 words in 9.562 s, formula says 9.557 s, drift 0.0575%, worst single word 8.0 ms off
-  minimap visible, mark on the word 83 of 83 times; work per word 3.45 ms typical, 7.29 ms worst; 0 late for their frame
+600 wpm: 86 words in 10.017 s, formula says 10.016 s, drift 0.0067%, worst single word 5.3 ms off
+  minimap visible, mark on the word 86 of 86 times; work per word 6.76 ms typical, 9.30 ms worst; 3 late for their frame
   ok   the words keep time at 600 wpm (drift, below)
 PASS stressspam

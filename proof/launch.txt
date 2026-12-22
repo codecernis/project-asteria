@@ -1,5 +1,5 @@
-cold launch to library on screen: 433 ms
-warm launch to library on screen: 301 ms
-warm launch to library on screen: 299 ms
-warm launch to library on screen: 308 ms
-warm launch to library on screen: 309 ms
+cold launch to library on screen: 386 ms
+warm launch to library on screen: 314 ms
+warm launch to library on screen: 315 ms
+warm launch to library on screen: 320 ms
+warm launch to library on screen: 298 ms

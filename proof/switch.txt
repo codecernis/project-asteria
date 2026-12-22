@@ -1,4 +1,4 @@
-2026-12-23 01:31:34.590 Asteria[78308:3882502] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-l into "Chapter 16: Rat-Baiting With Dogs" (2999 words), nothing loaded ahead: 19.8 ms typical, 24.6 ms worst of 10
-h into "Chapter 16: Rat-Baiting With Dogs" (2999 words), nothing loaded ahead: 19.7 ms typical, 22.7 ms worst of 10
+2026-12-23 04:13:16.942 Asteria[35130:4158466] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+l into "Chapter 16: Rat-Baiting With Dogs" (2999 words), nothing loaded ahead: 23.2 ms typical, 25.5 ms worst of 10
+h into "Chapter 16: Rat-Baiting With Dogs" (2999 words), nothing loaded ahead: 23.1 ms typical, 24.8 ms worst of 10
 PASS switch

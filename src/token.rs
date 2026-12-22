@@ -76,6 +76,10 @@ pub fn is_dash(c: char) -> bool {
     matches!(c, '—' | '–' | '―' | 'ㅡ')
 }
 
+fn is_opening(c: char) -> bool {
+    matches!(c, '「' | '『' | '【' | '《' | '〈' | '（' | '[' | '(' | '<' | '“' | '‘')
+}
+
 fn core(word: &str) -> &str {
     word.trim_end_matches(['"', '\'', '”', '’', ')', ']', '】', '」', '』', '>', '》', '*'])
 }
@@ -160,21 +164,39 @@ fn split_glued(word: &str) -> Vec<String> {
 /// Turn one paragraph into tokens. `sentence` carries on across paragraphs.
 pub fn tokenize(text: &str, tag: Tag, paragraph: usize, sentence: &mut usize) -> Vec<Token> {
     let mut words: Vec<(String, bool)> = Vec::new();
+    let mut held = String::new();
     for raw in text.split_whitespace() {
         let parts = split_glued(raw);
         let last = parts.len() - 1;
         for (i, part) in parts.into_iter().enumerate() {
-            // A dash or stray mark on its own joins the word before it.
+            // A dash or stray mark on its own joins the word before it. An opening bracket, or a mark with
+            // nothing before it, waits for the word after.
             if !part.chars().any(char::is_alphanumeric)
                 && !part.chars().any(|c| c == '…' || c == '.' || c == '■' || c == '□')
-                && let Some(prev) = words.last_mut()
             {
-                prev.0.push(' ');
-                prev.0.push_str(&part);
+                let opens = part.chars().all(is_opening);
+                match words.last_mut() {
+                    Some(prev) if !opens && held.is_empty() => {
+                        // A closing bracket sits tight, or the full stop inside it wouldn't count.
+                        if !core(&part).is_empty() {
+                            prev.0.push(' ');
+                        }
+                        prev.0.push_str(&part);
+                    }
+                    _ => {
+                        held.push_str(&part);
+                        if !opens {
+                            held.push(' ');
+                        }
+                    }
+                }
                 continue;
             }
-            words.push((part, i < last));
+            words.push((std::mem::take(&mut held) + &part, i < last));
         }
+    }
+    if !held.is_empty() {
+        words.push((held.trim_end().to_string(), false));
     }
     let count = words.len();
     let mut tokens = Vec::with_capacity(count);
@@ -291,6 +313,27 @@ mod tests {
         assert_eq!(texts("―Ah, ah."), ["―Ah,", "ah."]);
         assert_eq!(texts("“Wait—”"), ["“Wait—”"]);
         assert_eq!(texts("one — two"), ["one —", "two"]);
+    }
+
+    #[test]
+    fn an_opening_mark_on_its_own_joins_the_word_after_it() {
+        assert_eq!(texts("「 Hello there. 」"), ["「Hello", "there.」"]);
+        assert_eq!(texts("– I see."), ["– I", "see."]);
+        assert_eq!(texts("- No."), ["- No."]);
+        assert_eq!(texts("He said 【 Stop 】 twice"), ["He", "said", "【Stop】", "twice"]);
+        assert_eq!(texts("one — two"), ["one —", "two"]);
+        // Nothing to join, so it stays as it is.
+        assert_eq!(texts("—"), ["—"]);
+        assert_eq!(texts("done 「"), ["done", "「"]);
+    }
+
+    #[test]
+    fn a_spaced_closing_mark_keeps_the_full_stop() {
+        let t = tokenize("「 Go. 」 He went.", Tag::Normal, 0, &mut 0);
+        assert_eq!(t[0].text, "「Go.」");
+        assert_eq!(t[0].weight, 2.2);
+        assert_eq!(t[1].sentence, 1);
+        assert_eq!(t[0].anchor, 2); // o
     }
 
     #[test]

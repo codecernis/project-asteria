@@ -1,4 +1,4 @@
-2026-12-23 01:32:45.069 Asteria[79212:3887379] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:14:31.818 Asteria[35662:4161128] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   it is on
   ok   a file that was already there is ignored
   ok   and counted as seen, with size and time
@@ -34,14 +34,14 @@
   ok   a file taken away leaves seen
   ok   seen is on disk
 PASS watch
-2026-12-23 01:33:30.221 Asteria[79251:3887987] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:15:16.740 Asteria[35702:4161576] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   armed on the folder
   ok   what was there is seen, not imported
   ok   five files are handed over
   ok   quitting with 5 unfinished
   ok   which aren't saved as seen
 PASS watch
-2026-12-23 01:33:34.405 Asteria[79291:3888186] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:15:20.911 Asteria[35749:4161796] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   the launch scan picks up the file added while closed
   ok   and the five that a quit cut short
   ok   and not the one that was there before

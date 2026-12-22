@@ -1,6 +1,6 @@
-2026-12-23 01:37:47.784 Asteria[79387:3891172] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-200 wpm: 161 words in 59.358 s, formula says 59.358 s, drift 0.0005%, worst single word 7.8 ms off
-  minimap visible, mark on the word 161 of 161 times; work per word 3.60 ms typical, 8.82 ms worst; 1 late for their frame
-400 wpm: 162 words in 29.996 s, formula says 30.000 s, drift 0.0139%, worst single word 7.5 ms off
-  minimap visible, mark on the word 162 of 162 times; work per word 3.49 ms typical, 7.67 ms worst; 0 late for their frame
+2026-12-23 04:19:34.668 Asteria[35840:4164155] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+200 wpm: 163 words in 60.287 s, formula says 60.288 s, drift 0.0008%, worst single word 7.5 ms off
+  minimap visible, mark on the word 163 of 163 times; work per word 3.63 ms typical, 8.72 ms worst; 2 late for their frame
+400 wpm: 167 words in 30.721 s, formula says 30.720 s, drift 0.0027%, worst single word 6.2 ms off
+  minimap visible, mark on the word 167 of 167 times; work per word 3.53 ms typical, 8.30 ms worst; 1 late for their frame
 PASS timing

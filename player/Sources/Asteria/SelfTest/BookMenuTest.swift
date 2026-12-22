@@ -9,11 +9,8 @@ extension SelfTest {
 
     /// The middle of a book's cell, in window coordinates.
     static func cellPoint(_ i: Int, in clicks: ClickArea.ClickView) -> CGPoint {
-        let (column, row) = (CGFloat(i % clicks.columns), CGFloat(i / clicks.columns))
-        return clicks.convert(
-            CGPoint(
-                x: column * (CoverGrid.cell + CoverGrid.gap) + CoverGrid.cell / 2,
-                y: row * (CoverGrid.cellHeight + CoverGrid.gap) + CoverGrid.cellHeight / 2), to: nil)
+        let cover = clicks.columns.cover(i)
+        return clicks.convert(CGPoint(x: cover.midX, y: cover.minY + CoverGrid.cellHeight / 2), to: nil)
     }
 
     static func titles(_ menu: NSMenu) -> [String] { menu.items.filter { !$0.isSeparatorItem }.map(\.title) }
@@ -195,7 +192,7 @@ extension SelfTest {
                 right(cellPoint(i, in: clicks)).map(titles) == titles(model.menu(for: model.books[i])) && model.selected == i
             }
             check("right-click gives each book its own menu: \(hits.count) of \(model.books.count)", hits.count == model.books.count)
-            let gap = clicks.convert(CGPoint(x: CoverGrid.cell + CoverGrid.gap / 2, y: 100), to: nil)
+            let gap = clicks.convert(CGPoint(x: CoverGrid.cell + clicks.columns.gap / 2, y: 100), to: nil)
             check("and none between books", right(gap) == nil)
             // The last right-click can select a book below the fold, which scrolls the grid: aim after it has settled.
             model.selected = 0

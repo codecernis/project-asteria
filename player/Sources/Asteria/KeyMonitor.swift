@@ -42,6 +42,8 @@ final class KeyMonitor {
             if let key = held.removeValue(forKey: event.keyCode) { model.keyUp(key) }
             return event
         }
+        // Nothing covers the word once there's a key to answer.
+        if !event.isARepeat { model.flight.cancel() }
         guard let key = Key(event) else { return event }
         // Letters typed into a field are the field's, except in the chapter list, which sorts out its own.
         if !model.chapterListVisible, (window.firstResponder as? NSText)?.isFieldEditor == true { return event }

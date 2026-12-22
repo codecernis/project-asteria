@@ -1,5 +1,5 @@
-2026-12-23 01:31:04.264 Asteria[78076:3881303] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-6 times the same word in a row: 5 changes, 5 blinks of [49, 56, 59, 49, 50] ms, drawn right: true
+2026-12-23 04:12:25.141 Asteria[34980:4157298] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+6 times the same word in a row: 5 changes, 5 blinks of [39, 47, 56, 55, 56] ms, drawn right: true
 stopped 5 words into a sentence for 1 s: carried on 5 words in
 stopped 5 words into a sentence for 6 s: carried on 0 words in
 PASS blink

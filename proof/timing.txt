@@ -1,12 +1,12 @@
-2026-12-23 01:33:38.944 Asteria[79314:3888271] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-  minute 1: 87.0 MB, 251 words
-  minute 2: 87.3 MB, 483 words
-300 wpm: 483 words in 120.612 s, formula says 120.616 s, drift 0.0029%, worst single word 4.7 ms off
-  minimap visible, mark on the word 483 of 483 times; work per word 3.69 ms typical, 8.30 ms worst; 1 late for their frame
+2026-12-23 04:15:25.641 Asteria[35772:4161868] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+  minute 1: 93.1 MB, 251 words
+  minute 2: 93.4 MB, 483 words
+300 wpm: 483 words in 120.621 s, formula says 120.616 s, drift 0.0040%, worst single word 6.5 ms off
+  minimap visible, mark on the word 483 of 483 times; work per word 3.80 ms typical, 8.63 ms worst; 3 late for their frame
 PASS timing
-2026-12-23 01:35:43.412 Asteria[79350:3889776] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-  minute 1: 87.5 MB, 480 words
-  minute 2: 89.5 MB, 966 words
-600 wpm: 966 words in 120.708 s, formula says 120.708 s, drift 0.0002%, worst single word 9.5 ms off
-  minimap visible, mark on the word 966 of 966 times; work per word 3.72 ms typical, 8.16 ms worst; 0 late for their frame
+2026-12-23 04:17:30.150 Asteria[35803:4162965] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+  minute 1: 90.6 MB, 480 words
+  minute 2: 90.6 MB, 960 words
+600 wpm: 960 words in 120.712 s, formula says 120.708 s, drift 0.0037%, worst single word 6.5 ms off
+  minimap visible, mark on the word 960 of 960 times; work per word 3.78 ms typical, 9.27 ms worst; 5 late for their frame
 PASS timing

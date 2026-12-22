@@ -1,4 +1,4 @@
-2026-12-23 01:32:12.456 Asteria[78609:3884423] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:13:55.093 Asteria[35418:4159792] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   a second copy on this library says so and quits
   ok   the text under the word starts 22 pt below the guide line
   ok   the old edition has no word 533

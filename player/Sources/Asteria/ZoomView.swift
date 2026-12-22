@@ -38,7 +38,8 @@ final class ZoomView: NSView {
     private(set) var layout: MinimapLayout?
     private(set) var offset: CGFloat = 0
 
-    private let widths = GlyphWidths(font: Theme.reading(17))
+    private var widths = GlyphWidths(font: Theme.reading(17))
+    private var face = Theme.face
     private var chapter: Chapter?
     private var shown = 0
     /// What the band and mark follow: `shown`, or the word before it while resting on a pause.
@@ -73,6 +74,10 @@ final class ZoomView: NSView {
     var markRects: [CGRect] { (layout?.rects(ofToken: anchor) ?? []).map { $0.offsetBy(dx: 0, dy: -offset) } }
 
     func show(_ chapter: Chapter?, current: Int) {
+        if face != Theme.face {
+            face = Theme.face
+            widths = GlyphWidths(font: Theme.reading(17))
+        }
         self.chapter = chapter
         shown = current
         anchor = resolve(current)
@@ -168,6 +173,7 @@ final class ZoomView: NSView {
                 context.fill(band)
             }
             drawWords(context, layout, dirty.insetBy(dx: -2, dy: -2))
+            fadeEdges(context, layout)
         }
         context.restoreGState()
         // On top, so a band reaching the edge doesn't cover it.
@@ -176,6 +182,22 @@ final class ZoomView: NSView {
         edge.lineWidth = 1
         Theme.surface.setStroke()
         edge.stroke()
+    }
+
+    /// The text runs out softly where there's more of it, instead of through the middle of a line.
+    private func fadeEdges(_ context: CGContext, _ layout: MinimapLayout) {
+        let depth: CGFloat = 28
+        let ink = Theme.mantle
+        guard let gradient = CGGradient(
+            colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: [ink.cgColor, ink.withAlphaComponent(0).cgColor] as CFArray, locations: nil)
+        else { return }
+        let (top, bottom) = (bounds.minY, bounds.maxY)
+        if offset > 0.5 {
+            context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: top), end: CGPoint(x: 0, y: top + depth), options: [])
+        }
+        if offset < layout.height - bounds.height - 0.5 {
+            context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: bottom), end: CGPoint(x: 0, y: bottom - depth), options: [])
+        }
     }
 
     /// Only the lines in `area`, which is in view coordinates.

@@ -1,4 +1,4 @@
-2026-12-23 01:31:44.824 Asteria[78373:3883001] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:13:27.399 Asteria[35197:4158908] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   the library starts empty
   ok   the button is there
   ok   the click opened the panel

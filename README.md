@@ -55,6 +55,7 @@ It works by spotting patterns, so a new site's nonsense may get through.
 - **Hold Space for half speed,** for when the plot twist deserves better than 0.2 seconds of your attention.
 - **A minimap,** like a code editor's, so you can watch the chapter refuse to end.
 - **Chapter search,** because nobody has ever scrolled to chapter 847 and felt good about it.
+- **It notices when you've nodded off.** Twenty minutes without a key and it stops at the chapter's end. Press **b** to get back to the last thing you were awake for.
 - **It remembers your exact word.** Not the chapter, not the page. The word. Your excuses for losing your place are over.
 - **Timing drift of 0.0002% over 30 minutes.** Nobody asked for this. You're welcome.
 - **Stress-tested with 30,000 random keypresses,** or roughly one cat.
@@ -100,6 +101,8 @@ It lands in `~/Applications`. It has been tested on exactly one Mac: mine.
 | **[** **]** | Back or forward one sentence |
 | **h** / **l** | Previous or next chapter |
 | **j** / **k** | Back or forward one word |
+| **b** | Back to where you were reading before a jump; again, and you're where you jumped to |
+| **Return** | Pause or play, on a status window too |
 | **t** | Chapter list |
 | **m**, tap | Show or hide the minimap |
 | **m**, hold | Big view of the page; click a word to jump. Reading stops while it's open |
@@ -123,7 +126,15 @@ In the library:
 
 ## Settings and the watched folder
 
-**⌘,** opens Settings: the speed a new book starts at, the library folder (changing it moves nothing), a slow start after a pause, and the minimap. Turn on **Watched folder** and pick one, and any new `.epub` put in it is imported by itself. Files already there when you switch it on are left alone.
+**⌘,** opens Settings, in three tabs:
+
+- **Reading:** the speed a new book starts at, how long to rest at punctuation, how long status windows stay up (or until you press Space), stopping at each chapter's end, and stopping if you nod off. A sample at the top reads itself out at whatever you pick.
+- **Appearance:** four themes (Mocha, Night, Everforest, Paper), three typefaces, text size, and what to show around the word.
+- **Library:** the library folder (changing it moves nothing) and the watched folder.
+
+None of it needs a book imported again. Animations follow **Reduce Motion** in macOS.
+
+Turn on **Watched folder** and pick one, and any new `.epub` put in it is imported by itself. Files already there when you switch it on are left alone.
 
 ## Working on it
 

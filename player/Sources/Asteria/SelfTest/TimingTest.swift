@@ -20,6 +20,10 @@ extension SelfTest {
         reader.changeSpeed(by: wpm - reader.wpm, CACurrentMediaTime())
         press(49)
         await wait(Reader.rampSeconds + 0.5)
+        // The formula has no slow start in it, and one now follows every status window.
+        reader.rampEnabled = false
+        // Nobody presses a key for half an hour, which is what nodding off looks like.
+        reader.idleSeconds = nil
         guard args.contains("--hold") else { return await measure(model, reader, for: seconds, wpm: Double(wpm), visible) }
         send(.keyDown, 49, " ")
         guard await until(1, { reader.slowed }) else { return false }
@@ -76,7 +80,7 @@ extension SelfTest {
         model.onAdvance = nil
         model.wordView.onFrame = frame
         guard reader.playing, Double(shown.count) > seconds * wpm / 60 / 3 else {
-            print("  stopped after \(shown.count) words, playing \(reader.playing)")
+            print("  stopped after \(shown.count) words, playing \(reader.playing), stop \(reader.stop.map { "\($0)" } ?? "none")")
             return false
         }
         let unit = 60 / wpm

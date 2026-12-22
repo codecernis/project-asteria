@@ -1,8 +1,8 @@
-2026-12-23 01:29:29.398 Asteria[77610:3878115] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-minimap on, text 65 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.02, furthest 0.02 pt (Awwa), 1 target position(s)
-minimap on, text 39 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.01, furthest 0.02 pt (Awwa), 1 target position(s)
-minimap on, text 105 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.02, furthest 0.02 pt (so), 1 target position(s)
-minimap off, text 74 pt: 1000 words: target x 403.0 pt, measured 402.98 to 403.02, furthest 0.02 pt (up,), 1 target position(s)
-minimap off, text 44 pt: 1000 words: target x 403.0 pt, measured 402.98 to 403.01, furthest 0.02 pt (Awwa), 1 target position(s)
-minimap off, text 118 pt: 1000 words: target x 403.0 pt, measured 402.98 to 403.02, furthest 0.02 pt (taking), 1 target position(s)
+2026-12-23 04:10:51.236 Asteria[34770:4155435] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+minimap on, text 65 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.01, furthest 0.02 pt (again), 1 target position(s)
+minimap on, text 39 pt: 1000 words: target x 357.0 pt, measured 356.99 to 357.02, furthest 0.02 pt (suddenly), 1 target position(s)
+minimap on, text 105 pt: 1000 words: target x 357.0 pt, measured 356.97 to 357.03, furthest 0.03 pt (so), 1 target position(s)
+minimap off, text 74 pt: 1000 words: target x 403.0 pt, measured 402.97 to 403.02, furthest 0.03 pt (up,), 1 target position(s)
+minimap off, text 44 pt: 1000 words: target x 403.0 pt, measured 402.99 to 403.01, furthest 0.01 pt (Chapter), 1 target position(s)
+minimap off, text 118 pt: 1000 words: target x 403.0 pt, measured 402.98 to 403.02, furthest 0.02 pt (It), 1 target position(s)
 PASS anchor

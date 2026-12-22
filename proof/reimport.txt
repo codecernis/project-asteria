@@ -1,8 +1,7 @@
   Circle of Inevitability: 1149 places in the same paragraph (0 where the word itself was cleaned, 0 had moved), 0 wrong, 0 in text the cleaner removes or rewrites
-    cleaned word: ch 248 ¶77 "existed.1" -> "existed."
     cleaned word: ch 424 ¶186 "'Touka.'1" -> "'Touka.'"
-  I'm an Infinite Regressor, But I've Got Stories to Tell: 1358 places in the same paragraph (2 where the word itself was cleaned, 16 had moved), 0 wrong, 73 in text the cleaner removes or rewrites
+  I'm an Infinite Regressor, But I've Got Stories to Tell: 1356 places in the same paragraph (1 where the word itself was cleaned, 16 had moved), 0 wrong, 72 in text the cleaner removes or rewrites
   Lord of the Mysteries: 1256 places in the same paragraph (0 where the word itself was cleaned, 0 had moved), 0 wrong, 28 in text the cleaner removes or rewrites
-  Omniscient Reader's Viewpoint [Main Story]: 1472 places in the same paragraph (0 where the word itself was cleaned, 0 had moved), 0 wrong, 2 in text the cleaner removes or rewrites
+  Omniscient Reader's Viewpoint [Main Story]: 1474 places in the same paragraph (0 where the word itself was cleaned, 0 had moved), 0 wrong, 2 in text the cleaner removes or rewrites
   Omniscient Reader's Viewpoint [Sequel]: 1550 places in the same paragraph (0 where the word itself was cleaned, 0 had moved), 0 wrong, 2 in text the cleaner removes or rewrites
 PASS reimport
