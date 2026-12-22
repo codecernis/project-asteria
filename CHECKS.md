@@ -100,3 +100,4 @@ Every correction gets a check, so it can't come back.
 | v1.1, 2026-12-23 | Change chapter, nod off, and `b` went back to the chapter before the change. Found reading the code | `noddingOffAfterAChapterJumpGoesBackToTheNewChapter` |
 | v1.1, 2026-12-23 | The 30-minute read stopped at 22 minutes: the new nod-off setting, working. The test now turns it off | `scripts/stress`, soak; a run that stops says why |
 | 2026-12-23 | Kyle: the key hints in two rows of little boxes looked unattractive | One plain row that drops keys instead of wrapping; `--selftest themes` at both sizes, by eye |
+| 2026-12-23 | A key pressed right after the chapter list closed was lost, 7 times in 10: the search box still had the keyboard | `--selftest premium`: "a key straight after the list closes is never lost" |
