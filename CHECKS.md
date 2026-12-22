@@ -87,3 +87,10 @@ Every correction gets a check, so it can't come back.
 | v1.0.2, 2026-12-23 | A card of more than about 40 lines ran off the top and bottom of the window | `a_window_too_tall_for_the_screen_is_split` |
 | Reading review, 2026-12-23 | A repeated word looked frozen, for up to 8 seconds | `--selftest blink` looks at the pixels; `aRepeatedWordBlinks`, `aBlinkNeverTakesMostOfAWord` |
 | Reading review, 2026-12-23 | Reading again after a break started in the middle of a sentence | `--selftest blink`; `aLongBreakStartsTheSentenceAgain`, `aWordYouPickedIsWhereItStarts` |
+| v1.1, 2026-12-23 | A lone `「` or `–` flashed up as a word: 4,052 in five books | `an_opening_mark_on_its_own_joins_the_word_after_it`, `a_spaced_closing_mark_keeps_the_full_stop` |
+| v1.1, 2026-12-23 | Nodding off read to the end of the book and saved over the place | `noKeyForALongTimeStopsAtTheChapterEnd`, `aKeyPressStartsTheNodOffClockAgain` |
+| v1.1, 2026-12-23 | A stray chapter jump lost the word | `aStrayChapterJumpCanBeUndoneToTheWord`; `--selftest premium` |
+| v1.1, 2026-12-23 | One setting this version doesn't know would have reset them all, the watched folder too | `aChoiceThisVersionDoesntKnowTakesItsDefaultAndKeepsTheRest` |
+| v1.1, 2026-12-23 | Faint text was under 4.5 to 1 | `everyThemeCanBeRead` |
+| v1.1, 2026-12-23 | An animation could cover the word or eat a key | `--selftest premium` presses Space, Esc and letters in the middle of them |
+| v1.1, 2026-12-23 | The last page said "1 min left". Seen in a still | `--selftest themes`, by eye |

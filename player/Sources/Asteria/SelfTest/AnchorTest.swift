@@ -92,8 +92,8 @@ extension SelfTest {
         for y in h / 4..<h * 3 / 5 {
             for x in w / 5..<w * 3 / 4 {
                 let p = data + y * row + x * px
-                // Only the anchor is more red than blue; the background is 16 the other way.
-                columns[x] = max(columns[x], Int(p[0]) - Int(p[2]) + 16)
+                // Only the anchor is much more red than green, by 104. A scene title's yellow is by 23, and the page not at all.
+                columns[x] = max(columns[x], Int(p[0]) - Int(p[1]) - 24)
             }
         }
         guard let peak = columns.max(), peak > 40 else { return nil }

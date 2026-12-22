@@ -1,0 +1,49 @@
+2026-12-23 03:49:55.844 Asteria[15901:4089819] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+  ok   long pauses, saved
+  ok   status windows wait, saved
+  ok   stopping at chapters, saved
+  ok   nodding off after 10 minutes, saved
+  ok   a rounded typeface, saved
+  ok   bigger text, saved
+  ok   no guide lines
+  ok   no key hints
+  ok   only the word
+  ok   paper goes on both windows at once
+  ok   everforest goes on both windows at once
+  ok   night goes on both windows at once
+  ok   mocha goes on both windows at once
+  ok   Mocha is picked, and says so
+  ok   the main window is key again
+  ok   Return opens the picked book, cover flying
+  ok   with the pacing from Settings
+  ok   Space at once: it reads, and nothing covers the word
+  ok   the word is in the window
+  ok   nothing but the word shows
+  ok   Return pauses
+  ok   Return again reads on
+  ok   Esc, Return, Esc, Return: the book is open
+  ok   the word is in the window, and nothing over it
+  ok   a status window comes up
+  ok   and lets the screen sleep
+  ok   it's still there after its time
+  ok   Return pauses on it
+  ok   Space goes on
+  ok   l twice goes two chapters on
+  ok   and offers the way back
+  ok   b goes back to the word
+  ok   picking the chapter you're in only closes the list
+  ok   a letter right after that is a key again
+  ok   it stops at the chapter's end
+  ok   on the next one's first word
+  ok   with the place saved
+  ok   Space reads on
+  ok   paused, it says where this is in the book: Chapter 2 of 552  ·  0.1%  ·  about 90 h left
+  ok   the book ends
+  ok   with a last page
+  ok   a click puts an error away
+  ok   ⌘⌫ is off while the chapter list is open
+  ok   and on again after
+  ok   Esc closes the book
+  ok   the library is clear
+  ok   arrow keys keep up
+PASS premium

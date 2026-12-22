@@ -1,19 +1,19 @@
-2026-12-23 01:32:17.443 Asteria[78678:3884678] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 03:51:17.796 Asteria[16668:4093471] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   the library says so: "Your reading places couldn't be read, so nothing new will be saved over them. Quit Asteria and open it again."
   ok   opening a book clears the message
   ok   Esc goes back to the library
   ok   the file is untouched
   ok   and it says nothing was saved: "Couldn't save your place: progress.json couldn't be read, so it was left as it is. Quit Asteria and open it again."
 PASS damage
-2026-12-23 01:32:21.448 Asteria[78682:3884799] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-  ok   the library says so: "Your reading places were damaged. Asteria kept what it could, and a copy of the file in progress.damaged-2026-12-23-013221.json."
+2026-12-23 03:51:21.844 Asteria[16672:4093568] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+  ok   the library says so: "Your reading places were damaged. Asteria kept what it could, and a copy of the file in progress.damaged-2026-12-23-035121.json."
   ok   opening a book clears the message
   ok   Esc goes back to the library
   ok   one copy of the damaged file is kept
   ok   the new place is saved
 PASS damage
-2026-12-23 01:32:24.546 Asteria[78743:3885002] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-  ok   the library says so: "Your reading places were damaged. Asteria kept what it could, and a copy of the file in progress.damaged-2026-12-23-013224.json.
-Your settings were damaged. Asteria kept what it could, and a copy of the file in settings.damaged-2026-12-23-013224.json."
+2026-12-23 03:51:24.921 Asteria[16701:4093675] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+  ok   the library says so: "Your reading places were damaged. Asteria kept what it could, and a copy of the file in progress.damaged-2026-12-23-035124.json.
+Your settings were damaged. Asteria kept what it could, and a copy of the file in settings.damaged-2026-12-23-035124.json."
   ok   it names the places and the settings
 PASS damage

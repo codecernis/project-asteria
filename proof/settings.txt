@@ -1,18 +1,25 @@
-2026-12-23 01:32:33.818 Asteria[78943:3885782] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 03:51:34.267 Asteria[16798:4094230] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   no settings window yet
   ok   ⌘, opens it
-  ok   it is 460 wide and titled Settings
+  ok   it is 520 wide and titled Settings
   ok   it is dark
   ok   a second ⌘, makes no second window
   ok   it is key
   ok   it says: Default speed
   ok   it says: For books you haven't opened yet.
+  ok   it says: Start slowly after a pause
+  ok   it says: Pauses at punctuation
+  ok   it says: Status windows stay up
+  ok   it says: Stop at the end of each chapter
+  ok   it says: Stop if I nod off
+  ok   it says: Typeface
+  ok   it says: Text size
+  ok   it says: Show guide lines
+  ok   it says: Show the minimap
   ok   it says: Library folder
   ok   it says: Changing this doesn't move any books.
   ok   it says: Watched folder
   ok   it says: New EPUBs dropped here are imported by themselves.
-  ok   it says: Start slowly after a pause
-  ok   it says: Show the minimap
   ok   Use Default is hidden while the default is used
   ok   Choose…, Reveal in Finder are there
   ok   no red lines yet
@@ -56,14 +63,16 @@
   ok   and on again without asking
   ok   the file on disk matches
 PASS settings
-2026-12-23 01:32:43.072 Asteria[79198:3887298] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 03:51:46.361 Asteria[16941:4094908] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   default speed came back: 375
   ok   the ramp is still off
   ok   the minimap is still hidden
   ok   the library folder is still the chosen one
   ok   the watched folder and the switch came back
   ok   the window says 375 wpm
-  ok   the switches show it
+  ok   the ramp switch shows it
+  ok   the minimap switch shows it
+  ok   the watched folder switch shows it
   ok   the library path is shown
   ok   Use Default is offered
   ok   the watcher is running on that folder

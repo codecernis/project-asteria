@@ -11,6 +11,13 @@ final class CoverFlight {
 
     private var sheet: Sheet?
     var flying: Bool { sheet != nil }
+    /// Every movement shows its start until it begins. Without that, the first frame can show where it ends.
+    var holdsItsStart: Bool {
+        let moves = (sheet?.layer?.sublayers ?? []).flatMap { layer in (layer.animationKeys() ?? []).compactMap { layer.animation(forKey: $0) } }
+        return !moves.isEmpty && moves.allSatisfy { [.both, .backwards].contains($0.fillMode) }
+    }
+    /// The library's own copy is covered while the flying one lands on it.
+    var hidesLanding: Bool { sheet?.layer?.sublayers?.contains { $0.name == "landing" } == true }
 
     func cancel() {
         sheet?.removeFromSuperview()
@@ -91,6 +98,14 @@ final class CoverFlight {
             layer.add(fade, forKey: "fade")
         }
         if let image, let from, !Motion.reduced {
+            if !leaving {
+                let landing = CALayer()
+                landing.name = "landing"
+                landing.frame = to
+                landing.cornerRadius = 6
+                landing.backgroundColor = Theme.base.cgColor
+                sheet.layer?.addSublayer(landing)
+            }
             let layer = picture(image, at: to)
             sheet.layer?.addSublayer(layer)
             func spring(_ path: String, _ start: Any, _ end: Any) {
@@ -98,6 +113,7 @@ final class CoverFlight {
                 spring.keyPath = path
                 (spring.fromValue, spring.toValue) = (start, end)
                 spring.duration = 0.45
+                spring.fillMode = .both
                 layer.add(spring, forKey: path)
             }
             spring("position", CGPoint(x: from.midX, y: from.midY), CGPoint(x: to.midX, y: to.midY))

@@ -57,6 +57,7 @@ extension SelfTest {
         model.selected = i
         press(36)
         check("Return opens the picked book, cover flying", await until(1) { model.reader != nil } && model.flight.flying)
+        check("and the cover doesn't flash up where it's going", model.flight.holdsItsStart)
         guard let reader = model.reader else { return false }
         check("with the pacing from Settings", reader.pacing == Pacing(pauses: .long, cards: .wait) && reader.stopsAtChapterEnd && reader.idleSeconds == 600)
         press(49)
@@ -155,6 +156,7 @@ extension SelfTest {
         check("and on again after", model.fileActions?.validateMenuItem(item) == true)
         press(53)
         check("Esc closes the book", await until(1) { model.screen == .library })
+        check("its cover flies back, and isn't there twice", await until(0.3) { model.flight.hidesLanding } && model.flight.holdsItsStart)
         await wait(0.8)
         check("the library is clear", !model.flight.flying && model.grid?.window != nil)
 
