@@ -96,6 +96,8 @@ settings() {
   local home; home="$(fresh settings books)"
   frontrun "$home" settings && frontrun "$home" settings --phase check
 }
+# The choices in Settings, and keys pressed in the middle of every animation.
+premium() { frontrun "$(fresh premium books)" premium --book omniscient-readers-viewpoint-main; }
 # The watched folder with the app running, then closed, a file added, and opened again.
 watch() {
   local home closed="$work/scratch/watch-closed"
@@ -139,6 +141,7 @@ check chapters frontrun "$work/library" chapters --book lord
 check focus frontrun "$work/library" focus --book lord
 check speed run "$work/library" speed
 check blink run "$work/library" blink --book lord
+check premium premium
 check resume resume
 check minimap run "$work/library" minimap --book lord
 check switch run "$work/library" switch --book lord
