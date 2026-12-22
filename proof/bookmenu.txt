@@ -1,4 +1,4 @@
-2026-12-21 10:52:31.404 Asteria[62169:1541393] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 01:32:26.249 Asteria[78837:3885254] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   the items: ["Open With", "Reset Chapter Progress", "Reset Book Progress…", "Re-import", "Delete…"]
   ok   Open With lists apps with icons: ["Books (default)", "Claude", "Readest", ""]
   ok   the first app is the default one

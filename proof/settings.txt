@@ -1,4 +1,4 @@
-2026-12-21 10:52:38.995 Asteria[62214:1541712] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 01:32:33.818 Asteria[78943:3885782] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   no settings window yet
   ok   ⌘, opens it
   ok   it is 460 wide and titled Settings
@@ -56,7 +56,7 @@
   ok   and on again without asking
   ok   the file on disk matches
 PASS settings
-2026-12-21 10:52:48.266 Asteria[62245:1541984] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 01:32:43.072 Asteria[79198:3887298] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   default speed came back: 375
   ok   the ramp is still off
   ok   the minimap is still hidden

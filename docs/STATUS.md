@@ -4,7 +4,7 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.0.2 is merged into `main` and installed**, not pushed or released. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` hasn't been run on it.
+**v1.0.2 is merged into `main` and installed**, not pushed or released. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` passed on `feat/reading-feel`, which includes it.
 
 **v1.0.1 is released** on GitHub, with a zip to download: `main` and the tag `v1.0.1` are pushed. It fixes the second audit's three small faults, adds a download (`scripts/build-app --zip`) and rewrites the README's opening around webnovels. Notes: [release-notes-v1.0.1.md](release-notes-v1.0.1.md).
 
@@ -14,7 +14,8 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 
 ## Open
 
-- A review of what reading is like found four things no audit had looked for, first in [IDEAS.md](../IDEAS.md) under "Reading review". Nothing built; waiting on Kyle.
+- **`feat/reading-feel` is built, not merged or installed:** repeated words blink, and Space after a break starts the sentence again. `scripts/prove` passed in full on it, 34 of 34. Merging is Kyle's call.
+- Three agents looked for quality-of-life improvements. Fourteen are ranked in [IDEAS.md](../IDEAS.md), none built.
 - Kyle: his five books date from 2026-12-17, before the lost-dialogue fix. Their EPUBs moved to `~/Documents/Books`: drop them on Asteria and choose Replace, or use Re-import, which asks for the file.
 - The speed setting counts plain words. Pauses and long words add time, so 400 is about 300 to 320 real words a minute in his books. Say so in the README, or show the real speed? Not decided.
 - Kyle: download the published zip once in a browser and try the **Open Anyway** steps. They come from how macOS 15 and later treat apps that aren't notarised; nobody has tried them on this zip.
@@ -57,3 +58,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-23 | A review by a newer model found the cleaner missing common webnovel markup. Fixed test-first on `fix/cleaner-gaps`, version 1.0.2. Not merged, installed or released |
 | 2026-12-23 | On Kyle's word: `fix/cleaner-gaps` merged into `main` and installed. Looking at it on screen showed very long cards running off the window; fixed on `fix/tall-cards`, merged and installed again |
 | 2026-12-23 | Reading review: repeated words look frozen, and three smaller finds. Measured on Kyle's five books, nothing built |
+| 2026-12-23 | Repeated words blink and a break starts the sentence again, on `feat/reading-feel`. `scripts/prove` passes, 34 of 34. Three agents reviewed the rest; finds in IDEAS |
