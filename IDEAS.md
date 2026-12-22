@@ -23,5 +23,4 @@ Not built, on purpose.
 
 ## Noticed while fixing the audit
 
-- Old web pages write curly quotes as `&#145;` to `&#148;`, which come out as nothing. Browsers read those numbers as Windows-1252
 - The migration code could go once nobody has the old app

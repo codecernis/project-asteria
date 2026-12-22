@@ -151,3 +151,14 @@ Calls made by the builder. Kyle can overrule any of them.
 | Unpacking is measured every 10 ms and stopped past the limit | `unzip` has no limit of its own. One process per chapter, as covers do it, would be slow on 1,400 chapters. It can overshoot by what's written between two looks |
 | The version comes from `Cargo.toml` | It was typed in two places |
 | An attribute touching the one before it doesn't end the tag, but its value still isn't read | The fault was tag text in the book. `attr` still wants a space before a name, so a `class="box"` stuck to another attribute isn't seen as a card |
+
+## v1.0.2, 2026-12-23
+
+| Call | Why |
+| --- | --- |
+| A table is a status window if it has two or more lines, at most 200 words, no `h1` or `h2`, and no table inside it | Books also use tables for layout: Infinite Regressor has one around every chapter number |
+| Windows guessed from a table or `<pre>` still lose adverts and repeated lines; a `<fieldset>` or `class="box"` doesn't | The book marked those up as boxes. A table can be a site's banner |
+| Plain `Key: value` lines need three in a row, short values, no numbers in the names and at least one value that starts with a number | Looser rules made cards of a chat, meeting notes and a timeline in Kyle's books |
+| A `<pre>` is a drawing if less than half its letters are in words of three or more | Infinite Regressor has five drawings of rain that shouldn't be read out |
+| `TL: …` still goes, even in dialogue | Nothing tells a translator's note from a character called TL, and in webnovels it's nearly always the note |
+| The speed setting is left alone | It's a choice about what the number means, not a cleaner fault. Under Open in STATUS |

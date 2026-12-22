@@ -77,3 +77,10 @@ Every correction gets a check, so it can't come back.
 | Second audit, fixed 2026-12-21 | An EPUB that lied about its size was unpacked in full before it was refused | `a_book_that_lies_about_its_size_is_stopped_early` |
 | Second audit, fixed 2026-12-21 | With places and settings both damaged, only the places warning showed | `--selftest damage --phase both`, in `scripts/prove` |
 | v1.0.1, 2026-12-21 | The built app named the home folder: Rust's panic paths and the debug entries. `strings` missed the second | `scripts/build-app --zip` greps the raw bytes and refuses |
+| v1.0.2, 2026-12-23 | A status window in a table flashed past word by word | `a_table_of_stats_is_a_card`, `a_table_used_for_layout_is_not_a_card`, `adverts_and_links_in_a_table_still_go` |
+| v1.0.2, 2026-12-23 | Everything in a `<pre>` was thrown away | `preformatted_stats_are_a_card`, `preformatted_story_is_read_and_drawings_are_not` |
+| v1.0.2, 2026-12-23 | Stats under a plain "Status" weren't a card | `stats_under_a_plain_heading_are_a_card` |
+| v1.0.2, 2026-12-23 | The first fix for that made cards of a chat, meeting notes and a timeline | `a_chat_or_a_list_of_two_is_not_a_card` |
+| v1.0.2, 2026-12-23 | The first fix also took minutes on a very long chat | `a_very_long_chat_is_quick` |
+| v1.0.2, 2026-12-23 | "T.N.T." was dropped as a translator's note | `tnt_is_not_a_translators_note` |
+| v1.0.2, 2026-12-23 | `&#147;` and its neighbours came out as nothing | `old_windows_character_numbers_are_understood` |
