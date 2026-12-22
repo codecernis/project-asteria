@@ -93,7 +93,7 @@ struct ReaderView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, size.width * WordView.column.start)
         .padding(.top, size.height * 0.42 + model.wordSize(in: size) * 1.05 + 22)
-        .padding(.bottom, model.settings.keyHints ? 104 : 56)
+        .padding(.bottom, model.settings.keyHints ? 80 : 56)
     }
 
     // MARK: The bottom
@@ -151,47 +151,42 @@ struct ReaderView: View {
     }
 }
 
-/// The keys, drawn as keys, in as many rows as they need.
+/// The keys, in one quiet row. Where they don't all fit, the ones needed least go first; it never wraps.
 struct KeyHints: View {
     let canGoBack: Bool
 
-    private typealias Hint = (keys: [String], does: String)
-    private var first: [Hint] {
-        [(["space"], "read"), (["←", "→"], "speed"), (["t"], "chapters"), (["m"], "map")]
-            + (canGoBack ? [(["b"], "back")] : []) + [(["esc"], "library")]
+    /// In the order they're shown. The lowest `rank` stays longest.
+    private typealias Hint = (keys: String, does: String, rank: Int)
+    private var hints: [Hint] {
+        [
+            ("space", "read", 0), ("return", "pause", 7), ("← →", "speed", 2), ("[ ]", "sentence", 6), ("j k", "word", 9), ("h l", "chapter", 5),
+            ("↑ ↓", "size", 8), ("t", "chapters", 3), ("m", "map", 4),
+        ] + (canGoBack ? [("b", "back", 1)] : []) + [("esc", "library", 1)]
     }
-    private let second: [Hint] = [(["[", "]"], "sentence"), (["j", "k"], "word"), (["h", "l"], "chapter"), (["↑", "↓"], "size"), (["return"], "pause")]
 
     var body: some View {
-        VStack(spacing: 6) {
-            row(first)
-            row(second)
+        ViewThatFits(in: .horizontal) {
+            line(to: 9)
+            line(to: 8)
+            line(to: 7)
+            line(to: 6)
+            line(to: 5)
+            line(to: 4)
+            line(to: 2)
         }
         .accessibilityElement(children: .combine)
     }
 
-    private func row(_ hints: [Hint]) -> some View {
-        ViewThatFits(in: .horizontal) {
-            line(hints, gap: 18)
-            line(hints, gap: 10)
-            line(Array(hints.prefix(4)), gap: 10)
-        }
-    }
-
-    private func line(_ hints: [Hint], gap: CGFloat) -> some View {
-        HStack(spacing: gap) {
-            ForEach(hints, id: \.does) { hint in
-                HStack(spacing: 4) {
-                    ForEach(hint.keys, id: \.self) { key in
-                        Text(key).font(.system(size: 11, weight: .medium)).foregroundStyle(Color(\.subtext))
-                            .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 18)
-                            .background(Color(\.surface), in: .rect(cornerRadius: 4))
-                    }
-                    Text(hint.does).font(.system(size: 12)).foregroundStyle(Color(\.faint)).padding(.leading, 2)
+    private func line(to rank: Int) -> some View {
+        HStack(spacing: 16) {
+            ForEach(hints.filter { $0.rank <= rank }, id: \.does) { hint in
+                HStack(spacing: 5) {
+                    Text(hint.keys).foregroundStyle(Color(\.subtext))
+                    Text(hint.does).foregroundStyle(Color(\.faint))
                 }
             }
         }
-        .fixedSize()
+        .font(.system(size: 12)).lineLimit(1).fixedSize()
     }
 }
 
@@ -213,7 +208,7 @@ struct EndPage: View {
         .padding(.bottom, 80)
         .frame(maxWidth: .infinity)
         // Over the guide lines, which have nothing left to guide.
-        .background(Color(\.base).padding(.top, 28).padding(.bottom, 104))
+        .background(Color(\.base).padding(.top, 28).padding(.bottom, 80))
     }
 }
 

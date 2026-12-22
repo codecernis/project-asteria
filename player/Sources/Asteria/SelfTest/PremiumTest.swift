@@ -122,6 +122,19 @@ extension SelfTest {
         press(11, "b")
         _ = await until(1) { reader.chapterIndex == place.0 }
 
+        // With no gap at all: the search box used to keep the keyboard until it was gone from the screen.
+        var kept = 0
+        for _ in 0..<10 {
+            press(17, "t")
+            _ = await until(1) { model.chapterListVisible && (app.window.firstResponder as? NSText)?.isFieldEditor == true }
+            press(36)
+            press(37, "l")
+            if await until(0.5, { reader.chapterIndex == place.0 + 1 }) { kept += 1 }
+            reader.go(toChapter: place.0)
+            await wait(0.1)
+        }
+        check("a key straight after the list closes is never lost: \(kept) of 10", kept == 10)
+
         // MARK: Stopping
         reader.jump(to: .max)
         press(49)

@@ -127,7 +127,12 @@ extension AppModel {
         refresh()
     }
 
-    func closeChapterList() { chapterListVisible = false }
+    func closeChapterList() {
+        guard chapterListVisible else { return }
+        chapterListVisible = false
+        // Now, not when SwiftUI takes the search box down: a key pressed before that would go into it.
+        mainWindow?.makeFirstResponder(nil)
+    }
 
     func searchChapters(_ query: String) {
         // The field reports its own opening; that must not undo the picked row.
@@ -169,6 +174,6 @@ extension AppModel {
         mapTimer = nil
         zoomVisible = false
         zoomResumes = false
-        chapterListVisible = false
+        closeChapterList()
     }
 }
