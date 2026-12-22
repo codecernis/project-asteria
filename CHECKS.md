@@ -84,3 +84,4 @@ Every correction gets a check, so it can't come back.
 | v1.0.2, 2026-12-23 | The first fix also took minutes on a very long chat | `a_very_long_chat_is_quick` |
 | v1.0.2, 2026-12-23 | "T.N.T." was dropped as a translator's note | `tnt_is_not_a_translators_note` |
 | v1.0.2, 2026-12-23 | `&#147;` and its neighbours came out as nothing | `old_windows_character_numbers_are_understood` |
+| v1.0.2, 2026-12-23 | A card of more than about 40 lines ran off the top and bottom of the window | `a_window_too_tall_for_the_screen_is_split` |

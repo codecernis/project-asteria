@@ -2,15 +2,17 @@
 
 `proof/` is from 1.0.1, run on 2026-12-21 at commit `c74b865` on `release/v1.0.1`; `proof/stress/` is from 1.0.0, run on 2026-12-18 at `bc6ef8e`. Both on kyle-osx (macOS 27.3). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
-## v1.0.2, 2026-12-23 (on `fix/cleaner-gaps`, not merged)
+## v1.0.2, 2026-12-23 (merged into `main` and installed, not released)
 
-- [x] **Tests pass:** 55 + 32 Rust and 151 Swift, plus the rebrand and scan scripts' own tests. Clippy has no warnings.
+- [x] **Tests pass:** 56 + 32 Rust and 151 Swift, plus the rebrand and scan scripts' own tests. Clippy has no warnings.
 - [x] **Each fix's test failed first.** The slow case ran for over five minutes before the fix and is under two seconds now.
 - [x] **Kyle's five books lose no words** against the 1.0.1 importer. Four are identical; in Lord of the Mysteries one chapter changed, where two price lists are now cards.
 - [x] **Random markup:** 10,387 chapters from two made-up books, none the player would refuse. An earlier build of the fix did 20,605.
+- [x] **The new cards looked at in the installed app:** a table card, its zoom and minimap, and full 20-line cards at 960×600 and 640×440. Nothing cut off.
+- [x] **The installed copy matches the build,** version 1.0.2, signature valid. `progress.json` had the same SHA-1 before and after.
 - [ ] **Kyle:** a real webnovel with its stats in tables, looked at on screen.
 
-Not shown: `scripts/prove` and `scripts/stress` haven't been run on this version, and the new cards haven't been looked at in the app. No real book with table or `<pre>` status windows was tested, only made-up ones.
+Not shown: `scripts/prove` and `scripts/stress` haven't been run on this version. A 20-line card whose lines also wrap wasn't looked at. No real book with table or `<pre>` status windows was tested, only made-up ones.
 
 ## v1.0.1, 2026-12-21 (merged into `main` and released 2026-12-21)
 
