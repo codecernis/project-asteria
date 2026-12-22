@@ -1,8 +1,8 @@
-2026-12-23 03:48:05.135 Asteria[15193:4085658] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
-minimap on, text 65 pt: 1000 words: target x 357.0 pt, measured 356.98 to 404.29, furthest 47.29 pt (Crimson), 1 target position(s)
-minimap on, text 39 pt: 1000 words: target x 357.0 pt, measured 356.98 to 386.19, furthest 29.19 pt (Crimson), 1 target position(s)
-minimap on, text 105 pt: 1000 words: target x 357.0 pt, measured 356.98 to 431.13, furthest 74.13 pt (Crimson), 1 target position(s)
-minimap off, text 74 pt: 1000 words: target x 403.0 pt, measured 402.98 to 456.35, furthest 53.35 pt (Crimson), 1 target position(s)
-minimap off, text 44 pt: 1000 words: target x 403.0 pt, measured 402.98 to 435.77, furthest 32.77 pt (Crimson), 1 target position(s)
-minimap off, text 118 pt: 1000 words: target x 403.0 pt, measured 402.98 to 485.53, furthest 82.53 pt (Crimson), 1 target position(s)
-FAIL anchor
+2026-12-23 04:10:51.236 Asteria[34770:4155435] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+minimap on, text 65 pt: 1000 words: target x 357.0 pt, measured 356.98 to 357.01, furthest 0.02 pt (again), 1 target position(s)
+minimap on, text 39 pt: 1000 words: target x 357.0 pt, measured 356.99 to 357.02, furthest 0.02 pt (suddenly), 1 target position(s)
+minimap on, text 105 pt: 1000 words: target x 357.0 pt, measured 356.97 to 357.03, furthest 0.03 pt (so), 1 target position(s)
+minimap off, text 74 pt: 1000 words: target x 403.0 pt, measured 402.97 to 403.02, furthest 0.03 pt (up,), 1 target position(s)
+minimap off, text 44 pt: 1000 words: target x 403.0 pt, measured 402.99 to 403.01, furthest 0.01 pt (Chapter), 1 target position(s)
+minimap off, text 118 pt: 1000 words: target x 403.0 pt, measured 402.98 to 403.02, furthest 0.02 pt (It), 1 target position(s)
+PASS anchor

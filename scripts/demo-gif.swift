@@ -6,11 +6,12 @@ import ImageIO
 import UniformTypeIdentifiers
 
 let cuts: [(from: Double, to: Double)] = [
-    (1.3, 6.1),  // two books dragged in
-    (19.9, 20.8),  // the library
-    (37.5, 44.3),  // reading, into a status window and out
-    (27.3, 29.9),  // m held: the page, and a click in it
-    (30.8, 34.0),  // the chapter list, searched
+    (1.0, 5.4),  // two books dragged in
+    (7.0, 9.4),  // the library, the ring going along it
+    (20.0, 21.8),  // a cover opening into its book
+    (26.8, 28.9),  // m held: the page, and a click in it
+    (29.9, 33.9),  // the chapter list, searched
+    (39.0, 45.4),  // reading, into a status window and out, and back to the library
 ]
 let step = 0.07  // GIF delays are whole hundredths of a second
 let width = 900.0

@@ -4,7 +4,9 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.0.2 is merged into `main` and installed**, not pushed or released. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Repeated words blink, and Space after a break starts the sentence again. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` passed in full on it, 34 of 34; `scripts/stress` hasn't been run on it.
+**v1.1.0 is merged into `main`**, not installed, pushed or released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are Claude's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
+
+**v1.0.2 is the installed version**, not pushed or released. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Repeated words blink, and Space after a break starts the sentence again. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` passed in full on it, 34 of 34; `scripts/stress` hasn't been run on it.
 
 **v1.0.1 is released** on GitHub, with a zip to download: `main` and the tag `v1.0.1` are pushed. It fixes the second audit's three small faults, adds a download (`scripts/build-app --zip`) and rewrites the README's opening around webnovels. Notes: [release-notes-v1.0.1.md](release-notes-v1.0.1.md).
 
@@ -14,8 +16,11 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 
 ## Open
 
-- Three agents looked for quality-of-life improvements. Fourteen are ranked in [IDEAS.md](../IDEAS.md), none built.
-- Kyle: his five books date from 2026-12-17, before the lost-dialogue fix. Their EPUBs moved to `~/Documents/Books`: drop them on Asteria and choose Replace, or use Re-import, which asks for the file.
+- Kyle: install 1.1 with `scripts/build-app --install`, try it, and veto what he doesn't like.
+- Going back from 1.1 to 1.0.2 drops the new settings the next time it saves.
+- The 30-minute read in `scripts/stress` hasn't finished on 1.1: about 24 good minutes, then the Mac was closed. Kyle accepted that for the merge. Run it again before a release.
+- What the reviews found and 1.1 didn't build is ranked in [IDEAS.md](../IDEAS.md). First: new chapters of a book that's still coming out.
+- Kyle: his five books date from 2026-12-17, before the lost-dialogue fix and 1.1's lone-mark fix. Their EPUBs moved to `~/Documents/Books`: drop them on Asteria and choose Replace, or use Re-import, which asks for the file.
 - The speed setting counts plain words. Pauses and long words add time, so 400 is about 300 to 320 real words a minute in his books. Say so in the README, or show the real speed? Not decided.
 - Kyle: download the published zip once in a browser and try the **Open Anyway** steps. They come from how macOS 15 and later treat apps that aren't notarised; nobody has tried them on this zip.
 - Market research is on the unmerged branch `docs/market-2026-12-18`.
@@ -59,3 +64,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-23 | Reading review: repeated words look frozen, and three smaller finds. Measured on Kyle's five books, nothing built |
 | 2026-12-23 | Repeated words blink and a break starts the sentence again, on `feat/reading-feel`. `scripts/prove` passes, 34 of 34. Three agents reviewed the rest; finds in IDEAS |
 | 2026-12-23 | On Kyle's word: `feat/reading-feel` merged into `main` and installed. The installed copy matches the build and passes the blink check; reading places unchanged |
+| 2026-12-23 | v1.1.0 built on `feat/premium` after four agents looked at reading, settings, looks and motion. `scripts/prove` passes, 35 of 35; `scripts/stress` passes 7 rows of 8, and Kyle accepted the unfinished 30-minute read. Merged into `main` on Kyle's word. Not installed or pushed |

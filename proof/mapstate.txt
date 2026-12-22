@@ -1,4 +1,4 @@
-2026-12-23 03:50:40.233 Asteria[16054:4091065] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:13:24.848 Asteria[35160:4158683] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   it starts visible
   ok   with no book open, toggling saves at once
   ok   and toggling back saves again
@@ -6,7 +6,7 @@
   ok   and writes that down
   ok   without touching a reading place
 PASS mapstate
-2026-12-23 03:50:41.230 Asteria[16082:4091287] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:13:25.857 Asteria[35188:4158843] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   it opens hidden
   ok   with no strip on screen
   ok   m shows it again

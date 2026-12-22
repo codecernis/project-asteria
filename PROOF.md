@@ -1,6 +1,21 @@
 # Proof
 
-`proof/` is from 1.0.1, run on 2026-12-21 at commit `c74b865` on `release/v1.0.1`; `proof/stress/` is from 1.0.0, run on 2026-12-18 at `bc6ef8e`. Both on kyle-osx (macOS 27.3). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
+`proof/` and `proof/stress/` are from 1.1.0, run on 2026-12-23 at commit `c454667` on `feat/premium`, apart from the 30-minute read, which is from `aa50d60`. All on kyle-osx (macOS 27.3). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
+
+## v1.1.0, 2026-12-23 (merged into `main`, not installed or released)
+
+- [x] **`scripts/prove` passes in full,** 35 of 35. Drift is at most 0.004%, and the red letter stays within 0.03 pt over 1,000 words at every size.
+- [x] **`scripts/stress`, seven rows of eight:** 55-book library, reading while importing, broken files, 30,000 random keys, deleting, missing folders, a huge book.
+- [ ] **The eighth, the 30-minute read, wasn't finished.** The first run stopped at 22 minutes because of the new nod-off setting, which the test now turns off. The second read for about 24 minutes with memory steady at 91 to 96 MB, then Kyle closed the Mac. He accepted that as enough to merge. The drift over a long read wasn't measured on 1.1; over two minutes it's 0.004%. [soak.txt](proof/stress/soak.txt)
+- [x] **Scrolling 55 books drops no frame** at 120 Hz, with the new ring, lifted cover and spacing.
+- [x] **Every choice in Settings is clicked, saved and reaches the reader.** Keys pressed in the middle of the animations work at once, and nothing covers the word. [premium.txt](proof/premium.txt)
+- [x] **Every screen looked at** in all four themes at 960×600, and in Mocha at 640×440. The opening and closing cover looked at frame by frame in the film, where two faults showed; both fixed and filmed again.
+- [x] **Tests:** 58 + 32 Rust, 181 Swift. Each new behaviour's test failed first.
+- [x] **Pacing fits the books:** of 8.3 million words in Kyle's five, 5 don't follow the importer's rule, all glitch text.
+- [x] **Kyle's five books import with the same text,** and lone marks go from 4,052 to 138.
+- [ ] **Kyle:** whether it feels premium, which no test can say. Whether 20 minutes is right for nodding off.
+
+Not shown: Reduce Motion wasn't switched on and looked at. Closing the lid in the middle of the long read did stop the words, but it wasn't a planned test. The trackpad tap can't be tested. VoiceOver wasn't tried. The other three themes weren't looked at in the smallest window.
 
 ## Reading feel, 2026-12-23 (merged and installed)
 

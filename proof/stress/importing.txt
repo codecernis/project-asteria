@@ -1,11 +1,11 @@
-2026-12-18 12:32:28.333 Asteria[8403:1008652] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:53:02.063 Asteria[36775:4183292] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   the library starts with one generated book, open to read
   ok   it is reading at 600 wpm
-600 wpm: 173 words in 20.633 s, formula says 20.633 s, drift 0.0016%, worst single word 7.0 ms off
-  minimap visible, mark on the word 173 of 173 times; work per word 3.07 ms typical, 7.23 ms worst; 0 late for their frame
-  imports ran 7.3 s (from 1.0 s into the read); 56 of 173 words fell inside them
+600 wpm: 174 words in 20.733 s, formula says 20.733 s, drift 0.0016%, worst single word 4.3 ms off
+  minimap visible, mark on the word 174 of 174 times; work per word 3.16 ms typical, 7.52 ms worst; 0 late for their frame
+  imports ran 7.6 s (from 1.0 s into the read); 60 of 174 words fell inside them
   ok   drift under 1% and the strip marked every word (above)
-  ok   some words fell inside the import: 56
+  ok   some words fell inside the import: 60
   ok   all 5 were imported: 5
   ok   none failed
   ok   the book being read is still the one open and playing

@@ -1,4 +1,4 @@
-2026-12-23 03:49:55.844 Asteria[15901:4089819] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:12:40.173 Asteria[35017:4157587] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   long pauses, saved
   ok   status windows wait, saved
   ok   stopping at chapters, saved
@@ -15,6 +15,7 @@
   ok   Mocha is picked, and says so
   ok   the main window is key again
   ok   Return opens the picked book, cover flying
+  ok   and the cover doesn't flash up where it's going
   ok   with the pacing from Settings
   ok   Space at once: it reads, and nothing covers the word
   ok   the word is in the window
@@ -44,6 +45,7 @@
   ok   ⌘⌫ is off while the chapter list is open
   ok   and on again after
   ok   Esc closes the book
+  ok   its cover flies back, and isn't there twice
   ok   the library is clear
   ok   arrow keys keep up
 PASS premium

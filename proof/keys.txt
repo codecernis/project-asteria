@@ -1,4 +1,4 @@
-2026-12-23 03:48:49.531 Asteria[15375:4086829] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:11:32.666 Asteria[34805:4156052] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   Space plays
   ok   the screen is kept awake while reading
   ok   Space pauses

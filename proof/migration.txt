@@ -1,5 +1,5 @@
 copying from: ~/Library/Application Support/Asteria (285816 KB, 4187 files)
-    2026-12-23 03:47:07.388 Asteria[14495:4082280] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-23 04:09:55.549 Asteria[34296:4153119] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
     ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 497 "good", 400 wpm
@@ -20,7 +20,7 @@ copying from: ~/Library/Application Support/Asteria (285816 KB, 4187 files)
     PASS migrate
   4196 paths compared, 285816 KB
 == real: pass
-    2026-12-23 03:47:12.890 Asteria[14566:4082622] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-23 04:10:00.930 Asteria[34376:4153495] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
     ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 497 "good", 400 wpm
@@ -41,7 +41,7 @@ copying from: ~/Library/Application Support/Asteria (285816 KB, 4187 files)
     PASS migrate
   4196 paths compared, 285816 KB
 == no lock file: pass
-    2026-12-23 03:47:18.655 Asteria[14682:4083228] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-23 04:10:06.269 Asteria[34435:4153691] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 427 wpm
     ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 497 "good", 333 wpm
@@ -62,7 +62,7 @@ copying from: ~/Library/Application Support/Asteria (285816 KB, 4187 files)
     PASS migrate
   4196 paths compared, 285816 KB
 == rich: pass
-    2026-12-23 03:47:21.552 Asteria[14714:4083363] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-23 04:10:09.179 Asteria[34490:4153856] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
     ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 497 "good", 400 wpm
@@ -83,7 +83,7 @@ copying from: ~/Library/Application Support/Asteria (285816 KB, 4187 files)
     PASS migrate
 == second launch: pass
     migration failed: “0000.json” couldn’t be copied because you don’t have permission to access “chapters”.
-    2026-12-23 03:47:25.630 Asteria[14780:4083574] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-23 04:10:13.124 Asteria[34514:4153949] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   the old home is the one open
     ok   the message is showing
     ok   the old home can be written
@@ -106,7 +106,7 @@ copying from: ~/Library/Application Support/Asteria (285816 KB, 4187 files)
     ok   books folder is the default
     PASS migrate
     migration failed: “0000.json” couldn’t be copied because you don’t have permission to access “chapters”.
-    2026-12-23 03:47:27.306 Asteria[14792:4083642] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-23 04:10:14.756 Asteria[34549:4154040] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   the old home is the one open
     ok   the message is showing
     ok   the old home can be written
@@ -131,7 +131,7 @@ copying from: ~/Library/Application Support/Asteria (285816 KB, 4187 files)
     ok   and the other home has none
     PASS migrate
 == forced failure: pass
-    2026-12-23 03:47:30.437 Asteria[14868:4083885] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+    2026-12-23 04:10:17.588 Asteria[34572:4154122] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
     ok   5 books, now 5
     ok   Circle of Inevitability: 1181 chapters, has no place, 500 wpm
     ok   I'm an Infinite Regressor, But I've Got Stories to Tell: 487 chapters, resumes at chapter 2, word 497 "good", 400 wpm
@@ -153,7 +153,7 @@ copying from: ~/Library/Application Support/Asteria (285816 KB, 4187 files)
 == custom folder: pass
     Speed Reader is still open. Quit it, then open Asteria again.
 == old app open: pass
-  migrating launch 1781 ms; next launch 255 ms
+  migrating launch 1765 ms; next launch 299 ms
 == launch time: pass
 ALL PASS
 asked Finder to remove this run's test homes from the Trash

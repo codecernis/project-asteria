@@ -1,8 +1,8 @@
 === removed, before launch
-2026-12-18 12:43:09.134 Asteria[8863:1015686] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:01.828 Asteria[37280:4193789] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
 seeded: chapter 2 paragraph hash 15c2c112
 PASS stressfolder
-2026-12-18 12:43:10.145 Asteria[8870:1015787] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:02.855 Asteria[37286:4193881] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   a place was left to keep: ember-and-ash-038e75 chapter 2
   ok   before launch: the app knows the folder is missing
   ok   before launch: on the library screen
@@ -15,7 +15,7 @@ PASS stressfolder
   ok   before launch: the click on Choose folder… worked
   ok   before launch: it opened the chooser
   ok   before launch: the library is ready again
-  ok   before launch: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.t88Bp7aqPP/homes/folder-removed-launch/spare
+  ok   before launch: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.XKgn5a39gs/homes/folder-removed-launch/spare
   ok   before launch: its books are back: 3
   ok   before launch: the message and button are gone
   ok   before launch: the choice is saved for next time
@@ -23,7 +23,7 @@ PASS stressfolder
   ok   the book resumes at the place left (chapter 2)
 PASS stressfolder
 === removed, running
-2026-12-18 12:43:13.314 Asteria[8885:1015925] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:05.999 Asteria[37301:4194028] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   a place to keep
   ok   while running: the app knows the folder is missing
   ok   while running: on the library screen
@@ -36,14 +36,14 @@ PASS stressfolder
   ok   while running: the click on Choose folder… worked
   ok   while running: it opened the chooser
   ok   while running: the library is ready again
-  ok   while running: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.t88Bp7aqPP/homes/folder-removed-running/spare
+  ok   while running: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.XKgn5a39gs/homes/folder-removed-running/spare
   ok   while running: its books are back: 3
   ok   while running: the message and button are gone
   ok   while running: the choice is saved for next time
   ok   the book resumes at the same place
 PASS stressfolder
 === removed, reading
-2026-12-18 12:43:16.876 Asteria[8913:1016054] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:09.559 Asteria[37339:4194198] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   reading
     pressed l four times from chapter 2: now chapter 3
     after running to the end of the chapter: chapter 3, playing false, message "Couldn't read that chapter. Check that your library folder is still there."
@@ -63,17 +63,17 @@ PASS stressfolder
   ok   after reading: the click on Choose folder… worked
   ok   after reading: it opened the chooser
   ok   after reading: the library is ready again
-  ok   after reading: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.t88Bp7aqPP/homes/folder-removed-reading/spare
+  ok   after reading: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.XKgn5a39gs/homes/folder-removed-reading/spare
   ok   after reading: its books are back: 3
   ok   after reading: the message and button are gone
   ok   after reading: the choice is saved for next time
   ok   the book resumes where reading stopped
 PASS stressfolder
 === renamed, before launch
-2026-12-18 12:43:25.062 Asteria[8941:1016313] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:17.692 Asteria[37376:4194482] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
 seeded: chapter 2 paragraph hash 15c2c112
 PASS stressfolder
-2026-12-18 12:43:26.053 Asteria[8945:1016367] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:18.636 Asteria[37380:4194540] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   a place was left to keep: ember-and-ash-038e75 chapter 2
   ok   before launch: the app knows the folder is missing
   ok   before launch: on the library screen
@@ -86,7 +86,7 @@ PASS stressfolder
   ok   before launch: the click on Choose folder… worked
   ok   before launch: it opened the chooser
   ok   before launch: the library is ready again
-  ok   before launch: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.t88Bp7aqPP/homes/folder-renamed-launch/books-renamed
+  ok   before launch: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.XKgn5a39gs/homes/folder-renamed-launch/books-renamed
   ok   before launch: its books are back: 3
   ok   before launch: the message and button are gone
   ok   before launch: the choice is saved for next time
@@ -94,7 +94,7 @@ PASS stressfolder
   ok   the book resumes at the place left (chapter 2)
 PASS stressfolder
 === renamed, running
-2026-12-18 12:43:29.192 Asteria[8961:1016522] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:21.760 Asteria[37395:4194672] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   a place to keep
   ok   while running: the app knows the folder is missing
   ok   while running: on the library screen
@@ -107,14 +107,14 @@ PASS stressfolder
   ok   while running: the click on Choose folder… worked
   ok   while running: it opened the chooser
   ok   while running: the library is ready again
-  ok   while running: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.t88Bp7aqPP/homes/folder-renamed-running/books-renamed
+  ok   while running: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.XKgn5a39gs/homes/folder-renamed-running/books-renamed
   ok   while running: its books are back: 3
   ok   while running: the message and button are gone
   ok   while running: the choice is saved for next time
   ok   the book resumes at the same place
 PASS stressfolder
 === renamed, reading
-2026-12-18 12:43:32.693 Asteria[8990:1016650] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:25.213 Asteria[37435:4194839] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   reading
     pressed l four times from chapter 2: now chapter 3
     after running to the end of the chapter: chapter 3, playing false, message "Couldn't read that chapter. Check that your library folder is still there."
@@ -134,17 +134,17 @@ PASS stressfolder
   ok   after reading: the click on Choose folder… worked
   ok   after reading: it opened the chooser
   ok   after reading: the library is ready again
-  ok   after reading: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.t88Bp7aqPP/homes/folder-renamed-reading/books-renamed
+  ok   after reading: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.XKgn5a39gs/homes/folder-renamed-reading/books-renamed
   ok   after reading: its books are back: 3
   ok   after reading: the message and button are gone
   ok   after reading: the choice is saved for next time
   ok   the book resumes where reading stopped
 PASS stressfolder
 === readonly, before launch
-2026-12-18 12:43:40.729 Asteria[9018:1016902] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:33.182 Asteria[37473:4195139] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
 seeded: chapter 2 paragraph hash 15c2c112
 PASS stressfolder
-2026-12-18 12:43:41.756 Asteria[9023:1016958] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:34.179 Asteria[37478:4195199] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   a place was left to keep: ember-and-ash-038e75 chapter 2
   ok   before launch: the app knows the folder is readOnly
   ok   before launch: on the library screen
@@ -156,7 +156,7 @@ PASS stressfolder
   ok   before launch: the click on Choose folder… worked
   ok   before launch: it opened the chooser
   ok   before launch: the library is ready again
-  ok   before launch: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.t88Bp7aqPP/homes/folder-readonly-launch/spare
+  ok   before launch: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.XKgn5a39gs/homes/folder-readonly-launch/spare
   ok   before launch: its books are back: 3
   ok   before launch: the message and button are gone
   ok   before launch: the choice is saved for next time
@@ -164,7 +164,7 @@ PASS stressfolder
   ok   the book resumes at the place left (chapter 2)
 PASS stressfolder
 === readonly, running
-2026-12-18 12:43:44.937 Asteria[9038:1017074] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:37.353 Asteria[37493:4195326] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   a place to keep
   ok   while running: the app knows the folder is readOnly
   ok   while running: on the library screen
@@ -176,14 +176,14 @@ PASS stressfolder
   ok   while running: the click on Choose folder… worked
   ok   while running: it opened the chooser
   ok   while running: the library is ready again
-  ok   while running: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.t88Bp7aqPP/homes/folder-readonly-running/spare
+  ok   while running: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.XKgn5a39gs/homes/folder-readonly-running/spare
   ok   while running: its books are back: 3
   ok   while running: the message and button are gone
   ok   while running: the choice is saved for next time
   ok   the book resumes at the same place
 PASS stressfolder
 === readonly, reading
-2026-12-18 12:43:48.413 Asteria[9066:1017203] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:04:40.829 Asteria[37531:4195486] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   reading
     pressed l four times from chapter 2: now chapter 6
     after running to the end of the chapter: chapter 7, playing true, message "none"
@@ -199,7 +199,7 @@ PASS stressfolder
   ok   after reading: the click on Choose folder… worked
   ok   after reading: it opened the chooser
   ok   after reading: the library is ready again
-  ok   after reading: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.t88Bp7aqPP/homes/folder-readonly-reading/spare
+  ok   after reading: it points at the folder: /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/tmp.XKgn5a39gs/homes/folder-readonly-reading/spare
   ok   after reading: its books are back: 3
   ok   after reading: the message and button are gone
   ok   after reading: the choice is saved for next time

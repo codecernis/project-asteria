@@ -1,4 +1,4 @@
-2026-12-18 12:42:29.434 Asteria[8662:1014649] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:03:20.649 Asteria[37042:4192406] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   there is a place to keep
   ok   ⌘⌫ shows a sheet
   ok   it asks the right question
@@ -29,7 +29,7 @@
     round 8 pause 0.08s, import was done: trashed asteria-selftest-big-3fc7cb, clean true, quiet true
   ok   the book never came back and nothing was left behind, in 8 rounds
 PASS delete
-2026-12-18 12:42:41.122 Asteria[8758:1014987] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 05:03:33.000 Asteria[37155:4192928] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   zoom: holding m opens the zoom
   ok   zoom: back on the library screen, nothing open
   ok   zoom: the zoom, the list and the `m` timer are all closed

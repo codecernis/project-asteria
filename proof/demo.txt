@@ -1,4 +1,4 @@
-2026-12-23 03:58:28.203 Asteria[17419:4101911] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
+2026-12-23 04:21:11.642 Asteria[35930:4165259] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/2p/vs43f8ls7ms49l_pdz3c9mk80000gn/T/local.kyle.asteria.savedState
   ok   the app is in front
   ok   the library starts empty
   still 1 empty-library
