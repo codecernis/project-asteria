@@ -23,7 +23,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 - Kyle: his five books date from 2026-12-17, before the lost-dialogue fix and 1.1's lone-mark fix. Their EPUBs moved to `~/Documents/Books`: drop them on Asteria and choose Replace, or use Re-import, which asks for the file.
 - The speed setting counts plain words. Pauses and long words add time, so 400 is about 300 to 320 real words a minute in his books. Say so in the README, or show the real speed? Not decided.
 - Kyle: download the published zip once in a browser and try the **Open Anyway** steps. They come from how macOS 15 and later treat apps that aren't notarised; nobody has tried them on this zip.
-- Market research is on the unmerged branch `docs/market-2026-12-18`.
+- Market research: [market-2026-12-18.md](market-2026-12-18.md). Nothing decided from it yet. This repo is public, so pushing `main` publishes it.
 - Attack audit, 2026-12-18: five agents found 8 faults worth fixing, the worst a hostile EPUB copying any readable file into a book. See [audit-2026-12-18.md](audit-2026-12-18.md). All eight fixed, merged into `main` and installed on 2026-12-18. The quit alert was checked on screen. Ten chapters of his books get lost dialogue back once they're imported again.
 - Kyle: a week of reading. He opened Asteria on 2026-12-18 and the books and places were there.
 - `kyle-cli book` is on the unmerged branch `feat/asteria` in `config-kyle-osx`. Merging it is Kyle's call.
@@ -56,6 +56,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-18 | On Kyle's yes: `fix/attack-audit` merged into `main` and installed. The installed copy matches the build, has the quit alert, and refuses the escape EPUB. Pushed to GitHub on his word |
 | 2026-12-18 | v1.0 prepared on `release/v1.0`: version 1.0.0, release notes, the pre-v1.2 README line out. `scripts/prove` (33 rows) and `scripts/stress` (8 rows) pass in full for the first time since the audit fixes. Not merged, tagged or pushed |
 | 2026-12-18 | On Kyle's word: `release/v1.0` merged into `main`, tagged `v1.0.0`, pushed, and published as the GitHub release "Asteria 1.0" |
+| 2026-12-18 | Market landscape by four separate research agents, cross-checked: weak demand for "read faster", the one real edge is webnovel cleaning. In [market-2026-12-18.md](market-2026-12-18.md) |
 | 2026-12-21 | v1.0.1 built on `release/v1.0.1`: three audit faults fixed test-first, a release zip, README opening rewritten. Tests, clippy and scan pass; Kyle's five books import exactly as before |
 | 2026-12-21 | `scripts/prove` passed in full on v1.0.1, 33 of 33 rows |
 | 2026-12-21 | On Kyle's word: `release/v1.0.1` merged into `main`, tagged `v1.0.1`, pushed, and published as "Asteria 1.0.1". The public zip was downloaded and matches the tested one |
@@ -65,3 +66,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-23 | Repeated words blink and a break starts the sentence again, on `feat/reading-feel`. `scripts/prove` passes, 34 of 34. Three agents reviewed the rest; finds in IDEAS |
 | 2026-12-23 | On Kyle's word: `feat/reading-feel` merged into `main` and installed. The installed copy matches the build and passes the blink check; reading places unchanged |
 | 2026-12-23 | v1.1.0 built on `feat/premium` after four agents looked at reading, settings, looks and motion. `scripts/prove` passes, 35 of 35; `scripts/stress` passes 7 rows of 8, and Kyle accepted the unfinished 30-minute read. Merged into `main` on Kyle's word. Not installed or pushed |
+| 2026-12-23 | On Kyle's word: `docs/market-2026-12-18` merged into `main`. Not pushed |
