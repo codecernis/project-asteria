@@ -14,7 +14,7 @@ The word stays the calmest and strongest thing on screen. Everything around it s
 | Way | Trade-off |
 | --- | --- |
 | **One pass over what's there (picked)** | Keeps the proven clock, grid and tests. Every screen changes a little |
-| Rebuild on stock macOS controls and materials | More "Mac" for free, but blur behind a reading page and stock switches were tried and dropped (DECISIONS v1.2) |
+| Rebuild on stock macOS controls and materials | More "Mac" for free, but stock switches were dropped once already (DECISIONS v1.2), and blur behind a reading page competes with the word |
 | Motion only | Fast, but animating things that don't line up makes that easier to see |
 
 ## Reading
