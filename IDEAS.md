@@ -24,3 +24,12 @@ Not built, on purpose.
 ## Noticed while fixing the audit
 
 - The migration code could go once nobody has the old app
+
+## Reading review, 2026-12-23
+
+Measured on Kyle's five books at 400 wpm. Found by reading the code and the packs, not by watching the screen.
+
+1. **A repeated word looks frozen.** "Bang! Bang! Bang!" draws the same picture three times. 1,476 spells in the five books, 483 of them over a second; the longest is 24 marks, 8.3 s. Blink between them, or show a count
+2. **Space after a pause starts mid-sentence.** Over half of all words are five or more words into theirs. Go back to the sentence's start after a pause of more than a few seconds
+3. **Nothing shows that someone is speaking** between the first and last word of a line: 12 to 27% of all words. A faint quote mark by the guide lines, perhaps
+4. **Long hyphenated words are rushed.** `four-meter-tall` is one word, and each part gets about 0.6 to 0.75 of a plain word's time. Split at the hyphens, or give it more time. About 1,700 in the five books

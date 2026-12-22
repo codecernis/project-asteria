@@ -14,7 +14,8 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 
 ## Open
 
-- Kyle: his five books date from 2026-12-17, before the lost-dialogue fix. Their EPUBs moved to `~/Documents/Books`, so Re-import can't find them: drop them on Asteria and choose Replace.
+- A review of what reading is like found four things no audit had looked for, first in [IDEAS.md](../IDEAS.md) under "Reading review". Nothing built; waiting on Kyle.
+- Kyle: his five books date from 2026-12-17, before the lost-dialogue fix. Their EPUBs moved to `~/Documents/Books`: drop them on Asteria and choose Replace, or use Re-import, which asks for the file.
 - The speed setting counts plain words. Pauses and long words add time, so 400 is about 300 to 320 real words a minute in his books. Say so in the README, or show the real speed? Not decided.
 - Kyle: download the published zip once in a browser and try the **Open Anyway** steps. They come from how macOS 15 and later treat apps that aren't notarised; nobody has tried them on this zip.
 - Market research is on the unmerged branch `docs/market-2026-12-18`.
@@ -55,3 +56,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-21 | On Kyle's word: `release/v1.0.1` merged into `main`, tagged `v1.0.1`, pushed, and published as "Asteria 1.0.1". The public zip was downloaded and matches the tested one |
 | 2026-12-23 | A review by a newer model found the cleaner missing common webnovel markup. Fixed test-first on `fix/cleaner-gaps`, version 1.0.2. Not merged, installed or released |
 | 2026-12-23 | On Kyle's word: `fix/cleaner-gaps` merged into `main` and installed. Looking at it on screen showed very long cards running off the window; fixed on `fix/tall-cards`, merged and installed again |
+| 2026-12-23 | Reading review: repeated words look frozen, and three smaller finds. Measured on Kyle's five books, nothing built |
