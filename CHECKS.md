@@ -94,3 +94,7 @@ Every correction gets a check, so it can't come back.
 | v1.1, 2026-12-23 | Faint text was under 4.5 to 1 | `everyThemeCanBeRead` |
 | v1.1, 2026-12-23 | An animation could cover the word or eat a key | `--selftest premium` presses Space, Esc and letters in the middle of them |
 | v1.1, 2026-12-23 | The last page said "1 min left". Seen in a still | `--selftest themes`, by eye |
+| v1.1, 2026-12-23 | The opening cover showed at full size for one frame, then jumped back. Seen in the film, frame by frame | `--selftest premium`: "the cover doesn't flash up where it's going" |
+| v1.1, 2026-12-23 | The closing cover landed on a copy of itself | `--selftest premium`: "isn't there twice" |
+| v1.1, 2026-12-23 | Yellow titles were taken for the red letter by the check that measures it. The letter hadn't moved | `--selftest anchor` tells them apart, and still fails if the letter is nudged by 0.3 pt |
+| v1.1, 2026-12-23 | Change chapter, nod off, and `b` went back to the chapter before the change. Found reading the code | `noddingOffAfterAChapterJumpGoesBackToTheNewChapter` |

@@ -199,7 +199,10 @@ public final class Reader {
     private func jumping(_ move: () -> Void) {
         let from = Place(chapter: chapterIndex, index: index)
         move()
-        guard from != Place(chapter: chapterIndex, index: index) else { return }
+        let to = Place(chapter: chapterIndex, index: index)
+        guard from != to else { return }
+        // Whoever jumped is here now.
+        touch.place = to
         stop = nil
         stoppedAt = nil
         if settled { back = from }

@@ -135,6 +135,19 @@ private let words = (0..<40).map { "one two three | four five \($0)" }
     #expect(end > 30)
 }
 
+@Test func noddingOffAfterAChapterJumpGoesBackToTheNewChapter() {
+    let r = reader([chapter("A", words), chapter("B", words), chapter("C", words)])
+    r.idleSeconds = 30
+    r.play(0)
+    // The key that jumps is the last one pressed.
+    r.touched(1)
+    r.jumpChapter(by: 1, 1)
+    run(r, from: 1, for: 600)
+    #expect(r.stop == .idle && r.chapterIndex == 2)
+    r.goBack()
+    #expect(r.chapterIndex == 1 && r.index == 0, "not the chapter you left")
+}
+
 @Test func aKeyPressStartsTheNodOffClockAgain() {
     let r = reader([chapter("A", words), chapter("B", words)])
     r.idleSeconds = 60
