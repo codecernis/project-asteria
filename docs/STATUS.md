@@ -4,9 +4,9 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.1.0 is merged into `main`**, not installed, pushed or released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are Claude's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
+**v1.1.0 is merged into `main` and installed**, not pushed or released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are Claude's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
 
-**v1.0.2 is the installed version**, not pushed or released. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Repeated words blink, and Space after a break starts the sentence again. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` passed in full on it, 34 of 34; `scripts/stress` hasn't been run on it.
+Before that: **v1.0.2**, never pushed or released by itself. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Repeated words blink, and Space after a break starts the sentence again. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` passed in full on it, 34 of 34; `scripts/stress` hasn't been run on it.
 
 **v1.0.1 is released** on GitHub, with a zip to download: `main` and the tag `v1.0.1` are pushed. It fixes the second audit's three small faults, adds a download (`scripts/build-app --zip`) and rewrites the README's opening around webnovels. Notes: [release-notes-v1.0.1.md](release-notes-v1.0.1.md).
 
@@ -16,7 +16,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 
 ## Open
 
-- Kyle: install 1.1 with `scripts/build-app --install`, try it, and veto what he doesn't like.
+- Kyle: try 1.1 and veto what he doesn't like.
 - Going back from 1.1 to 1.0.2 drops the new settings the next time it saves.
 - The 30-minute read in `scripts/stress` hasn't finished on 1.1: about 24 good minutes, then the Mac was closed. Kyle accepted that for the merge. Run it again before a release.
 - What the reviews found and 1.1 didn't build is ranked in [IDEAS.md](../IDEAS.md). First: new chapters of a book that's still coming out.
@@ -67,3 +67,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-23 | On Kyle's word: `feat/reading-feel` merged into `main` and installed. The installed copy matches the build and passes the blink check; reading places unchanged |
 | 2026-12-23 | v1.1.0 built on `feat/premium` after four agents looked at reading, settings, looks and motion. `scripts/prove` passes, 35 of 35; `scripts/stress` passes 7 rows of 8, and Kyle accepted the unfinished 30-minute read. Merged into `main` on Kyle's word. Not installed or pushed |
 | 2026-12-23 | On Kyle's word: `docs/market-2026-12-18` merged into `main`. Not pushed |
+| 2026-12-23 | On Kyle's word: 1.1.0 installed. The installed copy matches the build and opens a clone of his library; his places and settings are unchanged |
