@@ -14,7 +14,7 @@ struct LibraryView: View {
                         .padding(.horizontal, 14).padding(.vertical, 6)
                         .background(Color(\.surface), in: .capsule)
                 }
-                .buttonStyle(.plain).focusable(false)
+                .buttonStyle(PressStyle()).focusable(false)
                 .opacity(model.access == .ready ? 1 : 0.5).disabled(model.access != .ready)
             }
             .padding(.bottom, 12)
@@ -25,11 +25,13 @@ struct LibraryView: View {
             if model.access == .missing {
                 missing
             } else if model.books.isEmpty {
-                empty
+                // Rows on their way in say enough.
+                if model.importer.jobs.isEmpty { empty } else { Spacer() }
             } else {
                 CoverGrid(model: model)
             }
         }
+        .animation(Motion.settle, value: model.importer.jobs.map(\.id))
         .padding(.horizontal, 40).padding(.top, 36)
         // The window has no title of its own, so the name sits in the bar, level with the traffic lights.
         .overlay(alignment: .top) {
@@ -37,15 +39,19 @@ struct LibraryView: View {
                 .frame(height: 28).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
         }
         .overlay {
-            if model.dropping {
-                RoundedRectangle(cornerRadius: 12).strokeBorder(Color(\.teal), lineWidth: 2).padding(EdgeInsets(top: 34, leading: 10, bottom: 10, trailing: 10)).ignoresSafeArea().allowsHitTesting(false)
+            ZStack {
+                if model.dropping {
+                    RoundedRectangle(cornerRadius: 12).strokeBorder(Color(\.teal), lineWidth: 2)
+                        .padding(EdgeInsets(top: 34, leading: 10, bottom: 10, trailing: 10)).ignoresSafeArea().transition(.opacity)
+                }
             }
+            .animation(Motion.fade, value: model.dropping).allowsHitTesting(false)
         }
     }
 
     private var empty: some View {
         VStack(spacing: 8) {
-            Text("No books yet").font(.system(size: 28, weight: .medium, design: .serif)).foregroundStyle(Color(\.text))
+            Text(model.dropping ? "Drop to add" : "No books yet").font(.system(size: 28, weight: .medium, design: .serif)).foregroundStyle(Color(\.text))
             Text("Drop EPUB files here, or click Import.").foregroundStyle(Color(\.subtext))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity).padding(.bottom, 60)
@@ -72,7 +78,7 @@ struct FolderButton: View {
             Text("Choose folder…").font(.callout.weight(.medium)).foregroundStyle(Color(\.text))
                 .padding(.horizontal, 14).padding(.vertical, 6).background(Color(\.surface), in: .capsule)
         }
-        .buttonStyle(.plain).focusable(false)
+        .buttonStyle(PressStyle()).focusable(false)
     }
 }
 
@@ -121,19 +127,21 @@ struct ImportRows: View {
     private var rows: some View {
         ForEach(importer.jobs.filter(\.needsYou) + importer.jobs.filter { !$0.needsYou }) { job in
             HStack(spacing: 12) {
-                Text(job.title ?? job.file.lastPathComponent).font(.callout.weight(.medium)).foregroundStyle(Color(\.text))
+                Text(job.title ?? job.file.deletingPathExtension().lastPathComponent).font(.callout.weight(.medium)).foregroundStyle(Color(\.text))
                     .lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 12)
                 status(job)
             }
             .padding(.horizontal, 14).frame(height: Self.rowHeight)
             .background(Color(\.mantle), in: .rect(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(\.surface)))
+            .transition(Motion.pass(from: -8))
         }
     }
 
     @ViewBuilder private func status(_ job: Importer.Job) -> some View {
         switch job.state {
-        case .waiting: Text("Waiting").font(.callout).foregroundStyle(Color(\.overlay))
+        case .waiting: Text("Waiting").font(.callout).foregroundStyle(Color(\.faint))
         case .working(let done): Bar(fraction: done).frame(width: 160)
         case .asking:
             Text("Already in your library.").font(.callout).foregroundStyle(Color(\.subtext))
@@ -141,12 +149,12 @@ struct ImportRows: View {
             RowButton(title: "Cancel") { importer.cancel(job.id) }
         case .done: Text("Added").font(.callout).foregroundStyle(Color(\.teal))
         case .failed(let reason):
-            Text(reason).font(.callout).foregroundStyle(Color(\.red)).lineLimit(1).truncationMode(.tail)
+            Text(reason).font(.callout).foregroundStyle(Color(\.error)).lineLimit(1).truncationMode(.tail).help(reason)
             Button { importer.dismiss(job.id) } label: {
                 Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Color(\.subtext)).frame(width: 20, height: 20)
                     .contentShape(.rect)
             }
-            .buttonStyle(.plain).focusable(false).accessibilityLabel("Close")
+            .buttonStyle(PressStyle()).focusable(false).accessibilityLabel("Close")
         }
     }
 }
@@ -160,7 +168,7 @@ struct RowButton: View {
             Text(title).font(.callout.weight(.medium)).foregroundStyle(Color(\.text))
                 .padding(.horizontal, 10).padding(.vertical, 3).background(Color(\.surface), in: .capsule)
         }
-        .buttonStyle(.plain).focusable(false)
+        .buttonStyle(PressStyle()).focusable(false)
     }
 }
 
@@ -171,7 +179,7 @@ struct Bar: View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
                 Rectangle().fill(Color(\.overlay).opacity(0.35))
-                Rectangle().fill(Color(\.teal)).frame(width: g.size.width * fraction)
+                Rectangle().fill(Color(\.teal)).frame(width: g.size.width * fraction).animation(.linear(duration: 0.2), value: fraction)
             }
         }
         .frame(height: 4).clipShape(.capsule)

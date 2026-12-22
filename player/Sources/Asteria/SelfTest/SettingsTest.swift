@@ -37,6 +37,13 @@ extension SelfTest {
         return true
     }
 
+    /// To one of the Settings tabs, by clicking it.
+    static func show(_ tab: SettingsTab, in window: NSWindow) async {
+        await tap(tab.rawValue, in: window)
+        _ = await until(1) { isOn(tab.rawValue, in: window) == true }
+        await wait(0.1)
+    }
+
     static func isOn(_ label: String, in window: NSWindow) -> Bool? {
         buttons(window, label).first.map { "\($0.accessibilityValue?() ?? "")" == "on" }
     }
@@ -106,12 +113,15 @@ extension SelfTest {
                 let recorder = try? Recorder(view: view, to: out.appending(path: "unused.mp4"))
             else { return false }
             window.orderFrontRegardless()
-            func still(_ name: String) async {
+            func still(_ name: String, _ tab: SettingsTab = .library) async {
+                model.settingsTab = tab
                 await wait(0.6)
                 recorder.still(out.appending(path: "settings-\(name).png"))
                 print("  still \(name) \(Int(view.frame.width))x\(Int(view.frame.height))")
                 fflush(stdout)
             }
+            await still("reading", .reading)
+            await still("appearance", .appearance)
             await still("default")
             model.useLibraryFolder(URL(filePath: NSHomeDirectory()).appending(path: "Books/Asteria"))
             model.change { $0.defaultWpm = 450; $0.rampUp = false }
@@ -139,8 +149,13 @@ extension SelfTest {
             check("the minimap is still hidden", !model.minimapVisible)
             check("the library folder is still the chosen one", model.library.booksFolder.path == elsewhere.path && model.libraryFolder.path == elsewhere.path)
             check("the watched folder and the switch came back", s.watchFolder == watched.path && s.watching)
+            _ = await bringForward(window)
             check("the window says 375 wpm", texts(window).contains("375 wpm"))
-            check("the switches show it", isOn("Start slowly after a pause", in: window) == false && isOn("Show the minimap", in: window) == false && isOn("Watched folder", in: window) == true)
+            check("the ramp switch shows it", isOn("Start slowly after a pause", in: window) == false)
+            await show(.appearance, in: window)
+            check("the minimap switch shows it", isOn("Show the minimap", in: window) == false)
+            await show(.library, in: window)
+            check("the watched folder switch shows it", isOn("Watched folder", in: window) == true)
             check("the library path is shown", texts(window).contains((elsewhere.path as NSString).abbreviatingWithTildeInPath))
             check("Use Default is offered", !buttons(window, "Use Default").isEmpty)
             check("the watcher is running on that folder", model.watcher?.folder.path == watched.path)
@@ -162,20 +177,27 @@ extension SelfTest {
         chord(43, ",", .command)
         check("⌘, opens it", await until(2) { model.settingsWindow?.isVisible == true })
         guard let window = model.settingsWindow else { return false }
-        check("it is 460 wide and titled Settings", window.contentView?.frame.width == 460 && window.title == "Settings")
+        check("it is 520 wide and titled Settings", window.contentView?.frame.width == 520 && window.title == "Settings")
         check("it is dark", window.appearance?.name == .darkAqua && window.backgroundColor == Theme.base)
         chord(43, ",", .command)
         await wait(0.2)
         check("a second ⌘, makes no second window", NSApp.windows.filter { $0.title == "Settings" }.count == 1)
         check("it is key", await bringForward(window))
-        let say = texts(window)
-        for line in ["Default speed", "For books you haven't opened yet.", "Library folder", "Changing this doesn't move any books.",
-            "Watched folder", "New EPUBs dropped here are imported by themselves.", "Start slowly after a pause", "Show the minimap"] {
+        var say = texts(window)
+        let speedShown = say.contains("300 wpm")
+        await show(.appearance, in: window)
+        say += texts(window)
+        await show(.library, in: window)
+        say += texts(window)
+        for line in ["Default speed", "For books you haven't opened yet.", "Start slowly after a pause", "Pauses at punctuation", "Status windows stay up",
+            "Stop at the end of each chapter", "Stop if I nod off", "Typeface", "Text size", "Show guide lines", "Show the minimap",
+            "Library folder", "Changing this doesn't move any books.", "Watched folder", "New EPUBs dropped here are imported by themselves."] {
             check("it says: \(line)", say.contains(line))
         }
         check("Use Default is hidden while the default is used", buttons(window, "Use Default").isEmpty)
         check("Choose…, Reveal in Finder are there", buttons(window, "Choose…").count == 2 && buttons(window, "Reveal in Finder").count == 1)
         check("no red lines yet", !say.contains("This folder can't be found.") && !say.contains("That's your library folder. Choose another one."))
+        await show(.reading, in: window)
 
         // Opening it while reading pauses; keys typed there never reach the reader.
         check("the main window is key again", await bringForward(app.window))
@@ -195,7 +217,7 @@ extension SelfTest {
         check("h, l and Space in Settings don't reach the reader", reader.chapterIndex == chapter && !reader.playing)
 
         // Default speed: shows what a new book would open at, steps by 25 within 100-1000.
-        check("it shows the shared speed to begin with", say.contains("300 wpm") && model.settings.defaultWpm == nil)
+        check("it shows the shared speed to begin with", speedShown && model.settings.defaultWpm == nil)
         await tap("Faster", in: window)
         check("Faster is +25, saved at once", model.settings.defaultWpm == 325 && model.library.settings().defaultWpm == 325)
         check("the window shows it", await until(1) { texts(window).contains("325 wpm") })
@@ -229,9 +251,11 @@ extension SelfTest {
 
         // The minimap switch.
         check("the minimap is shown to begin with", model.minimapVisible)
+        await show(.appearance, in: window)
         await tap("Show the minimap", in: window)
         check("the minimap switch hides it, saved", !model.minimapVisible && model.library.loadProgress().minimapHidden == true)
 
+        await show(.library, in: window)
         // The library folder: a sheet on this window; changing it closes the open book first and saves its place.
         if let fresh { model.open(fresh) }
         model.reader?.jump(to: 60)

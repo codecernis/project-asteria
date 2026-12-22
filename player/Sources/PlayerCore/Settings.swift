@@ -29,7 +29,6 @@ public struct Settings: Codable, Equatable, Sendable {
     public var keyHints = true
     /// Hide everything but the word while reading, not just dim it.
     public var wordOnly = false
-    public var minimapLeft = false
 
     public enum ThemeName: String, Codable, CaseIterable, Sendable { case mocha, night, everforest, paper }
     public enum ReadingFont: String, Codable, CaseIterable, Sendable { case serif, sans, rounded }
@@ -45,7 +44,7 @@ public struct Settings: Codable, Equatable, Sendable {
 
     enum Keys: String, CodingKey {
         case defaultWpm, rampUp, textScale, watchFolder, watching, seen
-        case pauses, cards, stopsAtChapterEnd, idleMinutes, theme, font, guides, keyHints, wordOnly, minimapLeft
+        case pauses, cards, stopsAtChapterEnd, idleMinutes, theme, font, guides, keyHints, wordOnly
     }
 
     public init(from decoder: Decoder) throws {
@@ -68,6 +67,5 @@ public struct Settings: Codable, Equatable, Sendable {
         guides = choice(.guides, guides)
         keyHints = choice(.keyHints, keyHints)
         wordOnly = choice(.wordOnly, wordOnly)
-        minimapLeft = choice(.minimapLeft, minimapLeft)
     }
 }

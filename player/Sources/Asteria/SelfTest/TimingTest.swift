@@ -20,6 +20,8 @@ extension SelfTest {
         reader.changeSpeed(by: wpm - reader.wpm, CACurrentMediaTime())
         press(49)
         await wait(Reader.rampSeconds + 0.5)
+        // The formula has no slow start in it, and one now follows every status window.
+        reader.rampEnabled = false
         guard args.contains("--hold") else { return await measure(model, reader, for: seconds, wpm: Double(wpm), visible) }
         send(.keyDown, 49, " ")
         guard await until(1, { reader.slowed }) else { return false }

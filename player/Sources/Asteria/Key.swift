@@ -2,7 +2,7 @@ import AppKit
 
 enum Key {
     case space, left, right, up, down, previousChapter, nextChapter, wordBack, wordForward
-    case rewind, skip, chapters, minimap, escape, enter
+    case rewind, skip, chapters, minimap, back, escape, enter
 
     init?(_ event: NSEvent) {
         // A key-up counts whatever is held, so ⌘ pressed mid-hold can't leave its key down.
@@ -23,6 +23,7 @@ enum Key {
         case (_, "]"): self = .skip
         case (_, "t"): self = .chapters
         case (_, "m"): self = .minimap
+        case (_, "b"): self = .back
         default: return nil
         }
     }

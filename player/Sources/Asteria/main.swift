@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.backgroundColor = Theme.base
+        window.appearance = Theme.appearance
         window.contentMinSize = NSSize(width: 640, height: 440)
         window.isReleasedWhenClosed = false
         window.delegate = self
@@ -35,6 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         keys = KeyMonitor(model: model, window: window)
         keys.install()
         installLibrary(model, in: NSApp.mainMenu)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main
+        ) { [model] _ in MainActor.assumeIsolated { model.screenSlept() } }
         SelfTest.run(self)
     }
 
@@ -95,6 +99,14 @@ func makeMenu() -> NSMenu {
     app.addItem(.separator())
     app.addItem(withTitle: "Hide Asteria", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
     app.addItem(withTitle: "Quit Asteria", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    // Without these the usual keys do nothing in the chapter search.
+    let edit = NSMenu(title: "Edit")
+    for (title, action, key) in [
+        ("Undo", Selector(("undo:")), "z"), ("Redo", Selector(("redo:")), "Z"), ("", nil, ""), ("Cut", #selector(NSText.cut(_:)), "x"),
+        ("Copy", #selector(NSText.copy(_:)), "c"), ("Paste", #selector(NSText.paste(_:)), "v"), ("Select All", #selector(NSText.selectAll(_:)), "a"),
+    ] as [(String, Selector?, String)] {
+        if title.isEmpty { edit.addItem(.separator()) } else { edit.addItem(withTitle: title, action: action, keyEquivalent: key) }
+    }
     let window = NSMenu(title: "Window")
     window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
     window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
@@ -105,7 +117,7 @@ func makeMenu() -> NSMenu {
     // Also ⌘=, which is the same key without Shift.
     view.addItem(withTitle: "Bigger Text", action: #selector(AppDelegate.biggerText), keyEquivalent: "=").isHidden = true
     view.addItem(withTitle: "Smaller Text", action: #selector(AppDelegate.smallerText), keyEquivalent: "-")
-    for menu in [app, view, window] {
+    for menu in [app, edit, view, window] {
         let item = NSMenuItem()
         item.submenu = menu
         main.addItem(item)

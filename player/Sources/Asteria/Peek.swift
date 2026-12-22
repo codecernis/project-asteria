@@ -48,11 +48,11 @@ enum Peek {
 
     private static func words(_ shown: Range<Int>, of whole: Range<Int>, in chapter: Chapter, current: Int?) -> AttributedString {
         var out = AttributedString(shown.lowerBound > whole.lowerBound ? "… " : "")
-        out.foregroundColor = .init(\.overlay)
+        out.foregroundColor = .init(\.faint)
         for i in shown {
             let token = chapter.tokens[i]
             var word = AttributedString(token.text)
-            word.foregroundColor = current == nil ? .init(\.overlay) : .init(\.subtext)
+            word.foregroundColor = current == nil ? .init(\.faint) : .init(\.subtext)
             if i == current {
                 word.foregroundColor = .init(\.text)
                 word.backgroundColor = .init(\.red).opacity(0.3)
@@ -62,7 +62,7 @@ enum Peek {
         }
         if shown.upperBound < whole.upperBound {
             var more = AttributedString(" …")
-            more.foregroundColor = .init(\.overlay)
+            more.foregroundColor = .init(\.faint)
             out += more
         }
         return out

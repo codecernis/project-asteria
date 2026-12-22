@@ -12,8 +12,9 @@ extension AppModel {
         }
         switch key {
         case .space: if !isRepeat { reader.spaceDown(now) }
-        case .left: reader.changeSpeed(by: -Reader.step, now)
-        case .right: reader.changeSpeed(by: Reader.step, now)
+        case .left, .right:
+            reader.changeSpeed(by: key == .right ? Reader.step : -Reader.step, now)
+            flashSpeed()
         case .up: changeText(by: Settings.textStep)
         case .down: changeText(by: -Settings.textStep)
         case .rewind: reader.rewind(now)
@@ -33,9 +34,14 @@ extension AppModel {
             return true
         case .escape:
             // A held Esc must not go on to close the book after closing an overlay.
-            if !isRepeat { close() }
+            if !isRepeat { closeToGrid() }
             return true
-        case .enter: return false
+        case .back:
+            if !isRepeat { reader.goBack() }
+        // Space skips a status window; this pauses on one.
+        case .enter:
+            guard !isRepeat else { return true }
+            if reader.playing { reader.pause() } else { reader.play(now) }
         }
         refresh(at: now)
         // A held j or k would write the file on every repeat; keyUp saves instead.
@@ -134,8 +140,11 @@ extension AppModel {
     /// Goes to the chapter's first word and stays paused.
     func chooseChapter(at row: Int) {
         guard let reader, chapterMatches.indices.contains(row) else { return }
+        let chapter = chapterMatches[row]
         closeChapterList()
-        reader.go(toChapter: chapterMatches[row])
+        // Already in it: that's no reason to lose the word.
+        guard chapter != reader.chapterIndex else { return }
+        reader.go(toChapter: chapter)
         refresh()
         save()
     }

@@ -48,7 +48,25 @@ final class AppModel {
     /// Why the folder just picked was refused.
     var watchProblem: String?
     /// Dimmed while reading so it doesn't pull the eye.
-    var minimapOpacity: Double { playing ? 0.4 : 1 }
+    var minimapOpacity: Double { playing ? (settings.wordOnly ? 0 : 0.4) : 1 }
+    /// The title and the line at the bottom, likewise.
+    var chromeOpacity: Double { playing ? (settings.wordOnly ? 0 : 0.45) : 1 }
+    /// Where this is in the whole book, for the paused view.
+    var bookPlace = BookPlace()
+    var stop: Reader.Stop?
+    var canGoBack = false
+    /// A status window that stays until Space.
+    var waiting = false
+    /// The speed just changed: its label brightens for a moment.
+    var speedChanged = false
+    @ObservationIgnored var speedTimer: Timer?
+    /// The cover under the pointer.
+    var hovered: Int?
+    /// The picked ring slides to its next cover, unless that's at the other end of another row.
+    @ObservationIgnored var ringGlides = true
+    @ObservationIgnored weak var grid: ClickArea.ClickView?
+    @ObservationIgnored let flight = CoverFlight()
+    var settingsTab = SettingsTab.reading
 
     @ObservationIgnored var library: Library
     @ObservationIgnored let wordView = WordView()
@@ -95,7 +113,7 @@ final class AppModel {
         minimapVisible = !(progress.minimapHidden ?? false)
         let choices = self.library.openSettings()
         settings = choices.value
-        wordView.textScale = settings.textScale
+        dress()
         reload()
         let problems = [places.problem, choices.problem].compactMap(\.self)
         problem = problems.isEmpty ? nil : problems.joined(separator: "\n")
@@ -121,7 +139,7 @@ final class AppModel {
             return
         }
         problem = nil
-        reader.rampEnabled = settings.rampUp
+        tune(reader)
         // The open book may have just been replaced: the map, zoom and chapter list would still be the old one's.
         endOverlays()
         mapChapter = nil
@@ -164,10 +182,37 @@ final class AppModel {
         } catch {
             problem = "Couldn't save your settings: \(error.localizedDescription)"
         }
-        wordView.textScale = settings.textScale
-        reader?.rampEnabled = settings.rampUp
+        dress(from: before)
+        if let reader {
+            tune(reader)
+            refresh()
+        }
         // `seen` changes all the time; only a new folder or the switch starts the watcher afresh.
         if next.watching != before.watching || next.watchFolder != before.watchFolder { startWatching(adopt: true) }
+    }
+
+    /// The reading choices, for the book that's open.
+    private func tune(_ reader: Reader) {
+        reader.rampEnabled = settings.rampUp
+        reader.pacing = Pacing(pauses: settings.pauses, cards: settings.cards)
+        reader.stopsAtChapterEnd = settings.stopsAtChapterEnd
+        reader.idleSeconds = settings.idleMinutes > 0 ? Double(settings.idleMinutes) * 60 : nil
+    }
+
+    /// Puts the looks on: colours, typeface, size and guides. Everything drawn by hand is drawn again.
+    private func dress(from before: Settings? = nil) {
+        wordView.textScale = settings.textScale
+        wordView.guides = settings.guides
+        guard before?.theme != settings.theme || before?.font != settings.font else { return }
+        Theme.palette = Palette.named(settings.theme)
+        Theme.face = settings.font
+        wordView.needsDisplay = true
+        minimapView.restyle()
+        zoomView.needsDisplay = true
+        for window in [mainWindow, settingsWindow].compactMap(\.self) {
+            window.appearance = Theme.appearance
+            window.backgroundColor = Theme.base
+        }
     }
 
     func write() {

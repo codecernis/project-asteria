@@ -21,6 +21,8 @@ final class MinimapView: NSView {
     private var anchor = 0
     /// The button is down: the strip stays put so the word under the pointer is the one picked.
     private var dragging = false
+    /// The word the last click or drag named.
+    private var picked: Int?
 
     var current: Int {
         get { shown }
@@ -106,6 +108,12 @@ final class MinimapView: NSView {
             from: offset, toShow: y, viewHeight: bounds.height, contentHeight: layout.height)
     }
 
+    /// The colours changed, and they're baked into the image.
+    func restyle() {
+        render()
+        needsDisplay = true
+    }
+
     private var scale: CGFloat { window?.backingScaleFactor ?? 2 }
 
     private func rebuild() {
@@ -138,7 +146,7 @@ final class MinimapView: NSView {
         context.translateBy(x: 0, y: CGFloat(h))
         context.scaleBy(x: s, y: -s)
         var groups: [(NSColor, [CGRect])] = [
-            (Theme.teal, []), (Theme.lavender, []), (Theme.mauve, []), (Theme.subtext, []),
+            (Theme.teal, []), (Theme.lavender, []), (Theme.title, []), (Theme.subtext, []),
         ]
         for (i, token) in chapter.tokens.enumerated() {
             let group =
@@ -184,7 +192,14 @@ final class MinimapView: NSView {
     private func pick(_ event: NSEvent) {
         guard let layout else { return }
         let point = convert(event.locationInWindow, from: nil)
-        onPick?(layout.token(at: CGPoint(x: point.x, y: point.y + offset)))
+        let token = layout.token(at: CGPoint(x: point.x, y: point.y + offset))
+        // A drag that reaches the chapter's first or last word taps the finger once.
+        let edge = token == 0 || token >= (chapter?.tokens.count ?? 0) - 2
+        if event.type == .leftMouseDragged, edge, token != picked {
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        }
+        picked = token
+        onPick?(token)
     }
 
     override func setFrameSize(_ size: NSSize) {

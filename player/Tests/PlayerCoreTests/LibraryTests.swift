@@ -87,7 +87,6 @@ private func chapterJSON(_ title: String) -> String {
     s.guides = false
     s.keyHints = false
     s.wordOnly = true
-    s.minimapLeft = true
     try Library(root: root).save(s)
     #expect(Library(root: root).settings() == s)
     // Each one differs from its default, so a key left out of the reading would show.

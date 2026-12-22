@@ -2,33 +2,60 @@ import AppKit
 import PlayerCore
 import SwiftUI
 
-/// Catppuccin Mocha.
+/// The colours and the typeface in use. `AppModel.dress` changes them and has everything drawn again.
 enum Theme {
-    static let base = NSColor(hex: 0x1E1E2E)
-    static let mantle = NSColor(hex: 0x181825)
-    static let surface = NSColor(hex: 0x313244)
-    static let overlay = NSColor(hex: 0x6C7086)
-    static let subtext = NSColor(hex: 0xA6ADC8)
-    static let text = NSColor(hex: 0xCDD6F4)
-    static let red = NSColor(hex: 0xF38BA8)
-    static let teal = NSColor(hex: 0x94E2D5)
-    static let lavender = NSColor(hex: 0xB4BEFE)
-    static let mauve = NSColor(hex: 0xCBA6F7)
+    static var palette = Palette.named(.mocha)
+    static var face = PlayerCore.Settings.ReadingFont.serif
+
+    static var base: NSColor { NSColor(hex: palette.page) }
+    static var mantle: NSColor { NSColor(hex: palette.panel) }
+    static var surface: NSColor { NSColor(hex: palette.raised) }
+    /// Lines and tracks. For text use `faint`.
+    static var overlay: NSColor { NSColor(hex: palette.line) }
+    static var faint: NSColor { NSColor(hex: palette.faint) }
+    static var subtext: NSColor { NSColor(hex: palette.secondary) }
+    static var text: NSColor { NSColor(hex: palette.text) }
+    /// Your place, and nothing else.
+    static var red: NSColor { NSColor(hex: palette.place) }
+    static var teal: NSColor { NSColor(hex: palette.system) }
+    static var lavender: NSColor { NSColor(hex: palette.message) }
+    static var title: NSColor { NSColor(hex: palette.title) }
+    static var error: NSColor { NSColor(hex: palette.error) }
+
+    static var appearance: NSAppearance? { NSAppearance(named: palette.isDark ? .darkAqua : .aqua) }
+    static var scheme: ColorScheme { palette.isDark ? .dark : .light }
 
     static func color(for tag: Tag) -> NSColor {
         switch tag {
         case .system: teal
         case .message: lavender
-        case .title: mauve
+        case .title: title
         default: text
         }
     }
 
-    /// Literata when it's bundled with the app, otherwise Apple's New York.
-    static func reading(_ size: CGFloat) -> NSFont {
-        if let literata = NSFont(name: "Literata-Medium", size: size) { return literata }
+    /// The book's own voice: New York, San Francisco or its rounded cut, all part of macOS.
+    /// Literata stands in for New York when it's bundled with the app.
+    static func reading(_ size: CGFloat) -> NSFont { reading(size, face) }
+
+    static func reading(_ size: CGFloat, _ face: PlayerCore.Settings.ReadingFont) -> NSFont {
+        if face == .serif, let literata = NSFont(name: "Literata-Medium", size: size) { return literata }
         let system = NSFont.systemFont(ofSize: size, weight: .medium)
-        return system.fontDescriptor.withDesign(.serif).flatMap { NSFont(descriptor: $0, size: size) } ?? system
+        let design: NSFontDescriptor.SystemDesign =
+            switch face {
+            case .serif: .serif
+            case .sans: .default
+            case .rounded: .rounded
+            }
+        return system.fontDescriptor.withDesign(design).flatMap { NSFont(descriptor: $0, size: size) } ?? system
+    }
+
+    static func design(_ face: PlayerCore.Settings.ReadingFont) -> Font.Design {
+        switch face {
+        case .serif: .serif
+        case .sans: .default
+        case .rounded: .rounded
+        }
     }
 
     static func registerBundledFonts() {

@@ -97,7 +97,8 @@ final class FileActions: NSObject, NSMenuItemValidation {
         if model.sheetIsUp || model.chooser != nil { return false }
         switch item.action {
         case #selector(importBooks): return model.screen == .library && model.access == .ready
-        case #selector(deleteBook): return model.targetBook != nil && model.access == .ready
+        // In the chapter search ⌘⌫ clears what's typed.
+        case #selector(deleteBook): return !model.chapterListVisible && model.targetBook != nil && model.access == .ready
         default: return true
         }
     }

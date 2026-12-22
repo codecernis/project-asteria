@@ -45,14 +45,20 @@ extension AppModel {
     func libraryKey(_ key: Key) -> Bool {
         guard !sheetIsUp, !books.isEmpty else { return false }
         let last = books.count - 1
+        hovered = nil
+        // From the end of one row to the start of the next is no slide.
+        let row = selected / columns
+        ringGlides = true
         switch key {
-        case .left: selected = max(selected - 1, 0)
-        case .right: selected = min(selected + 1, last)
+        case .left, .right:
+            let next = min(max(selected + (key == .right ? 1 : -1), 0), last)
+            ringGlides = next / columns == row
+            selected = next
         case .up: selected = selected >= columns ? selected - columns : selected
         case .down:
             // A short last row is still reached from above.
             if selected + columns <= last { selected += columns } else if selected / columns < last / columns { selected = last }
-        case .enter, .space: open(books[selected])
+        case .enter, .space: openFromGrid(selected)
         default: return false
         }
         return true
