@@ -68,3 +68,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-23 | v1.1.0 built on `feat/premium` after four agents looked at reading, settings, looks and motion. `scripts/prove` passes, 35 of 35; `scripts/stress` passes 7 rows of 8, and Kyle accepted the unfinished 30-minute read. Merged into `main` on Kyle's word. Not installed or pushed |
 | 2026-12-23 | On Kyle's word: `docs/market-2026-12-18` merged into `main`. Not pushed |
 | 2026-12-23 | On Kyle's word: 1.1.0 installed. The installed copy matches the build and opens a clone of his library; his places and settings are unchanged |
+| 2026-12-23 | Kyle didn't like the key hints in 1.1: now one plain row, no boxes, on `fix/one-row-hints`. Not merged or installed |

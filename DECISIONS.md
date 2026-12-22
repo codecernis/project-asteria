@@ -195,3 +195,4 @@ Kyle was asleep and had said to build and merge it, so these are Claude's calls,
 | The timing check turns the slow start off once it's at speed | A slow start now follows every status window, and the formula has none |
 | Merged with the 30-minute read unfinished, at about 24 good minutes | Kyle's call: he closed the Mac during it and was about to fly |
 | No setting for the blink, the slow start's length, the minimap's side, or animations | Nobody can judge the first two by a number, the third earns nothing, and macOS has the fourth |
+| Key hints are one plain row; a narrow window drops the least needed keys | Kyle's call on the look. Which keys go first is Claude's: `j k`, size, Return, then sentences |
