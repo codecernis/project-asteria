@@ -8,6 +8,8 @@ pub enum Kind {
     Para,
     Break,
     Card,
+    /// A table or `<pre>` that looks like a status window. Unlike a marked-up card, it may still be an advert.
+    Window,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -155,16 +157,24 @@ fn entity(name: &str) -> Option<char> {
             Some(hex) => u32::from_str_radix(hex, 16).ok()?,
             None => n.parse().ok()?,
         };
-        return if code == 0 { Some(char::REPLACEMENT_CHARACTER) } else { char::from_u32(code) };
+        return match code {
+            0 => Some(char::REPLACEMENT_CHARACTER),
+            // Old pages number these as Windows did, and browsers go along with it.
+            0x80..=0x9f => WINDOWS_1252.chars().nth(code as usize - 0x80),
+            _ => char::from_u32(code),
+        };
     }
     NAMED.binary_search_by_key(&name, |e| e.0).ok().and_then(|i| char::from_u32(NAMED[i].1))
 }
+
+/// Characters 0x80 to 0x9F. The five Windows never used stand for themselves.
+const WINDOWS_1252: &str = "€\u{81}‚ƒ„…†‡ˆ‰Š‹Œ\u{8d}Ž\u{8f}\u{90}‘’“”•–—˜™š›œ\u{9d}žŸ";
 
 const BLOCK_TAGS: &[&str] = &[
     "p", "div", "section", "li", "ul", "ol", "td", "tr", "table", "blockquote", "figure", "header", "body",
     "h1", "h2", "h3", "h4", "h5", "h6", "fieldset", "dt", "dd", "legend", "aside",
 ];
-const SKIP_TAGS: &[&str] = &["head", "nav", "script", "style", "svg", "figcaption", "pre"];
+const SKIP_TAGS: &[&str] = &["head", "nav", "script", "style", "svg", "figcaption"];
 
 fn is_heading(tag: &str) -> bool {
     tag.len() == 2 && tag.starts_with('h') && tag.as_bytes()[1].is_ascii_digit()
@@ -181,9 +191,136 @@ fn is_card(name: &str, attrs: &str) -> bool {
     name == "fieldset" || name == "div" && attr(attrs, "class").is_some_and(|c| c.split_whitespace().any(|w| w == "box"))
 }
 
+/// The most words a table or `<pre>` can hold and still be shown whole, as a status window.
+const WINDOW_WORDS: usize = 200;
+
+fn decoded(event: &Event) -> Option<String> {
+    match event {
+        Event::Text(t) => Some(decode(t)),
+        Event::Literal(t) => Some(t.to_string()),
+        _ => None,
+    }
+}
+
+/// The lines of the table whose contents start `events`, and how many events it takes up. `None` if it's there for
+/// layout: it holds a chapter heading, another table, a lot of words, or a single line.
+fn table_window(events: &[Event], keep_notes: bool) -> Option<(Vec<String>, usize)> {
+    let mut rows: Vec<Vec<Vec<String>>> = vec![Vec::new()];
+    let mut cell: Option<usize> = None;
+    let mut words = 0;
+    for (i, event) in events.iter().enumerate() {
+        let name = match event {
+            Event::Open { name, attrs, .. } => {
+                if matches!(name.as_str(), "table" | "h1" | "h2" | "pre") || cell.is_none() && !keep_notes && is_note(name, attrs) {
+                    return None;
+                }
+                name
+            }
+            Event::Close(name) => name,
+            Event::Text(t) | Event::Literal(t) => {
+                words += t.split_whitespace().count();
+                if words > WINDOW_WORDS || cell.is_none() && crate::token::letters(t) > 0 {
+                    return None;
+                }
+                continue;
+            }
+        };
+        let ends = name == "table";
+        if !ends && !matches!(name.as_str(), "td" | "th" | "tr") {
+            continue;
+        }
+        if let Some(from) = cell.take() {
+            let lines = walk(&events[from..i], keep_notes, true).pop().map(|b| b.text.lines().map(String::from).collect());
+            rows.last_mut().expect("starts with one").extend(lines);
+        }
+        if ends {
+            let lines: Vec<String> = rows.into_iter().flat_map(row_lines).collect();
+            return (lines.len() >= 2).then_some((lines, i + 1));
+        }
+        match event {
+            Event::Open { closed: false, .. } if name != "tr" => cell = Some(i + 1),
+            _ if name == "tr" => rows.push(Vec::new()),
+            _ => {}
+        }
+    }
+    None
+}
+
+/// `Name` and `Dave` side by side read as `Name: Dave`. Cells of several lines are columns, one after the other.
+fn row_lines(cells: Vec<Vec<String>>) -> Vec<String> {
+    if cells.iter().any(|c| c.len() > 1) {
+        return cells.into_iter().flatten().collect();
+    }
+    match cells.concat().as_slice() {
+        [] => Vec::new(),
+        [key, value] => vec![format!("{key}{} {value}", if key.ends_with(':') { "" } else { ":" })],
+        more => vec![more.join(" | ")],
+    }
+}
+
+/// What a `<pre>` says: a status window, story, or nothing if it's a drawing made of characters.
+fn preformatted(events: &[Event], keep_notes: bool) -> Vec<Block> {
+    let mut text = String::new();
+    let mut i = 0;
+    while i < events.len() {
+        match &events[i] {
+            Event::Open { name, attrs, closed: false } if SKIP_TAGS.contains(&name.as_str()) || !keep_notes && is_note(name, attrs) => {
+                i += end_of(name, &events[i + 1..]);
+            }
+            Event::Open { name, .. } if name == "br" || BLOCK_TAGS.contains(&name.as_str()) => text.push('\n'),
+            Event::Open { .. } | Event::Close(_) => {}
+            event => text.extend(decoded(event)),
+        }
+        i += 1;
+    }
+    let (mut real, mut all) = (0, 0);
+    for run in text.split(|c: char| !c.is_alphanumeric()) {
+        let n = run.chars().count();
+        all += n;
+        real += if n >= 3 { n } else { 0 };
+    }
+    if real * 2 < all || all == 0 {
+        return Vec::new();
+    }
+    // Without the frame some are drawn in. Blank lines part the paragraphs.
+    let lines: Vec<String> = text
+        .lines()
+        .map(|l| {
+            let l = l.trim_matches(|c: char| c.is_whitespace() || matches!(c, '|' | '\u{2500}'..='\u{257f}'));
+            if crate::token::letters(l) > 0 { l.split_whitespace().collect::<Vec<_>>().join(" ") } else { String::new() }
+        })
+        .collect();
+    let filled = lines.iter().filter(|l| !l.is_empty());
+    if filled.clone().count() >= 2 && text.split_whitespace().count() <= WINDOW_WORDS {
+        return vec![Block { kind: Kind::Window, text: filled.cloned().collect::<Vec<_>>().join("\n") }];
+    }
+    lines.split(|l| l.is_empty()).filter(|p| !p.is_empty()).map(|p| Block { kind: Kind::Para, text: p.join(" ") }).collect()
+}
+
+/// How many events it takes to get past the end of the tag `name`, just opened.
+fn end_of(name: &str, events: &[Event]) -> usize {
+    let mut depth = 1;
+    for (i, event) in events.iter().enumerate() {
+        match event {
+            Event::Open { name: n, closed: false, .. } if n == name => depth += 1,
+            Event::Close(n) if n == name => depth -= 1,
+            _ => {}
+        }
+        if depth == 0 {
+            return i + 1;
+        }
+    }
+    events.len()
+}
+
 /// Collapse a chapter's markup to blocks. Footnotes and their markers are
 /// dropped unless `keep_notes`. A paragraph that is nearly all link is navigation.
 pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
+    walk(&events(src), keep_notes, false)
+}
+
+/// `whole`: everything here is one card.
+fn walk(events: &[Event], keep_notes: bool, whole: bool) -> Vec<Block> {
     let mut out: Vec<Block> = Vec::new();
     let mut text = String::new();
     let mut linked = 0; // letters of `text` inside links
@@ -191,8 +328,7 @@ pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
     let mut depth = 0usize;
     let mut link: Option<usize> = None;
     let mut heading = false;
-    let mut skip: Option<(String, usize)> = None;
-    let mut card: Option<(String, usize, Vec<String>)> = None;
+    let mut card: Option<(String, usize, Vec<String>)> = whole.then(Default::default);
 
     fn flush(text: &mut String, linked: &mut usize, heading: bool, lines: Option<&mut Vec<String>>, out: &mut Vec<Block>) {
         let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -209,38 +345,45 @@ pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
         }
     }
 
-    for event in events(src) {
-        if let Some((name, depth)) = &mut skip {
-            match &event {
-                Event::Open { name: n, closed: false, .. } if n == name => *depth += 1,
-                Event::Close(n) if n == name => *depth -= 1,
-                _ => {}
-            }
-            if *depth == 0 {
-                skip = None;
-            }
-            continue;
-        }
+    let mut i = 0;
+    while i < events.len() {
+        let event = &events[i];
+        i += 1;
         match event {
             Event::Text(_) | Event::Literal(_) => {
-                let t = match event {
-                    Event::Text(t) => decode(t),
-                    Event::Literal(t) => t.to_string(),
-                    _ => unreachable!(),
-                };
+                let t = decoded(event).unwrap_or_default();
                 if link.is_some() {
                     linked += crate::token::letters(&t);
                 }
                 text.push_str(&t);
             }
             Event::Open { name, attrs, closed } => {
-                if SKIP_TAGS.contains(&name.as_str()) || (!keep_notes && is_note(&name, attrs)) {
+                let closed = *closed;
+                if SKIP_TAGS.contains(&name.as_str()) || (!keep_notes && is_note(name, attrs)) {
                     if !closed {
-                        skip = Some((name, 1));
+                        i += end_of(name, &events[i..]);
                     }
                     continue;
                 }
-                if name == "br" {
+                if name == "table" && !closed && card.is_none() && link.is_none()
+                    && let Some((lines, len)) = table_window(&events[i..], keep_notes)
+                {
+                    flush(&mut text, &mut linked, heading, None, &mut out);
+                    out.push(Block { kind: Kind::Window, text: lines.join("\n") });
+                    i += len;
+                } else if name == "pre" {
+                    if closed {
+                        continue;
+                    }
+                    let len = end_of(name, &events[i..]);
+                    flush(&mut text, &mut linked, heading, card.as_mut().map(|c| &mut c.2), &mut out);
+                    let found = preformatted(&events[i..i + len], keep_notes);
+                    match &mut card {
+                        Some((_, _, lines)) => lines.extend(found.iter().flat_map(|b| b.text.lines()).map(String::from)),
+                        None => out.extend(found),
+                    }
+                    i += len;
+                } else if name == "br" {
                     match &mut card {
                         Some((_, _, lines)) => flush(&mut text, &mut linked, false, Some(lines), &mut out),
                         None => text.push(' '),
@@ -259,10 +402,10 @@ pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
                         continue;
                     }
                     depth += usize::from(name != "hr");
-                    heading = is_heading(&name);
+                    heading = is_heading(name);
                     match &mut card {
-                        Some((tag, depth, _)) if *tag == name => *depth += 1,
-                        None if is_card(&name, attrs) => card = Some((name, 1, Vec::new())),
+                        Some((tag, depth, _)) if tag == name => *depth += 1,
+                        None if is_card(name, attrs) => card = Some((name.clone(), 1, Vec::new())),
                         _ => {}
                     }
                 }
@@ -276,7 +419,7 @@ pub fn blocks(src: &str, keep_notes: bool) -> Vec<Block> {
                     depth = depth.saturating_sub(1);
                     link = link.filter(|&began| began <= depth);
                     if let Some((tag, depth, _)) = &mut card
-                        && *tag == name
+                        && tag == name
                     {
                         *depth -= 1;
                         if *depth == 0 {
@@ -399,6 +542,21 @@ mod tests {
         assert_eq!(decode("&nbsp;&amp;&apos;&bogus;&Eacute;"), " &'&bogus;É");
         // NUL isn't a character a page may hold.
         assert_eq!(decode("a&#0;b&#x0;c"), "a\u{fffd}b\u{fffd}c");
+    }
+
+    #[test]
+    fn old_windows_character_numbers_are_understood() {
+        assert_eq!(decode("&#147;It&#146;s late&#133;&#148; &#x97; &#128;5"), "“It’s late…” — €5");
+        // Windows never gave this one a meaning.
+        assert_eq!(decode("&#129;"), "\u{81}");
+    }
+
+    #[test]
+    fn many_open_tables_are_quick() {
+        let began = std::time::Instant::now();
+        blocks(&"<table><tr><td>x".repeat(50_000), false);
+        blocks(&"<pre>x".repeat(50_000), false);
+        assert!(began.elapsed().as_secs_f64() < 2.0, "{:?}", began.elapsed());
     }
 
     #[test]

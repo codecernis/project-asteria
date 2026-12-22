@@ -32,7 +32,7 @@ pub fn boilerplate(docs: &[Vec<Block>]) -> HashSet<String> {
     let real: Vec<&Vec<Block>> = docs.iter().filter(|d| d.len() > 10).collect();
     for doc in &real {
         let lines: Vec<&str> =
-            doc.iter().filter(|b| matches!(b.kind, Kind::Para | Kind::Heading)).map(|b| b.text.as_str()).collect();
+            doc.iter().filter(|b| matches!(b.kind, Kind::Para | Kind::Heading | Kind::Window)).map(|b| b.text.as_str()).collect();
         let edges: HashSet<&str> = lines.iter().take(EDGE).chain(lines.iter().rev().take(EDGE)).copied().collect();
         for line in edges.into_iter().filter(|l| l.len() < 200 && letters(l) > 0) {
             *seen.entry(line).or_default() += 1;
@@ -46,12 +46,14 @@ pub fn boilerplate(docs: &[Vec<Block>]) -> HashSet<String> {
 fn is_notice(text: &str) -> bool {
     let lower = text.trim_start_matches(['(', '[', '*', ' ']).to_lowercase().replace('’', "'");
     let starts = [
-        "t/n", "tl/n", "tn:", "tl:", "tl note", "t.n", "translator note", "translator's note", "translator:",
+        "t/n", "tl/n", "tn:", "tl:", "tl note", "translator note", "translator's note", "translator:",
         "translated by", "editor's note", "editor:", "note [", "ctrl+",
     ];
     let address = ["http://", "https://", "discord.gg", "patreon.com", "webnovel.com"];
     let phrase = ["read at ", "read latest", "read more at"];
-    starts.iter().any(|s| lower.starts_with(s))
+    // Not `T.N.T.`
+    let dotted = lower.strip_prefix("t.n").is_some_and(|l| !l.strip_prefix('.').unwrap_or(l).starts_with(char::is_alphabetic));
+    dotted || starts.iter().any(|s| lower.starts_with(s))
         || text.len() < 250
             && (address.iter().any(|s| lower.contains(s)) || www_starts_word(&lower) || phrase.iter().any(|s| lower.contains(s)) && has_domain(&lower))
 }
@@ -117,6 +119,12 @@ fn strip_superscripts(text: &str) -> String {
     out
 }
 
+/// A guessed status window without its adverts, and what to treat it as: one line on its own is only a line.
+fn window(text: &str, keep_notes: bool) -> (Kind, String) {
+    let lines: Vec<&str> = text.lines().filter(|l| keep_notes || !is_notice(l)).collect();
+    (if lines.len() > 1 { Kind::Card } else { Kind::Para }, lines.join("\n"))
+}
+
 /// Clean one spine document. `None` when there is nothing to read in it.
 pub fn chapter(blocks: &[Block], boiler: &HashSet<String>, keep_notes: bool) -> Option<Chapter> {
     let mut title: Vec<String> = Vec::new();
@@ -125,14 +133,18 @@ pub fn chapter(blocks: &[Block], boiler: &HashSet<String>, keep_notes: bool) -> 
     let mut cut_words = 0;
     // The same lines `boilerplate()` counted: the first and last few Para and Heading blocks.
     let lines: Vec<usize> =
-        blocks.iter().enumerate().filter(|(_, b)| matches!(b.kind, Kind::Para | Kind::Heading)).map(|(i, _)| i).collect();
+        blocks.iter().enumerate().filter(|(_, b)| matches!(b.kind, Kind::Para | Kind::Heading | Kind::Window)).map(|(i, _)| i).collect();
     let edge: HashSet<usize> = lines.iter().take(EDGE).chain(lines.iter().rev().take(EDGE)).copied().collect();
     for (i, b) in blocks.iter().enumerate() {
-        if !keep_notes && b.kind != Kind::Card && (edge.contains(&i) && boiler.contains(&b.text) || is_notice(&b.text)) {
+        if !keep_notes && b.kind != Kind::Card && (edge.contains(&i) && boiler.contains(&b.text) || b.kind != Kind::Window && is_notice(&b.text)) {
             continue;
         }
         let text = if keep_notes { b.text.clone() } else { strip_superscripts(&b.text) };
-        match b.kind {
+        let (kind, text) = if b.kind == Kind::Window { window(&text, keep_notes) } else { (b.kind.clone(), text) };
+        if b.kind == Kind::Window && text.is_empty() {
+            continue;
+        }
+        match kind {
             Kind::Heading if body_words == 0 => title.push(text),
             Kind::Heading => paras.push(Para { tag: Tag::Title, text }),
             Kind::Card => {
@@ -179,28 +191,59 @@ pub fn chapter(blocks: &[Block], boiler: &HashSet<String>, keep_notes: bool) -> 
     Some(Chapter { title, paras: all, cut_words })
 }
 
-/// `[Status]` followed by two or more `Key: value` lines is a status window
-/// the book didn't mark up as one.
+/// Lines that are a status window the book didn't mark up as one: `[Status]` and two or more `Key: value` lines, or
+/// three or more short ones with a number among them, and the plain `Status` above them if there is one.
 fn join_windows(paras: Vec<Para>) -> Vec<Para> {
     let mut out = Vec::with_capacity(paras.len());
     let mut i = 0;
+    // Up to here the lines are a chat or a list. Looking again from each of them takes minutes on a very long one.
+    let mut plain = 0;
     while i < paras.len() {
-        if paras[i].tag == Tag::System {
-            let run = paras[i + 1..]
-                .iter()
-                .take_while(|p| matches!(p.tag, Tag::System | Tag::Normal) && is_field(&p.text))
-                .count();
-            if run >= 2 {
-                let lines: Vec<&str> = paras[i..=i + run].iter().map(|p| p.text.as_str()).collect();
-                out.push(Para { tag: Tag::Card, text: lines.join("\n") });
-                i += run + 1;
-                continue;
+        let fields = |from: usize| paras[from..].iter().take_while(|p| matches!(p.tag, Tag::System | Tag::Normal) && is_field(&p.text)).count();
+        let len = if paras[i].tag == Tag::System && fields(i + 1) >= 2 {
+            1 + fields(i + 1)
+        } else if i < plain {
+            0
+        } else {
+            let head = usize::from(is_window_title(&paras[i]));
+            let run = fields(i + head);
+            let lines = &paras[i + head..i + head + run];
+            if run >= 3 && lines.iter().all(|p| is_stat(&p.text)) && lines.iter().any(|p| has_number_value(&p.text)) {
+                head + run
+            } else {
+                plain = i + head + run;
+                0
             }
+        };
+        if len > 0 {
+            let lines: Vec<&str> = paras[i..i + len].iter().map(|p| p.text.as_str()).collect();
+            out.push(Para { tag: Tag::Card, text: lines.join("\n") });
+            i += len;
+        } else {
+            out.push(paras[i].clone());
+            i += 1;
         }
-        out.push(paras[i].clone());
-        i += 1;
     }
     out
+}
+
+/// `Status` or `Dave's Stats`, but not a sentence.
+fn is_window_title(p: &Para) -> bool {
+    p.tag == Tag::Normal
+        && !is_field(&p.text)
+        && words(&p.text) <= 4
+        && p.text.starts_with(char::is_uppercase)
+        && p.text.ends_with(|c: char| c.is_alphanumeric() || c == ':')
+}
+
+/// A field with a short value and no number in its name. Chats run longer, and `June 1st, 13:00` is a time.
+fn is_stat(field: &str) -> bool {
+    field.split_once(':').is_some_and(|(k, v)| words(v) <= 8 && !k.contains(|c: char| c.is_ascii_digit()))
+}
+
+/// `Level: 4`, `HP: +20`, but not `Dave: See you at 4`.
+fn has_number_value(field: &str) -> bool {
+    field.split_once(':').is_some_and(|(_, v)| v.trim_start().trim_start_matches(['+', '-']).starts_with(|c: char| c.is_ascii_digit()))
 }
 
 pub fn tokens(chapter: &Chapter) -> Vec<Token> {
@@ -353,5 +396,100 @@ mod tests {
         let (a, b) = f.split_at(f.find("<p>Line 6 ").unwrap());
         assert!(texts(&format!("{a}<p>No.</p>{b}")).iter().any(|t| t == "No."));
         assert!(!texts(&format!("{f}<p>No.</p>")).iter().any(|t| t == "No."));
+    }
+
+    fn cards(src: &str) -> Vec<String> {
+        clean(src).paras.into_iter().filter(|p| p.tag == Tag::Card).map(|p| p.text).collect()
+    }
+
+    fn texts(src: &str) -> Vec<String> {
+        clean(src).paras[1..].iter().map(|p| p.text.clone()).collect()
+    }
+
+    const STATS: &str = "Name: Dave\nLevel: 4\nStrength: 12";
+
+    #[test]
+    fn a_table_of_stats_is_a_card() {
+        assert_eq!(cards("<p>Look.</p><table><tr><th>Name</th><td>Dave</td></tr><tr><td>Level:</td><td>4</td></tr><tr><td><p>Strength</p></td><td><b>12</b></td></tr></table><p>Wow.</p>"), [STATS]);
+        // One cell holding every line, as Royal Road writes them.
+        assert_eq!(cards("<p>Look.</p><table><tbody><tr><td><p>[Level Up!]</p><p>Name: Dave<br/>Level: 4</p></td></tr></tbody></table>"), ["[Level Up!]\nName: Dave\nLevel: 4"]);
+        assert_eq!(cards("<p>x</p><table><tr><td>STR</td><td>4</td><td>+1</td></tr><tr><td>DEX</td><td>5</td><td></td></tr></table>"), ["STR | 4 | +1\nDEX: 5"]);
+    }
+
+    #[test]
+    fn a_table_used_for_layout_is_not_a_card() {
+        let c = clean("<table><tr><td></td><td class='chapter'>Chapter 124</td><td></td></tr></table><p>Story.</p>");
+        assert!(c.paras.iter().all(|p| p.tag != Tag::Card));
+        let c = clean("<table><tr><td><h1>Chapter 1</h1></td></tr><tr><td><p>Story.</p></td></tr></table>");
+        assert_eq!((c.title.as_str(), c.paras[1].tag), ("Chapter 1", Tag::Normal));
+        // A whole chapter in a table still reads as words, and the stats inside it are still a card.
+        let story = "<p>word word word word word word word word word word</p>".repeat(30);
+        let c = clean(&format!("<table><tr><td>{story}<table><tr><td>Name</td><td>Dave</td></tr><tr><td>Level</td><td>4</td></tr></table>{story}</td></tr></table>"));
+        assert_eq!(c.paras.iter().filter(|p| p.tag == Tag::Card).map(|p| p.text.as_str()).collect::<Vec<_>>(), ["Name: Dave\nLevel: 4"]);
+        assert_eq!(c.paras.iter().filter(|p| p.tag == Tag::Normal).count(), 60);
+    }
+
+    #[test]
+    fn adverts_and_links_in_a_table_still_go() {
+        assert_eq!(texts("<p>Story.</p><table><tr><td>Read latest chapters at novelsite.com</td></tr><tr><td>Join discord.gg/x</td></tr></table>"), ["Story."]);
+        assert_eq!(texts("<p>Story.</p><table><tr><td><a href='a'>Previous</a></td><td><a href='b'>Next</a></td></tr><tr><td><a href='c'>Contents</a></td></tr></table>"), ["Story."]);
+        let docs: Vec<Vec<Block>> = (0..8)
+            .map(|n| {
+                let filler: String = (0..12).map(|i| format!("<p>Line {i} of story {n}.</p>")).collect();
+                blocks(&format!("{filler}<table><tr><td>Thanks for reading</td></tr><tr><td>See you tomorrow</td></tr></table>"), false)
+            })
+            .collect();
+        let c = chapter(&docs[0], &boilerplate(&docs), false).unwrap();
+        assert_eq!(c.paras.last().unwrap().text, "Line 11 of story 0.");
+    }
+
+    #[test]
+    fn preformatted_stats_are_a_card() {
+        assert_eq!(cards("<p>Look.</p><pre>Name: Dave\nLevel: 4\nStrength: 12</pre><p>Wow.</p>"), [STATS]);
+        assert_eq!(cards("<p>Look.</p><pre>+-----------+\n| Name: Dave |\n| Level: 4 |\n| Strength: 12 |\n+-----------+</pre>"), [STATS]);
+    }
+
+    #[test]
+    fn preformatted_story_is_read_and_drawings_are_not() {
+        assert_eq!(texts("<p>One.</p><pre>He opened\nthe door.</pre><p>Two.</p>")[0], "One.");
+        let long = "Many words stood here in\na row on this line.\n\n".repeat(30);
+        let t = texts(&format!("<p>One.</p><pre>{long}</pre><p>Two.</p>"));
+        assert_eq!((t.len(), t[1].as_str()), (32, "Many words stood here in a row on this line."));
+        assert_eq!(texts("<p>One.</p><pre>v v v | v v\n | v \u{96e8} v |\n v | v</pre><p>Two.</p>"), ["One.", "Two."]);
+        assert_eq!(texts("<p>One.</p><pre>Read latest chapters at novelsite.com</pre><p>Two.</p>"), ["One.", "Two."]);
+    }
+
+    #[test]
+    fn stats_under_a_plain_heading_are_a_card() {
+        let stats = "<p>Name: Dave</p><p>Level: 4</p><p>Strength: 12</p>";
+        assert_eq!(cards(&format!("<p>He looked.</p><p><strong>Status</strong></p>{stats}<p>Wow.</p>")), [format!("Status\n{STATS}")]);
+        assert_eq!(cards(&format!("<p>He looked.</p><blockquote>{stats}</blockquote><p>Wow.</p>")), [STATS]);
+        assert_eq!(texts(&format!("<p>He looked.</p><blockquote>{stats}</blockquote>"))[0], "He looked.");
+    }
+
+    #[test]
+    fn a_chat_or_a_list_of_two_is_not_a_card() {
+        assert!(cards("<p>x</p><p>Dave: Are you there?</p><p>Kim: Yes.</p><p>Dave: Good.</p>").is_empty());
+        // Numbers alone don't make a window: chats, notes and timelines have them too.
+        assert!(cards("<p>x</p><p>-Dave: I paid for 300 of them last week. Did anyone pay more?</p><p>-Kim: 10 is about normal</p><p>-Lee: No.</p>").is_empty());
+        assert!(cards("<p>Notes</p><p>Present: Dave, Kim, Lee, the goblin king, two of his guards and a cook</p><p>Place: the hall</p><p>Votes: 4</p>").is_empty());
+        assert!(cards("<p>x</p><p>June 1st, 13:00. Dave wakes.</p><p>June 2nd, 16:00. Dave sleeps.</p><p>June 3rd, 17:11. Dave wakes.</p>").is_empty());
+        assert!(cards("<p>x</p><p>Time: 4 pm</p><p>Place: the square</p><p>He read it twice.</p>").is_empty());
+    }
+
+    #[test]
+    fn a_very_long_chat_is_quick() {
+        let paras = vec![Para { tag: Tag::Normal, text: "Dave: Hello there".into() }; 50_000];
+        let began = std::time::Instant::now();
+        assert_eq!(join_windows(paras).len(), 50_000);
+        assert!(began.elapsed().as_secs_f64() < 2.0, "{:?}", began.elapsed());
+    }
+
+    #[test]
+    fn tnt_is_not_a_translators_note() {
+        assert!(!is_notice("T.N.T. was stacked to the ceiling."));
+        for t in ["T.N: a pun", "T.N. a pun", "(T.N.: a pun)", "T.N - a pun"] {
+            assert!(is_notice(t), "{t}");
+        }
     }
 }
