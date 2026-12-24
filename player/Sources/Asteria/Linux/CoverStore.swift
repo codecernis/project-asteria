@@ -100,8 +100,11 @@ func drawCover(_ cr: OpaquePointer, _ state: CoverStore.Slot.State, title: Strin
         paint(cr, Ink(colours[Int(stableHash(id) % UInt64(colours.count))]), r)
         let room = CGSize(width: r.width - 36 * r.width / 150, height: r.height - 36 * r.width / 150)
         for size in [22.0, 18, 15, 11] {
-            let text = Words(title, Ink(\.base), Typeface(family: Theme.serif, size: size * r.width / 150, weight: 600), width: room.width, centred: true)
-            guard text.size.height <= room.height || size == 11 else { continue }
+            let face = Typeface(family: Theme.serif, size: size * r.width / 150, weight: 600)
+            let text = Words(title, Ink(\.base), face, width: room.width, centred: true)
+            // Small enough that no word is broken in two.
+            let widest = title.split(separator: " ").map { Words(String($0), Ink(0), face).size.width }.max() ?? 0
+            guard text.size.height <= room.height && widest <= room.width || size == 11 else { continue }
             text.draw(cr, r.minX + (r.width - room.width) / 2, r.midY - min(text.size.height, room.height) / 2)
             break
         }

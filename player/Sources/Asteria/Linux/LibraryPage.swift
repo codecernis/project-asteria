@@ -42,7 +42,13 @@ final class LibraryPage {
         let missing = centred([label("Can't find your library folder.", css: "medium"), path, button("Choose folder…") { model.chooseLibraryFolder() }])
 
         widget = stack(GTK_ORIENTATION_VERTICAL, 0, [head, rows, notice, grid.widget, empty, missing])
-        margins(widget, top: 8, sides: 40)
+        // The ring needs room at the edges, and the covers still line up with the title.
+        let rim = Int(CoverGrid.rim)
+        margins(widget, top: 8, sides: 40 - rim)
+        for part in [head, rows, notice, empty, missing] {
+            gtk_widget_set_margin_start(part, gint(rim))
+            gtk_widget_set_margin_end(part, gint(rim))
+        }
         fill(widget)
 
         observe {
@@ -137,11 +143,12 @@ final class CoverGrid {
     private let model: AppModel
     private let scroller: Widget
     private let fixed: Widget
+    private let ruler: Widget
     private var columns = GridColumns(width: 0)
     private var cells: [Widget] = []
     private var watch = Watch()
     /// Room around a cell for the ring and the lifted cover.
-    private static let rim = 12.0
+    static let rim = 12.0
 
     init(model: AppModel) {
         self.model = model
@@ -152,11 +159,10 @@ final class CoverGrid {
         gtk_scrolled_window_set_policy(scroller.opaque, GTK_POLICY_EXTERNAL, GTK_POLICY_AUTOMATIC)
         gtk_scrolled_window_set_child(scroller.opaque, fixed)
         // Under the scroller, only to hear how wide it is.
-        let ruler = canvas { _, _, _ in }
+        ruler = canvas { _, _, _ in }
         gtk_overlay_set_child(widget.opaque, ruler)
         gtk_overlay_add_overlay(widget.opaque, scroller)
         fill(widget)
-        margins(widget, sides: -0)
         onResize(ruler) { [unowned self] w, _ in
             let next = GridColumns(width: w - 2 * Self.rim)
             guard next != columns else { return }
@@ -165,9 +171,6 @@ final class CoverGrid {
             // Not in the middle of GTK handing out sizes.
             DispatchQueue.main.async { MainActor.assumeIsolated { self.place() } }
         }
-        // The ring needs room at the edges, and the covers still line up with the title.
-        gtk_widget_set_margin_start(widget, gint(-Self.rim))
-        gtk_widget_set_margin_end(widget, gint(-Self.rim))
         observe { [unowned self] in
             _ = model.books
             _ = model.settings.theme
@@ -239,7 +242,9 @@ final class CoverGrid {
         onPress(w, button: 3) { [unowned self] _, x, y in
             guard on(x, y) else { return }
             model.selected = i
-            model.screens.window?.menu = showBookMenu(model, for: book, on: w, at: CGPoint(x: x, y: y), instead: self.model.screens.window?.menu)
+            var (from, to) = (graphene_point_t(x: Float(x), y: Float(y)), graphene_point_t())
+            _ = gtk_widget_compute_point(w, ruler, &from, &to)
+            model.screens.window?.menu = showBookMenu(model, for: book, on: ruler, at: CGPoint(x: Double(to.x), y: Double(to.y)), instead: model.screens.window?.menu)
         }
         let motion = gtk_event_controller_motion_new()!
         func hover(_ now: Int?) {

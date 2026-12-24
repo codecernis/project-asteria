@@ -57,6 +57,7 @@ final class Words {
         pango_layout_set_spacing(layout, Int32(spacing * Double(PANGO_SCALE)))
 
         let list = pango_attr_list_new()
+        pango_attr_list_insert(list, pango_attr_insert_hyphens_new(0))
         var features: [String] = []
         if face.evenDigits { features.append("tnum=1") }
         if face.apart || face.plain { features += ["liga=0", "clig=0", "dlig=0", "calt=0"] }
@@ -115,6 +116,8 @@ final class Words {
         pango_layout_get_extents(layout, &r, nil)
         return rect(r)
     }
+    /// Nothing on this system has some of these letters, so a box is drawn.
+    var isMissingLetters: Bool { pango_layout_get_unknown_glyphs_count(layout) > 0 }
     var baseline: Double { Double(pango_layout_get_baseline(layout)) / Double(PANGO_SCALE) }
     /// The left edge of the letter at a byte.
     func x(ofByte i: Int) -> Double {
@@ -123,9 +126,40 @@ final class Words {
         return Double(r.x) / Double(PANGO_SCALE)
     }
 
+    /// Where some letters' own ink is, or nil if they have none.
+    func ink(ofBytes range: Range<Int>) -> CGRect? {
+        let at = pango_layout_get_iter(layout)
+        defer { pango_layout_iter_free(at) }
+        var out: CGRect?
+        repeat {
+            guard range.contains(Int(pango_layout_iter_get_index(at))) else { continue }
+            var r = PangoRectangle()
+            pango_layout_iter_get_cluster_extents(at, &r, nil)
+            if r.width > 0 { out = out?.union(rect(r)) ?? rect(r) }
+        } while pango_layout_iter_next_cluster(at) != 0
+        return out
+    }
+
+    /// The middle of the letters' outline from side to side, or nil if they have none, as a colour picture hasn't.
+    var outlineMiddle: Double? {
+        let surface = cairo_recording_surface_create(CAIRO_CONTENT_ALPHA, nil)
+        let cr = cairo_create(surface)!
+        defer {
+            cairo_destroy(cr)
+            cairo_surface_destroy(surface)
+        }
+        cairo_set_tolerance(cr, 0.002)
+        cairo_move_to(cr, 0, 0)
+        pango_cairo_layout_path(cr, layout)
+        var (left, top, right, bottom) = (0.0, 0.0, 0.0, 0.0)
+        cairo_fill_extents(cr, &left, &top, &right, &bottom)
+        return right > left ? (left + right) / 2 : nil
+    }
+
     func draw(_ cr: OpaquePointer, _ x: Double, _ y: Double) {
         cairo_move_to(cr, x, y)
-        pango_cairo_update_layout(cr, layout)
+        // Not `pango_cairo_update_layout`: it would leave this drawing's scale behind for the next word's measurements,
+        // and put its anchor off by a pixel after every word that had to shrink.
         pango_cairo_show_layout(cr, layout)
     }
 }

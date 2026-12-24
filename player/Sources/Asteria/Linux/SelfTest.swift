@@ -36,12 +36,308 @@ enum SelfTest {
         Task {
             switch name {
             case "loop": await loop(model)
+            case "tour": await tour(model)
+            case "keys": await keys(model)
+            case "hold": await hold(model)
             default: check("a test called \(name)", false)
             }
             say(failed == 0 ? "\(name): passed" : "\(name): \(failed) FAILED")
             exit(failed == 0 ? 0 : 1)
         }
     }
+
+    // MARK: Hands and eyes
+
+    /// Another program, waited for.
+    @discardableResult
+    static func shell(_ command: String...) async -> String {
+        let process = Process()
+        process.executableURL = URL(filePath: "/usr/bin/env")
+        process.arguments = command
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+        guard (try? process.run()) != nil else { return "" }
+        let handle = pipe.fileHandleForReading
+        return await Task.detached {
+            let out = String(decoding: handle.readDataToEndOfFile(), as: UTF8.self)
+            process.waitUntilExit()
+            return out
+        }.value
+    }
+
+    /// Real presses, through the screen's own keyboard.
+    static func press(_ keys: String...) async {
+        for key in keys { await shell("xdotool", "key", key) }
+        await rest(0.12)
+    }
+    static func rest(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
+
+    /// A picture of the whole screen, to be looked at.
+    static func shot(_ name: String) async {
+        await rest(0.25)
+        await shell("import", "-window", "root", "/shots/\(name).png")
+    }
+
+    /// The keyboard goes to the book window: there's no window manager here to hand it over.
+    static func focus(_ model: AppModel) async {
+        let id = await shell("xdotool", "search", "--name", "^Asteria$").split(separator: "\n").last.map(String.init) ?? ""
+        await shell("xdotool", "windowfocus", "--sync", id)
+        _ = await until(2) { model.screens.window?.isActive == true }
+    }
+
+    static var books: [URL] {
+        ((try? FileManager.default.contentsOfDirectory(at: URL(filePath: "/books"), includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.pathExtension == "epub" }.sorted { $0.path < $1.path }
+    }
+
+    // MARK: Every screen, to look at
+
+    private static func tour(_ model: AppModel) async {
+        let tag = ProcessInfo.processInfo.environment["ASTERIA_TEST_ARGS"].flatMap { $0.isEmpty ? nil : $0 } ?? "mocha"
+        if let theme = PlayerCore.Settings.ThemeName(rawValue: tag) { model.change { $0.theme = theme } }
+        func shot(_ name: String) async { await Self.shot("\(tag)-\(name)") }
+        await focus(model)
+        check("the window has the keyboard", model.screens.window?.isActive == true)
+        if model.books.count < books.count {
+            await shot("empty")
+            model.importer.add(books + [URL(filePath: "/tmp/notes.pdf")])
+            _ = await until(20) { if case .working(let p)? = model.importer.jobs.first(where: { $0.state != .waiting && !$0.needsYou })?.state { p > 0.3 } else { false } }
+            await shot("importing")
+        }
+        check("every book is in the library", await until(60) { model.books.count == books.count && model.importer.jobs.allSatisfy(\.needsYou) }, "\(model.books.count)")
+        await rest(1)
+        for job in model.importer.jobs { job.state == .asking ? model.importer.cancel(job.id) : model.importer.dismiss(job.id) }
+        await press("Right")
+        await shot("library")
+        await press("Return")
+        check("Return opens a book", model.screen == .reader)
+        await rest(0.3)
+        await shot("opened")
+        // Well into the book, where there are words, messages and status windows.
+        if let reader = model.reader { reader.go(toChapter: min(12, reader.book.chapters.count - 1)); for _ in 0..<60 { reader.step(by: 1) } ; model.refresh() }
+        await shot("paused")
+        await press("space")
+        await rest(1.5)
+        check("space reads", model.playing)
+        await shot("reading")
+        await press("Return")
+        check("Return pauses", !model.playing)
+        await press("t")
+        await shot("chapters")
+        await shell("xdotool", "type", "the")
+        await shot("chapter-search")
+        await press("Escape")
+        await shell("xdotool", "keydown", "m")
+        await rest(0.8)
+        await shot("map-held")
+        await shell("xdotool", "keyup", "m")
+        await rest(0.2)
+        if let reader = model.reader, let chapter = cards(in: reader.book, model) {
+            reader.go(toChapter: chapter)
+            while reader.token.tag != .card, reader.index + 1 < reader.chapter.tokens.count { reader.step(by: 1) }
+            model.refresh()
+            await shot("card")
+        }
+        if let reader = model.reader {
+            reader.go(toChapter: reader.book.chapters.count - 1)
+            reader.jump(to: reader.chapter.tokens.count - 4)
+            model.refresh()
+            await press("space")
+            check("the book ends", await until(8) { model.finished && !model.playing })
+            await shot("end")
+        }
+        await press("Escape")
+        check("Esc goes back to the library", model.screen == .library)
+        for tab in SettingsTab.allCases {
+            model.settingsTab = tab
+            model.openSettings()
+            await rest(0.3)
+            await shot("settings-\(tab.rawValue.lowercased())")
+        }
+        gtk_window_close(model.screens.settings!.widget.to(GtkWindow.self))
+        await rest(0.2)
+        await focus(model)
+        await shell("xdotool", "mousemove", "\(100 * scale)", "\(220 * scale)")
+        await rest(0.2)
+        await shell("xdotool", "click", "3")
+        await rest(0.3)
+        check("a right click shows the menu", model.screens.window?.menuIsUp == true)
+        await shot("menu")
+    }
+
+    // MARK: Every key in the README
+
+    private static func keys(_ model: AppModel) async {
+        await focus(model)
+        let book = await one(model)
+        await press("Return")
+        guard let reader = model.reader else { return check("the book opens", false) }
+        check("the book opens", reader.book.id == book)
+        func at() -> [Int] { [reader.chapterIndex, reader.index] }
+        for _ in 0..<40 { reader.step(by: 1) }
+
+        await press("space")
+        check("Space reads", await until(1) { model.playing })
+        await press("Return")
+        check("Return pauses", !model.playing)
+        var was = at()
+        await press("k")
+        check("k goes a word on", at()[1] > was[1])
+        await press("j")
+        check("j goes a word back", at() == was)
+        for _ in 0..<3 { await press("bracketright") }
+        check("] goes a sentence on", at()[1] > was[1])
+        was = at()
+        await press("bracketleft")
+        check("[ goes back", at()[1] < was[1] || at()[0] < was[0])
+        let speed = model.wpm
+        await press("Right")
+        check("Right is faster", model.wpm == speed + 25 && model.speedChanged)
+        await press("Left")
+        check("Left is slower", model.wpm == speed)
+        let size = model.settings.textScale
+        await press("Up")
+        check("Up is bigger", model.settings.textScale > size)
+        await press("Down", "Down")
+        check("Down is smaller", model.settings.textScale < size)
+        await press("ctrl+equal")
+        check("Ctrl+= is bigger", abs(model.settings.textScale - size) < 0.001)
+        await press("ctrl+minus")
+        check("Ctrl+- is smaller", model.settings.textScale < size)
+        await press("ctrl+plus")
+
+        await press("l")
+        check("l goes to the next chapter", at() == [1, 0])
+        await press("h")
+        check("h goes to the one before", at()[0] == 0)
+        await press("b")
+        check("b goes back to where you were", model.canGoBack || at() != [0, 0], "\(at())")
+
+        // m: a tap is the minimap, a hold is the page.
+        let map = model.minimapVisible
+        await press("m")
+        check("m hides or shows the minimap", model.minimapVisible != map)
+        await press("m")
+        await shell("xdotool", "keydown", "m")
+        check("m held shows the page", await until(1.5) { model.zoomVisible })
+        await rest(0.6)
+        check("m still held keeps it", model.zoomVisible)
+        await shell("xdotool", "keyup", "m")
+        check("m let go hides it", await until(1) { !model.zoomVisible })
+        check("a hold leaves the minimap alone", model.minimapVisible == map)
+
+        // Space: a hold is half speed.
+        await press("Return")
+        await rest(0.3)
+        await shell("xdotool", "keydown", "space")
+        check("Space held is half speed", await until(1.5) { model.slowed || model.holding })
+        await rest(0.6)
+        check("a held Space repeats and stays held", model.playing && (model.slowed || model.holding))
+        await shell("xdotool", "keyup", "space")
+        check("let go, it's full speed again", await until(1) { !model.slowed && !model.holding } && model.playing)
+        await press("Return")
+
+        await press("t")
+        check("t opens the chapters", model.chapterListVisible)
+        await shell("xdotool", "type", "chapter")
+        await rest(0.2)
+        check("letters search", model.chapterQuery == "chapter", model.chapterQuery)
+        await press("ctrl+BackSpace")
+        check("Ctrl+Backspace clears the search, not the book", model.chapterQuery.isEmpty && !model.sheetIsUp && model.reader != nil, model.chapterQuery)
+        await press("Down", "Return")
+        check("Return picks a chapter", !model.chapterListVisible)
+        await press("t", "Escape")
+        check("Esc closes the chapters, not the book", !model.chapterListVisible && model.reader != nil)
+        await press("k")
+        check("keys go back to the reader", model.chapterQuery.isEmpty && !model.playing)
+
+        // Another window in front.
+        model.ignoresFocus = false
+        await press("space")
+        check("reading", model.playing)
+        await press("ctrl+comma")
+        check("Ctrl+, opens Settings", await until(2) { model.screens.settings != nil })
+        await shell("xdotool", "windowfocus", "--sync", await shell("xdotool", "search", "--name", "Asteria Settings").split(separator: "\n").last.map(String.init) ?? "")
+        check("losing the keyboard pauses", await until(2) { !model.playing })
+        let place = model.progress.places[reader.book.id]?.position
+        check("and saves the place", place == reader.position)
+        await press("Escape")
+        await focus(model)
+        await rest(0.2)
+        check("coming back stays paused", !model.playing)
+        model.ignoresFocus = true
+
+        await press("Escape")
+        check("Esc goes to the library", model.screen == .library)
+        await press("Return")
+        check("and Return opens it at the same place", model.reader?.position == place)
+        await press("Escape")
+        model.screens.answer = { _ in false }
+        await press("Delete")
+        check("Delete asks, and Cancel keeps the book", model.books.count == 1)
+        model.screens.answer = { _ in true }
+        await press("ctrl+BackSpace")
+        check("Ctrl+Backspace deletes to the Trash", await until(5) { model.books.isEmpty })
+        let trash = URL(filePath: NSHomeDirectory()).appending(path: ".local/share/Trash/files")
+        check("where it can be found", ((try? FileManager.default.contentsOfDirectory(atPath: trash.path)) ?? []).contains(book), trash.path)
+    }
+
+    /// One small book in the library, which is empty before.
+    private static func one(_ model: AppModel) async -> String {
+        model.importer.add([URL(filePath: "/linux/test/little.epub")])
+        _ = await until(20) { model.books.count == 1 && model.importer.jobs.allSatisfy { $0.state == .done } }
+        check("the little book is in", model.books.count == 1, "\(model.importer.jobs.map(\.state))")
+        return model.books.first?.id ?? ""
+    }
+
+    // MARK: The word stays put, and on time
+
+    /// The anchor letter's middle, measured on the drawn pixels: a thousand different words from a real book if there is one.
+    /// A very long word is drawn between every few, as one that shrinks once put the next word off.
+    private static func hold(_ model: AppModel) async {
+        if let book = books.first {
+            model.importer.add([book])
+            _ = await until(50) { !model.books.isEmpty }
+        } else {
+            _ = await one(model)
+        }
+        model.openFromGrid(0)
+        guard let reader = model.reader else { return check("the book opens", false) }
+        var words: [Token] = []
+        var known: Set<String> = []
+        for chapter in reader.book.chapters.indices where words.count < 1000 {
+            reader.go(toChapter: chapter)
+            for token in reader.chapter.tokens where token.tag != .card && !token.text.isEmpty && words.count < 1000 {
+                if known.insert(token.text).inserted, !Words(token.text, Ink(0), Theme.reading(92)).isMissingLetters { words.append(token) }
+            }
+        }
+        let long = Token(text: "Extraordinarilyunreasonablylongwordthatnobodywouldeversay", anchor: 4)
+        let view = WordView()
+        for face in PlayerCore.Settings.ReadingFont.allCases {
+            Theme.face = face
+            var off: [(String, Double)] = []
+            for (i, token) in words.enumerated() {
+                if i % 10 == 0 {
+                    view.token = long
+                    _ = view.measuredAnchor(1200, 800)
+                }
+                view.token = token
+                if let by = view.measuredAnchor(1200, 800) { off.append((token.text, by)) }
+            }
+            let (least, most) = (off.min { $0.1 < $1.1 }!, off.max { $0.1 < $1.1 }!)
+            check("\(face.rawValue): the anchor stays within 0.1 px over \(off.count) words", most.1 - least.1 < 0.1, "\(least) to \(most)")
+        }
+    }
+
+    static var scale: Int { Int(ProcessInfo.processInfo.environment["SCALE"] ?? "") ?? 1 }
+
+    /// The first chapter with a status window in it.
+    private static func cards(in book: BookInfo, _ model: AppModel) -> Int? {
+        book.chapters.indices.first { i in i > 2 && (try? model.library.chapter(i, of: book))?.tokens.contains { $0.tag == .card } == true }
+    }
+
+    // MARK: The loop
 
     private final class Heard { var lines: [String] = [] }
 

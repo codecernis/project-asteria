@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""Makes little.epub: a made-up book for the self-tests, with a bit of everything a web novel has."""
+import pathlib, zipfile
+out = pathlib.Path(__file__).with_name("little.epub")
+words = "The lamp on the corner had been waiting since morning for somebody to ask it a question and nobody had . "
+def chapter(n):
+    paras = [words.replace(" .", ".") * 2 + f"It counted to {n * 7 + i}, slowly, and began again." for i in range(24)]
+    extra = "<p>[Name: Lamp]<br/>[Level: 12]<br/>[Class: Corner Light]<br/>[Skill: Waiting (Lv. 9)]</p><p>“Extraordinarilyunreasonablylongwordthatnobodywouldeversay,” said the gate. 灯火 등불 ともしび — naïve façade Łódź Привет.</p><p>* * *</p>"
+    return f"<html><head><title>Chapter {n}</title></head><body><h1>Chapter {n}: The Lamp</h1><p>{'</p><p>'.join(paras[:6])}</p>{extra}<p>{'</p><p>'.join(paras[6:])}</p></body></html>"
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    def put(name, text): z.writestr(zipfile.ZipInfo(name, (2025, 1, 1, 0, 0, 0)), text, zipfile.ZIP_DEFLATED)
+    put("mimetype", "application/epub+zip")
+    put("META-INF/container.xml", '<container><rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>')
+    n = 6
+    put("OPS/book.opf", "<package><metadata><dc:title>The Little Lamp</dc:title><dc:creator>Nobody</dc:creator></metadata><manifest>"
+        + "".join(f'<item id="c{i}" href="c{i}.xhtml" media-type="application/xhtml+xml"/>' for i in range(1, n + 1)) + "</manifest><spine>"
+        + "".join(f'<itemref idref="c{i}"/>' for i in range(1, n + 1)) + "</spine></package>")
+    for i in range(1, n + 1): put(f"OPS/c{i}.xhtml", chapter(i))

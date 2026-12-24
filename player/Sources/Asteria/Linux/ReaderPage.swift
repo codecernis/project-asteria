@@ -6,9 +6,11 @@ import PlayerCore
 final class ReaderPage {
     let widget: Widget
     private let model: AppModel
+    private let list: ChapterPanel
 
     init(model: AppModel) {
         self.model = model
+        list = ChapterPanel(model: model)
         let middle = passive(canvas { cr, w, h in Middle.draw(cr, w, h, model) })
         let footer = passive(canvas { cr, w, h in Footer.draw(cr, w, h, model) })
         gtk_widget_set_size_request(footer, -1, 116)
@@ -26,7 +28,6 @@ final class ReaderPage {
             let size = zoom.frame.size
             shadow(cr, CGRect(x: ((w - size.width) / 2).rounded(), y: ((h - size.height) / 2).rounded(), width: size.width, height: size.height), radius: 14)
         }
-        let list = ChapterPanel(model: model)
 
         widget = gtk_overlay_new()
         fill(widget)

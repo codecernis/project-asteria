@@ -3,7 +3,7 @@ import Foundation
 import PlayerCore
 
 /// The menu on a cover. Built by hand because GTK's own menus can't say why an item is greyed out.
-func showBookMenu(_ model: AppModel, for book: BookInfo, on cell: Widget, at point: CGPoint, instead old: Widget?) -> Widget {
+func showBookMenu(_ model: AppModel, for book: BookInfo, on page: Widget, at point: CGPoint, instead old: Widget?) -> Widget {
     if let old { gtk_popover_popdown(old.to(GtkPopover.self)) }
     let menu = gtk_popover_new()!
     let pages = gtk_stack_new()!
@@ -66,7 +66,7 @@ func showBookMenu(_ model: AppModel, for book: BookInfo, on cell: Widget, at poi
     var spot = GdkRectangle(x: gint(point.x), y: gint(point.y), width: 1, height: 1)
     gtk_popover_set_pointing_to(menu.to(GtkPopover.self), &spot)
     // On the page rather than the cell: a cell goes when the library is listed again, and would take an open menu with it.
-    gtk_widget_set_parent(menu, cell)
+    gtk_widget_set_parent(menu, page)
     on(menu.raw, "closed") { DispatchQueue.main.async { MainActor.assumeIsolated { if gtk_widget_get_parent(menu) != nil { gtk_widget_unparent(menu) } } } }
     gtk_popover_popup(menu.to(GtkPopover.self))
     return menu

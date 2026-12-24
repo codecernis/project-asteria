@@ -41,6 +41,8 @@ final class Window {
         // The window can be as small as on the Mac, whatever its pages would like.
         gtk_widget_set_size_request(content, 640, 440)
         gtk_window_set_child(window, content)
+        // Something always has the keyboard, and it's never a button: Space must not press one.
+        gtk_widget_set_focusable(content, 1)
 
         let rim = passive(canvas { cr, w, h in
             outline(cr, Ink(\.teal), CGRect(x: 10, y: 4, width: w - 20, height: h - 14), radius: 12, width: 2)
@@ -85,8 +87,11 @@ final class Window {
         restoreSize()
     }
 
-    func present() { gtk_window_present(widget.to(GtkWindow.self)) }
-    func leaveSearch() { gtk_window_set_focus(widget.to(GtkWindow.self), nil) }
+    func present() {
+        gtk_window_present(widget.to(GtkWindow.self))
+        if !model.chapterListVisible { gtk_widget_grab_focus(content) }
+    }
+    func leaveSearch() { gtk_widget_grab_focus(content) }
     var isActive: Bool { gtk_window_is_active(widget.to(GtkWindow.self)) != 0 }
 
     private func shortcut(_ value: UInt32) -> Bool {
