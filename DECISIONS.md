@@ -205,4 +205,6 @@ Kyle was asleep and had said to build and merge it, so these are Claude's calls,
 | Share the Swift below the screens; rebuild only the screens in GTK 4 | By line count about two thirds of the app carries over. Rewriting it all in Rust would mean two reading engines to keep in step |
 | GTK is called straight from Swift, with no framework between | The word drawing needs GTK's own calls anyway. QuillUI and SwiftCrossUI call themselves unfinished, and SwiftOpenUI's author says it's suspended |
 | A smoothness test comes before the design | It's the one thing that could sink this route |
+| **Kyle:** the friends get a working app, not just a test | The smoothness test had already answered what a virtual machine can. The first real download answers the rest |
+| A plain download with an installer, not a Flatpak | It's shown to run, and a Flatpak would ask each friend for a 435 MB runtime |
 | Flathub is left for later | It refuses AI-made packaging files and submissions, so Kyle would have to write those himself |

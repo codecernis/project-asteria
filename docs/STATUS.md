@@ -16,7 +16,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 
 ## Open
 
-- **Linux port, on the unmerged branch `spike/linux-smoothness`.** Route chosen ([DECISIONS.md](../DECISIONS.md)); no design written yet. The throwaway test and its results are in [spike/linux](../spike/linux/README.md). Next: Kyle's friends run it on real screens, then the design.
+- **Linux port, on the unmerged branch `feat/linux`** (it holds `spike/linux-smoothness` too). The [design](superpowers/specs/2026-12-25-linux-design.md) is written and waits for Kyle's yes; no app code yet. The throwaway test and its results are in [spike/linux](../spike/linux/README.md).
 - Kyle: try 1.1 and veto what he doesn't like.
 - Going back from 1.1 to 1.0.2 drops the new settings the next time it saves.
 - The 30-minute read in `scripts/stress` hasn't finished on 1.1: about 24 good minutes, then the Mac was closed. Kyle accepted that for the merge. Run it again before a release.
@@ -73,3 +73,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-23 | On Kyle's word: `fix/one-row-hints` merged into `main` and installed, still as version 1.1.0. The installed copy matches the build; his places and settings are unchanged. Not pushed |
 | 2026-12-23 | On Kyle's word: `main` pushed to GitHub, with 1.0.2, 1.1.0 and the market notes. No tag or release: the download is still 1.0.1 |
 | 2026-12-25 | Linux port: route chosen, and a throwaway smoothness test built in a virtual machine on `spike/linux-smoothness`. The reading engine compiles on Linux with two lines changed, and its 142 unit tests pass there. Not tried on a real Linux screen |
+| 2026-12-25 | On Kyle's word the Linux version goes straight to a working app instead of waiting on the smoothness test. Design written on `feat/linux`, not approved yet |
