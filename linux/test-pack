@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Installs the packed copy as an ordinary user, runs it from the app menu's entry, and takes it out. Usage: linux/test-pack [x86_64|arm64]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+arch="${1:-x86_64}"; platform="${arch/x86_64/amd64}"
+mkdir -p dist/linux-shots
+docker run --rm --platform "linux/$platform" -v "$PWD/dist/asteria-linux-$arch.tar.gz:/pack.tar.gz:ro" -v "$PWD/dist/linux-shots:/shots" -v "$PWD/linux/test:/books:ro" \
+  "asteria-linux:$platform" bash -c '
+chmod 777 /shots; useradd -m friend; cat > /tmp/go <<"IN"
+set -eu
+ok() { echo "ok   $1"; }
+no() { echo "FAIL $1"; exit 1; }
+cd ~; export HOME=/home/friend XDG_RUNTIME_DIR=/tmp/run DISPLAY=:9 GSK_RENDERER=cairo GTK_A11Y=none; mkdir -m 700 /tmp/run
+tar xzf /pack.tar.gz; cd asteria-linux-*; ./install; cd ~; rm -r asteria-linux-*
+Xvfb :9 -screen 0 1200x800x24 >/dev/null 2>&1 & for _ in $(seq 100); do xdpyinfo >/dev/null 2>&1 && break; sleep 0.1; done
+entry=~/.local/share/applications/io.github.codecernis.Asteria.desktop
+run="$(sed -n "s/^Exec=//p" $entry | tr -d "\"")"
+[ -f ~/.local/share/icons/hicolor/256x256/apps/io.github.codecernis.Asteria.png ] && ok "it has an icon"
+[ "$(~/.local/bin/asteria --version)" = "Asteria $(cat ~/.local/opt/asteria/version)" ] && ok "it runs through its link"
+# A book the way someone would have it, imported by the packed importer.
+~/.local/opt/asteria/asteria-book import /books/little.epub >/dev/null
+[ -d ~/.local/share/asteria/books ] && ok "books go to ~/.local/share/asteria"
+"$run" >/tmp/log 2>&1 & app=$!
+for _ in $(seq 300); do id="$(xdotool search --name "^Asteria$" 2>/dev/null | tail -1)"; [ -n "$id" ] && break; sleep 0.1; done
+[ -n "$id" ] || { cat /tmp/log; no "a window opens"; }
+ok "a window opens"
+sleep 3; xdotool windowfocus $id; sleep 1; import -window root /shots/packed-library.png
+"$run" >/tmp/second 2>&1 & second=$!
+for _ in $(seq 200); do kill -0 $second 2>/dev/null || break; sleep 0.1; done
+kill -0 $second 2>/dev/null && no "a second launch gives way to the first"; ok "a second launch gives way to the first"
+kill -0 $app && ok "which is still there"
+# Handed over by the desktop, not stopped by the lock.
+grep -q "already open" /tmp/second && no "the first one comes forward" || ok "the first one comes forward"
+xdotool key Return; sleep 1; xdotool key space; sleep 6; import -window root /shots/packed-reading.png
+kill $app; wait $app || true
+grep -q "\"token\"\|position" ~/.local/share/asteria/progress.json && ok "being told to quit saves the place"
+[ ! -s /tmp/log ] && ok "it had nothing to complain about" || sed "s/^/     /" /tmp/log
+cd ~; tar xzf /pack.tar.gz; ./asteria-linux-*/install --remove
+[ ! -e ~/.local/opt/asteria ] && [ ! -e $entry ] && [ ! -e ~/.local/bin/asteria ] && ok "--remove takes it all out"
+[ -f ~/.local/share/asteria/progress.json ] && [ -d ~/.local/share/asteria/books ] && ok "and leaves the books and places"
+IN
+chown friend /tmp/go; runuser -u friend -- dbus-run-session -- bash /tmp/go'

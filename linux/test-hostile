@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Broken, odd and huge EPUBs, through the Mac's importer and Linux's: they must say the same and write the same.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[[ -d dist/made/bad ]] || { mkdir -p dist/made; python3 scripts/make-books "$PWD/dist/made"; }
+out="$(mktemp -d "$PWD/dist/hostile.XXXXXX")"; mkdir "$out/mac" "$out/linux"; trap 'rm -rf "$out"' EXIT
+cargo build --release --offline --quiet
+go='for f in "$made"/bad/*.epub "$made"/huge.epub "$made"/many/book-0*.epub "$made"/film/*.epub; do echo "== ${f#"$made"/}"; ASTERIA_HOME="$to" "$bin" import "$f" 2>&1 | sed -E "s|$to||g; s, in [0-9.]+m?s\$,,"; echo "exit ${PIPESTATUS[0]}"; done > "$to/said"'
+made="$PWD/dist/made" to="$out/mac" bin="$PWD/target/release/asteria-book" bash -c "$go"
+docker run --rm -v "$PWD/dist/linux-arm64:/app:ro" -v "$PWD/dist/made:$PWD/dist/made:ro" -v "$out/linux:/to" \
+  -e "made=$PWD/dist/made" -e to=/to -e bin=/app/asteria-book asteria-linux:arm64 bash -c "$go"
+grep -A2 "== bad" "$out/linux/said"
+diff "$out/mac/said" "$out/linux/said" && echo "ok   the same words for all $(grep -c == "$out/mac/said") files"
+# Cover pictures are made by each system's own tools, so only their being there is compared.
+# book.json says when it was imported.
+sed -i '' -E 's/"imported_at": ?[0-9]+//; s/"source_path": ?"[^"]*"//' "$out"/{mac,linux}/books/*/book.json
+list() { (cd "$1/books" && find . -type f ! -name 'cover.*' -exec shasum -a 256 {} + | sort -k2; find . -name 'cover.*' | sed 's/\.[a-z]*$//' | sort); }
+diff <(list "$out/mac") <(list "$out/linux") && echo "ok   the same $(list "$out/mac" | wc -l | tr -d ' ') files written"

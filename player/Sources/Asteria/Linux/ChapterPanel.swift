@@ -30,8 +30,8 @@ final class ChapterPanel {
         gtk_widget_set_vexpand(rows, 1)
         for part in [field, stack(GTK_ORIENTATION_HORIZONTAL, css: "line"), rows!] { gtk_box_append(panel.to(GtkBox.self), part) }
 
-        onPress(dim) { _, _, _ in model.closeChapterList() }
-        onPress(rows) { [unowned self] _, _, y in model.chooseChapter(at: Int((y + scroll - 6) / Self.rowHeight)) }
+        onPress(dim, "released") { _, _, _ in model.closeChapterList() }
+        onPress(rows, "released") { [unowned self] _, _, y in model.chooseChapter(at: Int((y + scroll - 6) / Self.rowHeight)) }
         onScroll(rows, line: 3 * Self.rowHeight) { [unowned self] dy in move(to: scroll + dy) }
         on(field.raw, "changed") { [field] in model.searchChapters(String(cString: gtk_editable_get_text(field.opaque))) }
         onResize(rows) { [unowned self] _, _ in reveal(centred: true) }

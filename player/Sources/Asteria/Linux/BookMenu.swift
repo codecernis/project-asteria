@@ -31,6 +31,7 @@ func showBookMenu(_ model: AppModel, for book: BookInfo, on page: Widget, at poi
     let first = stack(GTK_ORIENTATION_VERTICAL, 0, [
         item("Open With  ›", enabled: there, why: source == nil ? "Import this book again to link its EPUB." : "The original EPUB has moved.", closes: false) {
             gtk_stack_set_visible_child_name(pages.opaque, "apps")
+            gtk_popover_present(menu.to(GtkPopover.self))
         },
         line(),
         item("Reset Chapter Progress", enabled: started, why: "You haven't started this book.") { model.resetChapter(book) },
@@ -67,7 +68,11 @@ func showBookMenu(_ model: AppModel, for book: BookInfo, on page: Widget, at poi
     gtk_popover_set_pointing_to(menu.to(GtkPopover.self), &spot)
     // On the page rather than the cell: a cell goes when the library is listed again, and would take an open menu with it.
     gtk_widget_set_parent(menu, page)
-    on(menu.raw, "closed") { DispatchQueue.main.async { MainActor.assumeIsolated { if gtk_widget_get_parent(menu) != nil { gtk_widget_unparent(menu) } } } }
+    // Forgotten as it closes: it's destroyed right after, and nothing may ask it anything then.
+    on(menu.raw, "closed") {
+        if model.screens.window?.menu == menu { model.screens.window?.menu = nil }
+        DispatchQueue.main.async { MainActor.assumeIsolated { if gtk_widget_get_parent(menu) != nil { gtk_widget_unparent(menu) } } }
+    }
     gtk_popover_popup(menu.to(GtkPopover.self))
     return menu
 }

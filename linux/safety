@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Kills the app and the importer at awkward moments, and looks at what's left. Run by: linux/try safety
+failed=0
+ok() { echo "ok   $1"; }
+no() { echo "FAIL $1"; failed=$((failed + 1)); }
+app="/app/asteria --selftest"
+last() { grep '^at' "$1" | tail -1; }
+
+/app/asteria-book import /linux/test/little.epub >/dev/null || no "the little book is in"
+
+# Told to quit: the very same word.
+$app read-on >/tmp/a 2>&1 & p=$!; sleep 6; kill $p; wait $p
+want="$(last /tmp/a | cut -d' ' -f2,3)"; $app where >/tmp/b 2>&1; got="$(last /tmp/b | cut -d' ' -f2,3)"
+[ -n "$want" ] && [ "$want" = "$got" ] && ok "quit and opened again: the same word ($got)" || no "quit at $want, opened at $got"
+
+# Killed outright while reading, at three moments: no more than 5 seconds are lost.
+for t in 3 8.3 11.7; do
+  $app read-on >/tmp/a 2>&1 & p=$!; sleep "$t"; kill -9 $p; wait $p 2>/dev/null
+  $app where >/tmp/b 2>&1; at="$(last /tmp/b | cut -d' ' -f2,3)"
+  lost="$(awk -v at="$at" '$1 == "at" { t = $4; if ($2 " " $3 == at) s = $4; if (!f) f = $4 } END { if (s == "") s = f; printf "%.1f", t - s }' /tmp/a)"
+  grep -q '^books 1' /tmp/b && ! grep -q problem /tmp/b && awk "BEGIN { exit !($lost <= 5.2) }" && ok "killed after $t s: $lost s of reading lost" || no "killed after $t s: $lost s lost, $(tr '\n' ' ' </tmp/b)"
+done
+
+# The importer, killed in the middle of a huge book, over one that's there already.
+/app/asteria-book import /made/huge.epub >/dev/null 2>&1 || no "the huge book is in"
+# One that got to the end counts as a new import, so the time in book.json may change; nothing else may.
+books() { (cd "$ASTERIA_HOME/books" && find . -type f ! -name book.json -exec md5sum {} + | sort -k2; for b in */book.json; do sed -E 's/"imported_at": ?[0-9]+//' "$b"; done); }
+books > /tmp/before
+for t in 0.02 0.05 0.1 0.2 0.4; do
+  /app/asteria-book import /made/huge.epub >/dev/null 2>&1 & p=$!; sleep $t; kill -9 $p 2>/dev/null; wait $p 2>/dev/null
+done
+/app/asteria-book tidy >/dev/null 2>&1
+books > /tmp/after; cmp -s /tmp/before /tmp/after && ok "the importer killed five times: both books are as they were" || no "the books changed: $(diff /tmp/before /tmp/after | cut -c1-300 | head -4)"
+$app where >/tmp/b 2>&1; grep -q '^books 2' /tmp/b && ok "and the library lists both" || no "the library says $(tr '\n' ' ' </tmp/b)"
+
+# Two at once.
+$app read-on >/tmp/a 2>&1 & p=$!; sleep 2
+$app where 2>&1 | grep -q "already open" && ok "a second copy on one library leaves it alone" || no "two copies on one library"
+kill $p; wait $p
+
+# Damaged files: said, not crashed over.
+cp "$ASTERIA_HOME/progress.json" /tmp/good; echo '{"pla' > "$ASTERIA_HOME/progress.json"
+$app where >/tmp/b 2>&1; grep -q '^books 2' /tmp/b && ok "a damaged places file: the books still open" || no "damaged places: $(tr '\n' ' ' </tmp/b)"
+ls "$ASTERIA_HOME" | grep -qi damaged && ok "and the damaged one is kept" || echo "     kept: $(ls "$ASTERIA_HOME" | tr '\n' ' ')"
+[ $failed = 0 ] && echo "safety: passed" || { echo "safety: $failed FAILED"; exit 1; }

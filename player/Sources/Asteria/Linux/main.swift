@@ -5,6 +5,12 @@ import PlayerCore
 let appID = "io.github.codecernis.Asteria"
 let arguments = Array(CommandLine.arguments.dropFirst())
 if arguments.first == "--cover" { exit(Cover.run(Array(arguments.dropFirst()))) }
+if arguments.first == "--version" {
+    // The installer's question too: an answer means everything the app is made of could be loaded.
+    let beside = Bundle.main.executableURL?.resolvingSymlinksInPath().deletingLastPathComponent().appending(path: "version")
+    print("Asteria \(beside.flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "(not packed)")")
+    exit(0)
+}
 let home = ProcessInfo.processInfo.environment["ASTERIA_HOME"]
 // A test must never touch the real library.
 if SelfTest.requested, home == nil {

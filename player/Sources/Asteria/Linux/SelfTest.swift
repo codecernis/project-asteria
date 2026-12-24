@@ -39,6 +39,12 @@ enum SelfTest {
             case "tour": await tour(model)
             case "keys": await keys(model)
             case "hold": await hold(model)
+            case "mouse": await mouse(model)
+            case "dialogs": await dialogs(model)
+            case "settings": await settings(model)
+            case "steady": await steady(model)
+            case "read-on": await readOn(model)
+            case "where": whereAmI(model)
             default: check("a test called \(name)", false)
             }
             say(failed == 0 ? "\(name): passed" : "\(name): \(failed) FAILED")
@@ -81,10 +87,15 @@ enum SelfTest {
 
     /// The keyboard goes to the book window: there's no window manager here to hand it over.
     static func focus(_ model: AppModel) async {
-        let id = await shell("xdotool", "search", "--name", "^Asteria$").split(separator: "\n").last.map(String.init) ?? ""
-        await shell("xdotool", "windowfocus", "--sync", id)
+        // Wayland's desktop hands the keyboard over itself, and xdotool can't see its windows.
+        if !onWayland {
+            let id = await shell("xdotool", "search", "--name", "^Asteria$").split(separator: "\n").last.map(String.init) ?? ""
+            await shell("xdotool", "windowfocus", "--sync", id)
+        }
         _ = await until(2) { model.screens.window?.isActive == true }
     }
+
+    static var onWayland: Bool { ProcessInfo.processInfo.environment["GDK_BACKEND"] == "wayland" }
 
     static var books: [URL] {
         ((try? FileManager.default.contentsOfDirectory(at: URL(filePath: "/books"), includingPropertiesForKeys: nil)) ?? [])
@@ -172,7 +183,10 @@ enum SelfTest {
         await focus(model)
         let book = await one(model)
         await press("Return")
-        guard let reader = model.reader else { return check("the book opens", false) }
+        guard let reader = model.reader else {
+            await shot("not-open")
+            return check("the book opens", false, "active \(model.screens.window?.isActive == true)")
+        }
         check("the book opens", reader.book.id == book)
         func at() -> [Int] { [reader.chapterIndex, reader.index] }
         for _ in 0..<40 { reader.step(by: 1) }
@@ -258,7 +272,7 @@ enum SelfTest {
         check("reading", model.playing)
         await press("ctrl+comma")
         check("Ctrl+, opens Settings", await until(2) { model.screens.settings != nil })
-        await shell("xdotool", "windowfocus", "--sync", await shell("xdotool", "search", "--name", "Asteria Settings").split(separator: "\n").last.map(String.init) ?? "")
+        await frontWindow("Asteria Settings")
         check("losing the keyboard pauses", await until(2) { !model.playing })
         let place = model.progress.places[reader.book.id]?.position
         check("and saves the place", place == reader.position)
@@ -284,9 +298,10 @@ enum SelfTest {
     }
 
     /// One small book in the library, which is empty before.
-    private static func one(_ model: AppModel) async -> String {
+    static func one(_ model: AppModel) async -> String {
         model.importer.add([URL(filePath: "/linux/test/little.epub")])
         _ = await until(20) { model.books.count == 1 && model.importer.jobs.allSatisfy { $0.state == .done } }
+        _ = await until(6) { model.importer.jobs.isEmpty }
         check("the little book is in", model.books.count == 1, "\(model.importer.jobs.map(\.state))")
         return model.books.first?.id ?? ""
     }
@@ -328,6 +343,80 @@ enum SelfTest {
             let (least, most) = (off.min { $0.1 < $1.1 }!, off.max { $0.1 < $1.1 }!)
             check("\(face.rawValue): the anchor stays within 0.1 px over \(off.count) words", most.1 - least.1 < 0.1, "\(least) to \(most)")
         }
+    }
+
+    /// Reads at 400 wpm and compares every word with when it was due. ASTERIA_TEST_ARGS is for how many seconds.
+    private static func steady(_ model: AppModel) async {
+        let seconds = Double(ProcessInfo.processInfo.environment["ASTERIA_TEST_ARGS"] ?? "") ?? 40
+        await focus(model)
+        if model.books.isEmpty { model.importer.add(books) }
+        _ = await until(60) { model.books.count >= max(books.count, 1) && !model.importer.jobs.contains { $0.unfinished } }
+        model.openFromGrid(0)
+        guard let reader = model.reader else { return check("the book opens", false) }
+        reader.changeSpeed(by: 400 - reader.wpm, Desktop.now())
+        reader.idleSeconds = nil
+        await press("space")
+        await rest(Reader.rampSeconds + 0.5)
+        // The formula has no slow start in it, and one follows every status window.
+        reader.rampEnabled = false
+        var (shown, weights): ([Double], [Double]) = ([], [])
+        model.onAdvance = { at in
+            shown.append(at)
+            weights.append(reader.token.weight)
+        }
+        // Whether the work was done by the time the frame was due, and how far apart the frames came.
+        var (missed, frames, gaps, last) = (0, 0, 0, 0.0)
+        var length = 0.0
+        let frame = model.wordView.onFrame
+        model.wordView.onFrame = { at, long in
+            frame?(at, long)
+            frames += 1
+            length = long
+            if Desktop.now() > at { missed += 1 }
+            if last > 0, at - last > long * 1.5 { gaps += 1 }
+            last = at
+        }
+        await rest(seconds)
+        model.onAdvance = nil
+        model.wordView.onFrame = frame
+        check("it read all along", reader.playing && Double(shown.count) > seconds * 400 / 60 / 3, "\(shown.count) words")
+        guard shown.count > 20 else { return }
+        var due = shown[0]
+        var late: [Double] = [0]
+        for i in 1..<shown.count {
+            due += weights[i - 1] * 60 / 400
+            late.append(shown[i] - due)
+        }
+        func ms(_ s: Double) -> String { "\((s * 10_000).rounded() / 10) ms" }
+        func middle(_ part: [Double]) -> Double { part.sorted()[part.count / 2] }
+        let fifth = max(late.count / 5, 1)
+        let (first, end) = (middle(Array(late.prefix(fifth))), middle(Array(late.suffix(fifth))))
+        check("lateness doesn't build up", abs(end - first) <= max(length, 0.0167), "first fifth \(ms(first)), last fifth \(ms(end))")
+        let base = middle(late)
+        let near = late.filter { abs($0 - base) <= 0.0167 }.count
+        check("95 words in 100 come within a frame of their moment", near * 100 >= late.count * 95, "\(near) of \(late.count), worst \(ms(late.map { abs($0 - base) }.max()!))")
+        say("     \(frames) frames, \(gaps) with one missing before them, work not done in time for \(missed)")
+    }
+
+    // MARK: For linux/safety, which starts and kills the app
+
+    /// Opens the first book and reads until it's stopped, saying where it is as it goes.
+    private static func readOn(_ model: AppModel) async {
+        _ = await until(20) { !model.books.isEmpty }
+        model.openFromGrid(0)
+        await focus(model)
+        guard let reader = model.reader else { return say("no book") }
+        await press("space")
+        model.onAdvance = { at in say("at \(reader.chapterIndex) \(reader.index) \(at)") }
+        await rest(1000)
+    }
+
+    /// Opens the first book and says where that is.
+    private static func whereAmI(_ model: AppModel) {
+        say("books \(model.books.count)")
+        model.openFromGrid(0)
+        if let reader = model.reader { say("at \(reader.chapterIndex) \(reader.index) \(reader.token.text)") }
+        if let problem = model.problem { say("problem \(problem)") }
     }
 
     static var scale: Int { Int(ProcessInfo.processInfo.environment["SCALE"] ?? "") ?? 1 }
