@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import Observation
 import PlayerCore
 
@@ -64,8 +64,8 @@ final class AppModel {
     var hovered: Int?
     /// The picked ring slides to its next cover, unless that's at the other end of another row.
     @ObservationIgnored var ringGlides = true
-    @ObservationIgnored weak var grid: ClickArea.ClickView?
-    @ObservationIgnored let flight = CoverFlight()
+    /// What this system's own screens keep: windows, panels, the cover in flight.
+    @ObservationIgnored let screens = Screens()
     var settingsTab = SettingsTab.reading
 
     @ObservationIgnored var library: Library
@@ -83,20 +83,13 @@ final class AppModel {
     @ObservationIgnored var zoomClicked = false
     @ObservationIgnored var reader: Reader?
     @ObservationIgnored var watcher: Watcher?
-    @ObservationIgnored var settingsWindow: NSWindow?
     @ObservationIgnored let chapters = ChapterCache()
     let importer = Importer()
     @ObservationIgnored let covers = CoverStore()
     /// Cells per row in the grid, for the arrow keys.
     @ObservationIgnored var columns = 1
-    /// The open panel or sheet, so a self-test can look at it and close it.
-    @ObservationIgnored var chooser: NSOpenPanel?
-    @ObservationIgnored var sheet: NSAlert?
-    @ObservationIgnored var fileActions: FileActions?
     /// Where the last deleted book went, for a self-test to find and put back.
     @ObservationIgnored var trashed: URL?
-    /// A self-test swaps in a panel that answers without a person.
-    @ObservationIgnored var makePanel: () -> NSOpenPanel = { NSOpenPanel() }
     @ObservationIgnored var savedAt = 0.0
     @ObservationIgnored var awake: NSObjectProtocol?
     var keepingAwake: Bool { awake != nil }
@@ -164,7 +157,7 @@ final class AppModel {
 
     func save() {
         guard let reader else { return }
-        savedAt = CACurrentMediaTime()
+        savedAt = Desktop.now()
         progress.places[reader.book.id] = .init(
             position: reader.position, fraction: reader.bookFraction, updated: .now, wpm: reader.wpm)
         write()
@@ -209,10 +202,7 @@ final class AppModel {
         wordView.needsDisplay = true
         minimapView.restyle()
         zoomView.needsDisplay = true
-        for window in [mainWindow, settingsWindow].compactMap(\.self) {
-            window.appearance = Theme.appearance
-            window.backgroundColor = Theme.base
-        }
+        dressWindows()
     }
 
     func write() {

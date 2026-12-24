@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import PlayerCore
 
 /// The reader screen: keys and frames in, what the views show out.
@@ -22,7 +22,7 @@ extension AppModel {
 
     /// Returns false for keys this screen doesn't use.
     func keyDown(_ key: Key, isRepeat: Bool) -> Bool {
-        let now = CACurrentMediaTime()
+        let now = Desktop.now()
         guard let reader else { return libraryKey(key) }
         reader.touched(now)
         return readerKeyDown(key, isRepeat: isRepeat, reader, now)
@@ -54,7 +54,7 @@ extension AppModel {
         guard let reader else { return }
         switch key {
         case .space:
-            let now = CACurrentMediaTime()
+            let now = Desktop.now()
             reader.spaceUp(now)
             refresh(at: now)
         case .wordBack, .wordForward: save()
@@ -74,7 +74,7 @@ extension AppModel {
         save()
     }
 
-    func refresh(at now: Double = CACurrentMediaTime()) {
+    func refresh(at now: Double = Desktop.now()) {
         guard let reader else { return }
         wordView.token = reader.token
         wordView.blank = reader.blank(at: now)
@@ -88,7 +88,7 @@ extension AppModel {
         }
         // A window that waits for Space could wait all night.
         keepAwake(reader.playing && !reader.waiting)
-        if reader.playing, !playing { NSCursor.setHiddenUntilMouseMoves(true) }
+        if reader.playing, !playing { Desktop.hidePointer() }
         set(\.token, reader.token)
         set(\.finished, reader.atEnd)
         set(\.wpm, reader.wpm)
@@ -109,17 +109,15 @@ extension AppModel {
     func flashSpeed() {
         speedTimer?.invalidate()
         speedChanged = true
-        speedTimer = Timer.scheduledTimer(withTimeInterval: 0.9, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.speedChanged = false }
-        }
+        speedTimer = Desktop.after(0.9) { [weak self] in self?.speedChanged = false }
     }
 
     /// Reading needs no key presses, so the Mac would think nobody's there.
     func keepAwake(_ on: Bool) {
         if on, awake == nil {
-            awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: "Reading")
+            awake = Desktop.stayAwake()
         } else if !on, let token = awake {
-            ProcessInfo.processInfo.endActivity(token)
+            Desktop.letSleep(token)
             awake = nil
         }
     }

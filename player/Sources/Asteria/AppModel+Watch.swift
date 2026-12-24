@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import PlayerCore
 
 /// The watched folder: starting and stopping the `Watcher`, and picking its folder.
@@ -34,27 +34,12 @@ extension AppModel {
     }
 
     /// The switch. With no folder yet, asks for one and switches on only if it gets one.
-    func setWatching(_ on: Bool, in window: NSWindow? = nil) {
+    func setWatching(_ on: Bool, in window: HostWindow? = nil) {
         watchProblem = nil
         if on, settings.watchFolder == nil {
             chooseWatchedFolder(in: window, enabling: true)
         } else {
             change { $0.watching = on }
-        }
-    }
-
-    func chooseWatchedFolder(in window: NSWindow? = nil, enabling: Bool = false) {
-        guard chooser == nil, let window = window ?? settingsWindow ?? mainWindow else { return }
-        let panel = makePanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.canCreateDirectories = true
-        panel.prompt = "Watch folder"
-        panel.message = "Choose the folder to watch for new EPUBs."
-        chooser = panel
-        panel.beginSheetModal(for: window) { [self] result in
-            chooser = nil
-            if result == .OK, let url = panel.urls.first { useWatchedFolder(url, enabling: enabling) }
         }
     }
 

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Every token of a chapter as a small bar, for the minimap. Pure: no drawing.
 public struct MinimapLayout: Sendable {

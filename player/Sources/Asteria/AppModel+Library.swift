@@ -1,6 +1,5 @@
-import AppKit
+import Foundation
 import PlayerCore
-import UniformTypeIdentifiers
 
 /// The library screen: the grid, imports, deleting, resetting, and where the books live.
 extension AppModel {
@@ -30,9 +29,6 @@ extension AppModel {
             if reader == nil { reload() }
         }
     }
-
-    var mainWindow: NSWindow? { NSApp.windows.first { $0.contentView is DropView } }
-    var sheetIsUp: Bool { mainWindow?.attachedSheet != nil }
 
     /// The book Delete and ⌘⌫ mean: the open one, else the selected one.
     var targetBook: BookInfo? {
@@ -66,38 +62,6 @@ extension AppModel {
 
     // MARK: Import
 
-    /// ⌘O and the Import button.
-    func chooseBooks() {
-        guard screen == .library, access == .ready, chooser == nil, let window = mainWindow else { return }
-        let panel = makePanel()
-        panel.allowedContentTypes = [.epub]
-        panel.allowsMultipleSelection = true
-        panel.canChooseDirectories = false
-        panel.message = "Choose EPUB files to add to your library."
-        panel.prompt = "Import"
-        chooser = panel
-        panel.beginSheetModal(for: window) { [self] result in
-            chooser = nil
-            if result == .OK { importer.add(panel.urls) }
-        }
-    }
-
-    /// A sheet on `window`, the settings one when that's where it was asked for.
-    func chooseLibraryFolder(in window: NSWindow? = nil) {
-        guard chooser == nil, let window = window ?? mainWindow else { return }
-        let panel = makePanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.canCreateDirectories = true
-        panel.prompt = "Use folder"
-        panel.message = "Choose the folder that holds your books."
-        chooser = panel
-        panel.beginSheetModal(for: window) { [self] result in
-            chooser = nil
-            if result == .OK { useLibraryFolder(panel.urls.first) }
-        }
-    }
-
     /// Points the app at a folder and moves nothing; nil goes back to the default.
     /// An open book is closed first, which saves its place: it lives in the old folder.
     func useLibraryFolder(_ url: URL?) {
@@ -130,7 +94,7 @@ extension AppModel {
         guard open, let book = books.first(where: { $0.id == id }) else { return }
         self.open(book)
         if wasPlaying, let reader {
-            reader.play(CACurrentMediaTime())
+            reader.play(Desktop.now())
             refresh()
         }
     }
@@ -154,11 +118,7 @@ extension AppModel {
         if reader?.book.id == book.id { close() }
         defer { reload() }
         do {
-            trashed = try await Task.detached {
-                var landed: NSURL?
-                try FileManager.default.trashItem(at: folder, resultingItemURL: &landed)
-                return landed as URL?
-            }.value
+            trashed = try await Task.detached { try Desktop.trash(folder) }.value
             return trashed
         } catch {
             problem = "Couldn't move \(book.title) to the Trash."
@@ -197,22 +157,5 @@ extension AppModel {
 
     func confirmReset(_ book: BookInfo) {
         ask("Go back to the start of “\(book.title)”?", detail: nil, yes: "Reset") { [self] in resetBook(book) }
-    }
-
-    // MARK: Sheets
-
-    /// A sheet on the window, so reading isn't interrupted by a pop-up.
-    private func ask(_ question: String, detail: String?, yes: String, then: @escaping () -> Void) {
-        guard let window = mainWindow, sheet == nil else { return }
-        let alert = NSAlert()
-        alert.messageText = question
-        if let detail { alert.informativeText = detail }
-        alert.addButton(withTitle: yes).hasDestructiveAction = true
-        alert.addButton(withTitle: "Cancel")
-        sheet = alert
-        alert.beginSheetModal(for: window) { [self] answer in
-            sheet = nil
-            if answer == .alertFirstButtonReturn { then() }
-        }
     }
 }
