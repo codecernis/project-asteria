@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# THROWAWAY. Unpacks the friends' copy as an ordinary user and runs it on a pretend screen, Intel/AMD emulated.
+# Timing here means nothing: every instruction is translated.
+cd "$(dirname "$0")"
+docker run --rm --platform linux/amd64 -v "$PWD/out:/out" asteria-linux:amd64 bash -c '
+useradd -m friend; cd /home/friend; tar xzf /out/asteria-smoothness-x86_64.tar.gz; chown -R friend .; cd asteria-smoothness; ls -la
+export HOME=/home/friend XDG_RUNTIME_DIR=/tmp/run GDK_BACKEND=x11 DISPLAY=:9; mkdir -m 700 /tmp/run; chown friend /tmp/run
+# The same user as the app, or the picture can not be handed over and the screen stays black.
+runuser -p -u friend -- Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 2
+runuser -p -u friend -- ./asteria-smoothness --seconds 8 --keys >/tmp/log 2>&1 & sleep 5
+xdotool windowfocus $(xdotool search --name "Asteria smoothness" | tail -1); xdotool key space; sleep 5
+import -window root /out/shots/friend.png; sleep 10; import -window root /out/shots/friend-end.png
+xdotool key Escape; sleep 1; cat /tmp/log'

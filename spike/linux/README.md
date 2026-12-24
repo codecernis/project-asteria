@@ -9,6 +9,7 @@ One question: can words flash smoothly on Linux, drawn from Swift with the Mac's
 | `control` | Missed frames with no drawing, words, a plain fill, and a redraw every frame |
 | `test-engine` | Runs the engine's unit tests on Linux |
 | `pack` | Makes the friends' copy, `out/asteria-smoothness-x86_64.tar.gz` |
+| `test-pack` | Unpacks and runs the friends' copy as an ordinary user. Its timings mean nothing: the processor is emulated |
 
 ## What it found, 2026-12-25
 
@@ -20,5 +21,6 @@ Swift 6.4.4 and GTK 4.14.5 on Ubuntu 24.04, ARM, in a virtual machine drawing in
 - **Keys work,** including letting go of Space, checked on X11.
 - **On pretend Wayland,** at 400 wpm, 95% of words appeared within 13 to 16 ms of their usual spot, 23 ms at worst.
 - **About one frame is skipped for each new word on that screen.** A plain colour fill does the same (51 skipped, against 45 for words and 3 for no drawing, in 12 seconds), so it isn't the word drawing.
+- **The friends' copy** (Intel/AMD, needs glibc 2.38 and GTK 4) unpacks, runs, takes keys and shows its results on Ubuntu 24.04. Fedora, Debian and Arch weren't tried.
 
 **Not shown:** smoothness on a real screen or graphics card. That's what the friends' copy is for.
