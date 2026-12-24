@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# THROWAWAY. Strips the Intel/AMD build and packs it for friends.
+set -euo pipefail
+cd "$(dirname "$0")"
+name=asteria-smoothness
+docker run --rm --platform linux/amd64 -v "$PWD:/s" asteria-linux:amd64 bash -euc "
+  rm -rf /tmp/$name; mkdir /tmp/$name; strip -o /tmp/$name/$name /s/out/flash-amd64; chmod 755 /tmp/$name/$name
+  cp /s/FRIENDS.txt /tmp/$name/README.txt; tar -C /tmp --owner=0 --group=0 -czf /s/out/$name-x86_64.tar.gz $name
+  readelf -h /tmp/$name/$name | grep Machine; objdump -T /tmp/$name/$name | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1"
+ls -la "out/$name-x86_64.tar.gz"; shasum -a 256 "out/$name-x86_64.tar.gz"

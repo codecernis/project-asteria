@@ -196,3 +196,13 @@ Kyle was asleep and had said to build and merge it, so these are Claude's calls,
 | Merged with the 30-minute read unfinished, at about 24 good minutes | Kyle's call: he closed the Mac during it and was about to fly |
 | No setting for the blink, the slow start's length, the minimap's side, or animations | Nobody can judge the first two by a number, the third earns nothing, and macOS has the fourth |
 | Key hints are one plain row; a narrow window drops the least needed keys | Kyle's call on the look. Which keys go first is Claude's: `j k`, size, Return, then sentences |
+
+## Linux port: the route, 2026-12-25
+
+| Call | Why |
+| --- | --- |
+| **Kyle:** a Linux version, for a few friends who want to try it, carrying over as much as possible the easiest way | It goes against the market notes' "not worth it now", but these are real testers |
+| Share the Swift below the screens; rebuild only the screens in GTK 4 | By line count about two thirds of the app carries over. Rewriting it all in Rust would mean two reading engines to keep in step |
+| GTK is called straight from Swift, with no framework between | The word drawing needs GTK's own calls anyway. QuillUI and SwiftCrossUI call themselves unfinished, and SwiftOpenUI's author says it's suspended |
+| A smoothness test comes before the design | It's the one thing that could sink this route |
+| Flathub is left for later | It refuses AI-made packaging files and submissions, so Kyle would have to write those himself |

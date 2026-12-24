@@ -1,0 +1,25 @@
+Asteria: Linux smoothness test
+==============================
+
+A tiny throwaway window that flashes words one at a time. It isn't the reader yet.
+It tells us whether a Linux version can be smooth on your screen.
+
+You need an Intel or AMD PC with one of these, or newer:
+  Ubuntu 24.04, Fedora 40, Debian 13, or an up-to-date Arch
+
+1. Open a terminal in this folder and run:   ./asteria-smoothness
+2. Press Space and read for a minute.
+3. It shows a few lines of numbers and copies them. Send them to Kyle, with your answers:
+     - Did the words look smooth, or did any stutter?
+     - Did the red letter stay still?
+     - Which Linux do you use?
+
+Hold Space for half speed. Left and Right change the speed. Esc quits.
+The words flash quickly, so skip this if flashing bothers you.
+
+It doesn't use the internet and saves nothing. To remove it, delete this folder.
+
+If it says "libgtk-4.so.1" is missing, install GTK 4:
+  Ubuntu or Debian:  sudo apt install libgtk-4-1
+  Fedora:            sudo dnf install gtk4
+  Arch:              sudo pacman -S gtk4

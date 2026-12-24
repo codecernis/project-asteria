@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# THROWAWAY. Builds the smoothness test inside Docker. Usage: build [arm64|amd64]
+set -euo pipefail
+cd "$(dirname "$0")"
+arch="${1:-arm64}"
+docker build --platform "linux/$arch" -t "asteria-linux:$arch" - < Dockerfile
+mkdir -p out
+docker run --rm --platform "linux/$arch" -v "$PWD/../..:/repo:ro" -v "$PWD/out:/out" -v "asteria-build-$arch:/work" "asteria-linux:$arch" bash -euc '
+  rm -rf /work/src && mkdir -p /work/src && cp -r /repo/spike/linux/Package.swift /repo/spike/linux/Sources /work/src/
+  cp -r /repo/player/Sources/PlayerCore /work/src/Sources/PlayerCore
+  # The one line the engine needs changed on Linux: Foundation has CGRect there.
+  sed -i "s/^import CoreGraphics$/import Foundation/" /work/src/Sources/PlayerCore/MinimapLayout.swift
+  # Only for moving a Mac library from the old name.
+  rm /work/src/Sources/PlayerCore/Migration.swift
+  sed -i "s|URL.applicationSupportDirectory|URL(filePath: NSHomeDirectory()).appending(path: \".local/share\")|" /work/src/Sources/PlayerCore/Pack.swift
+  cd /work/src && swift build -c release --scratch-path /work/build -Xswiftc -static-stdlib
+  cp /work/build/release/Flash "/out/flash-'"$arch"'"'

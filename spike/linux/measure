@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# THROWAWAY. Runs the test on pretend screens inside Docker: Wayland, then X11, then X11 with real key events.
+set -uo pipefail
+cd "$(dirname "$0")"
+arch="${1:-arm64}"; secs="${2:-25}"
+docker run --rm --platform "linux/$arch" -e A="$arch" -e S="$secs" -v "$PWD/out:/out" "asteria-linux:$arch" bash -c '
+export XDG_RUNTIME_DIR=/tmp/run; mkdir -p -m 700 $XDG_RUNTIME_DIR; mkdir -p /out/shots
+app=/out/flash-$A
+echo "=== Wayland"; weston --backend=headless --renderer=pixman --width=1280 --height=800 --socket=w1 --idle-time=0 >/tmp/weston.log 2>&1 & sleep 2
+WAYLAND_DISPLAY=w1 GDK_BACKEND=wayland GSK_RENDERER=cairo timeout $((S+15)) $app --auto --seconds $S 2>&1 || { echo "exit $?"; tail -5 /tmp/weston.log; }
+echo "=== X11"; Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 1
+export DISPLAY=:9 GDK_BACKEND=x11 GSK_RENDERER=cairo
+( sleep 6; import -window root /out/shots/x11.png ) &
+timeout $((S+15)) $app --auto --seconds $S 2>&1
+echo "=== Keys"; $app --keys >/tmp/keys.log 2>&1 & sleep 2
+id=$(xdotool search --name "Asteria smoothness" | tail -1); xdotool windowfocus $id
+import -window root /out/shots/start.png
+xdotool key space; sleep 1; xdotool keydown space; sleep 1; xdotool keyup space; sleep 0.3
+xdotool key Right; xdotool key Left; xdotool key Left; sleep 0.3; xdotool key space; sleep 0.5; xdotool key Escape; sleep 0.5
+cat /tmp/keys.log'

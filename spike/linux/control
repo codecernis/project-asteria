@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# THROWAWAY. Frames missed on a pretend Wayland screen with and without drawing, turn about.
+cd "$(dirname "$0")"
+docker run --rm --platform linux/arm64 -v "$PWD/out:/out" asteria-linux:arm64 bash -c '
+export XDG_RUNTIME_DIR=/tmp/run GDK_BACKEND=wayland GSK_RENDERER=cairo WAYLAND_DISPLAY=w1; mkdir -p -m 700 /tmp/run
+weston --backend=headless --renderer=pixman --width=1280 --height=800 --socket=w1 --idle-time=0 >/dev/null 2>&1 & sleep 2
+for f in --still --draw --plain --every; do echo "== $f"; /out/flash-arm64 --auto --seconds 12 $f 2>/dev/null | grep -E "Frames|On screen"; done'
