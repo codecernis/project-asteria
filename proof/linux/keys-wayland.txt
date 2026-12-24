@@ -1,0 +1,49 @@
+ok   the little book is in  ([])
+ok   the book opens
+ok   Space reads
+ok   Return pauses
+ok   Return reads
+ok   Space pauses
+ok   capitals work too
+ok   k goes a word on
+ok   j goes a word back
+ok   ] goes a sentence on
+ok   [ goes back
+ok   Right is faster
+ok   Left is slower
+ok   Up is bigger
+ok   Down is smaller
+ok   Ctrl+= is bigger
+ok   Ctrl+- is smaller
+ok   l goes to the next chapter
+ok   h goes to the one before
+ok   b goes back to where you were  ([0, 52])
+ok   m hides or shows the minimap
+ok   m held shows the page
+ok   m still held keeps it
+ok   m let go hides it
+ok   a hold leaves the minimap alone
+ok   Space held is half speed
+ok   a held Space repeats and stays held
+ok   let go, it's full speed again
+ok   t opens the chapters
+ok   letters search  (chapter)
+ok   Ctrl+Backspace clears the search, not the book
+ok   Return picks a chapter
+ok   Esc closes the chapters, not the book
+ok   keys go back to the reader
+ok   a status window is up
+ok   Space skips it  (293)
+ok   reading
+ok   Ctrl+, opens Settings
+ok   losing the keyboard pauses
+ok   and saves the place
+ok   coming back stays paused
+ok   Esc goes to the library
+ok   and Return opens it at the same place
+ok   arrows move between books
+ok   and back
+ok   Delete asks, and Cancel keeps the book
+ok   Ctrl+Backspace deletes to the Trash
+ok   where it can be found  (/home/reader/.local/share/Trash/files)
+keys: passed

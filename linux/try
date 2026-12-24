@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 arch="${ASTERIA_ARCH:-arm64}"; platform="${arch/x86_64/amd64}"
 mkdir -p dist/linux-shots dist/made
+[[ -f linux/test/title.epub ]] || python3 linux/test/make-little
 docker run --rm --platform "linux/$platform" -v "$PWD/dist/linux-$arch:/app:ro" -v "$PWD/dist/linux-shots:/shots" -v "$PWD/linux:/linux:ro" -v "$PWD/dist/made:/made:ro" \
   ${ASTERIA_KEEP:+-v "$ASTERIA_KEEP:/home/reader/library"} -v "${ASTERIA_BOOKS:-$PWD/linux}:/books:ro" \
   -e "SCREEN=${ASTERIA_SCREEN:-x11}" -e "GDK_SCALE=${ASTERIA_SCALE:-1}" -e "SCALE=${ASTERIA_SCALE:-1}" -e "ASTERIA_TEST_SECONDS=${ASTERIA_TEST_SECONDS:-60}" -e "ASTERIA_TEST_ARGS=${ASTERIA_TEST_ARGS:-}" \

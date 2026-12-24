@@ -279,5 +279,14 @@ extension SelfTest {
         check("in Settings too", await until(2) { find("This folder can't be found.", in: window) != nil })
         await press("Escape")
         check("Esc closes Settings", await until(2) { gtk_widget_get_visible(window) == 0 })
+        model.openFromGrid(0)
+        await rest(0.3)
+        let builds = model.screens.settings!.builds
+        for _ in 0..<3 {
+            model.reader?.step(by: 1)
+            model.save()
+            await rest(0.1)
+        }
+        check("closed, it does nothing while a place is saved", model.screens.settings!.builds == builds)
     }
 }

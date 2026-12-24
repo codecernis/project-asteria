@@ -16,7 +16,8 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 
 ## Open
 
-- **Linux port, on the unmerged branch `feat/linux`** (it holds `spike/linux-smoothness` too). The [design](superpowers/specs/2026-12-25-linux-design.md) is written and waits for Kyle's yes; no app code yet. The throwaway test and its results are in [spike/linux](../spike/linux/README.md).
+- **Linux version, built on the unmerged branch `feat/linux`.** The whole app works on hidden test screens, and `linux/pack` makes the file for friends: `dist/asteria-linux-x86_64.tar.gz`. Evidence and what isn't shown: [PROOF.md](../PROOF.md). Stopped on 2026-12-25 because the Mac's battery was running out. **To finish:** `linux/build x86_64 && linux/pack x86_64 && linux/test-pack x86_64` (start Colima first; the file in `dist/` may be older than the last fixes), `scripts/test`, `scripts/scan`. Then open: `scripts/prove` on the Mac when Kyle is away, a friend's word on a real screen, and Kyle's yes to merge.
+- Kyle: send the Linux file to a friend and ask for their system, refresh rate, and Wayland or X11.
 - Kyle: try 1.1 and veto what he doesn't like.
 - Going back from 1.1 to 1.0.2 drops the new settings the next time it saves.
 - The 30-minute read in `scripts/stress` hasn't finished on 1.1: about 24 good minutes, then the Mac was closed. Kyle accepted that for the merge. Run it again before a release.
@@ -74,3 +75,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-23 | On Kyle's word: `main` pushed to GitHub, with 1.0.2, 1.1.0 and the market notes. No tag or release: the download is still 1.0.1 |
 | 2026-12-25 | Linux port: route chosen, and a throwaway smoothness test built in a virtual machine on `spike/linux-smoothness`. The reading engine compiles on Linux with two lines changed, and its 142 unit tests pass there. Not tried on a real Linux screen |
 | 2026-12-25 | On Kyle's word the Linux version goes straight to a working app instead of waiting on the smoothness test. Design written on `feat/linux`, not approved yet |
+| 2026-12-25 | Kyle approved the design. The Linux version was built in full on `feat/linux`: screens in GTK 4, importer, installer, tests on X11 and Wayland. A fresh review found 12 faults, all fixed. The Mac-only code moved into `Mac/`. Not merged or pushed |

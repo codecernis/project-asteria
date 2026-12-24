@@ -208,3 +208,19 @@ Kyle was asleep and had said to build and merge it, so these are Claude's calls,
 | **Kyle:** the friends get a working app, not just a test | The smoothness test had already answered what a virtual machine can. The first real download answers the rest |
 | A plain download with an installer, not a Flatpak | It's shown to run, and a Flatpak would ask each friend for a 435 MB runtime |
 | Flathub is left for later | It refuses AI-made packaging files and submissions, so Kyle would have to write those himself |
+
+## Linux port: the build, 2026-12-25
+
+| Call | Why |
+| --- | --- |
+| Every Mac-only file is in `Mac/`, every Linux one in `Linux/`, and `Package.swift` leaves out the other | No `#if` through the shared files. The app's behaviour is written once |
+| One person built it all, no subagents until the review | The pieces lean on each other: every screen needed the same handful of GTK helpers |
+| The importer is one static file with no system libraries | It runs on any distribution, whatever its age |
+| Covers are shrunk by `asteria --cover`, a process of its own with limits on size and time | The Mac uses `sips` for this. A hostile picture can only bring down that process |
+| WebP covers use the system's `libwebp`, opened only when one turns up | Two of Kyle's five books have WebP covers, and GTK often can't read them. Without the library those books get a drawn cover |
+| The red letter is centred on its outline as drawn in that word | Pango's own boxes put it up to 0.16 px off, by letter pair and by curve |
+| X11 and Wayland both use GTK's own title bar | GTK draws it on both, so the app looks the same |
+| The installer checks that the app starts before copying anything, and only removes files it put there | A friend whose system is too old gets a sentence, not a broken menu entry |
+| Wayland is tested by running a Wayland desktop inside the hidden X screen | The same real key presses and clicks then test both, and nothing shows on Kyle's Mac |
+| The menu entry finds the home folder when it's launched | GNOME's own launcher can't handle a `%` in a program's path, however it's escaped |
+| The spike is deleted | The real app does all it did. It's in the history before this |

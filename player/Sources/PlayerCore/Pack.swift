@@ -132,8 +132,8 @@ public struct Chapter: Decodable, Sendable {
     }
 }
 
-public struct BookInfo: Decodable, Identifiable, Sendable {
-    public struct ChapterInfo: Decodable, Sendable {
+public struct BookInfo: Decodable, Identifiable, Equatable, Sendable {
+    public struct ChapterInfo: Decodable, Equatable, Sendable {
         public let title: String
         public let words: Int
         public let weight: Double

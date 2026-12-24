@@ -1,0 +1,21 @@
+ok   the little book is in  ([])
+ok   a click opens the book
+ok   a click on the minimap goes there and pauses  (30 to 444)
+ok   and saves the place
+ok   a drag on it follows  (48)
+ok   a click on the page picks that word  (57, wanted 57)
+ok   the wheel scrolls the page
+ok   let go, it stays paused there
+ok   a click outside closes the chapters
+ok   the book has been started
+ok   the menu has Reset Chapter Progress
+ok   which goes back to the chapter's start
+ok   Reset Book Progress asks
+ok   and goes back to the first word, at the same speed
+ok   the menu has Re-import
+ok   which imports it again without asking
+ok   Open With lists the places it can go
+ok   with Show in Files
+ok   Esc closes the menu and nothing else
+ok   and the keys work again
+mouse: passed

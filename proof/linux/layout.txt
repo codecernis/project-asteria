@@ -1,0 +1,4 @@
+ok   the little book is in  ([])
+ok   k steps a word on a Russian keyboard  (1)
+ok   and Ctrl+O imports
+layout: passed

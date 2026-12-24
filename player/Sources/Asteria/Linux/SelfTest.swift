@@ -47,6 +47,8 @@ enum SelfTest {
             case "card": await card(model)
             case "steady": await steady(model)
             case "read-on": await readOn(model)
+            case "title": await longTitle(model)
+            case "layout": await layout(model)
             case "where": whereAmI(model)
             default: check("a test called \(name)", false)
             }
@@ -215,6 +217,13 @@ enum SelfTest {
         check("Space reads", await until(1) { model.playing })
         await press("Return")
         check("Return pauses", !model.playing)
+        await press("Return")
+        check("Return reads", model.playing)
+        await press("space")
+        check("Space pauses", await until(1) { !model.playing })
+        await press("shift+K")
+        await press("shift+J")
+        check("capitals work too", !model.playing)
         var was = at()
         await press("k")
         check("k goes a word on", at()[1] > was[1])
@@ -286,6 +295,17 @@ enum SelfTest {
         await press("k")
         check("keys go back to the reader", model.chapterQuery.isEmpty && !model.playing)
 
+        // A status window: Space skips it.
+        if let card = reader.chapter.tokens.firstIndex(where: { $0.tag == .card }) {
+            reader.jump(to: card)
+            model.refresh()
+            await press("Return")
+            check("a status window is up", model.playing && reader.index == card)
+            await press("space")
+            check("Space skips it", await until(1) { reader.index > card } && model.playing, "\(reader.index)")
+            await press("Return")
+        }
+
         // Another window in front.
         model.ignoresFocus = false
         await press("space")
@@ -307,12 +327,20 @@ enum SelfTest {
         await press("Return")
         check("and Return opens it at the same place", model.reader?.position == place)
         await press("Escape")
+        model.importer.add([URL(filePath: "/made/film/The Salt Clock.epub")])
+        _ = await until(15) { model.books.count == 2 }
+        let chosen = model.selected
+        await press(chosen == 0 ? "Right" : "Left")
+        check("arrows move between books", model.selected != chosen)
+        await press(chosen == 0 ? "Left" : "Right")
+        check("and back", model.selected == chosen)
+        while model.books.indices.contains(model.selected), model.books[model.selected].id != book { await press("Right") }
         model.screens.answer = { _ in false }
         await press("Delete")
-        check("Delete asks, and Cancel keeps the book", model.books.count == 1)
+        check("Delete asks, and Cancel keeps the book", model.books.count == 2)
         model.screens.answer = { _ in true }
         await press("ctrl+BackSpace")
-        check("Ctrl+Backspace deletes to the Trash", await until(5) { model.books.isEmpty })
+        check("Ctrl+Backspace deletes to the Trash", await until(5) { model.books.count == 1 })
         let trash = URL(filePath: NSHomeDirectory()).appending(path: ".local/share/Trash/files")
         check("where it can be found", ((try? FileManager.default.contentsOfDirectory(atPath: trash.path)) ?? []).contains(book), trash.path)
     }
@@ -429,6 +457,33 @@ enum SelfTest {
         await press("space")
         model.onAdvance = { at in say("at \(reader.chapterIndex) \(reader.index) \(at)") }
         await rest(1000)
+    }
+
+    private static func longTitle(_ model: AppModel) async {
+        _ = await until(10) { model.books.contains { $0.title.count > 100_000 } }
+        await rest(1)
+        var worst = 0.0
+        for _ in 0..<5 {
+            model.selected = (model.selected + 1) % max(model.books.count, 1)
+            let from = Desktop.now()
+            await rest(0.05)
+            worst = max(worst, Desktop.now() - from - 0.05)
+        }
+        check("a title as long as a novel doesn't hold up the library", worst < 0.2, "\(Int(worst * 1000)) ms")
+    }
+
+    /// A Russian keyboard with an English one beside it. Keys by number: 45 is k, 32 is o.
+    private static func layout(_ model: AppModel) async {
+        await focus(model)
+        _ = await one(model)
+        await shell("setxkbmap", "-layout", "ru,us")
+        await press("Return")
+        guard let reader = model.reader else { return check("the book opens", false) }
+        await press("45")
+        check("k steps a word on a Russian keyboard", reader.index == 1, "\(reader.index)")
+        await press("Escape")
+        await press("ctrl+32")
+        check("and Ctrl+O imports", await until(2) { model.screens.choosing })
     }
 
     /// Opens the first book and says where that is.

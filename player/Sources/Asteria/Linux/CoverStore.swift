@@ -96,6 +96,8 @@ func drawCover(_ cr: OpaquePointer, _ state: CoverStore.Slot.State, title: Strin
         cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_GOOD)
         cairo_paint(cr)
     case .none:
+        // A title can be as long as a book, and every word of it would be measured.
+        let title = String(title.prefix(300))
         let colours: [KeyPath<Theme.Type, Int>] = [\.teal, \.lavender, \.title, \.error]
         paint(cr, Ink(colours[Int(stableHash(id) % UInt64(colours.count))]), r)
         let room = CGSize(width: r.width - 36 * r.width / 150, height: r.height - 36 * r.width / 150)

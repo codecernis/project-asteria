@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 arch="${1:-x86_64}"; platform="${arch/x86_64/amd64}"
 mkdir -p dist/linux-shots
+[[ -f linux/test/title.epub ]] || python3 linux/test/make-little
 docker run --rm --platform "linux/$platform" -v "$PWD/dist/asteria-linux-$arch.tar.gz:/pack.tar.gz:ro" -v "$PWD/dist/linux-shots:/shots" -v "$PWD/linux/test:/books:ro" \
   "asteria-linux:$platform" bash -c '
 chmod 777 /shots; useradd -m friend; cat > /tmp/go <<"IN"
@@ -14,7 +15,7 @@ cd ~; export HOME=/home/friend XDG_RUNTIME_DIR=/tmp/run DISPLAY=:9 GSK_RENDERER=
 tar xzf /pack.tar.gz; cd asteria-linux-*; ./install; cd ~; rm -r asteria-linux-*
 Xvfb :9 -screen 0 1200x800x24 >/dev/null 2>&1 & for _ in $(seq 100); do xdpyinfo >/dev/null 2>&1 && break; sleep 0.1; done
 entry=~/.local/share/applications/io.github.codecernis.Asteria.desktop
-run="$(sed -n "s/^Exec=//p" $entry | tr -d "\"")"
+run=~/.local/opt/asteria/asteria
 [ -f ~/.local/share/icons/hicolor/256x256/apps/io.github.codecernis.Asteria.png ] && ok "it has an icon"
 [ "$(~/.local/bin/asteria --version)" = "Asteria $(cat ~/.local/opt/asteria/version)" ] && ok "it runs through its link"
 # A book the way someone would have it, imported by the packed importer.
@@ -38,6 +39,16 @@ grep -q "\"token\"\|position" ~/.local/share/asteria/progress.json && ok "being 
 [ ! -s /tmp/log ] && ok "it had nothing to complain about" || sed "s/^/     /" /tmp/log
 cd ~; tar xzf /pack.tar.gz; ./asteria-linux-*/install --remove
 [ ! -e ~/.local/opt/asteria ] && [ ! -e $entry ] && [ ! -e ~/.local/bin/asteria ] && ok "--remove takes it all out"
+# Someone who has an `asteria` of their own keeps it.
+mkdir -p ~/.local/bin; ln -s /bin/true ~/.local/bin/asteria
+./asteria-linux-*/install >/dev/null; ./asteria-linux-*/install --remove >/dev/null
+[ "$(readlink ~/.local/bin/asteria)" = /bin/true ] && ok "another program called asteria is left alone" || no "another program called asteria"
+[ ! -e ~/.local/share/icons/hicolor/icon-theme.cache ] && ok "no icon cache is left behind" || no "an icon cache is left behind"
+# The menu entry works from an awkward home folder.
+( odd="/home/friend/a b%c\$d\`e"; mkdir -p "$odd"; HOME="$odd" ./asteria-linux-*/install >/dev/null
+  export HOME="$odd"; gio launch "$odd/.local/share/applications/io.github.codecernis.Asteria.desktop" >/tmp/odd 2>&1 &
+  for _ in $(seq 100); do pgrep -f "a b%c.*opt/asteria/asteria" >/dev/null && exit 0; sleep 0.2; done; cat /tmp/odd; exit 1 ) && ok "the menu entry works from an awkward home folder" || no "the awkward home folder"
+pkill -f "opt/asteria/asteria" || true
 [ -f ~/.local/share/asteria/progress.json ] && [ -d ~/.local/share/asteria/books ] && ok "and leaves the books and places"
 IN
 chown friend /tmp/go; runuser -u friend -- dbus-run-session -- bash /tmp/go'

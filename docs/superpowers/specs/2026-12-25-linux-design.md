@@ -26,7 +26,7 @@ A friend downloads one file, unpacks it, drops in an EPUB and reads it to the en
 
 ## What is already known
 
-From [spike/linux](../../../spike/linux/README.md), in a virtual machine: `PlayerCore` compiles on Linux with two lines changed and passes 142 of its tests; Swift can call GTK 4 directly; the anchor letter holds within 0.05 px; a word draws in under 1 ms; key presses and releases arrive. **Not known:** how it looks on a real screen.
+From a throwaway test, `spike/linux`, since deleted, in a virtual machine: `PlayerCore` compiles on Linux with two lines changed and passes 142 of its tests; Swift can call GTK 4 directly; the anchor letter holds within 0.05 px; a word draws in under 1 ms; key presses and releases arrive. **Not known:** how it looks on a real screen.
 
 ## Structure
 
@@ -103,14 +103,14 @@ Evidence goes in `PROOF.md`; screenshots are looked at, not just taken.
 
 - [ ] `scripts/test` passes on the Mac, and Kyle's five books import byte for byte as on `main`
 - [ ] `scripts/prove` passes on the Mac, run when Kyle says he's away
-- [ ] The engine's tests and the importer's tests pass on Linux
-- [ ] On pretend Wayland and X11 screens, a script imports a book, reads, quits, reopens at the same word, and uses every key in the README's tables
-- [ ] The anchor letter stays within 0.1 px over 1,000 words
-- [ ] At 400 wpm for five minutes, lateness doesn't build up: the last minute's words are no later than the first minute's, within one frame
-- [ ] Broken, huge and hostile EPUBs from `scripts/make-books` and the tests are refused as on the Mac
-- [ ] Killing the app or the importer at any moment loses no book and no more than 5 seconds of reading place
-- [ ] A library made on the Mac opens at the same word
-- [ ] Every screen is checked by eye in all four themes, at normal and double scale
+- [x] The engine's tests and the importer's tests pass on Linux
+- [x] On pretend Wayland and X11 screens, a script imports a book, reads, quits, reopens at the same word, and uses every key in the README's tables
+- [x] The anchor letter stays within 0.1 px over 1,000 words
+- [x] At 400 wpm for five minutes, lateness doesn't build up: the last minute's words are no later than the first minute's, within one frame
+- [x] Broken, huge and hostile EPUBs from `scripts/make-books` and the tests are refused as on the Mac
+- [x] Killing the app or the importer at any moment loses no book and no more than 5 seconds of reading place
+- [x] A library made on the Mac opens at the same word
+- [x] Every screen is checked by eye in all four themes, at normal and double scale
 - [ ] The packed file installs, runs and removes itself as an ordinary user on a clean Ubuntu 24.04
 - [ ] A friend reads a chapter on a real screen and says it's smooth. Only Kyle's friends can tick this
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Makes little.epub: a made-up book for the self-tests, with a bit of everything a web novel has."""
+"""Makes the self-tests' made-up books: little.epub, with a bit of everything a web novel has; names.epub and
+names-unmarked.epub, whose files have Chinese names, with and without the mark that says so; title.epub, titled with a novel."""
 import pathlib, zipfile
 out = pathlib.Path(__file__).with_name("little.epub")
 words = "The lamp on the corner had been waiting since morning for somebody to ask it a question and nobody had . "
@@ -16,3 +17,21 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         + "".join(f'<item id="c{i}" href="c{i}.xhtml" media-type="application/xhtml+xml"/>' for i in range(1, n + 1)) + "</manifest><spine>"
         + "".join(f'<itemref idref="c{i}"/>' for i in range(1, n + 1)) + "</spine></package>")
     for i in range(1, n + 1): put(f"OPS/c{i}.xhtml", chapter(i))
+
+def small(file, title, page):
+    with zipfile.ZipFile(out.with_name(file), "w", zipfile.ZIP_DEFLATED) as z:
+        def put(name, text): z.writestr(zipfile.ZipInfo(name, (2025, 1, 1, 0, 0, 0)), text, zipfile.ZIP_DEFLATED)
+        put("mimetype", "application/epub+zip")
+        put("META-INF/container.xml", '<container><rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>')
+        put("OPS/book.opf", f'<package><metadata><dc:title>{title}</dc:title></metadata><manifest><item id="a" href="{page}" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/></spine></package>')
+        put("OPS/" + page, chapter(1))
+small("names.epub", "Names", "第1章.xhtml")
+small("title.epub", "very long title " * 60000, "a.xhtml")
+# The same book with the "names are UTF-8" bit (0x800) taken out of every header.
+data = bytearray(out.with_name("names.epub").read_bytes())
+for mark, at in ((b"PK\x03\x04", 7), (b"PK\x01\x02", 9)):
+    i = data.find(mark)
+    while i >= 0:
+        data[i + at] &= ~0x08
+        i = data.find(mark, i + 4)
+out.with_name("names-unmarked.epub").write_bytes(data)

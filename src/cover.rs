@@ -34,7 +34,7 @@ fn size(file: &Path) -> Option<(u32, u32)> {
 
 /// Stream one entry out of the zip into `to`, and give up, writing no more, once it passes `MOST_COVER_BYTES`.
 fn extract(zip: &Path, entry: &str, to: &Path) -> bool {
-    let Ok(mut child) = Command::new("/usr/bin/unzip").args(["-p", "-P", ""]).arg(zip).arg(literal(entry)).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn() else {
+    let Ok(mut child) = crate::epub::unzip_command().args(["-p", "-P", ""]).arg(zip).arg(literal(entry)).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn() else {
         return false;
     };
     let Some(stdout) = child.stdout.take() else { return false };

@@ -1,5 +1,14 @@
 import CGtk
 
+/// On a Russian or Greek keyboard, say, what the key would type on the person's Latin one; otherwise what it types.
+private func latin(_ value: UInt32, _ code: UInt32) -> UInt32 {
+    guard gdk_keyval_to_unicode(value) > 0x24F else { return value }
+    var (values, count): (UnsafeMutablePointer<guint>?, gint) = (nil, 0)
+    guard gdk_display_map_keycode(gdk_display_get_default(), code, nil, &values, &count) != 0, let values else { return value }
+    defer { g_free(values) }
+    return (0..<Int(count)).map { values[$0] }.first { (0x21...0x7E).contains($0) } ?? value
+}
+
 extension Key {
     init?(_ value: UInt32) {
         switch gdk_keyval_to_lower(value) {
@@ -44,13 +53,14 @@ final class Keys {
         let other = state.rawValue & (GDK_ALT_MASK.rawValue | GDK_SUPER_MASK.rawValue | GDK_META_MASK.rawValue) != 0
         // GTK sends a held key again without saying so.
         if let key = held[code] { return ctrl || other ? true : model.keyDown(key, isRepeat: true) }
-        if ctrl, !other { return shortcut(gdk_keyval_to_lower(value)) }
+        if ctrl, !other { return shortcut(gdk_keyval_to_lower(latin(value, code))) }
         guard !other else { return false }
         if value == 0xFFFF, model.screen == .library, model.access == .ready, let book = model.targetBook {
             model.confirmDelete(book)
             return true
         }
-        guard let key = Key(value), model.keyDown(key, isRepeat: false) else { return false }
+        // In the chapter search a letter is a letter.
+        guard let key = Key(model.chapterListVisible ? value : latin(value, code)), model.keyDown(key, isRepeat: false) else { return false }
         held[code] = key
         return true
     }

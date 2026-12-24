@@ -42,4 +42,14 @@ kill $p; wait $p
 cp "$ASTERIA_HOME/progress.json" /tmp/good; echo '{"pla' > "$ASTERIA_HOME/progress.json"
 $app where >/tmp/b 2>&1; grep -q '^books 2' /tmp/b && ok "a damaged places file: the books still open" || no "damaged places: $(tr '\n' ' ' </tmp/b)"
 ls "$ASTERIA_HOME" | grep -qi damaged && ok "and the damaged one is kept" || echo "     kept: $(ls "$ASTERIA_HOME" | tr '\n' ' ')"
+# Chinese file names, on a system that isn't set to any language.
+for f in names names-unmarked; do
+  LC_ALL=C LANG=C /app/asteria-book import /linux/test/$f.epub --no-replace >/tmp/c 2>&1; c=$?
+  [ $c = 0 ] || [ $c = 3 ] && ok "$f.epub imports without a language set" || no "$f.epub: $(cat /tmp/c)"
+done
+
+# A title as long as a novel: imported, and the library still draws in a moment.
+/app/asteria-book import /linux/test/title.epub >/dev/null 2>&1 || no "title.epub is in"
+$app title 2>&1 | grep -E "^(ok|FAIL)" >/tmp/c; cat /tmp/c; grep -q FAIL /tmp/c && failed=$((failed + 1))
+
 [ $failed = 0 ] && echo "safety: passed" || { echo "safety: $failed FAILED"; exit 1; }

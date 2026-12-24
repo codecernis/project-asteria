@@ -2,6 +2,29 @@
 
 `proof/` and `proof/stress/` are from 1.1.0, run on 2026-12-23 at commit `c454667` on `feat/premium`, apart from the 30-minute read, which is from `aa50d60`. All on kyle-osx (macOS 27.3). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
+## Linux, 2026-12-25 (on `feat/linux`, not merged)
+
+All of it ran on hidden screens in a virtual machine, on Ubuntu 24.04. Raw output is in `proof/linux/`. To run it again: `linux/build`, then `linux/try NAME`, with `ASTERIA_SCREEN=wayland` for Wayland.
+
+- [x] **Every key in the README's tables,** with real key presses: 48 checks on X11 and the same 48 on Wayland. [keys.txt](proof/linux/keys.txt), [keys-wayland.txt](proof/linux/keys-wayland.txt)
+- [x] **Mouse, minimap, page view and the cover's menu** on both, 20 checks; **every setting** by its own control and the watched folder, 21. [mouse.txt](proof/linux/mouse.txt), [settings.txt](proof/linux/settings.txt)
+- [x] **The file window, the delete question and a file dragged in,** for real, on X11. [dialogs.txt](proof/linux/dialogs.txt)
+- [x] **The red letter stays within 0.1 px** over 1,000 different words, in each of the three typefaces. [hold.txt](proof/linux/hold.txt)
+- [x] **Five minutes at 400 wpm:** the last fifth is as late as the first, within 0.1 ms, on X11 and Wayland. 99.9% of words come within a frame of their moment on X11 and 96.5% on Wayland. [steady-x11.txt](proof/linux/steady-x11.txt), [steady-wayland.txt](proof/linux/steady-wayland.txt)
+- [x] **Quit and opened again: the same word. Killed while reading: under 5 seconds lost,** three times. The importer killed five times over a book already there: nothing changed. [safety.txt](proof/linux/safety.txt)
+- [x] **Broken, odd and huge EPUBs:** 20 files, the same messages and the same 1,262 files as the Mac's importer. [hostile.txt](proof/linux/hostile.txt)
+- [x] **A library from the Mac's importer opens at the right word.** The place in it was written by hand in the Mac's format, not by the Mac app.
+- [x] **The engine's tests on Linux:** 142. The other 39 are about moving an old Mac library, which Linux leaves out. **The importer's:** 58 + 32.
+- [x] **Every screen looked at** in all four themes at normal size; and again at double size.
+- [x] **The packed file installs, runs and removes itself** as an ordinary user, on ARM. On Intel/AMD (emulated) an earlier build did; the final one is still to be checked. Books and places stay, someone else's `asteria` is left alone.
+- [x] **The Mac app is unharmed:** it builds, and the Rust tests pass, 58 + 32. After the last changes Kyle's five books import exactly as before the split.
+- [x] **A fresh review** found 12 faults and no crash or lost place. All 12 fixed.
+- [ ] **The Mac's 181 Swift tests after the last changes.** They ran, but the result was cut off and not seen. They passed after the split.
+- [ ] **`scripts/prove` on the Mac.** It opens windows, so it waits until Kyle is away.
+- [ ] **A friend reads a chapter on a real screen and says it's smooth.** Only they can tick this.
+
+Not shown: any real Linux screen or graphics card. Fedora, Debian and Arch, which should have what it needs but weren't tried. Fractional scaling, touchscreens, a screen reader. Dialogs and dragging on Wayland. Chinese, Japanese and Korean letters, as the test system has no font for them.
+
 ## v1.1.0, 2026-12-23 (merged into `main` and installed, not released)
 
 - [x] **`scripts/prove` passes in full,** 35 of 35. Drift is at most 0.004%, and the red letter stays within 0.03 pt over 1,000 words at every size.

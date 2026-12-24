@@ -10,7 +10,6 @@ final class Window {
     private let content: Widget
     private let library: LibraryPage
     private let reader: ReaderPage
-    private var hiddenAt: CGPoint?
     var menu: Widget?
     var menuIsUp: Bool { menu.map { gtk_widget_get_visible($0) != 0 } ?? false }
 
@@ -163,9 +162,10 @@ final class Window {
         let motion = gtk_event_controller_motion_new()!
         var last = CGPoint(x: -1, y: -1)
         onAt(motion.raw, "motion") { [widget] x, y in
-            let moved = abs(x - last.x) + abs(y - last.y) > 1
+            // From where it last counted as moved, so a slow hand adds up.
+            guard abs(x - last.x) + abs(y - last.y) > 1 else { return }
             last = CGPoint(x: x, y: y)
-            if moved { gtk_widget_set_cursor(widget, nil) }
+            gtk_widget_set_cursor(widget, nil)
         }
         gtk_widget_add_controller(widget, motion)
     }

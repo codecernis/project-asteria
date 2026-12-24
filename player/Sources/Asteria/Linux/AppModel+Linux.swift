@@ -103,7 +103,7 @@ extension AppModel {
     func ask(_ question: String, detail: String?, yes: String, no: String, then: @escaping () -> Void) {
         guard !sheetIsUp, let mainWindow else { return }
         if let answer = screens.answer { return answer(question) ? then() : () }
-        let dialog = asteria_alert(question)!
+        let dialog = asteria_alert(String(question.prefix(600)))!
         if let detail { gtk_alert_dialog_set_detail(dialog, detail) }
         // GTK wants a list of C strings that ends in nothing.
         var names: [UnsafePointer<CChar>?] = [strdup(no), strdup(yes)].map { UnsafePointer($0) } + [nil]
@@ -124,7 +124,12 @@ extension AppModel {
 func url(_ file: OpaquePointer) -> URL? {
     guard let path = g_file_get_path(file) else { return nil }
     defer { g_free(path) }
-    return URL(filePath: String(cString: path))
+    // Linux allows names that aren't text at all, from old archives for one. Neither Swift nor the library can hold those.
+    guard let name = String(validatingCString: path) else {
+        model?.problem = "Rename that file and try again: its name has letters Asteria can't read."
+        return nil
+    }
+    return URL(filePath: name)
 }
 
 private typealias Answer = @MainActor (OpaquePointer?) -> Void

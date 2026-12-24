@@ -101,3 +101,15 @@ Every correction gets a check, so it can't come back.
 | v1.1, 2026-12-23 | The 30-minute read stopped at 22 minutes: the new nod-off setting, working. The test now turns it off | `scripts/stress`, soak; a run that stops says why |
 | 2026-12-23 | Kyle: the key hints in two rows of little boxes looked unattractive | One plain row that drops keys instead of wrapping; `--selftest themes` at both sizes, by eye |
 | 2026-12-23 | A key pressed right after the chapter list closed was lost, 7 times in 10: the search box still had the keyboard | `--selftest premium`: "a key straight after the list closes is never lost" |
+| Linux, 2026-12-25 | After a very long word, the next word's red letter was a pixel off: the shrunk drawing left its scale behind | `linux/try hold` puts a long word between every ten, and fails beyond 0.1 px |
+| Linux, 2026-12-25 | Two of Kyle's books had no cover: WebP | `linux/try tour` on his books, by eye |
+| Linux, 2026-12-25 | A cover's menu vanished when the library was listed again, and the app went on using it after it was gone | `linux/try mouse` opens it five times; its log must have no GTK complaint |
+| Linux, 2026-12-25 | Opening the chapter list crashed: nothing was holding on to it | `linux/try keys`, "t opens the chapters" |
+| Linux, 2026-12-25 | `linux/build` said "Built" after a failed compile | It stops, and says what failed |
+| Linux, 2026-12-25 | Shadows were heavy grey frames in the Paper theme | `linux/try tour` and `card` in all four themes, by eye |
+| Linux, 2026-12-25 | A test that looped forever also outlasted its own time limit | The limit runs on a thread of its own |
+| Linux review, 2026-12-25 | The installer replaced or deleted someone else's `asteria` link, and left an icon cache that could hide other icons | `linux/test-pack` |
+| Linux review, 2026-12-25 | The menu entry failed from a home folder with odd characters in its name | `linux/test-pack` installs into one and launches it |
+| Linux review, 2026-12-25 | Settings, once opened, rebuilt itself every few seconds while reading | `linux/try settings`: "closed, it does nothing while a place is saved" |
+| Linux review, 2026-12-25 | Letter keys and shortcuts did nothing on a Russian or Greek keyboard | `linux/try layout` |
+| Linux review, 2026-12-25 | A title as long as a novel would freeze the library | `linux/try safety`, with a 900,000-letter title |

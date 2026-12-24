@@ -52,10 +52,17 @@ final class SettingsWindow {
             return true
         }, up: { _, _, _ in false })
         onNotify(widget.raw, "is-active") { [unowned self] in follow() }
+        lastWpm = model.progress.wpm
         observe { [unowned self] in build() }
     }
 
-    func present() { gtk_window_present(widget.to(GtkWindow.self)) }
+    func present() {
+        if lastWpm != model.progress.wpm {
+            lastWpm = model.progress.wpm
+            build()
+        }
+        gtk_window_present(widget.to(GtkWindow.self))
+    }
 
     /// Only while this window is the one in use: the book must never have to share.
     private func follow() {
@@ -63,7 +70,14 @@ final class SettingsWindow {
         sample.show(settings, wpm: wpm, plays: active && model.settingsTab == .reading)
     }
 
+    /// The speed last read at, looked up when the window opens. Watching it would rebuild this page, open or not, each time
+    /// a place is saved, which is every few seconds of reading.
+    private var lastWpm = 0
+    /// For a self-test.
+    private(set) var builds = 0
+
     private func build() {
+        builds += 1
         clear(page)
         let shown =
             switch model.settingsTab {
@@ -79,7 +93,7 @@ final class SettingsWindow {
     // MARK: Reading
 
     /// What a new book would really open at.
-    private var wpm: Int { min(max(settings.defaultWpm ?? model.progress.wpm, 100), 1000) }
+    private var wpm: Int { min(max(settings.defaultWpm ?? lastWpm, 100), 1000) }
 
     private func reading() -> [Widget] {
         let model = model

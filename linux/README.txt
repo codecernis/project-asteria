@@ -15,8 +15,9 @@ NEEDS
 
 READ
   Drop EPUB files on the window, or click Import. Then:
-    Space            read. Again: half speed while you hold it
-    Return           pause
+    Space            read, and pause. Hold it for half speed.
+                     On a status window: tap to skip it, hold to keep it
+    Return           pause or read
     Left, Right      slower, faster
     [ and ]          a sentence back, a sentence on
     j and k          a word back, a word on
@@ -27,9 +28,14 @@ READ
     b                back to where you were
     Esc              library
     Ctrl+O import    Ctrl+, settings    Ctrl+Q quit
+    Ctrl+Backspace   delete the chosen book, to the Trash
+  Right-click a book for its menu.
 
 IF THE WORDS STUTTER
   That's what I most want to hear about. Tell me your system, your screen's refresh
   rate and whether you're on Wayland or X11.
+
+UPDATING
+  Unpack the new one and run ./install again. Books and places stay.
 
 Your library is in ~/.local/share/asteria. Asteria never goes online.

@@ -72,6 +72,16 @@ You need an Apple silicon Mac on macOS 15 or newer.
 2. Open it. macOS will refuse, because I haven't paid Apple $99 a year to vouch for me.
 3. If you're fine with that, go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. You only do this once per version.
 
+### On Linux
+
+New, and so far only tried on pretend screens. You need an Intel or AMD computer with Ubuntu 24.04, Fedora 40, Debian 13 or newer. There's no public download yet. To build it on a Mac with Docker and Rust:
+
+```bash
+linux/build x86_64 && linux/pack x86_64
+```
+
+Unpack `dist/asteria-linux-x86_64.tar.gz` on the Linux computer and run `./install`. It needs no admin password, and `./install --remove` takes it out again. Read **⌘** below as **Ctrl**.
+
 ### Or build it yourself
 
 Like furniture, but with fewer leftover screws. macOS doesn't object to apps you built. You need Rust and Apple's Command Line Tools. Not Xcode. Nobody should need Xcode.

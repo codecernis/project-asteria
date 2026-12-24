@@ -1,0 +1,22 @@
+ok   the little book is in  ([])
+ok   Start slowly after a pause
+ok   picks Short
+ok   picks Until Space
+ok   Stop at the end of each chapter
+ok   picks 10 min
+ok   picks +
+ok   picks Rounded
+ok   picks +
+ok   Show guide lines
+ok   Show the keys while paused
+ok   Only the word while reading
+ok   Show the minimap
+ok   a click on Paper
+ok   the switch asks for a folder and turns on
+ok   what's there already isn't new
+ok   a new file is picked up
+ok   a folder that goes away is said so
+ok   in Settings too
+ok   Esc closes Settings
+ok   closed, it does nothing while a place is saved
+settings: passed

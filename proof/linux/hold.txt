@@ -1,0 +1,4 @@
+ok   serif: the anchor stays within 0.1 px over 1000 words  (("Chapter", -0.03125) to ("1:", 0.03125))
+ok   sans: the anchor stays within 0.1 px over 1000 words  (("skill", -0.0625) to ("Chapter", 0.03125))
+ok   rounded: the anchor stays within 0.1 px over 1000 words  (("Chapter", 0.0) to ("1:", 0.03125))
+hold: passed

@@ -102,7 +102,7 @@ final class LibraryPage {
 
     private func row(_ job: Importer.Job) -> Widget {
         let importer = model.importer
-        let name = label(job.title ?? job.file.deletingPathExtension().lastPathComponent, css: "title")
+        let name = label(String((job.title ?? job.file.deletingPathExtension().lastPathComponent).prefix(300)), css: "title")
         gtk_label_set_ellipsize(name.opaque, PANGO_ELLIPSIZE_MIDDLE)
         var parts = [name, spacer()]
         switch job.state {
@@ -146,6 +146,7 @@ final class CoverGrid {
     private let ruler: Widget
     private var columns = GridColumns(width: 0)
     private var cells: [Widget] = []
+    private var shown: [BookInfo] = []
     private var watch = Watch()
     /// Room around a cell for the ring and the lifted cover.
     static let rim = 12.0
@@ -174,7 +175,13 @@ final class CoverGrid {
         observe { [unowned self] in
             _ = model.books
             _ = model.settings.theme
-            build()
+            // The window coming forward lists the library again. The same books keep their cells, or a click would land on nothing.
+            if model.books != shown { build() }
+            for cell in cells { gtk_widget_queue_draw(cell) }
+        }
+        observe { [unowned self] in
+            _ = model.progress
+            for cell in cells { gtk_widget_queue_draw(cell) }
         }
         observe { [unowned self] in
             let i = model.selected
@@ -187,6 +194,7 @@ final class CoverGrid {
         watch.on = false
         watch = Watch()
         for cell in cells { gtk_fixed_remove(fixed.to(GtkFixed.self), cell) }
+        shown = model.books
         cells = model.books.indices.map(cell)
         for cell in cells { gtk_fixed_put(fixed.to(GtkFixed.self), cell, 0, 0) }
         place()
@@ -222,7 +230,7 @@ final class CoverGrid {
                 drawCover(cr, slot.state, title: book.title, id: book.id, in: cover)
             }
             if model.selected == i { outline(cr, Ink(\.text), cover.insetBy(dx: -4, dy: -4), radius: 9, width: 2) }
-            Words(book.title, Ink(\.text), Typeface(family: Theme.serif, size: 14), width: cover.width, lines: 2).draw(cr, rim, cover.maxY + 8)
+            Words(String(book.title.prefix(300)), Ink(\.text), Typeface(family: Theme.serif, size: 14), width: cover.width, lines: 2).draw(cr, rim, cover.maxY + 8)
             let middle = cover.maxY + 60
             guard fraction > 0 else {
                 let words = Words(text, Ink(\.faint), Typeface(size: 12))
@@ -238,7 +246,8 @@ final class CoverGrid {
             gtk_widget_queue_draw(w)
         }
         func on(_ x: Double, _ y: Double) -> Bool { CGRect(x: rim, y: rim, width: GridColumns.cell, height: GridColumns.cellHeight).contains(CGPoint(x: x, y: y)) }
-        onPress(w) { _, x, y in if on(x, y) { model.openFromGrid(i) } }
+        // On letting go: on a touchscreen a press may be the start of a scroll.
+        onPress(w, "released") { _, x, y in if on(x, y) { model.openFromGrid(i) } }
         onPress(w, button: 3) { [unowned self] _, x, y in
             guard on(x, y) else { return }
             model.selected = i
