@@ -44,6 +44,8 @@ const DRM: &str = "This book is copy-protected (DRM), so it can't be imported.";
 /// The most text a book may unpack to. Compiling takes about 25 times as much memory, and the longest real book so far
 /// is a tenth of this.
 const MOST_TEXT: u64 = 200 << 20;
+/// Every Mac has it. Most Linux systems do.
+const NO_UNZIP: &str = "Asteria needs a small program called unzip. Install it, then import again.";
 const TOO_BIG: &str = "This book is too big to import.";
 /// How often to measure a book while it unpacks.
 const LOOK_EVERY: Duration = Duration::from_millis(10);
@@ -63,7 +65,7 @@ fn unzip(zip: &Path, patterns: &[String], into: &Path) -> Result<(), &'static st
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|_| DAMAGED)?;
+        .map_err(|e| if cfg!(target_os = "linux") && e.kind() == std::io::ErrorKind::NotFound { NO_UNZIP } else { DAMAGED })?;
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break status,

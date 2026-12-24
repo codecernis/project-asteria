@@ -1,4 +1,4 @@
-//! Pick a cover picture and shrink it to a small JPEG with macOS's `sips`.
+//! Pick a cover picture and shrink it to a small JPEG: with macOS's `sips`, or on Linux with the app itself.
 
 use crate::epub::{Epub, literal};
 use std::fs;
@@ -16,6 +16,7 @@ const MOST_COVER_BYTES: u64 = 20 << 20;
 /// The most pixels a cover may have. Decoding takes about 4 bytes a pixel, so a huge one would swamp memory.
 const MOST_COVER_PIXELS: u64 = 40_000_000;
 
+#[cfg(not(target_os = "linux"))]
 fn sips() -> Command {
     let mut c = Command::new("/usr/bin/sips");
     c.stdin(Stdio::null());
@@ -23,6 +24,7 @@ fn sips() -> Command {
 }
 
 /// Width and height as `sips` reads them; `None` if it can't read the file.
+#[cfg(not(target_os = "linux"))]
 fn size(file: &Path) -> Option<(u32, u32)> {
     let out = sips().args(["-g", "pixelWidth", "-g", "pixelHeight"]).arg(file).output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout);
@@ -72,6 +74,17 @@ pub fn make(epub: &Epub, dest: &Path) -> bool {
     false
 }
 
+/// The app decodes pictures anyway, so it does this too, as a program of its own. It checks the size before unpacking.
+#[cfg(target_os = "linux")]
+fn shrink(file: &Path, dest: &Path, guess: bool) -> bool {
+    let Some(app) = std::env::current_exe().ok().map(|me| me.with_file_name("asteria")) else { return false };
+    let _ = fs::remove_file(dest);
+    let limits = [u64::from(LONGEST_SIDE), if guess { u64::from(SMALLEST_GUESS) } else { 1 }, MOST_COVER_PIXELS].map(|n| n.to_string());
+    let done = Command::new(app).arg("--cover").arg(file).arg(dest).args(limits).stdin(Stdio::null()).output().is_ok_and(|o| o.status.success());
+    done && fs::metadata(dest).is_ok_and(|m| m.len() > 0)
+}
+
+#[cfg(not(target_os = "linux"))]
 fn shrink(file: &Path, dest: &Path, guess: bool) -> bool {
     let Some((w, h)) = size(file) else { return false };
     if u64::from(w) * u64::from(h) > MOST_COVER_PIXELS {

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Runs the importer's own tests on Linux, after linux/build. They're built here and run in the container.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+lld="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin"
+t=aarch64-unknown-linux-musl
+export PATH="$lld:$PATH" CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER=rust-lld
+tests="$(cargo test --offline --no-run --target "$t" 2>&1 | sed -n "s/.*Executable.*(\(target.*\))$/\1/p")"
+[[ -n "$tests" ]] || { cargo test --offline --no-run --target "$t"; exit 1; }
+# The importer looks for the app beside itself.
+cp dist/linux-arm64/asteria "target/$t/debug/asteria"
+# The tests name the importer by its full path, so the folder has the same one in there. An ordinary user: root can read
+# files that nobody else can, and some tests are about files that can't be read.
+docker run --rm -v "$PWD:$PWD:ro" -w "$PWD" asteria-linux:arm64 bash -c '
+  useradd -m reader; code=0
+  for t in "$@"; do runuser -u reader -- env HOME=/home/reader "$t" 2>&1 || code=1; done; exit $code' _ $tests

@@ -93,12 +93,29 @@ fn picture(dir: &Path, w: u32, h: u32, ext: &str) -> Vec<u8> {
     }
     let (from, to) = (dir.join(format!("p{w}x{h}.bmp")), dir.join(format!("p{w}x{h}.{ext}")));
     fs::write(&from, bmp).unwrap();
-    assert!(Command::new("/usr/bin/sips").args(["-s", "format", ext]).arg(&from).arg("--out").arg(&to).output().unwrap().status.success());
+    let made = if cfg!(target_os = "linux") {
+        Command::new("convert").arg(&from).arg(&to).output()
+    } else {
+        Command::new("/usr/bin/sips").args(["-s", "format", ext]).arg(&from).arg("--out").arg(&to).output()
+    };
+    assert!(made.unwrap().status.success());
     fs::read(to).unwrap()
 }
 
 /// Width and height of a picture, as `sips` reads them.
 fn size(file: &Path) -> (u32, u32) {
+    if cfg!(target_os = "linux") {
+        // ImageMagick won't look at a huge one, but a PNG says its size in its first bytes.
+        let bytes = fs::read(file).unwrap_or_default();
+        if bytes.starts_with(b"\x89PNG") {
+            let side = |at: usize| u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap());
+            return (side(16), side(20));
+        }
+        let out = Command::new("identify").args(["-format", "%w %h"]).arg(file).output().unwrap();
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        let mut sides = text.split(' ').map(|n| n.parse().unwrap_or(0));
+        return (sides.next().unwrap_or(0), sides.next().unwrap_or(0));
+    }
     let out = Command::new("/usr/bin/sips").args(["-g", "pixelWidth", "-g", "pixelHeight"]).arg(file).output().unwrap();
     let text = String::from_utf8_lossy(&out.stdout).into_owned();
     let get = |key: &str| text.lines().find_map(|l| l.trim().strip_prefix(key)).and_then(|v| v.trim_start_matches(':').trim().parse().ok()).unwrap_or(0);

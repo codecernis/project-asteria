@@ -23,6 +23,20 @@ struct Opts {
     keep_notes: bool,
 }
 
+#[cfg(not(target_os = "linux"))]
+fn default_home() -> Result<PathBuf, String> {
+    Ok(PathBuf::from(env::var_os("HOME").ok_or("HOME is not set")?).join("Library/Application Support/Asteria"))
+}
+
+/// As `Library.standard` in the app has it. A relative `XDG_DATA_HOME` counts as none, which is the standard's own rule.
+#[cfg(target_os = "linux")]
+fn default_home() -> Result<PathBuf, String> {
+    if let Some(data) = env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|d| d.is_absolute()) {
+        return Ok(data.join("asteria"));
+    }
+    Ok(PathBuf::from(env::var_os("HOME").ok_or("HOME is not set")?).join(".local/share/asteria"))
+}
+
 /// The library folder: `--books`, else the path in `<home>/library-folder`, else `<home>/books`.
 fn books_dir(flag: Option<&Path>) -> Result<PathBuf, String> {
     if let Some(dir) = flag {
@@ -30,7 +44,7 @@ fn books_dir(flag: Option<&Path>) -> Result<PathBuf, String> {
     }
     let home = match env::var_os("ASTERIA_HOME") {
         Some(dir) => PathBuf::from(dir),
-        None => PathBuf::from(env::var_os("HOME").ok_or("HOME is not set")?).join("Library/Application Support/Asteria"),
+        None => default_home()?,
     };
     let chosen = fs::read_to_string(home.join("library-folder")).unwrap_or_default();
     match chosen.trim() {

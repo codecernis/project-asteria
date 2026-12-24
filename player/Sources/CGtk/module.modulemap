@@ -1,4 +1,5 @@
 module CGtk [system] {
     header "shim.h"
+    link "fontconfig"
     export *
 }
