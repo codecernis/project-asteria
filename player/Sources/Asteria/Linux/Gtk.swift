@@ -184,9 +184,16 @@ func passive(_ w: Widget) -> Widget {
 }
 
 /// Soft edges for what floats over the page.
-func shadow(_ cr: OpaquePointer, _ r: CGRect, radius: Double) {
-    for i in 0..<9 {
-        let grow = Double(i) * 2.5
-        paint(cr, Ink(0, 0.05), r.insetBy(dx: -grow, dy: -grow).offsetBy(dx: 0, dy: 6), radius: radius + grow)
+func shadow(_ cr: OpaquePointer, _ r: CGRect, radius: Double, blur: Double = 10, dy: Double = 5, strength: Double = 0.35) {
+    // From the outside in, each layer adding what's missing to a blurred edge's strength there.
+    let steps = 24
+    var there = 0.0
+    for i in 0...steps {
+        let out = blur * (1 - 2 * Double(i) / Double(steps))
+        let wanted = strength * erfc(out / (blur / 2) / 2.0.squareRoot()) / 2
+        let layer = r.insetBy(dx: -out, dy: -out)
+        guard layer.width > 0, layer.height > 0 else { return }
+        paint(cr, Ink(0, 1 - (1 - wanted) / (1 - there)), layer.offsetBy(dx: 0, dy: dy), radius: max(radius + out, blur / 2))
+        there = wanted
     }
 }

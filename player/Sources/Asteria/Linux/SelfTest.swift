@@ -27,9 +27,11 @@ enum SelfTest {
 
     static func run(_ model: AppModel) {
         guard let name else { return }
-        // Not Swift's own timers: if they never come back, this is what says so.
-        _ = Timer(Double(ProcessInfo.processInfo.environment["ASTERIA_TEST_SECONDS"] ?? "") ?? 60) {
-            say("FAIL \(name) didn't finish")
+        // From a thread of its own: neither timers that never come back nor a loop that never ends can outlast it.
+        let limit = Double(ProcessInfo.processInfo.environment["ASTERIA_TEST_SECONDS"] ?? "") ?? 60
+        Thread.detachNewThread {
+            Thread.sleep(forTimeInterval: limit)
+            FileHandle.standardOutput.write(Data("FAIL \(name) didn't finish\n".utf8))
             exit(1)
         }
         model.ignoresFocus = true
@@ -42,6 +44,7 @@ enum SelfTest {
             case "mouse": await mouse(model)
             case "dialogs": await dialogs(model)
             case "settings": await settings(model)
+            case "card": await card(model)
             case "steady": await steady(model)
             case "read-on": await readOn(model)
             case "where": whereAmI(model)
@@ -107,7 +110,7 @@ enum SelfTest {
     private static func tour(_ model: AppModel) async {
         let tag = ProcessInfo.processInfo.environment["ASTERIA_TEST_ARGS"].flatMap { $0.isEmpty ? nil : $0 } ?? "mocha"
         if let theme = PlayerCore.Settings.ThemeName(rawValue: tag) { model.change { $0.theme = theme } }
-        func shot(_ name: String) async { await Self.shot("\(tag)-\(name)") }
+        func shot(_ name: String) async { await Self.shot("\(tag)-\(scale)x-\(name)") }
         await focus(model)
         check("the window has the keyboard", model.screens.window?.isActive == true)
         if model.books.count < books.count {
@@ -175,6 +178,23 @@ enum SelfTest {
         await rest(0.3)
         check("a right click shows the menu", model.screens.window?.menuIsUp == true)
         await shot("menu")
+    }
+
+    /// A status window, in the theme ASTERIA_TEST_ARGS names.
+    private static func card(_ model: AppModel) async {
+        await focus(model)
+        _ = await one(model)
+        let tag = ProcessInfo.processInfo.environment["ASTERIA_TEST_ARGS"] ?? "mocha"
+        if let theme = PlayerCore.Settings.ThemeName(rawValue: tag) { model.change { $0.theme = theme } }
+        model.openFromGrid(0)
+        guard let reader = model.reader else { return check("the book opens", false) }
+        if let at = reader.chapter.tokens.firstIndex(where: { $0.tag == .card }) { reader.jump(to: at) }
+        check("a status window is found", reader.token.tag == .card)
+        model.refresh()
+        await shot("\(tag)-\(scale)x-card")
+        await press("Escape")
+        await shell("xdotool", "mousemove", "\(100 * scale)", "\(220 * scale)")
+        await shot("\(tag)-\(scale)x-hover")
     }
 
     // MARK: Every key in the README

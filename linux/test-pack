@@ -24,7 +24,8 @@ run="$(sed -n "s/^Exec=//p" $entry | tr -d "\"")"
 for _ in $(seq 300); do id="$(xdotool search --name "^Asteria$" 2>/dev/null | tail -1)"; [ -n "$id" ] && break; sleep 0.1; done
 [ -n "$id" ] || { cat /tmp/log; no "a window opens"; }
 ok "a window opens"
-sleep 3; xdotool windowfocus $id; sleep 1; import -window root /shots/packed-library.png
+for _ in $(seq 100); do id="$(xdotool search --onlyvisible --name "^Asteria$" 2>/dev/null | tail -1)"; [ -n "$id" ] && xdotool windowfocus $id 2>/dev/null && break; sleep 0.3; done
+sleep 3; import -window root /shots/packed-library.png
 "$run" >/tmp/second 2>&1 & second=$!
 for _ in $(seq 200); do kill -0 $second 2>/dev/null || break; sleep 0.1; done
 kill -0 $second 2>/dev/null && no "a second launch gives way to the first"; ok "a second launch gives way to the first"

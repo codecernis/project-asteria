@@ -26,7 +26,7 @@ final class ReaderPage {
         let dim = canvas { cr, w, h in
             paint(cr, Ink(0, 0.35), CGRect(x: 0, y: 0, width: w, height: h))
             let size = zoom.frame.size
-            shadow(cr, CGRect(x: ((w - size.width) / 2).rounded(), y: ((h - size.height) / 2).rounded(), width: size.width, height: size.height), radius: 14)
+            shadow(cr, CGRect(x: ((w - size.width) / 2).rounded(), y: ((h - size.height) / 2).rounded(), width: size.width, height: size.height), radius: 14, blur: 18, dy: 6, strength: 0.4)
         }
 
         widget = gtk_overlay_new()

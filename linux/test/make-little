@@ -5,7 +5,7 @@ out = pathlib.Path(__file__).with_name("little.epub")
 words = "The lamp on the corner had been waiting since morning for somebody to ask it a question and nobody had . "
 def chapter(n):
     paras = [words.replace(" .", ".") * 2 + f"It counted to {n * 7 + i}, slowly, and began again." for i in range(24)]
-    extra = "<p>[Name: Lamp]<br/>[Level: 12]<br/>[Class: Corner Light]<br/>[Skill: Waiting (Lv. 9)]</p><p>“Extraordinarilyunreasonablylongwordthatnobodywouldeversay,” said the gate. 灯火 등불 ともしび — naïve façade Łódź Привет.</p><p>* * *</p>"
+    extra = "<p>[Level Up!]</p><p>Name: Lamp</p><p>Level: 12</p><p>Class: Corner Light</p><p>Strength: 4</p><p>“Extraordinarilyunreasonablylongwordthatnobodywouldeversay,” said the gate. 灯火 등불 ともしび — naïve façade Łódź Привет.</p><p>* * *</p>"
     return f"<html><head><title>Chapter {n}</title></head><body><h1>Chapter {n}: The Lamp</h1><p>{'</p><p>'.join(paras[:6])}</p>{extra}<p>{'</p><p>'.join(paras[6:])}</p></body></html>"
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     def put(name, text): z.writestr(zipfile.ZipInfo(name, (2025, 1, 1, 0, 0, 0)), text, zipfile.ZIP_DEFLATED)
