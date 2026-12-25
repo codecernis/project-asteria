@@ -25,7 +25,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
   4. `scripts/build-app --zip` for `Asteria-1.1.0.zip`, then `scripts/scan`.
   5. Tag `v1.1.0`, push, and publish with both files: the zip and `asteria-linux-x86_64.tar.gz`.
   6. Download both and compare them with the tested ones. Delete the test repo once testing is over.
-- **Windows 11 version: looked into on 2026-12-26, nothing built or decided.** It would start from `feat/linux`, not `main`. Read from the code, not tried on Windows:
+- **Windows 11 version: planned, nothing built.** Kyle will test on his own desktop after his holiday. The plan, waiting for his yes, is [2026-12-26-windows-design.md](superpowers/specs/2026-12-26-windows-design.md) on the unmerged branch `feat/windows`, which starts from `feat/linux`. Next is phase 1, a throwaway proof on a rented GitHub machine; it needs his yes for a temporary private repo. Read from the code, not tried on Windows:
   - The shared Swift (about 3,300 lines) and the GTK screens (about 3,700, tests included) are the parts to reuse. A web search found nobody showing Swift with GTK 4 on Windows, so that has to be proven first.
   - Has to change in the app: how GTK runs Swift's main queue (`Linux/Desktop.swift`), the library lock (`SingleInstance.swift`), loading the fonts, the quit signals and the home folder.
   - Has to change in the importer: it runs `/usr/bin/unzip` and `/bin/kill`, and makes a Unix link in `epub.rs`. Covers need the Linux way.
@@ -90,3 +90,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-25 | Kyle approved the design. The Linux version was built in full on `feat/linux`: screens in GTK 4, importer, installer, tests on X11 and Wayland. A fresh review found 12 faults, all fixed. The Mac-only code moved into `Mac/`. Not merged or pushed |
 | 2026-12-26 | Release notes for 1.1 cover Linux, and the README has Linux download steps, on `feat/linux`. The install command in both was run on the packed file. Nothing merged, pushed or published |
 | 2026-12-26 | Looked into a Windows 11 version: what carries over from Linux, and what has to change. Nothing built. `feat/linux` still merges into `main` without conflicts |
+| 2026-12-26 | Kyle can test Windows 11 on his desktop after his holiday, and asked for the plan first. Design in six phases written on `feat/windows`. Not approved, nothing built |
