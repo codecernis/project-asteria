@@ -16,10 +16,11 @@ All of it ran on hidden screens in a virtual machine, on Ubuntu 24.04. Raw outpu
 - [x] **A library from the Mac's importer opens at the right word.** The place in it was written by hand in the Mac's format, not by the Mac app.
 - [x] **The engine's tests on Linux:** 142. The other 39 are about moving an old Mac library, which Linux leaves out. **The importer's:** 58 + 32.
 - [x] **Every screen looked at** in all four themes at normal size; and again at double size.
-- [x] **The packed file installs, runs and removes itself** as an ordinary user, on ARM. On Intel/AMD (emulated) an earlier build did; the final one is still to be checked. Books and places stay, someone else's `asteria` is left alone.
+- [x] **The packed file installs, runs and removes itself** as an ordinary user, on ARM and on Intel/AMD (emulated), both on Ubuntu 24.04. [pack-x86_64.txt](proof/linux/pack-x86_64.txt) Books and places stay, someone else's `asteria` is left alone.
 - [x] **The Mac app is unharmed:** it builds, and the Rust tests pass, 58 + 32. After the last changes Kyle's five books import exactly as before the split.
 - [x] **A fresh review** found 12 faults and no crash or lost place. All 12 fixed.
-- [ ] **The Mac's 181 Swift tests after the last changes.** They ran, but the result was cut off and not seen. They passed after the split.
+- [x] **The Mac's tests after the last changes:** 58 + 32 Rust, 181 Swift, all pass.
+- [ ] **`scripts/scan` is clean.** It has 23 hits, all the made-up test users' home folders, `reader` and `friend`. Whether to allow those two names is Kyle's call.
 - [ ] **`scripts/prove` on the Mac.** It opens windows, so it waits until Kyle is away.
 - [ ] **A friend reads a chapter on a real screen and says it's smooth.** Only they can tick this.
 

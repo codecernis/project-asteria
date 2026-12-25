@@ -101,7 +101,7 @@ Each step ends with its checks passing and a commit.
 
 Evidence goes in `PROOF.md`; screenshots are looked at, not just taken.
 
-- [ ] `scripts/test` passes on the Mac, and Kyle's five books import byte for byte as on `main`
+- [x] `scripts/test` passes on the Mac, and Kyle's five books import byte for byte as on `main`
 - [ ] `scripts/prove` passes on the Mac, run when Kyle says he's away
 - [x] The engine's tests and the importer's tests pass on Linux
 - [x] On pretend Wayland and X11 screens, a script imports a book, reads, quits, reopens at the same word, and uses every key in the README's tables
@@ -111,7 +111,7 @@ Evidence goes in `PROOF.md`; screenshots are looked at, not just taken.
 - [x] Killing the app or the importer at any moment loses no book and no more than 5 seconds of reading place
 - [x] A library made on the Mac opens at the same word
 - [x] Every screen is checked by eye in all four themes, at normal and double scale
-- [ ] The packed file installs, runs and removes itself as an ordinary user on a clean Ubuntu 24.04
+- [x] The packed file installs, runs and removes itself as an ordinary user on a clean Ubuntu 24.04
 - [ ] A friend reads a chapter on a real screen and says it's smooth. Only Kyle's friends can tick this
 
 ## Downloads

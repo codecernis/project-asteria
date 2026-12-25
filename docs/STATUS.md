@@ -16,7 +16,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 
 ## Open
 
-- **Linux version, built on the unmerged branch `feat/linux`.** The whole app works on hidden test screens, and `linux/pack` makes the file for friends: `dist/asteria-linux-x86_64.tar.gz`. Evidence and what isn't shown: [PROOF.md](../PROOF.md). Stopped on 2026-12-25 because the Mac's battery was running out. **To finish:** `linux/build x86_64 && linux/pack x86_64 && linux/test-pack x86_64` (start Colima first; the file in `dist/` may be older than the last fixes), `scripts/test`, `scripts/scan`. Then open: `scripts/prove` on the Mac when Kyle is away, a friend's word on a real screen, and Kyle's yes to merge.
+- **Linux version, built on the unmerged branch `feat/linux`.** The whole app works on hidden test screens, and `linux/pack` makes the file for friends: `dist/asteria-linux-x86_64.tar.gz`. Evidence and what isn't shown: [PROOF.md](../PROOF.md). The final Intel/AMD file is built and passes its install test (2026-12-25), and so do the Mac's tests. Open: `scripts/scan` flags the made-up test users `reader` and `friend` (23 hits, no real names), which needs Kyle's yes to allow before a push; `scripts/prove` on the Mac when Kyle is away, a friend's word on a real screen, and Kyle's yes to merge.
 - Kyle: send the Linux file to a friend and ask for their system, refresh rate, and Wayland or X11.
 - Kyle: try 1.1 and veto what he doesn't like.
 - Going back from 1.1 to 1.0.2 drops the new settings the next time it saves.
