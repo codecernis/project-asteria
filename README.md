@@ -2,9 +2,9 @@
 
 # Project Asteria
 
-A Mac reader for webnovels and LitRPG. It bins the adverts and translator's notes, gives status windows their own screen, and force-feeds you the rest one word at a time, because you have 1,436 chapters left, no self-control, and work in the morning.
+A reader for webnovels and LitRPG, on Mac and now Linux. It bins the adverts and translator's notes, gives status windows their own screen, and force-feeds you the rest one word at a time, because you have 1,436 chapters left, no self-control, and work in the morning.
 
-**[Download it](https://github.com/codecernis/project-asteria/releases/latest)** (Apple silicon, macOS 15 or newer), then read [Install](#install), because macOS will object.
+**[Download it](https://github.com/codecernis/project-asteria/releases/latest)** for a Mac (Apple silicon, macOS 15 or newer) or [Linux](#on-linux) (Intel or AMD). On a Mac, read [Install](#install) first, because macOS will object.
 
 ![Books dropped into the library, words flashing past one at a time, a status window, the page view and the chapter search](docs/demo.gif)
 
@@ -66,21 +66,30 @@ I name my projects after Greek mythology. Asteria is the Titaness of falling sta
 
 ## Install
 
+### On a Mac
+
 You need an Apple silicon Mac on macOS 15 or newer.
 
-1. Download the zip from the [latest release](https://github.com/codecernis/project-asteria/releases/latest), open it, and drag Asteria into Applications.
+1. Download `Asteria-VERSION.zip` from the [latest release](https://github.com/codecernis/project-asteria/releases/latest), open it, and drag Asteria into Applications.
 2. Open it. macOS will refuse, because I haven't paid Apple $99 a year to vouch for me.
 3. If you're fine with that, go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. You only do this once per version.
 
 ### On Linux
 
-New, and so far only tried on pretend screens. You need an Intel or AMD computer with Ubuntu 24.04, Fedora 40, Debian 13 or newer. There's no public download yet. To build it on a Mac with Docker and Rust:
+New, and so far only tested on pretend screens running Ubuntu 24.04. You need an Intel or AMD computer. Fedora 40, Debian 13, Mint 22 and an up-to-date Arch should work too, but I haven't tried them.
 
-```bash
-linux/build x86_64 && linux/pack x86_64
-```
+1. Download `asteria-linux-x86_64.tar.gz` from the [latest release](https://github.com/codecernis/project-asteria/releases/latest).
+2. Open a terminal in the folder it landed in, and run:
 
-Unpack `dist/asteria-linux-x86_64.tar.gz` on the Linux computer and run `./install`. It needs no admin password, and `./install --remove` takes it out again. Read **⌘** below as **Ctrl**.
+   ```bash
+   tar xzf asteria-linux-x86_64.tar.gz && cd asteria-linux-x86_64 && ./install
+   ```
+
+3. Find Asteria in your apps.
+
+It goes in your home folder, with no admin password. It uses GTK 4.14 or newer and `unzip`, and says so if either is missing. To update, do the same with the new file. To take it out, run `./install --remove`; your books and places stay.
+
+Read **⌘** below as **Ctrl**, and ⌘⌫ as **Ctrl+Backspace**. The covers and panels don't animate on Linux. If the words stutter, [tell me](https://github.com/codecernis/project-asteria/issues) your system, your screen's refresh rate, and whether you're on Wayland or X11.
 
 ### Or build it yourself
 
@@ -91,6 +100,12 @@ scripts/build-app --install
 ```
 
 It lands in `~/Applications`. It has been tested on exactly one Mac: mine.
+
+The Linux file is built on a Mac too, with Docker and Rust, and ends up in `dist/`:
+
+```bash
+linux/build x86_64 && linux/pack x86_64
+```
 
 ## How to use it
 
@@ -142,7 +157,7 @@ In the library:
 - **Appearance:** four themes (Mocha, Night, Everforest, Paper), three typefaces, text size, and what to show around the word.
 - **Library:** the library folder (changing it moves nothing) and the watched folder.
 
-None of it needs a book imported again. Animations follow **Reduce Motion** in macOS.
+None of it needs a book imported again. On a Mac, animations follow **Reduce Motion**.
 
 Turn on **Watched folder** and pick one, and any new `.epub` put in it is imported by itself. Files already there when you switch it on are left alone.
 
@@ -161,8 +176,8 @@ Turn on **Watched folder** and pick one, and any new `.epub` put in it is import
 | `swift scripts/demo-gif.swift proof/demo/demo.mp4 docs/demo.gif` | Cuts the demo at the top of this page from the film |
 | `scripts/scan` | Checks every commit for secrets, books and home paths before a push |
 
-- `src/` is the book compiler (Rust, no crates). `player/` is the app (SwiftUI and Core Text, no Xcode needed).
-- Books and reading places live in `~/Library/Application Support/Asteria/`. Tests and stress runs use a folder of their own, never that one. The first launch brings the library across from the app's old name.
+- `src/` is the book compiler (Rust, no crates). `player/` is the app: SwiftUI and Core Text on the Mac, GTK 4 on Linux, one reading engine under both. No Xcode needed.
+- Books and reading places live in `~/Library/Application Support/Asteria/`, or `~/.local/share/asteria/` on Linux. Tests and stress runs use a folder of their own, never that one. The first launch brings the library across from the app's old name.
 - [Spec](docs/superpowers/specs/2026-12-17-asteria-handover.md) · [Plan](docs/superpowers/plans/2026-12-17-asteria.md) · [Decisions](DECISIONS.md) · [Checks](CHECKS.md) · [Ideas](IDEAS.md)
 
 ## Licence

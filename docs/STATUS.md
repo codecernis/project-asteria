@@ -17,7 +17,14 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 ## Open
 
 - **Linux version, built on the unmerged branch `feat/linux`.** The whole app works on hidden test screens, and `linux/pack` makes the file for friends: `dist/asteria-linux-x86_64.tar.gz`. Evidence and what isn't shown: [PROOF.md](../PROOF.md). The final Intel/AMD file is built and passes its install test (2026-12-25), and so do the Mac's tests. `scripts/scan` is clean. The Intel/AMD file is on a temporary private repo, `asteria-linux-test`, for the first tester (2026-12-25); each tester has to be invited, and it's to be deleted once testing is over. Open: `scripts/prove` on the Mac when Kyle is away, a friend's word on a real screen, and Kyle's yes to merge.
-- Kyle: send the Linux file to a friend and ask for their system, refresh rate, and Wayland or X11.
+- Kyle: ask the first tester for their system, refresh rate, Wayland or X11, and whether it's smooth.
+- **Releasing 1.1 with Linux.** The [release notes](release-notes-v1.1.md) and the README's download steps are written on `feat/linux` (2026-12-26). The README points at files that aren't published yet, so push `main` and publish the release together. In order, each on Kyle's word where it merges, pushes or publishes:
+  1. A tester's word on a real screen. Then change "only tested on pretend screens" in the README and the notes.
+  2. `scripts/prove` and the 30-minute read in `scripts/stress`, with Kyle away.
+  3. Merge into `main`. If any code changed, build and test the Linux file again.
+  4. `scripts/build-app --zip` for `Asteria-1.1.0.zip`, then `scripts/scan`.
+  5. Tag `v1.1.0`, push, and publish with both files: the zip and `asteria-linux-x86_64.tar.gz`.
+  6. Download both and compare them with the tested ones. Delete the test repo once testing is over.
 - Kyle: try 1.1 and veto what he doesn't like.
 - Going back from 1.1 to 1.0.2 drops the new settings the next time it saves.
 - The 30-minute read in `scripts/stress` hasn't finished on 1.1: about 24 good minutes, then the Mac was closed. Kyle accepted that for the merge. Run it again before a release.
@@ -76,3 +83,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-25 | Linux port: route chosen, and a throwaway smoothness test built in a virtual machine on `spike/linux-smoothness`. The reading engine compiles on Linux with two lines changed, and its 142 unit tests pass there. Not tried on a real Linux screen |
 | 2026-12-25 | On Kyle's word the Linux version goes straight to a working app instead of waiting on the smoothness test. Design written on `feat/linux`, not approved yet |
 | 2026-12-25 | Kyle approved the design. The Linux version was built in full on `feat/linux`: screens in GTK 4, importer, installer, tests on X11 and Wayland. A fresh review found 12 faults, all fixed. The Mac-only code moved into `Mac/`. Not merged or pushed |
+| 2026-12-26 | Release notes for 1.1 cover Linux, and the README has Linux download steps, on `feat/linux`. The install command in both was run on the packed file. Nothing merged, pushed or published |

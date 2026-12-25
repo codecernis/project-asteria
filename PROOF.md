@@ -21,6 +21,7 @@ All of it ran on hidden screens in a virtual machine, on Ubuntu 24.04. Raw outpu
 - [x] **A fresh review** found 12 faults and no crash or lost place. All 12 fixed.
 - [x] **The Mac's tests after the last changes:** 58 + 32 Rust, 181 Swift, all pass.
 - [x] **`scripts/scan` is clean** on every branch and tag. The Linux tests' made-up users, `reader` and `friend`, are let through by their whole name, as Kyle agreed; `scripts/test-scan` checks that a longer name, or a real one beside them, is still caught.
+- [x] **The install command in the README and release notes** works as printed on the packed Intel/AMD file, as an ordinary user, and so does `--remove`. `linux/test-pack x86_64` passes again. 2026-12-26, Ubuntu 24.04, emulated.
 - [ ] **`scripts/prove` on the Mac.** It opens windows, so it waits until Kyle is away.
 - [ ] **A friend reads a chapter on a real screen and says it's smooth.** Only they can tick this.
 
