@@ -1,0 +1,17 @@
+Linux import, 4 cores of aarch64 in a virtual machine:
+import 6 MB book: 1716 (1711 to 1767) ms, importer at most 226 MB
+import 13 MB book: 954 (919 to 968) ms, importer at most 124 MB
+import 69 MB book: 2165 (2151 to 2166) ms, importer at most 295 MB
+import 6 MB book: 968 (967 to 968) ms, importer at most 131 MB
+import 91 MB book: 1044 (1039 to 1047) ms, importer at most 138 MB
+Linux app, 4 cores of aarch64 in a virtual machine:
+first launch, window: 128 ms
+launch, window: 122 (105 to 124) ms
+launch, book open: 107 (102 to 114) ms
+reading for 20 s: 7.9% of one core, memory 133 then 133 MB, 95 words shown
+The Mac's importer:
+import 6 MB book: 2027 (2010 to 2036) ms
+import 13 MB book: 1067 (1065 to 1069) ms
+import 69 MB book: 2616 (2559 to 2621) ms
+import 6 MB book: 1120 (1111 to 1164) ms
+import 91 MB book: 1209 (1204 to 1209) ms

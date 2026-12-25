@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Times the built Linux app, then the Mac's importer on the same books. Usage: linux/bench FOLDER-OF-EPUBS [import|app|mac], after linux/build.
+# One part at a time, each under a minute: together they'd slow each other down. No part named runs all three in turn.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+books="${1:?which folder of EPUBs?}"; part="${2:-all}"
+case "$part" in all) for p in import app mac; do linux/bench "$books" $p; done; exit ;; import | app | mac) ;; *) echo "import, app or mac" >&2; exit 2 ;; esac
+if [ "$part" != mac ]; then
+echo "Linux $part, $(docker info --format '{{.NCPU}} cores of {{.Architecture}}') in a virtual machine:"
+ASTERIA_BOOKS="$books" ASTERIA_TEST_SECONDS=100 ASTERIA_TEST_ARGS="$part" linux/try speed
+exit; fi
+cargo build --release --offline --quiet
+home="$(mktemp -d)"; trap 'rm -rf "$home"' EXIT
+echo "The Mac's importer:"
+python3 - "$books" "$home" "$PWD/target/release/asteria-book" <<'PY'
+import os, pathlib, subprocess, sys, time
+books, home, tool = sys.argv[1:]
+for book in sorted(pathlib.Path(books).glob("*.epub")):
+    took = []
+    for _ in range(4):
+        t = time.monotonic()
+        subprocess.run([tool, "import", str(book)], env={**os.environ, "ASTERIA_HOME": home}, check=True, capture_output=True)
+        took.append(round((time.monotonic() - t) * 1000))
+    timed = sorted(took[1:])  # the first one has nothing to replace
+    print(f"import {book.stat().st_size // 1_000_000} MB book: {timed[1]} ({timed[0]} to {timed[2]}) ms")
+PY
