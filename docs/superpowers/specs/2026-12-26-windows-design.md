@@ -1,12 +1,12 @@
 # Asteria for Windows 11
 
-**Waiting for Kyle's yes. Nothing here is built.** Kyle asked for a Windows 11 port and will test it on his own desktop once he's back from holiday. He asked for the plan before any testing. Written so a fresh session could build from it alone.
+**Nothing here is built, and phase 1 waits for Kyle's word.** Kyle asked for a Windows 11 port and will test it on his own desktop once he's back from holiday. He asked for the plan before any testing. Written so a fresh session could build from it alone.
 
 ## Goal
 
 Someone with a Windows 11 PC downloads one zip, unpacks it, runs `Asteria.exe`, drops in an EPUB and reads it to the end over several days, with the words, keys, looks and saved places of the Linux version.
 
-I think it's for friends, like the Linux one. Kyle hasn't said so.
+It's for anyone, friends or strangers, who finds it on GitHub.
 
 **Not building:** a second reading engine, the Microsoft Store, automatic updates, an ARM download, Windows 10, paid signing, syncing, features the Mac doesn't have.
 **Left out, as on Linux:** the cover-opening and panel animations, the demo film, moving a library from the app's old name.
@@ -16,6 +16,8 @@ I think it's for friends, like the Linux one. Kyle hasn't said so.
 
 - Windows 11, tested on his own desktop after his holiday.
 - The plan comes first, then testing.
+- It's for anyone, not only friends. No Windows 10.
+- Unsigned is fine. It's open source, and people on GitHub who want it know how to handle the warning. The app comes first.
 
 Everything else here is the builder's call, for him to veto.
 
@@ -74,7 +76,7 @@ The Linux version's layout, themes, wording and keys. Delete goes to the Recycle
 
 GTK's licence (LGPL) means its text and a pointer to its source go in the zip. On Linux it came with the system, so this is new.
 
-**It won't be signed,** so Windows may warn, and where Smart App Control is on it may block the app with no way past. The README has to say so. It must not tell people to turn that protection off.
+**It won't be signed,** so Windows may warn, and where Smart App Control is on it may block the app with no way past. The README has to say so. It must not tell people to turn that protection off. Because strangers will download it, the release page gives the zip's SHA-256, and the README says how to build it and where to report a problem.
 
 ## Phases
 
@@ -138,6 +140,7 @@ Proof, README and release notes, then merge and release, each on Kyle's word. It
 - [ ] A library copied from the Mac opens at the same word
 - [ ] Hostile books are refused as on the Mac, and each trap above has its test
 - [ ] Every screen looked at in all four themes, at 100%, 150% and 200% scaling
+- [ ] Speed measured on Kyle's desktop, the same things as `linux/bench`: importing, launching, memory and processor use while reading
 - [ ] The zip runs on a Windows 11 PC with nothing else installed, as an ordinary user
 - [ ] Kyle reads for a few days and says it's smooth. Only he can tick this
 
