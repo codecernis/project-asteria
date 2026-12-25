@@ -17,7 +17,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 ## Open
 
 - **Linux version, built on the unmerged branch `feat/linux`.** The whole app works on hidden test screens, and `linux/pack` makes the file for friends: `dist/asteria-linux-x86_64.tar.gz`. Evidence and what isn't shown: [PROOF.md](../PROOF.md). The final Intel/AMD file is built and passes its install test (2026-12-25), and so do the Mac's tests. `scripts/scan` is clean. The Intel/AMD file is on a temporary private repo, `asteria-linux-test`, for the first tester (2026-12-25); each tester has to be invited, and it's to be deleted once testing is over. Open: `scripts/prove` on the Mac when Kyle is away, a friend's word on a real screen, and Kyle's yes to merge.
-- Kyle: ask the first tester for their system, refresh rate, Wayland or X11, and whether it's smooth.
+- **Waiting on Kyle's friend to test the Linux version (since 2026-12-26).** The 1.1 release is on hold until then. Needed from them: their system, refresh rate, Wayland or X11, and whether a chapter reads smoothly.
 - **Releasing 1.1 with Linux.** The [release notes](release-notes-v1.1.md) and the README's download steps are written on `feat/linux` (2026-12-26). The README points at files that aren't published yet, so push `main` and publish the release together. In order, each on Kyle's word where it merges, pushes or publishes:
   1. A tester's word on a real screen. Then change "only tested on pretend screens" in the README and the notes.
   2. `scripts/prove` and the 30-minute read in `scripts/stress`, with Kyle away.
