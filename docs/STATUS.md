@@ -90,3 +90,4 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-25 | Kyle approved the design. The Linux version was built in full on `feat/linux`: screens in GTK 4, importer, installer, tests on X11 and Wayland. A fresh review found 12 faults, all fixed. The Mac-only code moved into `Mac/`. Not merged or pushed |
 | 2026-12-26 | Release notes for 1.1 cover Linux, and the README has Linux download steps, on `feat/linux`. The install command in both was run on the packed file. Nothing merged, pushed or published |
 | 2026-12-26 | Looked into a Windows 11 version: what carries over from Linux, and what has to change. Nothing built. `feat/linux` still merges into `main` without conflicts |
+| 2026-12-26 | Kyle asked for speed benchmarks of the Linux build: `linux/bench`, results in [PROOF.md](../PROOF.md). The app's code is unchanged, so the file with the tester still stands |

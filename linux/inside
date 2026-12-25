@@ -16,7 +16,7 @@ if [ "$SCREEN" = wayland ]; then
   for _ in $(seq 100); do [ -S /tmp/run/w1 ] && break; sleep 0.05; done
   export WAYLAND_DISPLAY=w1 GDK_BACKEND=wayland
 fi
-if [ "$1" = safety ]; then dbus-run-session -- bash /linux/safety; else dbus-run-session -- /app/asteria --selftest "$1"; fi; code=$?
+if [ "$1" = safety ] || [ "$1" = speed ]; then dbus-run-session -- bash "/linux/$1"; else dbus-run-session -- /app/asteria --selftest "$1"; fi; code=$?
 [ "$code" = 0 ] || [ "$SCREEN" != wayland ] || tail -3 /tmp/weston.log
 kill $screen; exit $code
 IN

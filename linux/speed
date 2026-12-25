@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# How long things take and how much they use. Run by linux/bench, with `import` or `app` in ASTERIA_TEST_ARGS.
+now() { date +%s%N; }
+ms() { echo $((($(now) - $1) / 1000000)); }
+# The middle one of the numbers on stdin, then the least and the most.
+middle() { sort -n | awk '{ a[NR] = $1 } END { printf "%s (%s to %s)", a[int((NR + 1) / 2)], a[1], a[NR] }'; }
+mem() { awk -v k="$2:" '$1 == k { printf "%.0f", $2 / 1024 }' "/proc/$1/status" 2>/dev/null; }
+ticks() { sed 's/.*) //' "/proc/$1/stat" | awk '{ print $12 + $13 }'; }
+
+# On the container's own disk: the folder shared with the Mac is slow.
+mkdir /tmp/books && cp /books/*.epub /tmp/books/
+for f in /tmp/books/*.epub; do
+  # The first is for its memory, and so the timed ones all replace a book that's there.
+  /app/asteria-book import "$f" >/dev/null 2>&1 & p=$!; most=0
+  while kill -0 $p 2>/dev/null; do m="$(mem $p VmHWM)"; [ "${m:-0}" -gt "$most" ] && most=$m; sleep 0.01; done
+  [ "$ASTERIA_TEST_ARGS" = import ] || continue
+  times="$(for _ in 1 2 3; do t=$(now); /app/asteria-book import "$f" >/dev/null 2>&1 || echo 999999; ms "$t"; done | middle)"
+  echo "import $(($(stat -c %s "$f") / 1000000)) MB book: $times ms, importer at most $most MB"
+done
+[ "$ASTERIA_TEST_ARGS" = app ] || exit 0
+
+# From launch until X has its window, asked every few ms by a slow tool, and until the library is read and a book is open.
+# The second is timed inside the first, so it can come out shorter.
+window() {
+  /app/asteria --selftest read-on >/tmp/read 2>&1 & p=$!
+  until xdotool search --onlyvisible --name '^Asteria$' >/dev/null 2>&1; do sleep 0.005; done
+}
+opened() { t=$(now); /app/asteria --selftest where 2>/dev/null | { grep -m1 '^at' >/dev/null && ms "$t"; }; }
+t=$(now); window; echo "first launch, window: $(ms "$t") ms"; kill $p; wait $p
+echo "launch, window: $(for _ in $(seq 7); do t=$(now); window; ms "$t"; kill $p; wait $p; done | middle) ms"
+echo "launch, book open: $(for _ in $(seq 7); do opened; done | middle) ms"
+
+window; sleep 5; a=$(ticks $p); t=$(now); m1=$(mem $p VmRSS); sleep 20
+b=$(ticks $p); took=$(ms "$t"); m2=$(mem $p VmRSS)
+echo "reading for $((took / 1000)) s: $(awk "BEGIN { printf \"%.1f\", ($b - $a) * 1000 / $(getconf CLK_TCK) / $took * 100 }")% of one core, memory $m1 then $m2 MB, $(grep -c '^at' /tmp/read) words shown"
+kill $p; wait $p

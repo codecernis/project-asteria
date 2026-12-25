@@ -25,6 +25,18 @@ All of it ran on hidden screens in a virtual machine, on Ubuntu 24.04. Raw outpu
 - [ ] **`scripts/prove` on the Mac.** It opens windows, so it waits until Kyle is away.
 - [ ] **A friend reads a chapter on a real screen and says it's smooth.** Only they can tick this.
 
+**Speed, 2026-12-26.** The ARM build in a virtual machine on the M1 Pro, 4 cores, with nothing drawn by a graphics card. Kyle's five books. To run it again: `linux/bench FOLDER`. [speed.txt](proof/linux/speed.txt)
+
+| What | Measured |
+| --- | --- |
+| Importing a book | 1.0 to 2.2 s. The Mac's own importer took 1.1 to 2.6 s on the same five |
+| Memory while importing | 124 to 295 MB at most |
+| From launch to a window | 122 ms, middle of seven |
+| From launch to a book open at its place | 107 ms, middle of seven |
+| Reading for 20 s | 7.9% of one core; 133 MB, the same at the end |
+
+These aren't a friend's numbers: the Intel/AMD build only runs emulated here, so timing it would say nothing. Launches after the first find the files already in memory. Timing on screen was measured at 400 wpm only.
+
 Not shown: any real Linux screen or graphics card. Fedora, Debian and Arch, which should have what it needs but weren't tried. Fractional scaling, touchscreens, a screen reader. Dialogs and dragging on Wayland. Chinese, Japanese and Korean letters, as the test system has no font for them.
 
 ## v1.1.0, 2026-12-23 (merged into `main` and installed, not released)
