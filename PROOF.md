@@ -20,7 +20,7 @@ All of it ran on hidden screens in a virtual machine, on Ubuntu 24.04. Raw outpu
 - [x] **The Mac app is unharmed:** it builds, and the Rust tests pass, 58 + 32. After the last changes Kyle's five books import exactly as before the split.
 - [x] **A fresh review** found 12 faults and no crash or lost place. All 12 fixed.
 - [x] **The Mac's tests after the last changes:** 58 + 32 Rust, 181 Swift, all pass.
-- [ ] **`scripts/scan` is clean.** It has 23 hits, all the made-up test users' home folders, `reader` and `friend`. Whether to allow those two names is Kyle's call.
+- [x] **`scripts/scan` is clean** on every branch and tag. The Linux tests' made-up users, `reader` and `friend`, are let through by their whole name, as Kyle agreed; `scripts/test-scan` checks that a longer name, or a real one beside them, is still caught.
 - [ ] **`scripts/prove` on the Mac.** It opens windows, so it waits until Kyle is away.
 - [ ] **A friend reads a chapter on a real screen and says it's smooth.** Only they can tick this.
 
