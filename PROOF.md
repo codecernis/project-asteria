@@ -56,7 +56,7 @@ Not shown: `scripts/stress` (not run again), any other Mac, or any macOS older t
 
 ## The v1.0 release, 2026-12-18 (on `release/v1.0`, not merged)
 
-The code is `main` with the audit and attack-audit fixes, plus the version set to 1.0.0. Run by Claude while Kyle was out, on his five books in `~/Documents/Books`.
+The code is `main` with the audit and attack-audit fixes, plus the version set to 1.0.0. Run while Kyle was out, on his five books in `~/Documents/Books`.
 
 - [x] **`scripts/test` passes:** 43 + 31 Rust tests and 151 Swift tests. `cargo clippy --all-targets` has no warnings. `scripts/scan` gives CLEAN.
 - [x] **`scripts/prove` passes in full:** 33 of 33 rows, 470 checks, none failed. [tests.txt](proof/tests.txt)
@@ -82,7 +82,7 @@ Faults from [docs/audit-2026-12-18.md](docs/audit-2026-12-18.md). Reasons are in
   - `scripts/scan` gives CLEAN, and no script changed.
 - [x] **Kyle's five books, compiled with the old and new importer from `~/Documents/Books`:** 10 of 4,173 chapters change. Each gains back one or two real story lines that the advert filter had cut, and loses nothing. Seven held "bread at", "spread at", "thread at" or "read at", and three held a drawn-out "Ewwww." or "nowww.". Nothing else changed. The installed library keeps the old copies until a book is imported again; places find their paragraph by its fingerprint, so they survive.
 - [x] **An independent Sonnet verifier** checked items 1–9 and the four invariants against the diff: all passed. It found "Awww." cut as an advert (a bare `www.`, already wrong on `main`), now fixed and re-checked: tests, the old-code check, the fuzz run and Kyle's books again. The wiring behind the quit alert has no automated test, only the message text.
-- [x] **The quit alert, on screen** (checked by Claude on a `scripts/build-app` copy of this branch, not installed, with a throwaway library):
+- [x] **The quit alert, on screen** (checked on a `scripts/build-app` copy of this branch, not installed, with a throwaway library):
   - ⌘Q during an import shows "Quit Asteria?" / "A book is still importing. Quit anyway, and it won't be added." with "Keep Importing" and "Quit".
   - "Keep Importing" keeps the app open, and the book finishes.
   - Closing the window during an import shows the same alert.

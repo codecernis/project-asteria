@@ -4,7 +4,7 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.1.0 is on `main`, installed and pushed to GitHub**, not released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are Claude's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
+**v1.1.0 is on `main`, installed and pushed to GitHub**, not released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are the builder's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
 
 Before that: **v1.0.2**, never released by itself. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Repeated words blink, and Space after a break starts the sentence again. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` passed in full on it, 34 of 34; `scripts/stress` hasn't been run on it.
 
