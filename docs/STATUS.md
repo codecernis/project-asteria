@@ -1,5 +1,9 @@
 # Status
 
+Status: waiting
+
+Summary: A Mac speed-reader for webnovels.
+
 Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.md](../DECISIONS.md).
 
 ## Now
