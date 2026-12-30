@@ -39,13 +39,13 @@ if [ "$SCREEN" != headless ]; then
 fi
 case "$SCREEN" in
   x11) ;;
-  weston) weston --backend=x11-backend.so --use-pixman --socket=w1 --idle-time=0 --width=1200 --height=800 >/tmp/weston.log 2>&1 & w=$!
+  weston) weston --backend=x11-backend.so --use-pixman --shell=kiosk-shell.so --socket=w1 --idle-time=0 --width=960 --height=600 >/tmp/weston.log 2>&1 & w=$!
     socket_up || exit 1; export WAYLAND_DISPLAY=w1 ;;
-  headless) weston --backend=headless-backend.so --use-pixman --socket=w1 --idle-time=0 --width=1200 --height=800 >/tmp/weston.log 2>&1 & w=$!
+  headless) weston --backend=headless-backend.so --use-pixman --shell=kiosk-shell.so --socket=w1 --idle-time=0 --width=960 --height=600 >/tmp/weston.log 2>&1 & w=$!
     socket_up || exit 1; export WAYLAND_DISPLAY=w1 ;;
   *) echo "x11, weston or headless" >&2; exit 2 ;;
 esac
-[ "$SCREEN" = headless ] || xdotool mousemove 600 400
+[ "$SCREEN" = headless ] || xdotool mousemove 480 300
 
 echo "== $SCREEN, drawn by $ASTERIA_RENDERER"
 status=0
