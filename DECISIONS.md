@@ -4,6 +4,12 @@ Calls made by the builder. Kyle can overrule any of them.
 
 ## Rust
 
+- **The word is drawn from the fonts macOS already has,** New York, San Francisco and its rounded cut, read from `/System/Library/Fonts` at the weights AppKit calls medium. So a word looks as it does in the Swift app. Nothing is copied into the app. Linux, or a Mac without those files, gets the bundled Literata and Nunito, as the GTK app does.
+- **Letters a font lacks come from the font macOS itself would pick** (CoreText is asked), and elsewhere from fontique, which Slint already brings. Emoji can't be drawn from outlines, so in the big word they're a gap; the page and the library show them.
+- **skrifa 0.44, not the spike's 0.50.** Slint 1.19 and harfrust 0.12 use 0.44's font reader, so one copy does for all.
+- **The word is drawn eight times too wide and averaged down.** tiny-skia puts edges on quarter pixels, which moved the letter up to 0.2 pt on an ordinary screen. Now it's 0.07 at most.
+- New packages, all from crates.io and already needed by Slint unless marked: `skrifa` 0.44.0, `tiny-skia` 0.12.0, `fontique` 0.12.0, `memmap2` 0.9.12, `objc2-core-text` and `objc2-core-foundation` 0.3.2, and, new, `harfrust` 0.12.0 for shaping (MIT). Licences are MIT, Apache-2.0, BSD-3 or Zlib.
+
 The rebuild on `feat/rust`, from 2026-12-30. Newest at the top.
 
 | Call | Why |

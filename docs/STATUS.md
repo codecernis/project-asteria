@@ -18,7 +18,11 @@ Before that: **v1.0.0**, the first public release: `main` and the tag `v1.0.0` a
 
 Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/Applications`, on `main`, and on GitHub as the public repo `codecernis/project-asteria`. Kyle's library, places and settings moved across, and every file was checked.
 
-**Being rebuilt in Rust and Slint** on the branch `feat/rust` since 2026-12-30, on Kyle's word. Nothing is built yet. [Handover](superpowers/specs/2026-12-30-rust-handover.md), [loop](../LOOP.md). The Swift app stays the one in use.
+**Being rebuilt in Rust and Slint** on the branch `feat/rust` since 2026-12-30, on Kyle's word. Progress: [RUST.md](RUST.md). [Handover](superpowers/specs/2026-12-30-rust-handover.md), [loop](../LOOP.md). The Swift app stays the one in use.
+
+- Part 1, the reading rules, is done: `crates/core`, checked word for word against Swift over five books, 8.3 million words, no difference.
+- Every Swift rule test has a Rust twin, and `scripts/test-twins` fails if one goes missing.
+- Known difference: a title starting with `…` or a Roman-numeral sign may sort in another place.
 
 ## Open
 

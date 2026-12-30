@@ -17,6 +17,14 @@ Plan: port `PlayerCore` to `crates/core` test by test, then print everything bot
 
 ## Part 2: the reader
 
+Plan: draw the word in `crates/shell`, prove the red letter, then `crates/app`: a model that knows the window's keys and state without Slint (tested without a window), the Slint screen, a frame clock in `platform`, and self-tests run by the app itself.
+
+- [x] The word: shaped by harfrust, outlines by skrifa, drawn by tiny-skia. `cargo test -p asteria-shell --test word`: 1,000 words, five fonts, three sizes, at most 0.073 pt off on ordinary pixels, 0.029 on Retina. A word takes 0.8 ms
+- [x] Letters sit where macOS puts them: `scripts/compare-words HOME`, 7,270 real words, three fonts, five sizes
+- [ ] The reading screen: word, guides, play, hold, speed, jumps, blink, status windows, nod-off, ramp
+- [ ] The red letter on screen, through Slint
+- [ ] The clock: drift and late words beside Swift's
+
 ## Part 3: the library
 
 ## Part 4: the rest

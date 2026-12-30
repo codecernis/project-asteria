@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Hold the Rust word drawing against macOS's own text system: each word's width and where its red letter's middle is.
+#   scripts/compare-words HOME    HOME is a throwaway library home with books/ in it. SHOW=1 lists the words that differ
+set -euo pipefail
+cd "$(dirname "$0")/.."
+home="${1:?usage: scripts/compare-words HOME}"
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+swiftc -O -suppress-warnings -swift-version 5 -o "$tmp/swift" proof/word/main.swift
+cargo run --release --offline --quiet -p asteria-shell --example words "$home" "$tmp/swift"

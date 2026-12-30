@@ -18,3 +18,10 @@ members = ["crates/core", "crates/shell"]
 
 [profile.release]
 lto = true
+
+# Drawing words and pictures without optimising takes minutes in tests.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.asteria-shell]
+opt-level = 3
