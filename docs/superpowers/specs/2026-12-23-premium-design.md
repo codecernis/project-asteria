@@ -1,6 +1,6 @@
 # Asteria 1.1: settings, look and motion
 
-Kyle asked for richer settings, Apple-style animation and a premium feel, then went to sleep with "I'll let you build and merge it". So the choices here are Claude's, for him to veto. They come from four reviews (what readers miss, design, settings, motion), checked against the code and his five books.
+Kyle asked for richer settings, Apple-style animation and a premium feel, then went to sleep with "I'll let you build and merge it". So the choices here are the builder's, for him to veto. They come from four reviews (what readers miss, design, settings, motion), checked against the code and his five books.
 
 ## Goal
 

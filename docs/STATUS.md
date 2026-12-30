@@ -8,7 +8,16 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**v1.1.0 is on `main`, installed and pushed to GitHub**, not released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are Claude's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
+**Rebuilt in Rust and Slint** on 2026-12-30, and merged into `main` on Kyle's word the same day, with the GTK Linux version and the Windows plan. Not installed or released: the Swift app, v1.1.0, stays the one in use, and the published download is still 1.0.1. Evidence: [PROOF.md](../PROOF.md). Progress and differences: [RUST.md](RUST.md). [Handover](superpowers/specs/2026-12-30-rust-handover.md).
+
+- **Works on the Mac:** everything the Swift app does, on the same library. The red letter stays within 0.062 pt, no more words are late than in Swift, a 30-minute read keeps its memory flat, and imports are byte for byte the same.
+- **Works on Linux, on hidden screens only:** the same app, one file with an installer. Nobody has seen it on a real desktop.
+- **Doesn't, or not shown:** scrolling a full library on Wayland drops a frame now and then in the virtual machine. The Intel/AMD file has only run emulated, too slowly to pass every test. Dragging a book in, VoiceOver and a real Linux screen haven't been tried by anyone.
+- **Kyle, try first:** open `dist/Asteria Rust.app`, the one with the blue star, with the usual Asteria closed. It opens the real library, so it's the same books and places, and going back is just opening the old app. Read a chapter at the usual speed, then drag a book in.
+- Then: whether it replaces the Swift app. Friends' Linux files would come from here too.
+- Known difference: a title starting with `…` or a Roman-numeral sign may sort in another place. The rest are in RUST.md.
+
+Before that: **v1.1.0 is on `main`, installed and pushed to GitHub**, not released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are the builder's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
 
 Before that: **v1.0.2**, never released by itself. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Repeated words blink, and Space after a break starts the sentence again. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` passed in full on it, 34 of 34; `scripts/stress` hasn't been run on it.
 
@@ -18,28 +27,19 @@ Before that: **v1.0.0**, the first public release: `main` and the tag `v1.0.0` a
 
 Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/Applications`, on `main`, and on GitHub as the public repo `codecernis/project-asteria`. Kyle's library, places and settings moved across, and every file was checked.
 
-**Rebuilt in Rust and Slint** on 2026-12-30, on Kyle's word, on the branch `claude/rust-rebuild-a95e93`: not merged, not pushed, not installed. The Swift app stays the one in use. Evidence: [PROOF.md](../PROOF.md). Progress and differences: [RUST.md](RUST.md). [Handover](superpowers/specs/2026-12-30-rust-handover.md).
-
-- **Works on the Mac:** everything the Swift app does, on the same library. The red letter stays within 0.062 pt, no more words are late than in Swift, a 30-minute read keeps its memory flat, and imports are byte for byte the same.
-- **Works on Linux, on hidden screens only:** the same app, one file with an installer. Nobody has seen it on a real desktop.
-- **Doesn't, or not shown:** scrolling a full library on Wayland drops a frame now and then in the virtual machine. The Intel/AMD file has only run emulated, too slowly to pass every test. Dragging a book in, VoiceOver and a real Linux screen haven't been tried by anyone.
-- **Kyle, try first:** open `dist/Asteria Rust.app`, the one with the blue star, with the usual Asteria closed. It opens the real library, so it's the same books and places, and going back is just opening the old app. Read a chapter at the usual speed, then drag a book in.
-- Then: merge or not, and whether it replaces the Swift app. Friends' Linux files would come from here too.
-- Known difference: a title starting with `…` or a Roman-numeral sign may sort in another place. The rest are in RUST.md.
-
 ## Open
 
-- **Linux version, built on the unmerged branch `feat/linux`.** The whole app works on hidden test screens, and `linux/pack` makes the file for friends: `dist/asteria-linux-x86_64.tar.gz`. Evidence and what isn't shown: [PROOF.md](../PROOF.md). The final Intel/AMD file is built and passes its install test (2026-12-25), and so do the Mac's tests. `scripts/scan` is clean. The Intel/AMD file is on a temporary private repo, `asteria-linux-test`, for the first tester (2026-12-25); each tester has to be invited, and it's to be deleted once testing is over. Open: `scripts/prove` on the Mac when Kyle is away, a friend's word on a real screen, and Kyle's yes to merge.
+- **Linux version in Swift and GTK, on `main` since 2026-12-30.** The whole app works on hidden test screens, and `linux/pack` makes the file for friends: `dist/asteria-linux-x86_64.tar.gz`. Evidence and what isn't shown: [PROOF.md](../PROOF.md). The final Intel/AMD file is built and passes its install test (2026-12-25), and so do the Mac's tests. `scripts/scan` is clean. The Intel/AMD file is on a temporary private repo, `asteria-linux-test`, for the first tester (2026-12-25); each tester has to be invited, and it's to be deleted once testing is over. Open: `scripts/prove` on the Mac when Kyle is away, and a friend's word on a real screen.
 - **Waiting on Kyle's friend to test the Linux version (since 2026-12-26).** The 1.1 release is on hold until then. Needed from them: their system, refresh rate, Wayland or X11, and whether a chapter reads smoothly.
-- **Releasing 1.1 with Linux.** The [release notes](release-notes-v1.1.md) and the README's download steps are written on `feat/linux` (2026-12-26). The README points at files that aren't published yet, so push `main` and publish the release together. In order, each on Kyle's word where it merges, pushes or publishes:
+- **Releasing 1.1 with Linux.** The [release notes](release-notes-v1.1.md) and the README's download steps are on `main`. `main` was pushed before the release, so the README says the Linux file isn't out yet: take that out when it is. In order, each on Kyle's word where it merges, pushes or publishes:
   1. A tester's word on a real screen. Then change "only tested on pretend screens" in the README and the notes.
   2. `scripts/prove` and the 30-minute read in `scripts/stress`, with Kyle away.
-  3. Merge into `main`. If any code changed, build and test the Linux file again.
+  3. If any code changed, build and test the Linux file again.
   4. `scripts/build-app --zip` for `Asteria-1.1.0.zip`, then `scripts/scan`.
   5. Tag `v1.1.0`, push, and publish with both files: the zip and `asteria-linux-x86_64.tar.gz`.
   6. Download both and compare them with the tested ones. Delete the test repo once testing is over.
 - **Basically done besides porting** (Kyle, 2026-12-30). Kyle intends to move Asteria onto one Rust stack with Hestia later. Before building for Windows, test whether that stack can place words exactly: a yes could replace the Windows plan below. See `~/developer/project/hestia/docs/DESIGN.md`.
-- **Windows 11 version: planned, nothing built.** Kyle will test on his own desktop after his holiday. It's for anyone, unsigned, with no Windows 10. The plan is [2026-12-26-windows-design.md](superpowers/specs/2026-12-26-windows-design.md) on the unmerged branch `feat/windows`, which starts from `feat/linux`. **On hold until Kyle is back from holiday (his word, 2026-12-26): create and push nothing before then.** Next is phase 1, a throwaway proof on a rented GitHub machine, which needs his yes to a temporary private repo, `asteria-windows-test`. Read from the code, not tried on Windows:
+- **Windows 11 version: planned, nothing built.** Kyle will test on his own desktop after his holiday. It's for anyone, unsigned, with no Windows 10. The plan is [2026-12-26-windows-design.md](superpowers/specs/2026-12-26-windows-design.md) on `main` since 2026-12-30, as a plan only. **On hold until Kyle is back from holiday (his word, 2026-12-26): create and push nothing before then.** Next is phase 1, a throwaway proof on a rented GitHub machine, which needs his yes to a temporary private repo, `asteria-windows-test`. Read from the code, not tried on Windows:
   - The shared Swift (about 3,300 lines) and the GTK screens (about 3,700, tests included) are the parts to reuse. A web search found nobody showing Swift with GTK 4 on Windows, so that has to be proven first.
   - Has to change in the app: how GTK runs Swift's main queue (`Linux/Desktop.swift`), the library lock (`SingleInstance.swift`), loading the fonts, the quit signals and the home folder.
   - Has to change in the importer: it runs `/usr/bin/unzip` and `/bin/kill`, and makes a Unix link in `epub.rs`. Covers need the Linux way.
@@ -108,3 +108,5 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-26 | Kyle asked for speed benchmarks of the Linux build: `linux/bench`, results in [PROOF.md](../PROOF.md). The app's code is unchanged, so the file with the tester still stands |
 | 2026-12-26 | Kyle on the Windows plan: for anyone, no Windows 10, unsigned is fine, the app first |
 | 2026-12-26 | On Kyle's word: the Windows version waits until he's back. Nothing created or pushed for it |
+| 2026-12-30 | Asteria rebuilt in Rust and Slint, beside the Swift app and on the same library. Proven on the Mac; on Linux, on hidden screens only |
+| 2026-12-30 | On Kyle's word: the rebuild merged into `main` with `feat/linux` and `feat/windows`, which it was built on, and pushed. No tag, release or install |

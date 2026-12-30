@@ -129,7 +129,7 @@ Must keep: (a) fuzzing passes with no crash or hang; (b) `../` entries, link ent
 
 ### Task 6: An absurd place can't crash the player
 
-**Files:** Modify `player/Sources/PlayerCore/Position.swift` (`resolve`). Test: create `player/Tests/PlayerCoreTests/AbsurdPlaceTests.swift`. The repro tests in `.claude/worktrees/agent-aa9e9545bbe46703c/player/Tests/PlayerCoreTests/AuditCoreTests.swift` (`auditHugeChapterIndexInPlace`, `auditMinChapterIndexInPlace`, `auditMinParagraphInPlace`, `auditHugeWordInPlace`) show the setup. Port them with clearer names.
+**Files:** Modify `player/Sources/PlayerCore/Position.swift` (`resolve`). Test: create `player/Tests/PlayerCoreTests/AbsurdPlaceTests.swift`. The repro tests in `worktrees/agent-aa9e9545bbe46703c/player/Tests/PlayerCoreTests/AuditCoreTests.swift` (`auditHugeChapterIndexInPlace`, `auditMinChapterIndexInPlace`, `auditMinParagraphInPlace`, `auditHugeWordInPlace`) show the setup. Port them with clearer names.
 
 - [ ] **Step 1: Failing tests** `aHugeChapterNumberResolvesToTheNearestChapter` (chapter `Int.max` → the last chapter), `aNegativeChapterNumberResolvesToTheFirst` (`Int.min` → chapter 0), `anAbsurdParagraphNumberDoesntCrash` (paragraph `Int.min` and `Int.max` → a valid token), `anAbsurdWordNumberDoesntCrash` (word `Int.max` and `Int.min`). Each asserts `resolve` returns a chapter in range and a token in range.
 - [ ] **Step 2:** Run each with `--filter`. They crash (signal 5) before the fix.
@@ -173,7 +173,7 @@ The message is exact: one → "A book is still importing. Quit anyway, and it wo
 ### Task 9: Merge, verify, docs
 
 - [ ] Merge streams A, B, C and D into `fix/attack-audit` in that order. Re-run `scripts/test` after each merge.
-- [ ] Re-run the attack repros: the canary EPUB (`/private/tmp/claude-501/s/270708077225/scratchpad/verify`) must now fail as damaged with no leak. The 4 GB cover bomb (`scratchpad/epub/cvbomb.epub`) must import fast without a 4 GB temp file. `scratchpad/epub/cvhuge.epub` must import without a multi-GB `sips`.
+- [ ] Re-run the attack repros: the canary EPUB (`/private/tmp/scratchpad/verify`) must now fail as damaged with no leak. The 4 GB cover bomb (`scratchpad/epub/cvbomb.epub`) must import fast without a 4 GB temp file. `scratchpad/epub/cvhuge.epub` must import without a multi-GB `sips`.
 - [ ] Invariant (a): the parser fuzzer at `scratchpad/parser`, run with n = 1,100,000, gives `bad=0 slow=0`.
 - [ ] Invariant (b): the existing zip-slip, link and bomb tests in `tests/import.rs` pass.
 - [ ] Invariant (c): `DamageTests` pass.

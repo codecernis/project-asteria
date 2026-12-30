@@ -4,7 +4,7 @@
 
 A reader for webnovels and LitRPG, on Mac and now Linux. It bins the adverts and translator's notes, gives status windows their own screen, and force-feeds you the rest one word at a time, because you have 1,436 chapters left, no self-control, and work in the morning.
 
-**[Download it](https://github.com/codecernis/project-asteria/releases/latest)** for a Mac (Apple silicon, macOS 15 or newer) or [Linux](#on-linux) (Intel or AMD). On a Mac, read [Install](#install) first, because macOS will object.
+**[Download it](https://github.com/codecernis/project-asteria/releases/latest)** for a Mac (Apple silicon, macOS 15 or newer). Read [Install](#install) first, because macOS will object. The [Linux](#on-linux) file isn't out yet.
 
 ![Books dropped into the library, words flashing past one at a time, a status window, the page view and the chapter search](docs/demo.gif)
 
@@ -76,7 +76,7 @@ You need an Apple silicon Mac on macOS 15 or newer.
 
 ### On Linux
 
-New, and so far only tested on pretend screens running Ubuntu 24.04. You need an Intel or AMD computer. Fedora 40, Debian 13, Mint 22 and an up-to-date Arch should work too, but I haven't tried them.
+**Not out yet:** the file comes with the 1.1 release. Until then, [build it yourself](#or-build-it-yourself). So far it's only been tested on pretend screens running Ubuntu 24.04. You need an Intel or AMD computer. Fedora 40, Debian 13, Mint 22 and an up-to-date Arch should work too, but I haven't tried them.
 
 1. Download `asteria-linux-x86_64.tar.gz` from the [latest release](https://github.com/codecernis/project-asteria/releases/latest).
 2. Open a terminal in the folder it landed in, and run:
