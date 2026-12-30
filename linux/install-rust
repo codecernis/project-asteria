@@ -23,7 +23,7 @@ if [ "${1:-}" = "--remove" ]; then
   # Only what was put there: the folder goes if that leaves it empty.
   if [ -d "$app" ]; then
     for f in asteria asteria-book version README.txt LICENSE.txt; do rm -f "$app/$f"; done
-    for f in "$app"/fonts/Literata* "$app"/fonts/Nunito*; do rm -f "$f"; done
+    for f in "$app"/fonts/Literata* "$app"/fonts/Nunito* "$app"/fonts/Crates.txt; do rm -f "$f"; done
     rmdir "$app/fonts" "$app" 2>/dev/null || true
   fi
   refresh

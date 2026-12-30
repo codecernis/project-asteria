@@ -18,6 +18,9 @@ NEEDS\
 \
 READ' linux/README.txt > "$to/README.txt"
 cp linux/fonts/* "$to/fonts/"
+# Most of the crates ask for their licence to travel with what's built from them.
+[[ "$arch" == arm64 ]] && target=aarch64-unknown-linux-gnu || target=x86_64-unknown-linux-gnu
+scripts/crate-licences "$target" > "$to/fonts/Crates.txt"
 cp LICENSE "$to/LICENSE.txt"
 cp linux/asteria.png "$to/asteria.png"
 sed -n 's/^version = "\(.*\)"$/\1/p' crates/app/Cargo.toml | head -1 > "$to/version"

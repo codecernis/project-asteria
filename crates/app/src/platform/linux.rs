@@ -16,6 +16,7 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use slint::PlatformError;
+use slint::winit_030::winit::dpi::PhysicalSize;
 use slint::winit_030::winit::platform::wayland::WindowAttributesExtWayland;
 use slint::winit_030::winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::winit_030::winit::window::{Window, WindowAttributes};
@@ -514,6 +515,32 @@ fn point(window: Option<u32>, what: Mouse, x: i16, y: i16) -> Option<()> {
         Mouse::Down => send(xproto::BUTTON_PRESS_EVENT, 1)?,
         Mouse::Up => send(xproto::BUTTON_RELEASE_EVENT, 1)?,
         Mouse::Drag => {}
+    }
+    server.flush().ok()
+}
+
+/// For self-tests: a turn of the wheel over the middle of the window. X has only whole notches, each of which scrolls
+/// 60 points here, so `by` is rounded to them.
+pub fn post_wheel(window: &Window, by: i32) {
+    let _ = turn(x11_id(window), window.inner_size(), by);
+}
+
+fn turn(window: Option<u32>, size: PhysicalSize<u32>, by: i32) -> Option<()> {
+    let (server, root) = testing()?;
+    let (left, top) = match window {
+        Some(window) => {
+            let at = server.translate_coordinates(window, root, 0, 0).ok()?.reply().ok()?;
+            (at.dst_x, at.dst_y)
+        }
+        None => (0, 0),
+    };
+    let send = |kind: u8, detail: u8| server.xtest_fake_input(kind, detail, x11rb::CURRENT_TIME, root, left + (size.width / 2) as i16, top + (size.height / 2) as i16, 0).ok()?.check().ok();
+    send(xproto::MOTION_NOTIFY_EVENT, 0)?;
+    // Buttons 4 and 5 are the wheel, up and down.
+    let button = if by > 0 { 4 } else { 5 };
+    for _ in 0..(by.unsigned_abs() + 30) / 60 {
+        send(xproto::BUTTON_PRESS_EVENT, button)?;
+        send(xproto::BUTTON_RELEASE_EVENT, button)?;
     }
     server.flush().ok()
 }
