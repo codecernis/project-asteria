@@ -1151,6 +1151,88 @@ mod tests {
         assert_eq!(run("1", "3000000"), 1);
     }
 
+    // A stand-in for the desktop, on a session bus of the test's own (`linux/try-rust test` gives it one).
+    struct Chooser;
+
+    #[zbus::interface(name = "org.freedesktop.portal.FileChooser")]
+    impl Chooser {
+        async fn open_file(
+            &self, _parent: String, title: String, options: HashMap<String, OwnedValue>,
+            #[zbus(header)] header: zbus::message::Header<'_>, #[zbus(connection)] bus: &zbus::Connection,
+        ) -> OwnedObjectPath {
+            let token: String = options["handle_token"].try_clone().unwrap().try_into().unwrap();
+            let sender = header.sender().unwrap().trim_start_matches(':').replace('.', "_");
+            let path = OwnedObjectPath::try_from(format!("/org/freedesktop/portal/desktop/request/{sender}/{token}")).unwrap();
+            let books: bool = options["multiple"].try_clone().unwrap().try_into().unwrap();
+            // The title says which answer to give, so a refusal can be asked for too.
+            let code = u32::from(!books && title.contains("watch"));
+            let uris = vec!["file:///tmp/a%20book.epub".to_owned()];
+            let results = HashMap::from([("uris", Value::from(uris))]);
+            bus.emit_signal(None::<&str>, &path, "org.freedesktop.portal.Request", "Response", &(code, results)).await.unwrap();
+            path
+        }
+    }
+
+    struct Settings;
+
+    #[zbus::interface(name = "org.freedesktop.portal.Settings")]
+    impl Settings {
+        fn read_one(&self, namespace: String, _key: String) -> zbus::fdo::Result<OwnedValue> {
+            match namespace.as_str() {
+                "org.freedesktop.appearance" => Ok(OwnedValue::from(1u32)),
+                _ => Err(zbus::fdo::Error::Failed("not here".into())),
+            }
+        }
+    }
+
+    struct Saver(mpsc::Sender<String>);
+
+    #[zbus::interface(name = "org.freedesktop.ScreenSaver")]
+    impl Saver {
+        fn inhibit(&self, app: String, _reason: String) -> u32 {
+            let _ = self.0.send(format!("held for {app}"));
+            7
+        }
+        fn un_inhibit(&self, cookie: u32) {
+            let _ = self.0.send(format!("let go {cookie}"));
+        }
+    }
+
+    struct Files(mpsc::Sender<String>);
+
+    #[zbus::interface(name = "org.freedesktop.FileManager1")]
+    impl Files {
+        fn show_items(&self, uris: Vec<String>, _startup: String) {
+            let _ = self.0.send(uris.concat());
+        }
+    }
+
+    #[test]
+    fn the_desktop_is_asked_the_way_it_expects() {
+        let (say, hear) = mpsc::channel();
+        let _desktop = connection::Builder::session().unwrap()
+            .serve_at("/org/freedesktop/portal/desktop", Chooser).unwrap()
+            .serve_at("/org/freedesktop/portal/desktop", Settings).unwrap()
+            .serve_at("/org/freedesktop/ScreenSaver", Saver(say.clone())).unwrap()
+            .serve_at("/org/freedesktop/FileManager1", Files(say)).unwrap()
+            .name("org.freedesktop.portal.Desktop").unwrap()
+            .name("org.freedesktop.ScreenSaver").unwrap()
+            .name("org.freedesktop.FileManager1").unwrap()
+            .build().expect("a session bus: run under dbus-run-session");
+        let next = || hear.recv_timeout(Duration::from_secs(5)).unwrap();
+
+        assert_eq!(ask_portal("", Choose::Books, 1), Some(vec![PathBuf::from("/tmp/a book.epub")]));
+        assert_eq!(ask_portal("", Choose::WatchedFolder, 2), None);
+        assert_eq!(asks_for_less_motion(), Some(true));
+        // No portal inhibitor here, so it's the screen saver that's asked, and told again when the hold is dropped.
+        let held = stay_awake().unwrap();
+        assert_eq!(next(), "held for Asteria");
+        drop(held);
+        assert_eq!(next(), "let go 7");
+        reveal(Path::new("/tmp/a book.epub"));
+        assert_eq!(next(), "file:///tmp/a%20book.epub");
+    }
+
     #[test]
     fn memory_is_read_in_megabytes() {
         assert!((0.1..10_000.0).contains(&footprint()));

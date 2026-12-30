@@ -27,7 +27,8 @@ if [[ "${1:-}" == test ]]; then
       # The importer finds the app beside itself, by the name it has once built for friends.
       cargo build --locked -p asteria-app
       ln -sf asteria-app "$CARGO_TARGET_DIR/debug/asteria"
-      cargo test --locked --workspace --no-fail-fast "$@"'\'' tests "$@"' tests "$@"
+      # A session bus of its own, for the tests that stand in for the desktop.
+      dbus-run-session -- cargo test --locked --workspace --no-fail-fast "$@"'\'' tests "$@"' tests "$@"
 fi
 
 [[ -x "dist/linux-rust-$arch/asteria" ]] || { echo "Run linux/build-rust $arch first." >&2; exit 1; }
