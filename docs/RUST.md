@@ -54,6 +54,19 @@ Plan: the page view drawn in pieces as they come into view, a chapter list that 
 
 ## Part 7: compare
 
+Plan: the Swift app's own picture tests (`stills`, `themes`, `readlook`) beside `--selftest look`, then the same words measured in both.
+
+- [x] Library in every state, chapter list, the end, in Mocha and Paper
+- [ ] Settings, the page view, a status window, a system message, the longest word, 640 by 440, beside Swift's
+
+Differences left, for Kyle:
+
+- Questions are drawn in the window, with the action above Cancel, not as macOS alerts.
+- A greyed menu item says why in its title; Swift has a tooltip.
+- The chapter list's scroll bar stays; macOS fades it.
+- Small text on dark themes has up to about a tenth less ink. Widths match.
+- Settings has Slint's notice, which its licence asks for.
+
 ## Stuck
 
 Nothing.

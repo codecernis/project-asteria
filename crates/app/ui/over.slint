@@ -1,4 +1,4 @@
-import { Theme, Motion } from "theme.slint";
+import { Theme, Motion, Words, Fit } from "theme.slint";
 import { Tile } from "reader.slint";
 
 export struct ChapterRow { row: int, title: string, number: string, current: bool, picked: bool }
@@ -74,6 +74,32 @@ export component PageView inherits Rectangle {
     }
 }
 
+// Where the list is, and a way to drag through a thousand chapters.
+component Bar inherits Rectangle {
+    in property <length> all;
+    width: 12px;
+    property <length> room: self.height - 8px;
+    property <length> thumb: max(28px, room * (self.height / all));
+    property <float> along: -Over.list-scroll / (all - self.height);
+    property <length> from;
+    Rectangle {
+        x: 3px;
+        y: 4px + (root.room - root.thumb) * root.along;
+        width: 6px;
+        height: root.thumb;
+        border-radius: 3px;
+        background: Theme.secondary.with-alpha(drag.has-hover || drag.pressed ? 0.6 : 0.35);
+        drag := TouchArea {
+            x: -3px;
+            width: 12px;
+            mouse-cursor: default;
+            moved => {
+                Over.list-scroll = -max(0, min(1, root.along + (self.mouse-y - self.pressed-y) / (root.room - root.thumb))) * (root.all - root.height);
+            }
+        }
+    }
+}
+
 export component ChapterPanel inherits Rectangle {
     property <float> there: 0;
     init => { there = 1; field.focus(); }
@@ -95,9 +121,9 @@ export component ChapterPanel inherits Rectangle {
         Rectangle {
             y: 0;
             height: 48px;
-            Text {
+            Words {
                 x: 18px;
-                text: "Search chapters"; font-size: 15px; color: Theme.faint;
+                text: "Search chapters"; font-size: 15px; color: Theme.faint; opacity: 0.6;
                 visible: field.text == "";
                 vertical-alignment: center; height: 100%;
             }
@@ -107,6 +133,7 @@ export component ChapterPanel inherits Rectangle {
                 height: 100%;
                 single-line: true;
                 font-size: 15px;
+                letter-spacing: Fit.room(15px);
                 color: Theme.text;
                 selection-background-color: Theme.system.with-alpha(0.35);
                 selection-foreground-color: Theme.text;
@@ -118,7 +145,7 @@ export component ChapterPanel inherits Rectangle {
             }
         }
         Rectangle { y: 48px; height: 1px; background: Theme.raised; }
-        if Over.count == 0: Text {
+        if Over.count == 0: Words {
             y: 49px; height: parent.height - 49px;
             text: "No chapters match."; font-size: 12px; color: Theme.secondary;
             horizontal-alignment: center; vertical-alignment: center;
@@ -145,15 +172,21 @@ export component ChapterPanel inherits Rectangle {
                     padding-left: 14px;
                     padding-right: 14px;
                     spacing: 12px;
-                    Text {
+                    Words {
                         horizontal-stretch: 1;
-                        text: item.title; font-size: 14px; font-weight: item.current ? 600 : 400; color: Theme.text;
+                        text: item.title; font-size: 14px; heavy: item.current ? 600 : 400; color: Theme.text;
                         vertical-alignment: center; overflow: elide;
                     }
-                    Text { text: item.number; font-size: 12px; color: item.picked ? Theme.secondary : Theme.faint; vertical-alignment: center; }
+                    Words { text: item.number; font-size: 12px; color: item.picked ? Theme.secondary : Theme.faint; vertical-alignment: center; }
                 }
                 TouchArea { mouse-cursor: default; clicked => { Over.chosen(item.row); } }
             }
+        }
+        if Over.count * 30px + 12px > self.height - 49px: Bar {
+            x: parent.width - self.width;
+            y: 49px;
+            height: parent.height - 49px;
+            all: Over.count * 30px + 12px;
         }
         Rectangle { border-radius: 14px; border-width: 1px; border-color: Theme.raised; }
     }

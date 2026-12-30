@@ -1,4 +1,4 @@
-import { Theme, Motion } from "theme.slint";
+import { Theme, Motion, Words } from "theme.slint";
 import { ProgressLine, Arrive } from "parts.slint";
 
 export struct HintText { keys: string, does: string }
@@ -88,17 +88,17 @@ component Card inherits Rectangle {
     lines := VerticalLayout {
         padding: size * 1.4;
         spacing: size * 0.45;
-        Text { text: Reading.card-title; font-size: size * 1.1; font-weight: 600; color: Theme.system; wrap: word-wrap; }
+        Words { text: Reading.card-title; font-size: size * 1.1; heavy: 600; color: Theme.system; wrap: word-wrap; }
         for line in Reading.card-lines: HorizontalLayout {
             spacing: line.name == "" ? 0px : size;
-            if line.name != "": Text {
+            if line.name != "": Words {
                 width: Reading.card-names;
                 text: line.name; font-size: size; color: Theme.secondary; wrap: word-wrap;
             }
-            Text {
+            Words {
                 horizontal-stretch: 1;
                 text: line.name == "" ? line.text : line.value;
-                font-size: size; font-weight: line.name == "" ? 400 : 500; color: Theme.text; wrap: word-wrap;
+                font-size: size; heavy: line.name == "" ? 400 : 500; color: Theme.text; wrap: word-wrap;
             }
         }
         HorizontalLayout {
@@ -108,7 +108,7 @@ component Card inherits Rectangle {
                 alignment: center;
                 ProgressLine { height: 2px; fraction: Reading.card-fraction; colour: Theme.system; }
             }
-            Text {
+            Words {
                 min-width: 48px; horizontal-stretch: 0; horizontal-alignment: right;
                 text: Reading.card-countdown; font-size: 12px; color: Theme.secondary;
             }
@@ -132,22 +132,22 @@ component Footer inherits Rectangle {
                     padding: 6px;
                     padding-left: 14px;
                     padding-right: 14px;
-                    Text { text: Reading.notice; font-size: 12px; color: Theme.text; }
+                    Words { text: Reading.notice; font-size: 12px; color: Theme.text; }
                 }
             }
         }
         if !Reading.playing && Reading.hints.length > 0: HorizontalLayout {
             alignment: center;
-            spacing: 16px;
+            spacing: 15.2px;
             for hint in Reading.hints: HorizontalLayout {
-                spacing: 5px;
-                Text { text: hint.keys; font-size: 12px; color: Theme.secondary; }
-                Text { text: hint.does; font-size: 12px; color: Theme.faint; }
+                spacing: 4.2px;
+                Words { text: hint.keys; font-size: 12px; color: Theme.secondary; }
+                Words { text: hint.does; font-size: 12px; color: Theme.faint; }
             }
         }
         row := Rectangle {
             height: left.preferred-height;
-            left := Text {
+            left := Words {
                 x: 0;
                 text: Reading.finished ? "The end" : Reading.time-left;
                 font-size: 12px; color: Theme.secondary;
@@ -155,15 +155,15 @@ component Footer inherits Rectangle {
                 animate opacity { duration: Motion.dim; easing: ease-out; }
             }
             // The long one, the short one, or neither.
-            long := Text { visible: false; text: Reading.place-long; font-size: 12px; }
-            short := Text { visible: false; text: Reading.place-short; font-size: 12px; }
+            long := Words { visible: false; text: Reading.place-long; font-size: 12px; }
+            short := Words { visible: false; text: Reading.place-short; font-size: 12px; }
             property <length> room: root.width - 40px - left.preferred-width - right.preferred-width - 32px;
-            if !Reading.playing && room >= short.preferred-width: Text {
+            if !Reading.playing && room >= short.preferred-width: Words {
                 x: left.preferred-width + 16px + (room - self.preferred-width) / 2;
                 text: room >= long.preferred-width ? long.text : short.text;
                 font-size: 12px; color: Theme.faint;
             }
-            right := Text {
+            right := Words {
                 x: parent.width - self.width;
                 text: Reading.speed;
                 font-size: 12px; color: Theme.secondary;
@@ -216,7 +216,7 @@ component EndPage inherits Rectangle {
         }
         HorizontalLayout {
             alignment: center;
-            Text {
+            Words {
                 width: min(self.preferred-width, 420px);
                 text: Reading.end-title; font-size: 12px; color: Theme.secondary;
                 horizontal-alignment: center; overflow: elide;
@@ -300,7 +300,7 @@ export component Reader inherits Rectangle {
         }
 
         // Level with the window's own buttons.
-        Text {
+        Words {
             x: 80px; y: 0;
             width: parent.width - 160px;
             height: 28px;

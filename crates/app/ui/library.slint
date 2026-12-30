@@ -1,4 +1,4 @@
-import { Theme, Motion } from "theme.slint";
+import { Theme, Motion, Words } from "theme.slint";
 import { ProgressLine, Arrive, Cross } from "parts.slint";
 
 // Text in the reading face is drawn by the app and comes as a picture.
@@ -97,7 +97,7 @@ export component Pill inherits Rectangle {
         height: parent.height * root.size;
         border-radius: self.height / 2;
         background: Theme.raised;
-        label := Text { text: root.text; font-size: 12px; font-weight: 500; color: Theme.text; }
+        label := Words { text: root.text; font-size: 12px; heavy: 500; color: Theme.text; }
     }
     touch := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
 }
@@ -113,12 +113,12 @@ component Row inherits Rectangle {
         padding-left: 14px;
         padding-right: 14px;
         spacing: 12px;
-        Text {
+        Words {
             horizontal-stretch: 1;
-            text: job.name; font-size: 12px; font-weight: 500; color: Theme.text;
+            text: job.name; font-size: 12px; heavy: 500; color: Theme.text;
             vertical-alignment: center; overflow: elide;
         }
-        if job.state == 0: Text { text: "Waiting"; font-size: 12px; color: Theme.faint; vertical-alignment: center; }
+        if job.state == 0: Words { text: "Waiting"; font-size: 12px; color: Theme.faint; vertical-alignment: center; }
         if job.state == 1: VerticalLayout {
             alignment: center;
             Rectangle {
@@ -135,7 +135,7 @@ component Row inherits Rectangle {
                 }
             }
         }
-        if job.state == 2: Text { text: "Already in your library."; font-size: 12px; color: Theme.secondary; vertical-alignment: center; }
+        if job.state == 2: Words { text: "Already in your library."; font-size: 12px; color: Theme.secondary; vertical-alignment: center; }
         if job.state == 2: VerticalLayout {
             alignment: center;
             Pill { text: "Replace"; side: 10px; above: 3px; clicked => { Shelf.replace(job.id); } }
@@ -144,8 +144,8 @@ component Row inherits Rectangle {
             alignment: center;
             Pill { text: "Cancel"; side: 10px; above: 3px; clicked => { Shelf.cancel(job.id); } }
         }
-        if job.state == 3: Text { text: "Added"; font-size: 12px; color: Theme.system; vertical-alignment: center; }
-        if job.state == 4: Text {
+        if job.state == 3: Words { text: "Added"; font-size: 12px; color: Theme.system; vertical-alignment: center; }
+        if job.state == 4: Words {
             width: min(self.preferred-width, 420px);
             text: job.reason; font-size: 12px; color: Theme.error; vertical-alignment: center; overflow: elide;
         }
@@ -224,7 +224,7 @@ component Grid inherits Rectangle {
             // A hairline, so a dark cover still has an edge.
             Rectangle { y: 0; width: 150px; height: 225px; border-radius: 6px; border-width: 1px; border-color: Theme.text.with-alpha(0.12); }
             Image { x: 0; y: 233px; width: cell.title.width; height: cell.title.height; source: cell.title.picture; }
-            label := Text {
+            label := Words {
                 x: cell.fraction > 0 ? 150px - self.width : 0px;
                 y: 285px - self.height / 2;
                 text: cell.label; font-size: 10px; color: cell.fraction > 0 ? Theme.secondary : Theme.faint;
@@ -297,6 +297,8 @@ export component Library inherits Rectangle {
             Rectangle { horizontal-stretch: 1; }
             VerticalLayout {
                 alignment: center;
+                // On the heading's line rather than its middle.
+                padding-top: 13px;
                 Pill { text: "Import"; enabled: Shelf.ready; clicked => { Shelf.import(); } }
             }
         }
@@ -311,7 +313,7 @@ export component Library inherits Rectangle {
                     padding-left: 14px;
                     padding-right: 14px;
                     spacing: 12px;
-                    Text {
+                    Words {
                         horizontal-stretch: 1;
                         text: "This folder is read-only. You can read, but not import or delete.";
                         font-size: 12px; color: Theme.text; vertical-alignment: center; overflow: elide;
@@ -336,7 +338,7 @@ export component Library inherits Rectangle {
                 padding-bottom: 60px;
                 spacing: 8px;
                 HorizontalLayout { alignment: center; Reading-Text { drawn: Shelf.empty; accessible-role: text; accessible-label: "No books yet"; } }
-                Text { text: "Drop EPUB files here, or click Import."; font-size: 13px; color: Theme.secondary; horizontal-alignment: center; }
+                Words { text: "Drop EPUB files here, or click Import."; font-size: 13px; color: Theme.secondary; horizontal-alignment: center; }
             }
             if !Shelf.gone && Shelf.cells.length > 0: Grid {
                 x: -6px;

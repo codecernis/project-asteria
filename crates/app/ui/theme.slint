@@ -13,6 +13,25 @@ export global Theme {
     in property <color> message;
     in property <color> title;
     in property <color> error;
+    // The system font on this computer is San Francisco. Slint always takes the cut for big text.
+    in property <bool> san-francisco;
+}
+
+// AppKit gives small text a wider cut of San Francisco, and draws it heavier when it's light on dark. This much more room a
+// letter, and this much more weight, make a line as wide and as dark as AppKit's: measured on the same words in both apps.
+export global Fit {
+    public pure function room(size: length) -> length {
+        !Theme.san-francisco ? 0px : (Theme.dark ? 0px : 0.08px)
+            + (size < 11.5px ? 0.60px : size < 12.5px ? 0.57px : size < 13.5px ? 0.45px : size < 14.5px ? 0.30px : size < 16px ? 0.37px : 0px)
+    }
+    public pure function weight(wanted: int) -> int { Theme.san-francisco && Theme.dark ? wanted + 120 : wanted }
+}
+
+// Every plain word in the app.
+export component Words inherits Text {
+    in property <int> heavy: 400;
+    font-weight: Fit.weight(root.heavy);
+    letter-spacing: Fit.room(self.font-size);
 }
 
 // Every movement in the app is one of these. Things may arrive softly, but leave at once if they cover the word or hold

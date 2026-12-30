@@ -404,6 +404,7 @@ fn same(a: &ModelRc<HintText>, b: &[HintText]) -> bool {
 
 pub fn paint(colours: &Palette, to: &Theme) {
     to.set_dark(colours.dark);
+    to.set_san_francisco(cfg!(target_os = "macos"));
     to.set_page(colour(colours.page));
     to.set_panel(colour(colours.panel));
     to.set_raised(colour(colours.raised));

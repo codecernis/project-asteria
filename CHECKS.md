@@ -117,3 +117,5 @@ Every correction gets a check, so it can't come back.
 | Rust, 2026-12-30 | The same check took the minimap's red mark for the letter | It looks only left of the minimap |
 | Rust, 2026-12-30 | A failed import didn't say why, its close mark was an empty box, and "Replace All" was a tall oval | `--selftest look --shelves`, by eye |
 | Rust, 2026-12-30 | The end page had no cover | `--selftest look --tour`, by eye |
+| Rust, 2026-12-30 | Text looked thinner and tighter than the Swift app's: macOS swells light letters on a dark page, and gives small text a wider cut. Titles had three quarters of the ink | The same words measured in pictures of both apps: widths within a pixel or two, titles' ink within 2% |
+| Rust, 2026-12-30 | Slint's notice was white on white in Paper when the Mac is in dark mode | `--selftest look --tour --theme paper`, by eye |
