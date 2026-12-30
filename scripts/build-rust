@@ -31,6 +31,7 @@ cp target/release/asteria-book "$new/Contents/MacOS/"
 strip -S -x "$new/Contents/MacOS/$name" "$new/Contents/MacOS/asteria-book" 2>/dev/null
 # The two bundled fonts are inside the executable already; their licences have to travel with them.
 cp LICENSE linux/fonts/*-OFL.txt "$new/Contents/Resources/Licences/"
+scripts/crate-licences "$(rustc -vV | sed -n 's/^host: //p')" > "$new/Contents/Resources/Licences/Crates.txt"
 # The same star as the Swift app's, in blue.
 swift -module-cache-path "$PWD/target/swift-modules" scripts/icon.swift "$work/AppIcon.iconset" 89B4FA
 iconutil -c icns -o "$new/Contents/Resources/AppIcon.icns" "$work/AppIcon.iconset"
