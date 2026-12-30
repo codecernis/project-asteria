@@ -367,6 +367,20 @@ pub fn on_screen_sleep(act: impl Fn() + 'static) {
     hear(true, "org.freedesktop.login1.Manager", "PrepareForSleep");
 }
 
+/// Seconds since the kernel started this process, to a hundredth: the launch test's clock.
+pub fn since_start() -> f64 {
+    let stat = std::fs::read_to_string("/proc/self/stat").unwrap_or_default();
+    // The program's name is in brackets and may hold spaces; the start time is the 20th number after it.
+    let ticks = stat.rsplit_once(')').and_then(|(_, rest)| rest.split_whitespace().nth(19)?.parse::<f64>().ok());
+    let mut time = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+    // SAFETY: both only fill in or return numbers.
+    let each = unsafe {
+        libc::clock_gettime(libc::CLOCK_BOOTTIME, &mut time);
+        libc::sysconf(libc::_SC_CLK_TCK) as f64
+    };
+    ticks.map_or(f64::NAN, |ticks| time.tv_sec as f64 + time.tv_nsec as f64 / 1e9 - ticks / each)
+}
+
 /// What's this program's alone, in MB: not the libraries it shares with others.
 pub fn footprint() -> f64 {
     let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
@@ -401,39 +415,123 @@ fn x_key(code: u16, typed: &str) -> Option<u8> {
     })
 }
 
+/// What a posted key says about itself besides which key it is.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Held {
+    pub command: bool,
+    pub shift: bool,
+    /// Sent by the system because the key is still down.
+    pub repeat: bool,
+}
+
 /// For self-tests: a key pressed through the X server, so it arrives as a real one does. On Wayland it goes to the X screen
 /// that holds the compositor (`DISPLAY`); a compositor with no screen of its own can't be typed at from outside.
-/// `command` is Ctrl here.
 pub fn post_key(window: &Window, down: bool, code: u16, typed: &str, command: bool) {
-    let ours = window.window_handle().ok().and_then(|handle| match handle.as_raw() {
+    post_key_with(window, down, code, typed, Held { command, ..Held::default() });
+}
+
+/// `command` is Ctrl here. X has no way to say a press is a repeat: a second press of a key that's down is all there is.
+pub fn post_key_with(window: &Window, down: bool, code: u16, typed: &str, held: Held) {
+    let _ = type_key(x11_id(window), down, x_key(code, typed), held);
+}
+
+/// For self-tests: Ctrl with a key, down and up, named by the Mac's code for the key.
+pub fn post_command(code: u16) {
+    let typed = match code {
+        12 => "q",
+        13 => "w",
+        31 => "o",
+        43 => ",",
+        _ => "",
+    };
+    for down in [true, false] {
+        let _ = type_key(None, down, x_key(code, typed), Held { command: true, ..Held::default() });
+    }
+}
+
+fn x11_id(window: &Window) -> Option<u32> {
+    match window.window_handle().ok()?.as_raw() {
         RawWindowHandle::Xlib(x) => u32::try_from(x.window).ok(),
         RawWindowHandle::Xcb(x) => Some(x.window.get()),
         _ => None,
-    });
-    let _ = type_key(ours, down, x_key(code, typed), command);
+    }
 }
 
-fn type_key(window: Option<u32>, down: bool, key: Option<u8>, command: bool) -> Option<()> {
-    let key = key?;
+fn testing() -> Option<(x11rb::rust_connection::RustConnection, u32)> {
     let (x, screen) = x11rb::connect(None).ok()?;
     let root = x.setup().roots.get(screen)?.root;
     x.xtest_get_version(2, 2).ok()?.reply().ok()?;
+    Some((x, root))
+}
+
+fn type_key(window: Option<u32>, down: bool, key: Option<u8>, held: Held) -> Option<()> {
+    let key = key?;
+    let (x, root) = testing()?;
     // With no window manager on a test screen, nothing else gives the window the keyboard.
     if let Some(window) = window {
         x.set_input_focus(xproto::InputFocus::PARENT, window, x11rb::CURRENT_TIME).ok()?.check().ok()?;
     }
     let kind = if down { xproto::KEY_PRESS_EVENT } else { xproto::KEY_RELEASE_EVENT };
     let send = |key: u8| x.xtest_fake_input(kind, key, x11rb::CURRENT_TIME, root, 0, 0, 0).ok()?.check().ok();
-    // Ctrl goes down before the key and comes up after it.
-    const CONTROL: u8 = 37;
-    if command && down {
-        send(CONTROL)?;
+    // Ctrl and Shift go down before the key and come up after it.
+    let with = [(held.command, 37u8), (held.shift, 50)].into_iter().filter_map(|(on, key)| on.then_some(key));
+    if down {
+        with.clone().try_for_each(send)?;
     }
     send(key)?;
-    if command && !down {
-        send(CONTROL)?;
+    if !down {
+        with.clone().try_for_each(send)?;
     }
     x.flush().ok()
+}
+
+/// What a self-test does with the mouse.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mouse {
+    Down,
+    Drag,
+    Up,
+}
+
+/// For self-tests: the left button through the X server. `x` and `y` are points from the top left of the page. On Wayland the
+/// window is taken to fill the compositor's screen from its corner, as the test screens have it.
+pub fn post_mouse(window: &Window, what: Mouse, x: f64, y: f64) {
+    let _ = point(x11_id(window), what, (x * window.scale_factor()) as i16, (y * window.scale_factor()) as i16);
+}
+
+fn point(window: Option<u32>, what: Mouse, x: i16, y: i16) -> Option<()> {
+    let (server, root) = testing()?;
+    let (left, top) = match window {
+        Some(window) => {
+            let at = server.translate_coordinates(window, root, 0, 0).ok()?.reply().ok()?;
+            (at.dst_x, at.dst_y)
+        }
+        None => (0, 0),
+    };
+    let send = |kind: u8, detail: u8| server.xtest_fake_input(kind, detail, x11rb::CURRENT_TIME, root, left + x, top + y, 0).ok()?.check().ok();
+    send(xproto::MOTION_NOTIFY_EVENT, 0)?;
+    match what {
+        Mouse::Down => send(xproto::BUTTON_PRESS_EVENT, 1)?,
+        Mouse::Up => send(xproto::BUTTON_RELEASE_EVENT, 1)?,
+        Mouse::Drag => {}
+    }
+    server.flush().ok()
+}
+
+/// Something on screen, as a screen reader sees it, with its middle in points from the top left of the page.
+#[derive(Clone, Debug)]
+pub struct Control {
+    pub role: String,
+    pub label: String,
+    pub value: String,
+    pub x: f64,
+    pub y: f64,
+}
+
+/// Nothing yet: here the screen reader's tree is only on its own D-Bus (AT-SPI), and reading it isn't written. A self-test
+/// that clicks something by its name therefore fails on Linux, saying it found none.
+pub fn controls(_: &Window) -> Vec<Control> {
+    Vec::new()
 }
 
 /// Says when a folder's contents change, or that the folder itself is gone. A thread waits for the kernel to tell it.
@@ -1231,6 +1329,13 @@ mod tests {
         assert_eq!(next(), "let go 7");
         reveal(Path::new("/tmp/a book.epub"));
         assert_eq!(next(), "file:///tmp/a%20book.epub");
+    }
+
+    #[test]
+    fn the_time_since_starting_is_short_and_grows() {
+        let first = since_start();
+        std::thread::sleep(Duration::from_millis(50));
+        assert!((0.0..600.0).contains(&first) && since_start() > first, "{first}");
     }
 
     #[test]
