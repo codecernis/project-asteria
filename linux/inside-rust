@@ -34,11 +34,11 @@ screen_up() { for _ in $(seq 100); do xdpyinfo >/dev/null 2>&1 && return; sleep 
 socket_up() { for _ in $(seq 100); do [ -S /tmp/run/w1 ] && return; sleep 0.05; done; cat /tmp/weston.log; return 1; }
 x=""; w=""
 if [ "$SCREEN" != headless ]; then
-  Xvfb :9 -screen 0 1200x800x24 >/tmp/xvfb.log 2>&1 & x=$!
+  Xvfb :9 -screen 0 "$((1200 * SCALE))x$((800 * SCALE))x24" >/tmp/xvfb.log 2>&1 & x=$!
   export DISPLAY=:9; screen_up || exit 1
 fi
 case "$SCREEN" in
-  x11) ;;
+  x11) export WINIT_X11_SCALE_FACTOR="$SCALE" ;;
   weston) weston --backend=x11-backend.so --use-pixman --shell=kiosk-shell.so --socket=w1 --idle-time=0 --width=960 --height=600 >/tmp/weston.log 2>&1 & w=$!
     socket_up || exit 1; export WAYLAND_DISPLAY=w1 ;;
   headless) weston --backend=headless-backend.so --use-pixman --shell=kiosk-shell.so --socket=w1 --idle-time=0 --width=960 --height=600 >/tmp/weston.log 2>&1 & w=$!
@@ -47,7 +47,7 @@ case "$SCREEN" in
 esac
 [ "$SCREEN" = headless ] || xdotool mousemove 480 300
 
-echo "== $SCREEN, drawn by $ASTERIA_RENDERER"
+echo "== $SCREEN, drawn by $ASTERIA_RENDERER, scale $SCALE"
 status=0
 for test in "$@"; do
   read -ra args <<< "$test"

@@ -934,6 +934,53 @@ fn raise_other() -> Option<()> {
     x.flush().ok()
 }
 
+/// `asteria --cover IN OUT LONGEST SMALLEST MOST_PIXELS`, for the importer, which has no decoder of its own on Linux: a
+/// picture made into a small JPEG. It's a process of its own, so a picture made to break a decoder takes nothing with it.
+/// Returns what to exit with.
+pub fn shrink_cover(arguments: &[OsString]) -> u8 {
+    let [from, to, longest, smallest, most] = arguments else { return 2 };
+    let number = |n: &OsString| n.to_str().and_then(|n| n.parse::<u64>().ok());
+    let (Some(longest), Some(smallest), Some(most)) = (number(longest), number(smallest), number(most)) else { return 2 };
+    // Nothing here should need long: whatever does is stopped.
+    let cpu = libc::rlimit { rlim_cur: 20, rlim_max: 20 };
+    // SAFETY: it only reads the limit it's given.
+    unsafe { libc::setrlimit(libc::RLIMIT_CPU, &cpu) };
+    match shrunk(Path::new(from), Path::new(to), longest as u32, smallest, most) {
+        Some(()) => 0,
+        None => 1,
+    }
+}
+
+fn shrunk(from: &Path, to: &Path, longest: u32, smallest: u64, most: u64) -> Option<()> {
+    use image::{DynamicImage, ImageDecoder, ImageReader, Rgb, RgbImage, codecs::jpeg::JpegEncoder, imageops::FilterType};
+    // The kind is told by the first bytes, not by the name.
+    let decoder = ImageReader::open(from).ok()?.with_guessed_format().ok()?.into_decoder();
+    let mut decoder = decoder.ok()?;
+    // Before any of it is unpacked.
+    let (w, h) = decoder.dimensions();
+    if w == 0 || h == 0 || u64::from(w) * u64::from(h) > most || u64::from(w.min(h)) < smallest {
+        return None;
+    }
+    // Turned the way its camera held it.
+    let turn = decoder.orientation().ok();
+    let mut picture = DynamicImage::from_decoder(decoder).ok()?;
+    if let Some(turn) = turn {
+        picture.apply_orientation(turn);
+    }
+    if picture.width().max(picture.height()) > longest {
+        picture = picture.resize(longest, longest, FilterType::Triangle);
+    }
+    // A JPEG has no see-through parts: white shows there, as on paper.
+    let see_through = picture.to_rgba8();
+    let flat = RgbImage::from_fn(see_through.width(), see_through.height(), |x, y| {
+        let [r, g, b, a] = see_through.get_pixel(x, y).0;
+        Rgb([r, g, b].map(|c| ((u32::from(c) * u32::from(a) + 255 * u32::from(255 - a)) / 255) as u8))
+    });
+    let mut file = std::io::BufWriter::new(std::fs::File::create(to).ok()?);
+    flat.write_with_encoder(JpegEncoder::new_with_quality(&mut file, 80)).ok()?;
+    file.flush().ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1082,6 +1129,26 @@ mod tests {
         assert_eq!(x_key(123, ""), Some(113));
         assert_eq!(x_key(46, "m"), Some(58));
         assert_eq!(x_key(999, "é"), None);
+    }
+
+    #[test]
+    fn covers_are_shrunk_flattened_and_refused_past_the_limits() {
+        let dir = Dir::new("cover");
+        let (from, to) = (dir.0.join("in.img"), dir.0.join("out.jpg"));
+        // See-through black, saved as a PNG under a name that doesn't say so.
+        image::RgbaImage::from_pixel(1200, 1800, image::Rgba([0, 0, 0, 0])).save_with_format(&from, image::ImageFormat::Png).unwrap();
+        let run = |smallest: &str, most: &str| {
+            let limits = ["600", smallest, most].map(OsString::from);
+            shrink_cover(&[vec![from.clone().into(), to.clone().into()], limits.to_vec()].concat())
+        };
+        assert_eq!(run("1", "3000000"), 0);
+        let out = image::ImageReader::open(&to).unwrap().decode().unwrap().to_rgb8();
+        assert_eq!((out.width(), out.height()), (400, 600));
+        assert!(out.get_pixel(5, 5).0.iter().all(|&c| c > 250));
+        assert_eq!(run("1", "1000000"), 1);
+        assert_eq!(run("1300", "3000000"), 1);
+        std::fs::write(&from, "not a picture").unwrap();
+        assert_eq!(run("1", "3000000"), 1);
     }
 
     #[test]

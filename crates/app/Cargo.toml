@@ -24,8 +24,9 @@ objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSGeometry", "NSObject", "NSProcessInfo", "NSRunLoop", "NSString", "NSNotification", "NSOperation", "NSArray", "NSBundle", "NSDictionary", "NSError", "NSFileManager", "NSURL", "block2", "objc2-core-foundation"] }
 objc2-quartz-core = { version = "=0.3.2", default-features = false, features = ["std", "CADisplayLink", "CAFrameRateRange", "objc2-core-foundation"] }
 
-# Both are in the tree already, through winit and Slint's accessibility.
+# All in the tree already, through winit and Slint. The extra picture kinds are for covers, which a Mac shrinks with `sips`.
 [target.'cfg(target_os = "linux")'.dependencies]
+image = { version = "=0.25.10", default-features = false, features = ["gif", "png", "webp"] }
 x11rb = { version = "=0.13.2", features = ["xfixes", "xtest"] }
 zbus = { version = "=5.19.2", default-features = false, features = ["async-io", "blocking-api"] }
 
