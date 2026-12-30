@@ -147,7 +147,7 @@ pub async fn library(app: &Rc<App>) -> bool {
     let began = platform::now();
     let ended = Rc::new(Cell::new(0.0));
     let done = ended.clone();
-    let scrolled = frames(app, 25.0, move || {
+    let scrolled = frames(app, 70.0, move || {
         let Some(app) = weak.upgrade() else { return false };
         if count.get() >= WAYS {
             if done.get() == 0.0 {
