@@ -91,7 +91,7 @@ pub async fn import(app: &Rc<App>) -> bool {
     wait(0.6).await;
 
     // Quitting with books still on their way asks first, and Return keeps them.
-    let big: Vec<PathBuf> = (1..=3).map(|i| epub(&folder, &format!("big{i}"), &format!("Selftest Big {i}"), 150, 200, false)).collect();
+    let big: Vec<PathBuf> = (1..=3).map(|i| epub(&folder, &format!("big{i}"), &format!("Selftest Big {i}"), 900, 400, false)).collect();
     stand_in(app, big);
     t.command((31, "o")).await;
     until(2.0, || app.importer.borrow().busy()).await;

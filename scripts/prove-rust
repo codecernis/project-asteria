@@ -154,11 +154,17 @@ row() {
   esac
 }
 
+# An app that quits part way through its test leaves with no error, so its own words count, not only its exit. The
+# resume test is meant to be cut off.
+said_so() {
+  ! grep -q '^  FAIL' "$proof/$1.txt" && { [[ "$1" == resume ]] || [[ "$(tail -1 "$proof/$1.txt")" == "PASS $1" ]]; }
+}
+
 failed=()
 for name in "${want[@]}"; do
   echo "== $name"
   rm -f "$proof/$name.txt"
-  if row "$name"; then echo "== $name: pass"; else echo "== $name: FAIL"; failed+=("$name"); fi
+  if row "$name" && said_so "$name"; then echo "== $name: pass"; else echo "== $name: FAIL"; failed+=("$name"); fi
 done
 echo "logs: $proof" | sed "s|$home_re|~|g"
 [[ ${#failed[@]} -eq 0 ]] || { echo "FAILED: ${failed[*]}"; exit 1; }

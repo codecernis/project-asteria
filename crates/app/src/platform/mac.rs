@@ -231,6 +231,25 @@ pub fn post_command(code: u16) {
     }
 }
 
+/// For self-tests: a turn of the wheel over the middle of the window, in points, as a trackpad sends it.
+pub fn post_wheel(window: &Window, by: i32) {
+    use objc2_app_kit::NSScreen;
+    use objc2_core_graphics::{CGEvent, CGScrollEventUnit};
+    let Some(main) = MainThreadMarker::new() else { return };
+    let Ok(RawWindowHandle::AppKit(handle)) = window.window_handle().map(|h| h.as_raw()) else { return };
+    // SAFETY: winit's handle points at its live NSView, and this is the main thread.
+    let view: &NSView = unsafe { handle.ns_view.cast().as_ref() };
+    let Some(host) = view.window() else { return };
+    let size = view.frame().size;
+    // An event made this way has no window, so its place on screen is read as the place in the window, from the bottom.
+    let screen = NSScreen::screens(main).iter().next().map_or(0.0, |s| s.frame().size.height);
+    let made = CGEvent::new_scroll_wheel_event2(None, CGScrollEventUnit::Pixel, 1, by, 0, 0);
+    CGEvent::set_location(made.as_deref(), NSPoint::new(size.width / 2.0, screen - size.height / 2.0));
+    if let Some(event) = made.and_then(|made| NSEvent::eventWithCGEvent(&made)) {
+        host.sendEvent(&event);
+    }
+}
+
 /// What a self-test does with the mouse.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mouse {
