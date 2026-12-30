@@ -20,6 +20,16 @@ pub struct Paragraphs {
     line: f32,
     gap: f32,
     size: f32,
+    broken: bool,
+}
+
+/// No page shows more of one word than this many lines of it.
+const PARTS: usize = 40;
+
+/// As many letters as fit in `width`, and at least one, so it always ends.
+fn head(face: &Typeface, text: &str, size: f32, width: f32) -> usize {
+    let ends: Vec<usize> = text.char_indices().map(|(i, c)| i + c.len_utf8()).take(400).collect();
+    ends[ends.partition_point(|&end| face.width(&text[..end], size) <= width).max(1) - 1]
 }
 
 struct Placed {
@@ -36,7 +46,7 @@ impl Paragraphs {
     pub fn new(face: &Typeface, pieces: &[Piece], size: f32, width: f32, gap: f32) -> Self {
         let (ascent, tall) = face.line(size);
         let space = face.width(" ", size);
-        let mut out = Paragraphs { words: Vec::new(), width, height: 0.0, ascent, line: tall + gap, gap, size };
+        let mut out = Paragraphs { words: Vec::new(), width, height: 0.0, ascent, line: tall + gap, gap, size, broken: false };
         let (mut x, mut line) = (0.0f32, 0);
         // The word being put together, which may change colour part way: a quote mark, then the word that's marked.
         let mut word: Vec<Placed> = Vec::new();
@@ -44,6 +54,29 @@ impl Paragraphs {
             let wide: f32 = word.iter().map(|p| p.layout.width).sum();
             if *x > 0.0 && *x + wide > width {
                 (*x, *line) = (0.0, *line + 1);
+            }
+            if wide > width {
+                // Wider than the page: it's broken wherever it has to be.
+                out.broken = true;
+                for part in word.drain(..) {
+                    let mut rest = part.text.as_str();
+                    for _ in 0..PARTS {
+                        if rest.is_empty() {
+                            break;
+                        }
+                        let mut end = head(face, rest, size, width - *x);
+                        if *x > 0.0 && face.width(&rest[..end], size) > width - *x {
+                            (*x, *line) = (0.0, *line + 1);
+                            end = head(face, rest, size, width);
+                        }
+                        let layout = face.layout(&rest[..end], &(0..0), size);
+                        let from = *x;
+                        *x += layout.width;
+                        out.words.push(Placed { text: rest[..end].into(), layout, x: from, line: *line, ink: part.ink, behind: part.behind });
+                        rest = &rest[end..];
+                    }
+                }
+                return;
             }
             for mut part in word.drain(..) {
                 (part.x, part.line) = (*x, *line);
@@ -105,9 +138,9 @@ impl Paragraphs {
         self
     }
 
-    /// Whether a word is wider than the page.
+    /// Whether a word was wider than the page.
     pub fn spills(&self) -> bool {
-        self.words.iter().any(|w| w.layout.width > self.width)
+        self.broken
     }
 
     /// The top left corner is at 0, 0. `None` if there's nothing to draw.
@@ -118,7 +151,7 @@ impl Paragraphs {
             let Some((ink, strength)) = word.behind else { continue };
             let across = |x: f32| ((x * density).round().max(0.0) as u32).min(width);
             let top = (word.line as f32 * self.line * density).round() as u32;
-            let bottom = (top + (self.line * density).round() as u32).min(height);
+            let bottom = (top + ((self.line - self.gap) * density).round() as u32).min(height);
             for y in top..bottom {
                 for x in across(word.x - 1.0)..across(word.x + word.layout.width + 1.0) {
                     put(&mut pixels, (y * width + x) as usize * 4, ink, u32::from(strength));
