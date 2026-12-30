@@ -18,6 +18,8 @@ Before that: **v1.0.0**, the first public release: `main` and the tag `v1.0.0` a
 
 Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/Applications`, on `main`, and on GitHub as the public repo `codecernis/project-asteria`. Kyle's library, places and settings moved across, and every file was checked.
 
+**Being rebuilt in Rust and Slint** on the branch `feat/rust` since 2026-12-30, on Kyle's word. Nothing is built yet. [Handover](superpowers/specs/2026-12-30-rust-handover.md), [loop](../LOOP.md). The Swift app stays the one in use.
+
 ## Open
 
 - **Linux version, built on the unmerged branch `feat/linux`.** The whole app works on hidden test screens, and `linux/pack` makes the file for friends: `dist/asteria-linux-x86_64.tar.gz`. Evidence and what isn't shown: [PROOF.md](../PROOF.md). The final Intel/AMD file is built and passes its install test (2026-12-25), and so do the Mac's tests. `scripts/scan` is clean. The Intel/AMD file is on a temporary private repo, `asteria-linux-test`, for the first tester (2026-12-25); each tester has to be invited, and it's to be deleted once testing is over. Open: `scripts/prove` on the Mac when Kyle is away, a friend's word on a real screen, and Kyle's yes to merge.
