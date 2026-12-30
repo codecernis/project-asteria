@@ -126,11 +126,7 @@ struct ReaderView: View {
 
     /// Why it stopped by itself.
     private var notice: String? {
-        switch model.stop {
-        case .chapterEnd: "End of the chapter. Space reads on."
-        case .idle: "No key for a while, so reading stopped here. b goes back to the last one."
-        case nil: nil
-        }
+        Wording.notice(model.stop)
     }
 
     private var place: some View {
@@ -144,8 +140,7 @@ struct ReaderView: View {
 
     private var timeLeft: some View { Text(model.finished ? "The end" : model.timeLeft).lineLimit(1).fixedSize() }
     private var wpm: some View {
-        // Half the speed while Space is held; 325 gives 162.5.
-        Text(model.slowed ? "\(String(format: "%g", Double(model.wpm) / 2)) wpm, half speed" : "\(model.wpm) wpm").lineLimit(1).fixedSize()
+        Text(Wording.speed(model.wpm, slowed: model.slowed)).lineLimit(1).fixedSize()
             .contentTransition(.numericText(value: Double(model.wpm)))
             .animation(Motion.snap, value: model.wpm)
     }
@@ -155,14 +150,7 @@ struct ReaderView: View {
 struct KeyHints: View {
     let canGoBack: Bool
 
-    /// In the order they're shown. The lowest `rank` stays longest.
-    private typealias Hint = (keys: String, does: String, rank: Int)
-    private var hints: [Hint] {
-        [
-            ("space", "read", 0), ("return", "pause", 7), ("← →", "speed", 2), ("[ ]", "sentence", 6), ("j k", "word", 9), ("h l", "chapter", 5),
-            ("↑ ↓", "size", 8), ("t", "chapters", 3), ("m", "map", 4),
-        ] + (canGoBack ? [("b", "back", 1)] : []) + [("esc", "library", 1)]
-    }
+    private var hints: [Wording.Hint] { Wording.hints(canGoBack: canGoBack) }
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -234,13 +222,7 @@ struct CardView: View {
         }
     }
 
-    /// `Name: value`, when it's short enough to be a stat and not a sentence.
-    static func stat(_ line: String) -> (name: String, value: String)? {
-        guard let colon = line.firstIndex(of: ":") else { return nil }
-        let name = line[..<colon].trimmingCharacters(in: .whitespaces)
-        let value = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
-        return name.isEmpty || value.isEmpty || name.count > 24 ? nil : (name, value)
-    }
+    static func stat(_ line: String) -> (name: String, value: String)? { Wording.stat(line) }
 
     /// Wide enough for its longest line, within reason.
     private func width(_ size: CGFloat) -> CGFloat {
@@ -287,8 +269,6 @@ struct CardView: View {
     }
 
     private var countdown: String {
-        if !model.playing { return "paused" }
-        if model.waiting { return "space to go on" }
-        return model.holding ? "held" : "\(model.cardSeconds)s"
+        Wording.countdown(model)
     }
 }

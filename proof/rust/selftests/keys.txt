@@ -1,0 +1,57 @@
+  ok   the library shows three books
+  ok   right picks the next book
+  ok   right stops at the last
+  ok   left goes back one
+  ok   Return opens the picked book, paused
+  ok   Space, tapped, plays
+  ok   and words go by: 0 to 6
+  ok   the screen is kept awake while reading
+  ok   Space, tapped, pauses
+  ok   and the screen is let go
+  ok   Space held is half speed: 3 words in 1.2 s at 300 wpm
+  ok   and the footer says so: 150 wpm, half speed
+  ok   letting go is full speed again, still reading
+  ok   Space held from paused reads at once
+  ok   and goes on once let go
+  ok   ⌘ down ends a hold
+  ok   and the up that follows doesn't pause
+  ok   Space still pauses after that
+  ok   a held Space's repeats are one press
+  ok   right is 25 wpm faster
+  ok   and the footer says it
+  ok   left is 25 wpm slower
+  ok   up is bigger text, saved
+  ok   down is smaller text
+  ok   ⌘= (⌘+ on the keyboard) is bigger text: 1.0
+  ok   ⇧⌘+ is bigger text: 1.1
+  ok   ⌘- is smaller text: 1.0
+  ok   j is a word back
+  ok   k is a word forward
+  ok   [ goes to the start of the sentence: 20
+  ok   ] goes on a sentence: 25
+  ok   j pauses, then steps
+  ok   l is the next chapter
+  ok   h is the one before
+  ok   b goes back to the word before the jump: (1, 7) for (1, 7)
+  ok   b again is where you jumped to
+  ok   capital L works too
+  ok   and capital H
+  ok   Return plays
+  ok   Return pauses
+  ok   t opens the chapter list and pauses
+  ok   Esc closes the list, and its repeats don't close the book
+  ok   m, tapped, hides the minimap
+  ok   and shows it again
+  ok   m, held, opens the page view
+  ok   Esc closes the page view, and its repeats don't close the book
+  ok   letting m go after that does nothing
+  ok   keys that mean nothing do nothing
+  ok   Esc goes back to the library
+  ok   with the closed book picked, first
+  ok   and the same from the third cover
+  ok   ⌘O asks for books
+  ok   ⌘⌫ asks before deleting: Move “Selftest c” to the Trash?
+  ok   other keys do nothing while it asks
+  ok   Esc cancels, and nothing went
+  ok   ⌘, opens Settings
+PASS keys

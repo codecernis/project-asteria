@@ -1,0 +1,41 @@
+import { BookWindow, Main, Theme, Motion, Reading, Tile, HintText, CardLine, Shelf, Drawn, Cell, ImportRow, Question, Flight, Over, ChapterRow, Files, Edits } from "app.slint";
+import { SettingsWindow, Choices, Swatch } from "settings.slint";
+
+export { Main, Theme, Motion, Reading, Tile, HintText, CardLine, Shelf, Drawn, Cell, ImportRow, Question, Flight, Over, ChapterRow, Files, SettingsWindow, Choices, Swatch }
+
+// What the menu bar asks of the app.
+export global Menus {
+    in property <bool> can-import;
+    in property <bool> can-delete;
+    callback chosen(string);
+}
+
+export component Book inherits BookWindow {
+    MenuBar {
+        Menu {
+            title: "File";
+            MenuItem { title: "Settings…"; role: MenuItemRole.preferences; activated => { Menus.chosen("settings"); } }
+            MenuItem { title: "Quit Asteria"; role: MenuItemRole.quit; activated => { Menus.chosen("quit"); } }
+            MenuItem { title: "Import…"; shortcut: @keys(Control + O); enabled: Menus.can-import; activated => { Menus.chosen("import"); } }
+            MenuItem { title: "Delete Book…"; shortcut: @keys(Control + Backspace); enabled: Menus.can-delete; activated => { Menus.chosen("delete"); } }
+        }
+        Menu {
+            title: "Edit";
+            MenuItem { title: "Cut"; shortcut: @keys(Control + X); enabled: Over.list-shown; activated => { Edits.ask("cut"); } }
+            MenuItem { title: "Copy"; shortcut: @keys(Control + C); enabled: Over.list-shown; activated => { Edits.ask("copy"); } }
+            MenuItem { title: "Paste"; shortcut: @keys(Control + V); enabled: Over.list-shown; activated => { Edits.ask("paste"); } }
+            MenuItem { title: "Select All"; shortcut: @keys(Control + A); enabled: Over.list-shown; activated => { Edits.ask("all"); } }
+        }
+        Menu {
+            title: "View";
+            MenuItem { title: "Bigger Text"; shortcut: @keys(Control + "+"); activated => { Menus.chosen("bigger"); } }
+            MenuItem { title: "Smaller Text"; shortcut: @keys(Control + "-"); activated => { Menus.chosen("smaller"); } }
+        }
+        Menu {
+            title: "Window";
+            MenuItem { title: "Close"; shortcut: @keys(Control + W); activated => { Menus.chosen("close"); } }
+            MenuItem { title: "Minimize"; shortcut: @keys(Control + M); activated => { Menus.chosen("minimize"); } }
+            MenuItem { title: "Enter Full Screen"; shortcut: @keys(Control + Meta + F); activated => { Menus.chosen("full"); } }
+        }
+    }
+}

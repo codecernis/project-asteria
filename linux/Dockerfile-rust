@@ -1,0 +1,17 @@
+# Builds and tests the Rust version for Linux, on screens nobody sees. The app loads the system's window and drawing
+# libraries as it runs, so it's built against the oldest glibc it should start on: 22.04's.
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential pkg-config libfontconfig1-dev curl ca-certificates \
+    xvfb weston openbox at-spi2-core xdotool x11-utils imagemagick dbus fontconfig fonts-dejavu-core zip unzip \
+    libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 libxkbcommon-x11-0 libx11-xcb1 libxcursor1 libxrandr2 libxi6 \
+    libwayland-client0 libwayland-cursor0 libwayland-egl1 \
+ && rm -rf /var/lib/apt/lists/*
+ENV RUSTUP_HOME=/opt/rustup RUSTUP_TOOLCHAIN=1.100.0 PATH=/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RUN arch="$(uname -m)" && cd /tmp \
+ && curl -fsSLO "https://static.rust-lang.org/rustup/dist/$arch-unknown-linux-gnu/rustup-init" \
+ && curl -fsSL "https://static.rust-lang.org/rustup/dist/$arch-unknown-linux-gnu/rustup-init.sha256" | awk '{print $1 "  rustup-init"}' | sha256sum -c - \
+ && chmod +x rustup-init && CARGO_HOME=/opt/cargo ./rustup-init -y --no-modify-path --profile minimal --default-toolchain "$RUSTUP_TOOLCHAIN" \
+    --target "$arch-unknown-linux-musl" \
+ && rm rustup-init

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Read with both apps, one after the other, and print each one's drift and late words.
+#   scripts/compare-timing HOME [SECONDS] [WPM...]     HOME: a throwaway library with the books in it
+# Leave the Mac alone while it runs, with the screen on.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+from="${1:?a throwaway home}"; seconds="${2:-120}"; shift; shift || true
+speeds=("$@"); (( ${#speeds[@]} )) || speeds=(300 400 600)
+caffeinate -u -t 1
+[[ "$(ioreg -n Root -d1)" == *'"IOConsoleLocked" = Yes'* ]] && { echo "The screen is locked." >&2; exit 2; }
+echo "$(pmset -g batt | head -1), low power mode $(pmset -g | awk '/lowpowermode/ {print $2}'), load $(sysctl -n vm.loadavg)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+swift="$(swift build --package-path player -c release --show-bin-path 2>/dev/null)/Asteria"
+for wpm in "${speeds[@]}"; do
+  for app in "$swift" "$PWD/target/release/asteria-app"; do
+    # Each starts at the same word, in a home of its own.
+    rm -rf "$work/one"; mkdir -p "$work/one"; cp -cR "$from/books" "$work/one/books"
+    echo "== $(basename "$app") $wpm"
+    ASTERIA_HOME="$work/one" caffeinate -d "$app" -ApplePersistenceIgnoreState YES --selftest timing --book lord --wpm "$wpm" --seconds "$seconds" || echo "FAILED"
+  done
+done

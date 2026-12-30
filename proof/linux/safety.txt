@@ -1,0 +1,13 @@
+ok   quit and opened again: the same word (0 19)
+ok   killed after 3 s: 2.3 s of reading lost
+ok   killed after 8.3 s: 2.8 s of reading lost
+ok   killed after 11.7 s: 0.9 s of reading lost
+ok   the importer killed five times: both books are as they were
+ok   and the library lists both
+ok   a second copy on one library leaves it alone
+ok   a damaged places file: the books still open
+ok   and the damaged one is kept
+ok   names.epub imports without a language set
+ok   names-unmarked.epub imports without a language set
+ok   a title as long as a novel doesn't hold up the library  (11 ms)
+safety: passed

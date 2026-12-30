@@ -1,0 +1,15 @@
+  ok   55 books listed: 55
+  ok   every cover is decoded: 45 of 45
+  ok   right moves one, the ring with it (5 columns)
+  ok   down moves a row
+  ok   up and left come back
+  ok   up from the top row stays
+  ok   right goes on to the next row, without gliding across
+  ok   down to the last row and no further: 50
+  ok   with the picked book scrolled into view
+  ok   Return opens the picked book
+  ok   five clicks open the covers clicked: [true, true, true, true, true]
+  ok   scrolled 3107 pt there and back, 40 of 40 ways, in 20.3 s, 2462 frames drawn
+  ok   frames dropped while scrolling: 0 of 2441 (longest 8.3 ms); standing still: 0 of 240
+  ok   scrolling decodes nothing again: 45 then 45
+PASS library

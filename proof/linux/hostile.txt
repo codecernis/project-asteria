@@ -1,0 +1,17 @@
+== bad/corrupt.epub
+error: corrupt.epub: This file is damaged.
+exit 1
+== bad/drm.epub
+error: drm.epub: This book is copy-protected (DRM), so it can't be imported.
+exit 1
+== bad/empty.epub
+error: empty.epub: This file is empty.
+exit 1
+== bad/no-text.epub
+error: no-text.epub: This book has no readable chapters.
+exit 1
+== bad/not-an-epub.epub
+error: not-an-epub.epub: This isn't an EPUB.
+exit 1
+ok   the same words for all 20 files
+ok   the same 1262 files written

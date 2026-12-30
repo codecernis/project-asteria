@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import PlayerCore
 
 /// Two copies on one library would overwrite each other's places: each keeps them in memory and saves the whole file.
@@ -19,12 +19,5 @@ enum SingleInstance {
         let taken = errno == EWOULDBLOCK
         close(fd)
         return !taken
-    }
-
-    /// Brings the copy that's already running to the front.
-    static func showOther() {
-        let me = ProcessInfo.processInfo.processIdentifier
-        NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
-            .first { $0.processIdentifier != me }?.activate()
     }
 }

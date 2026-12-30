@@ -1,0 +1,16 @@
+  ok   the minimap is shown
+  ok   a click on the strip picks that word and pauses: 130 for 130
+  ok   and the place is saved
+  ok   button down picks at once: 90 for 90
+  ok   a drag follows the pointer: 300 for 300, the strip still
+  ok   far into the chapter the strip has scrolled: 1072 pt
+  ok   a click on the scrolled strip picks the right word: 4990 for 4990
+  ok   no bar is drawn above the strip: 0 points differ from the panel
+  ok   m held opens the page view and reading stops
+  ok   no word moves while it's up
+  ok   letting go closes it and reads on
+  ok   a click in the page view picks the word under it: 374, expected Some(374), from 403
+  ok   the page view scrolls: 1111 to 1311
+  ok   after a click, letting go stays paused at the picked word
+  ok   and that place is saved
+PASS minimap

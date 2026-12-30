@@ -1,0 +1,73 @@
+import { Theme, Motion } from "theme.slint";
+import { Problem, Arrive } from "parts.slint";
+import { Reader, Reading, Tile, HintText, CardLine } from "reader.slint";
+import { Library, Shelf, Drawn, Cell, ImportRow } from "library.slint";
+import { Over, ChapterRow, PageView, ChapterPanel } from "over.slint";
+import { Question, QuestionSheet, Flight, FlightSheet } from "overlays.slint";
+
+export { Theme, Motion, Reading, Tile, HintText, CardLine, Shelf, Drawn, Cell, ImportRow, Question, Flight, Over, ChapterRow }
+
+export global Main {
+    in property <bool> reading;
+    in property <string> problem;
+    callback problem-closed();
+    callback resized();
+}
+
+export global Files {
+    // Whether what's being dragged over the window is files, and files are wanted now.
+    callback wanted(data-transfer) -> bool;
+    callback dropped(data-transfer);
+}
+
+// What the Edit menu asks of the search field.
+export global Edits {
+    in-out property <string> what;
+    in-out property <int> asked;
+    public function ask(what: string) { self.what = what; self.asked += 1; }
+}
+
+// The book window. Each system's own file adds its menu.
+export component BookWindow inherits Window {
+    title: "Asteria";
+    preferred-width: 960px;
+    preferred-height: 600px;
+    min-width: 640px;
+    min-height: 440px;
+    background: Theme.page;
+    changed width => { Main.resized(); }
+    changed height => { Main.resized(); }
+
+    drop := DropArea {
+        can-drop(event) => { return Files.wanted(event.data) ? DragAction.copy : DragAction.none; }
+        dropped(event) => { Files.dropped(event.data); return DragAction.copy; }
+        if !Main.reading: Library { width: 100%; height: 100%; }
+        if Main.reading: Reader { width: 100%; height: 100%; }
+    }
+    out property <bool> dropping: drop.has-drag;
+    changed dropping => { Shelf.dropping = self.dropping; }
+    if Main.reading && Over.page-shown: PageView { width: 100%; height: 100%; }
+    if Main.reading && Over.list-shown: panel := ChapterPanel {
+        width: 100%;
+        height: 100%;
+        property <int> asked: Edits.asked;
+        changed asked => {
+            if (Edits.what == "cut") { self.cut(); }
+            if (Edits.what == "copy") { self.copy(); }
+            if (Edits.what == "paste") { self.paste(); }
+            if (Edits.what == "all") { self.select-all(); }
+        }
+    }
+    if Main.problem != "": Arrive {
+        from: 8px;
+        height: 100%;
+        Problem {
+            x: (parent.width - self.width) / 2;
+            y: parent.height - self.height - 24px;
+            message: Main.problem;
+            closed => { Main.problem-closed(); }
+        }
+    }
+    if Flight.flying: FlightSheet { width: 100%; height: 100%; }
+    if Question.shown: QuestionSheet { width: 100%; height: 100%; }
+}

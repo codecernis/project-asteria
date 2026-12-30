@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# The reading engine's own unit tests, run on Linux as an ordinary user: root can read files that some tests lock.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+docker run --rm -v "$PWD/player:/player:ro" -v asteria-build-arm64:/work asteria-linux:arm64 bash -euc '
+  useradd -m reader; mkdir -p /work/tests /work/build-tests
+  cp -ru /player/Package.swift /player/Sources /player/Tests /work/tests/
+  cd /work/tests && find Sources Tests -type f | while read -r f; do [ -e "/player/$f" ] || rm "$f"; done
+  chown -R reader /work/tests /work/build-tests
+  runuser -u reader -- swift test --scratch-path /work/build-tests 2>&1' | tail -"${1:-6}"

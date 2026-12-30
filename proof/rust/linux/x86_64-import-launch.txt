@@ -1,0 +1,52 @@
+== x11, drawn by femtovg, scale 1
+-- import
+  ok   an empty library
+  ok   ⌘O and two files: both come in
+  ok   their rows say Added, then go
+  ok   the pack is in the library
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   the Import button asks too
+  ok   books already there ask: [Asking, Asking]
+  ok   Cancel turns one down
+  ok   Replace takes the other
+  ok   and there are still two books
+  ok   Replace All takes both
+  ok   files that can't be read say why: ["This isn't an EPUB.", "This isn't an EPUB."]
+  ok   and their rows close
+  ok   ⌘O does nothing while reading
+  ok   quitting mid-import asks: Quit Asteria?
+  ok   other keys leave the question up
+  ok   Return is Keep Importing
+  ok   Esc keeps going too
+  FAIL and all three arrive
+FAIL import
+-- import
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   an empty library
+  ok   ⌘O and two files: both come in
+  ok   their rows say Added, then go
+  ok   the pack is in the library
+  ok   the Import button asks too
+  ok   books already there ask: [Asking, Asking]
+  ok   Cancel turns one down
+  FAIL Replace takes the other
+  ok   and there are still two books
+  ok   Replace All takes both
+  ok   files that can't be read say why: ["This isn't an EPUB.", "This isn't an EPUB."]
+  ok   and their rows close
+  ok   ⌘O does nothing while reading
+  ok   quitting mid-import asks: Quit Asteria?
+  ok   other keys leave the question up
+  ok   Return is Keep Importing
+  ok   Esc keeps going too
+  FAIL and all three arrive
+FAIL import
+-- launch
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+launch_ms=6346
+covers_ms=6661
+  FAIL the first frame with 55 books: 6346 ms after the process began
+  FAIL and every cover ready: 6661 ms
+FAIL launch
+== x11 passed: none
+== x11 failed: import import launch

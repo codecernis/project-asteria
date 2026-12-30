@@ -16,7 +16,7 @@ final class Watcher {
     var seen: [String: String] { state.seen }
     private let onNew: ([URL]) -> Void
     private let onSeen: ([String: String]) -> Void
-    private var source: DispatchSourceFileSystemObject?
+    private var source: FolderEvents?
     private var checking = false
     /// An event came while a look was running; look once more when it ends.
     private var again = false
@@ -52,23 +52,17 @@ final class Watcher {
         scan()
     }
 
-    /// The descriptor stays open only while the source lives; the cancel handler closes it.
     private func listen() {
         source?.cancel()
-        source = nil
-        let fd = open(folder.path, O_EVTONLY)
-        guard fd >= 0 else { return }
-        let source = DispatchSource.makeFileSystemObjectSource(
-            fileDescriptor: fd, eventMask: [.write, .delete, .rename, .revoke], queue: .main)
-        source.setEventHandler { [weak self] in
+        source = FolderEvents(folder) { [weak self] gone in
             guard let self else { return }
-            // A deleted or moved folder leaves this descriptor pointing at nothing.
-            if source.data.contains(.delete) || source.data.contains(.rename) || source.data.contains(.revoke) { self.source = nil; source.cancel() }
+            // A deleted or moved folder is no longer the one being listened to.
+            if gone {
+                source?.cancel()
+                source = nil
+            }
             scan()
         }
-        source.setCancelHandler { close(fd) }
-        source.resume()
-        self.source = source
     }
 
     /// The file checks run off the main thread; an event while one runs asks for another after it.

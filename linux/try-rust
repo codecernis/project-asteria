@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Tries the built Rust app on screens nobody sees, or runs the crate tests, in Docker. After linux/build-rust.
+# Usage: linux/try-rust [arm64|x86_64] [test | "SELFTEST ARGS"...]
+#   linux/try-rust                                  anchor, and a 20-second timing run
+#   linux/try-rust arm64 anchor "timing --seconds 60 --wpm 600" "look --tour --theme latte"
+#   linux/try-rust arm64 all                        every self-test there is
+#   linux/try-rust arm64 test                       cargo test --workspace, as an ordinary user
+# ASTERIA_SCREENS picks the screens, of: x11 (Xvfb), weston (on a hidden X screen, so keys can be typed), headless (Weston
+# with no screen at all, where only tests that press no key can run). ASTERIA_RENDERER=software draws without GL.
+# ASTERIA_SCALE=2 doubles the pixels on x11.
+# ASTERIA_WESTON_SHELL=desktop-shell.so lets a Wayland window have its own size, which `safety` needs; the usual kiosk-shell
+# makes every window fill the screen.
+# Pictures land in dist/linux-rust-shots/SCREEN.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+arch=arm64
+case "${1:-}" in arm64|x86_64) arch="$1"; shift ;; esac
+platform="${arch/x86_64/amd64}"
+image="asteria-rust-linux:$platform-$(cksum < linux/Dockerfile-rust | cut -d' ' -f1)"
+docker image inspect "$image" >/dev/null 2>&1 || { echo "Run linux/build-rust $arch first." >&2; exit 1; }
+
+if [[ "${1:-}" == test ]]; then
+  shift
+  exec docker run --rm --platform "linux/$platform" -v "$PWD:/src:ro" -v "asteria-rust-test-$platform:/work" \
+    -e "CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4}" -e CARGO_HOME=/work/cargo -e CARGO_TARGET_DIR=/work/target "$image" bash -euc '
+    id reader >/dev/null 2>&1 || useradd -m reader
+    chown -R reader /work
+    cd /src
+    exec runuser -u reader --preserve-environment -- env HOME=/home/reader LANG=C.UTF-8 bash -euc '\''
+      # The importer finds the app beside itself, by the name it has once built for friends.
+      cargo build --locked -p asteria-app
+      ln -sf asteria-app "$CARGO_TARGET_DIR/debug/asteria"
+      # A session bus of its own, for the tests that stand in for the desktop.
+      dbus-run-session -- cargo test --locked --workspace --no-fail-fast "$@"'\'' tests "$@"' tests "$@"
+fi
+
+[[ -x "dist/linux-rust-$arch/asteria" ]] || { echo "Run linux/build-rust $arch first." >&2; exit 1; }
+(( $# )) || set -- anchor "timing --seconds 20"
+# `all` is scripts/prove-rust's list, and the timing and look runs.
+[[ "$*" != all ]] || set -- keys chapters minimap resume blink cards nodoff chapterend anchor library import delete reset menu watch safety damage settings motion launch "timing --seconds 20" look
+# The made-up shelf is written here, where there's Python, and imported in the container.
+books="$PWD/dist/linux-rust-books-$$"; trap 'rm -rf "$books"' EXIT; rm -rf "$books"; scripts/make-books "$books" >/dev/null
+shots="$PWD/dist/linux-rust-shots"; mkdir -p "$shots"; chmod 777 "$shots"
+status=0
+for screen in ${ASTERIA_SCREENS:-x11 weston}; do
+  docker run --rm --platform "linux/$platform" -v "$PWD/dist/linux-rust-$arch:/app:ro" -v "$shots:/shots" -v "$PWD/linux:/linux:ro" -v "$books:/books:ro" \
+    -e "SCREEN=$screen" -e "ASTERIA_RENDERER=${ASTERIA_RENDERER:-femtovg}" -e "SCALE=${ASTERIA_SCALE:-1}" -e "WESTON_SHELL=${ASTERIA_WESTON_SHELL:-kiosk-shell.so}" "$image" bash /linux/inside-rust "$@" || status=1
+done
+exit $status

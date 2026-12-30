@@ -1,0 +1,365 @@
+import { Theme, Motion, Words } from "theme.slint";
+import { ProgressLine, Arrive, Cross } from "parts.slint";
+
+// Text in the reading face is drawn by the app and comes as a picture.
+export struct Drawn { picture: image, width: length, height: length }
+export struct Cell { x: length, y: length, cover: image, known: bool, title: Drawn, label: string, fraction: float, name: string }
+// state: 0 waiting, 1 working, 2 asking, 3 done, 4 failed
+export struct ImportRow { id: int, name: string, state: int, fraction: float, reason: string }
+
+// What the library shows. `crates/app/src/shelf.rs` fills it in.
+export global Shelf {
+    in property <Drawn> heading;
+    in property <Drawn> name;
+    in property <Drawn> empty;
+    in property <Drawn> missing;
+    in property <bool> ready: true;
+    in property <bool> read-only;
+    in property <bool> gone;
+    in property <string> folder;
+    in-out property <bool> dropping;
+    in property <[Cell]> cells;
+    in property <length> content-height;
+    in property <int> selected: -1;
+    in property <bool> ring-glides;
+    in property <length> ring-x;
+    in property <length> ring-y;
+    in property <int> lifted: -1;
+    in property <image> lifted-cover;
+    in property <length> lifted-x;
+    in property <length> lifted-y;
+    in-out property <length> scroll;
+    in-out property <length> grid-x;
+    in-out property <length> grid-y;
+    in-out property <length> grid-height;
+    in property <[ImportRow]> rows;
+    in property <int> asking;
+
+    callback import();
+    callback choose-folder();
+    callback replace(int);
+    callback replace-all();
+    callback cancel(int);
+    callback dismiss(int);
+    callback hovered(length, length);
+    callback left();
+    callback clicked(length, length);
+    // Picks the book under the pointer for its menu; false if there's none.
+    callback menu-for(length, length) -> bool;
+    callback open-cell(int);
+
+    // The menu for the picked book.
+    in property <[string]> openers;
+    in property <string> open-with: "Open With";
+    in property <bool> has-original;
+    in property <string> reveal;
+    in property <string> reset-chapter;
+    in property <string> reset-book;
+    in property <bool> started;
+    in property <string> reimport;
+    in property <string> delete;
+    in property <bool> writable;
+    callback open-in(int);
+    callback revealed();
+    callback chapter-reset();
+    callback book-reset();
+    callback reimported();
+    callback deleted();
+}
+
+export component Reading-Text inherits Image {
+    in property <Drawn> drawn;
+    width: drawn.width;
+    height: drawn.height;
+    source: drawn.picture;
+}
+
+export component Pill inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    in property <length> side: 14px;
+    in property <length> above: 6px;
+    callback clicked();
+    preferred-width: label.preferred-width + side * 2;
+    preferred-height: label.preferred-height + above * 2;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    property <bool> down: touch.pressed && !Motion.reduced;
+    property <float> size: down ? 0.96 : 1;
+    animate size { duration: Motion.snap; easing: ease-out; }
+    opacity: !enabled ? 0.5 : touch.pressed ? 0.75 : 1;
+    Rectangle {
+        width: parent.width * root.size;
+        height: parent.height * root.size;
+        border-radius: self.height / 2;
+        background: Theme.raised;
+        label := Words { text: root.text; font-size: 12px; heavy: 500; color: Theme.text; }
+    }
+    touch := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+}
+
+component Row inherits Rectangle {
+    in property <ImportRow> job;
+    height: 40px;
+    border-radius: 10px;
+    background: Theme.panel;
+    border-width: 1px;
+    border-color: Theme.raised;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+        Words {
+            horizontal-stretch: 1;
+            text: job.name; font-size: 12px; heavy: 500; color: Theme.text;
+            vertical-alignment: center; overflow: elide;
+        }
+        if job.state == 0: Words { text: "Waiting"; font-size: 12px; color: Theme.faint; vertical-alignment: center; }
+        if job.state == 1: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 160px;
+                height: 4px;
+                border-radius: 2px;
+                clip: true;
+                background: Theme.line.with-alpha(0.35);
+                Rectangle {
+                    x: 0;
+                    width: parent.width * job.fraction;
+                    background: Theme.system;
+                    animate width { duration: 200ms; }
+                }
+            }
+        }
+        if job.state == 2: Words { text: "Already in your library."; font-size: 12px; color: Theme.secondary; vertical-alignment: center; }
+        if job.state == 2: VerticalLayout {
+            alignment: center;
+            Pill { text: "Replace"; side: 10px; above: 3px; clicked => { Shelf.replace(job.id); } }
+        }
+        if job.state == 2: VerticalLayout {
+            alignment: center;
+            Pill { text: "Cancel"; side: 10px; above: 3px; clicked => { Shelf.cancel(job.id); } }
+        }
+        if job.state == 3: Words { text: "Added"; font-size: 12px; color: Theme.system; vertical-alignment: center; }
+        if job.state == 4: Words {
+            width: min(self.preferred-width, 420px);
+            text: job.reason; font-size: 12px; color: Theme.error; vertical-alignment: center; overflow: elide;
+        }
+        if job.state == 4: close := TouchArea {
+            width: 20px;
+            accessible-role: button;
+            accessible-label: "Close";
+            accessible-action-default => { Shelf.dismiss(job.id); }
+            clicked => { Shelf.dismiss(job.id); }
+            Cross { colour: Theme.secondary; opacity: close.pressed ? 0.75 : 1; }
+        }
+    }
+}
+
+component Rows inherits VerticalLayout {
+    // More than four scroll, so a big drop can't push the books off the screen.
+    property <int> count: Shelf.rows.length;
+    spacing: 6px;
+    padding-bottom: count == 0 ? 0px : 12px;
+    if Shelf.asking > 1: HorizontalLayout {
+        height: 22px;
+        alignment: end;
+        Pill { text: "Replace All"; side: 10px; above: 3px; clicked => { Shelf.replace-all(); } }
+    }
+    if count > 0: Flickable {
+        interactive: false;
+        height: count > 4 ? 184px : count * 46px - 6px;
+        content-height: count * 46px - 6px;
+        for row[i] in Shelf.rows: Arrive {
+            y: i * 46px;
+            height: 40px;
+            from: -8px;
+            Row { job: row; }
+        }
+    }
+}
+
+// The cover under the pointer, a little nearer.
+component Lifted inherits Rectangle {
+    property <float> near: 0;
+    init => { near = 1; }
+    animate near { duration: Motion.snap; easing: ease-out; }
+    property <float> size: Motion.reduced ? 1 : 1 + 0.03 * near;
+    x: Shelf.lifted-x - 75px * (size - 1);
+    y: Shelf.lifted-y - 112.5px * (size - 1);
+    width: 150px * size;
+    height: 225px * size;
+    opacity: near;
+    border-radius: 6px;
+    background: Theme.panel;
+    drop-shadow-color: #00000059;
+    drop-shadow-blur: 20px;
+    drop-shadow-offset-y: 5px;
+    Image { width: 100%; height: 100%; source: Shelf.lifted-cover; }
+}
+
+component Grid inherits Rectangle {
+    // The grid reaches a little past its margins, for the ring around a cover at the edge.
+    init => { Shelf.grid-height = self.height; }
+    changed height => { Shelf.grid-height = self.height; }
+    clip: true;
+    flick := Flickable {
+        interactive: false;
+        content-height: max(Shelf.content-height, self.height);
+        content-y <=> Shelf.scroll;
+        changed content-y => { Shelf.left(); }
+
+        for cell[i] in Shelf.cells: Rectangle {
+            x: cell.x; y: cell.y;
+            width: 150px; height: 293px;
+            accessible-role: button;
+            accessible-label: cell.name + ", " + cell.label;
+            accessible-action-default => { Shelf.open-cell(i); }
+            if !cell.known: Rectangle { y: 0; width: 150px; height: 225px; border-radius: 6px; background: Theme.panel; }
+            if cell.known: Image { y: 0; width: 150px; height: 225px; source: cell.cover; }
+            // A hairline, so a dark cover still has an edge.
+            Rectangle { y: 0; width: 150px; height: 225px; border-radius: 6px; border-width: 1px; border-color: Theme.text.with-alpha(0.12); }
+            Image { x: 0; y: 233px; width: cell.title.width; height: cell.title.height; source: cell.title.picture; }
+            label := Words {
+                x: cell.fraction > 0 ? 150px - self.width : 0px;
+                y: 285px - self.height / 2;
+                text: cell.label; font-size: 10px; color: cell.fraction > 0 ? Theme.secondary : Theme.faint;
+            }
+            if cell.fraction > 0: ProgressLine {
+                x: 0; y: 283.5px;
+                width: 140px - label.width; height: 3px;
+                fraction: cell.fraction;
+            }
+        }
+        if Shelf.lifted >= 0: Lifted { }
+        if Shelf.selected >= 0: Rectangle {
+            x: Shelf.ring-x - 4px; y: Shelf.ring-y - 4px;
+            width: 158px; height: 233px;
+            border-radius: 9px;
+            border-width: 2px;
+            border-color: Theme.text;
+            animate x, y { duration: Shelf.ring-glides && !Motion.reduced ? Motion.snap : 0ms; easing: cubic-bezier(0.2, 0.9, 0.3, 1.0); }
+        }
+        area := ContextMenuArea {
+            enabled: false;
+            touch := TouchArea {
+                mouse-cursor: default;
+                moved => { Shelf.hovered(self.mouse-x, self.mouse-y); }
+                changed mouse-x => { if (self.has-hover) { Shelf.hovered(self.mouse-x, self.mouse-y); } }
+                changed mouse-y => { if (self.has-hover) { Shelf.hovered(self.mouse-x, self.mouse-y); } }
+                changed has-hover => { if (!self.has-hover) { Shelf.left(); } }
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) {
+                        if (event.button == PointerEventButton.left) { Shelf.clicked(self.mouse-x, self.mouse-y); }
+                        if (event.button == PointerEventButton.right) {
+                            if (Shelf.menu-for(self.mouse-x, self.mouse-y)) { area.show({ x: self.mouse-x, y: self.mouse-y }); }
+                        }
+                    }
+                }
+            }
+            Menu {
+                Menu {
+                    title: Shelf.open-with;
+                    enabled: Shelf.has-original;
+                    for app[i] in Shelf.openers: MenuItem { title: app; activated => { Shelf.open-in(i); } }
+                    MenuSeparator { }
+                    MenuItem { title: Shelf.reveal; activated => { Shelf.revealed(); } }
+                }
+                MenuSeparator { }
+                MenuItem { title: Shelf.reset-chapter; enabled: Shelf.started; activated => { Shelf.chapter-reset(); } }
+                MenuItem { title: Shelf.reset-book; enabled: Shelf.started; activated => { Shelf.book-reset(); } }
+                MenuSeparator { }
+                MenuItem { title: Shelf.reimport; enabled: Shelf.writable; activated => { Shelf.reimported(); } }
+                MenuSeparator { }
+                MenuItem { title: Shelf.delete; enabled: Shelf.writable; activated => { Shelf.deleted(); } }
+            }
+        }
+    }
+}
+
+export component Library inherits Rectangle {
+    Reading-Text {
+        x: (parent.width - self.width) / 2;
+        y: 14px - self.height / 2;
+        drawn: Shelf.name;
+    }
+    VerticalLayout {
+        padding-top: 64px;
+        padding-left: 40px;
+        padding-right: 40px;
+        HorizontalLayout {
+            padding-bottom: 12px;
+            VerticalLayout { alignment: center; Reading-Text { drawn: Shelf.heading; accessible-role: text; accessible-label: "Library"; } }
+            Rectangle { horizontal-stretch: 1; }
+            VerticalLayout {
+                alignment: center;
+                // On the heading's line rather than its middle.
+                padding-top: 13px;
+                Pill { text: "Import"; enabled: Shelf.ready; clicked => { Shelf.import(); } }
+            }
+        }
+        Rows { }
+        if Shelf.read-only: VerticalLayout {
+            padding-bottom: 12px;
+            Rectangle {
+                border-radius: 10px;
+                background: Theme.panel;
+                HorizontalLayout {
+                    padding: 8px;
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 12px;
+                    Words {
+                        horizontal-stretch: 1;
+                        text: "This folder is read-only. You can read, but not import or delete.";
+                        font-size: 12px; color: Theme.text; vertical-alignment: center; overflow: elide;
+                    }
+                    Pill { text: "Choose folder…"; clicked => { Shelf.choose-folder(); } }
+                }
+            }
+        }
+        space := Rectangle {
+            vertical-stretch: 1;
+            if Shelf.gone: VerticalLayout {
+                alignment: center;
+                padding-bottom: 60px;
+                spacing: 10px;
+                HorizontalLayout { alignment: center; Reading-Text { drawn: Shelf.missing; accessible-role: text; accessible-label: "Can't find your library folder."; } }
+                Text { text: Shelf.folder; font-size: 12px; font-family: "Menlo"; color: Theme.secondary; horizontal-alignment: center; wrap: char-wrap; }
+                HorizontalLayout { alignment: center; padding-top: 8px; Pill { text: "Choose folder…"; clicked => { Shelf.choose-folder(); } } }
+            }
+            // Rows on their way in say enough.
+            if !Shelf.gone && Shelf.cells.length == 0 && Shelf.rows.length == 0: VerticalLayout {
+                alignment: center;
+                padding-bottom: 60px;
+                spacing: 8px;
+                HorizontalLayout { alignment: center; Reading-Text { drawn: Shelf.empty; accessible-role: text; accessible-label: "No books yet"; } }
+                Words { text: "Drop EPUB files here, or click Import."; font-size: 13px; color: Theme.secondary; horizontal-alignment: center; }
+            }
+            if !Shelf.gone && Shelf.cells.length > 0: Grid {
+                x: -6px;
+                width: parent.width + 12px;
+                height: parent.height;
+                init => {
+                    Shelf.grid-x = space.absolute-position.x - 6px;
+                    Shelf.grid-y = space.absolute-position.y;
+                }
+            }
+            changed absolute-position => {
+                Shelf.grid-x = self.absolute-position.x - 6px;
+                Shelf.grid-y = self.absolute-position.y;
+            }
+        }
+    }
+    if Shelf.dropping: Rectangle {
+        x: 10px; y: 34px;
+        width: parent.width - 20px; height: parent.height - 44px;
+        border-radius: 12px;
+        border-width: 2px;
+        border-color: Theme.system;
+    }
+}

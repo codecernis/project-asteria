@@ -17,6 +17,7 @@ add() { git add -A && git commit -q -m "$1"; }
 # Clean first: the made-up paths the tests use are fine.
 printf 'see /Users/k/Library and /Volumes/Disk\n' > ok.txt
 printf 'let token = tokens[0]\npassword = ""\n' > code.txt
+printf 'in /home/reader/library and /home/friend\n' > made-up.txt
 add clean
 out="$("$scan" 2>&1)" && code=0 || code=$?
 check "a clean repo exits 0" "$code" 0
@@ -50,6 +51,10 @@ plant json json.txt '"path": "\/Us''ers\/alice\/x"'
 plant url url.txt "file:%2FUs""ers%2Falice%2Fx"
 plant dashed dashed.txt "projects/-Us""ers-alice-dev"
 plant linux linux.txt "in /ho""me/alice/x"
+# The Linux tests' made-up users are let through by their whole name only, and hide nothing beside them.
+plant longer longer.txt "in /ho""me/readers/x"
+plant beside beside.txt "cp /home/reader/a /ho""me/alice/a"
+plant macname macname.txt "in /Us""ers/friend/x"
 printf 'a\0b AK''IA%sABCDEF\0' "$(ten)" > bin.dat; add binary
 # Renamed and edited in one commit, then cleaned: only that commit has it.
 seq 1 40 > old-name.txt; add before; git mv old-name.txt new-name.txt; printf 'AK''IA%sMNOPQR\n' "$(ten)" >> new-name.txt; add renamed
@@ -66,7 +71,7 @@ out="$("$scan" 2>&1)" && code=0 || code=$?
 check "planted cases exit 1" "$code" 1
 for want in private-key:key.txt github-token:gh.txt aws-key:aws.txt slack-token:slack.txt google-key:google.txt anthropic-key:ant.txt \
   openai-key:openai.txt private-key:pgp.txt secret-env:envline.txt username:json.txt username:url.txt username:dashed.txt \
-  username:linux.txt aws-key:bin.dat secret-assigned:assign.txt env-file:.env epub:book.epub samples:samples/a.txt username:user.txt; do
+  username:linux.txt username:longer.txt username:beside.txt username:macname.txt aws-key:bin.dat secret-assigned:assign.txt env-file:.env epub:book.epub samples:samples/a.txt username:user.txt; do
   check "finds ${want%%:*} in ${want#*:}, in its commit and on disk" "$(grep -c "^${want%%:*} .* ${want#*:}:" <<<"$out" | tr -d ' ')" 2
 done
 check "a file renamed and edited at once is read" "$(grep -c '^aws-key [0-9a-f]\{10\} new-name.txt:41$' <<<"$out" | tr -d ' ')" 1
@@ -78,7 +83,7 @@ check "the working-tree edit is found" "$(grep -c '^slack-token worktree edit.tx
 check "a hit says commit path:line" "$(grep -c '^github-token [0-9a-f]\{10\} gh.txt:1$' <<<"$out" | tr -d ' ')" 1
 check "no secret value in the output" "$(grep -c "hunter2\|alice\|abcdefghij\|ABCDEFGHIJ" <<<"$out" | tr -d ' ')" 0
 check "no film hit without SCAN_FILM_SINCE" "$(grep -c '^old-film' <<<"$out" | tr -d ' ')" 0
-check "the clean lines are not hits" "$(grep -c 'ok.txt\|code.txt' <<<"$out" | tr -d ' ')" 0
+check "the clean lines are not hits" "$(grep -c 'ok.txt\|code.txt\|made-up.txt' <<<"$out" | tr -d ' ')" 0
 
 out="$(SCAN_FILM_SINCE="$since" "$scan" 2>&1)" || true
 check "a film in the SCAN_FILM_SINCE commit itself is not a hit" "$(grep -c '^old-film [0-9a-f]\{10\} proof/demo/01.png' <<<"$out" | tr -d ' ')" 0

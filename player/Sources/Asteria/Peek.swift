@@ -1,5 +1,9 @@
 import PlayerCore
+#if os(macOS)
 import SwiftUI
+#else
+import Foundation
+#endif
 
 /// The paragraph around the current word, for the paused view.
 enum Peek {

@@ -7,7 +7,9 @@ use crate::html;
 use crate::token::{Tag, Token, letters};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{self, Command, Stdio};
+use std::process;
+#[cfg(not(target_os = "linux"))]
+use std::process::{Command, Stdio};
 use std::{env, fs};
 
 pub const FORMAT_VERSION: u32 = 1;
@@ -165,6 +167,13 @@ pub fn write(book: &Book, books_dir: &Path, source: &str, source_path: &str, cov
     result.map(|()| target)
 }
 
+/// Not every Linux has a `kill` to run; all have this folder.
+#[cfg(target_os = "linux")]
+fn alive(pid: &str) -> bool {
+    Path::new("/proc").join(pid).exists()
+}
+
+#[cfg(not(target_os = "linux"))]
 fn alive(pid: &str) -> bool {
     Command::new("/bin/kill").args(["-0", pid]).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
 }

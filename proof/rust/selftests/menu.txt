@@ -1,0 +1,12 @@
+  ok   a new book's menu fills
+  ok   with its EPUB: Open With / Re-import
+  ok   and nothing to reset: Reset Chapter Progress (not started)
+  ok   a book with no EPUB says why it can't be opened with anything
+  ok   once started, it can be reset
+  ok   Reset Chapter Progress
+  ok   Reset Book Progress asks
+  ok   and resets
+  ok   Re-import imports it again without asking
+  ok   a moved EPUB says so: Open With (the original EPUB has moved)
+  ok   Delete… asks
+PASS menu

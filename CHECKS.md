@@ -101,3 +101,31 @@ Every correction gets a check, so it can't come back.
 | v1.1, 2026-12-23 | The 30-minute read stopped at 22 minutes: the new nod-off setting, working. The test now turns it off | `scripts/stress`, soak; a run that stops says why |
 | 2026-12-23 | Kyle: the key hints in two rows of little boxes looked unattractive | One plain row that drops keys instead of wrapping; `--selftest themes` at both sizes, by eye |
 | 2026-12-23 | A key pressed right after the chapter list closed was lost, 7 times in 10: the search box still had the keyboard | `--selftest premium`: "a key straight after the list closes is never lost" |
+| Linux, 2026-12-25 | After a very long word, the next word's red letter was a pixel off: the shrunk drawing left its scale behind | `linux/try hold` puts a long word between every ten, and fails beyond 0.1 px |
+| Linux, 2026-12-25 | Two of Kyle's books had no cover: WebP | `linux/try tour` on his books, by eye |
+| Linux, 2026-12-25 | A cover's menu vanished when the library was listed again, and the app went on using it after it was gone | `linux/try mouse` opens it five times; its log must have no GTK complaint |
+| Linux, 2026-12-25 | Opening the chapter list crashed: nothing was holding on to it | `linux/try keys`, "t opens the chapters" |
+| Linux, 2026-12-25 | `linux/build` said "Built" after a failed compile | It stops, and says what failed |
+| Linux, 2026-12-25 | Shadows were heavy grey frames in the Paper theme | `linux/try tour` and `card` in all four themes, by eye |
+| Linux, 2026-12-25 | A test that looped forever also outlasted its own time limit | The limit runs on a thread of its own |
+| Linux review, 2026-12-25 | The installer replaced or deleted someone else's `asteria` link, and left an icon cache that could hide other icons | `linux/test-pack` |
+| Linux review, 2026-12-25 | The menu entry failed from a home folder with odd characters in its name | `linux/test-pack` installs into one and launches it |
+| Linux review, 2026-12-25 | Settings, once opened, rebuilt itself every few seconds while reading | `linux/try settings`: "closed, it does nothing while a place is saved" |
+| Linux review, 2026-12-25 | Letter keys and shortcuts did nothing on a Russian or Greek keyboard | `linux/try layout` |
+| Linux review, 2026-12-25 | A title as long as a novel would freeze the library | `linux/try safety`, with a 900,000-letter title |
+| Rust, 2026-12-30 | The check for the red letter passed while looking at one word a thousand times: a jump to a pause lands back on the word before | `--selftest anchor` fails if it doesn't move on, and prints how many words were different |
+| Rust, 2026-12-30 | The same check took the minimap's red mark for the letter | It looks only left of the minimap |
+| Rust, 2026-12-30 | A failed import didn't say why, its close mark was an empty box, and "Replace All" was a tall oval | `--selftest look --shelves`, by eye |
+| Rust, 2026-12-30 | The end page had no cover | `--selftest look --tour`, by eye |
+| Rust, 2026-12-30 | Text looked thinner and tighter than the Swift app's: macOS swells light letters on a dark page, and gives small text a wider cut. Titles had three quarters of the ink | The same words measured in pictures of both apps: widths within a pixel or two, titles' ink within 2% |
+| Rust, 2026-12-30 | Slint's notice was white on white in Paper when the Mac is in dark mode | `--selftest look --tour --theme paper`, by eye |
+| Rust, 2026-12-30 | A book opened part way through a chapter left its minimap scrolled further than it need be | `crates/app/tests/map.rs` |
+| Rust, 2026-12-30 | A word wider than the page was cut off under the big word | `a_word_wider_than_the_page_is_broken_to_fit` |
+| Rust, 2026-12-30 | Words on the theme tiles were blurred, drawn before the window knew its screen | `--selftest look --tour`, by eye |
+| Rust, 2026-12-30 | "End of the chapter" stayed set while reading went on; a kill could lose just over 5 seconds; a novel-long title froze the library | `scripts/prove-rust chapterend resume safety` |
+| Rust, 2026-12-30 | A self-test whose app quit half way counted as a pass | `scripts/prove-rust` wants the closing PASS line and no FAIL |
+| Rust, 2026-12-30 | An unfinished build run by hand with no `ASTERIA_HOME` opened Kyle's real library for about two minutes. Nothing in it changed: same checksums, no newer file | A build still in Cargo's folder refuses to start without one: `crates/app/tests/launch.rs`, and by hand on the release build |
+| Rust on Linux, 2026-12-30 | Ctrl+W, Ctrl+Q and Ctrl+M did nothing while Settings was in front: there's no menu bar to hear them. The self-test missed it by always typing into the main window | `--selftest settings` types into whichever window is in front |
+| Rust on X11, 2026-12-30 | The sample in Settings could go on playing after the window was closed | `--selftest settings`, "closed, it does nothing" |
+| Rust, 2026-12-30 | The scrolling row failed for the test runner's sake, and was put down to a busy Mac. It brought the window forward every second | It does so once. A failure that comes at even gaps isn't load |
+| Rust on Linux, 2026-12-30 | Self-tests that click a button by its name couldn't find any, so seven failed for the test's sake and hid the two faults above | They read the screen reader's tree, over D-Bus |

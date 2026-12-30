@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# Run the Rust app's self-tests and keep their logs.
+#   scripts/prove-rust [NAME…]     all of them, or the ones named
+#   ASTERIA_PROOF=DIR              where the logs go (default: a new folder outside the repo)
+#   ASTERIA_NO_BUILD=1             use what's in target/release
+#   ASTERIA_NO_NUDGE=1             don't ask System Events to bring the window forward
+# Every run has a throwaway home of its own, never the real library. Windows open one at a time, under a lock that other
+# test runs on this Mac share. Leave the window in front and don't type. Some rows send made-up books to the Trash and
+# then remove exactly those.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+repo="$PWD"
+all=(keys chapters minimap resume blink cards nodoff chapterend anchor library import delete reset menu watch safety damage settings motion launch)
+want=("$@")
+[[ ${#want[@]} -gt 0 ]] || want=("${all[@]}")
+for name in "${want[@]}"; do
+  [[ " ${all[*]} " == *" $name "* ]] || { echo "no row called $name. There are: ${all[*]}" >&2; exit 2; }
+done
+
+proof="${ASTERIA_PROOF:-$(mktemp -d)}"
+mkdir -p "$proof"; proof="$(cd "$proof" && pwd -P)"
+# Logs must never get into git.
+[[ "$proof/" == "$(pwd -P)/"* ]] && { echo "ASTERIA_PROOF must be outside the repo." >&2; exit 2; }
+
+caffeinate -u -t 1
+[[ "$(ioreg -n Root -d1)" == *'"IOConsoleLocked" = Yes'* ]] && { echo "The screen is locked. Unlock it and run this again." >&2; exit 2; }
+caffeinate -d -w $$ &
+
+if [[ -z "${ASTERIA_NO_BUILD:-}" ]]; then
+  CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}" cargo build --release -p asteria -p asteria-app || exit 1
+fi
+app="$repo/target/release/asteria-app"
+tool="$repo/target/release/asteria-book"
+
+work="$(cd "$(mktemp -d)" && pwd -P)"
+lock=/private/tmp/asteria-window-lock
+held=""
+child=""
+release() { [[ -n "$held" ]] && rmdir "$lock" 2>/dev/null; held=""; }
+cleanup() {
+  [[ -n "$child" ]] && kill "$child" 2>/dev/null
+  release
+  chmod -R u+rwX "$work" 2>/dev/null
+  rm -rf "$work"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+take() { until mkdir "$lock" 2>/dev/null; do sleep 2; done; held=1; }
+# The real library is never the default: every run below names its own home.
+export ASTERIA_HOME="$work/unused"
+
+home_re="$(printf '%s' "$HOME" | sed 's/[][\.*^$|/]/\\&/g')"
+# A new home with nothing in it.
+fresh() { local home="$work/homes/$1"; rm -rf "$home"; mkdir -p "$home/books"; echo "$home"; }
+
+# Starts the app on a home of its own, holding the window lock. The log is added to, with ~ for the home folder.
+start() { # log name, home, arguments...
+  local name="$1" log="$proof/$1.txt" home="$2"; shift 2
+  [[ "$home" == "$work"/homes/* ]] || { echo "refusing to run in $home" >&2; return 1; }
+  take
+  : > "$work/out"
+  ASTERIA_HOME="$home" "$app" "$@" > "$work/out" 2>&1 &
+  child=$!
+  nudger=""
+  if [[ -z "${ASTERIA_NO_NUDGE:-}" ]]; then
+    # macOS won't always hand the front to an app started from a shell; rows that watch the focus need it.
+    ( sleep 0.7
+      while kill -0 "$child" 2>/dev/null; do
+        osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $child) to true" >/dev/null 2>&1
+        # Coming to the front makes the library read its folder again, which costs a frame or two of the scrolling.
+        [[ "$name" == library ]] && break
+        sleep 1
+      done ) >/dev/null 2>&1 &
+    nudger=$!
+  fi
+  current_log="$log"
+}
+finish() { # returns the app's own status
+  wait "$child" 2>/dev/null; local status=$?
+  child=""
+  [[ -n "$nudger" ]] && { kill "$nudger" 2>/dev/null; wait "$nudger" 2>/dev/null; }
+  release
+  LC_ALL=C sed "s|$home_re|~|g" "$work/out" | tee -a "$current_log"
+  return $status
+}
+run() { start "$@" && finish; }
+test_in() { local home="$1" name="$2"; shift 2; run "$name" "$home" --selftest "$name" "$@"; }
+
+# 55 made-up books, imported once.
+shelf55() {
+  [[ -d "$work/homes/shelf55/books" ]] && return
+  mkdir -p "$work/homes/shelf55"
+  "$repo/scripts/make-books" "$work/epubs" >/dev/null || return 1
+  local epub
+  for epub in "$work"/epubs/many/*.epub "$work"/epubs/film/*.epub; do
+    ASTERIA_HOME="$work/homes/shelf55" "$tool" import "$epub" >/dev/null || return 1
+  done
+}
+copy55() { local home; shelf55 || return 1; home="$(fresh "$1")"; cp -cR "$work/homes/shelf55/books/." "$home/books/"; echo "$home"; }
+
+row() {
+  local home other epubs
+  case "$1" in
+    resume)
+      home="$(fresh resume)"
+      test_in "$home" resume --phase read || return 1
+      local last; last="$(grep '^at ' "$proof/resume.txt" | tail -1)"
+      test_in "$home" resume --phase check --last "${last#at }" || return 1
+      # Killed outright, at three moments.
+      local seconds at ok=0
+      for seconds in 9.7 14.6 19.5; do
+        home="$(fresh "kill$seconds")"
+        start resume "$home" --selftest resume --phase run
+        local waited=0
+        until grep -q '^at ' "$work/out" || (( waited++ > 100 )); do sleep 0.1; done
+        sleep "$seconds"
+        kill -9 "$child" 2>/dev/null
+        finish
+        at="$(grep '^at ' "$current_log" | tail -1)"
+        echo "killed ${seconds} s into the reading" | tee -a "$proof/resume.txt"
+        test_in "$home" resume --phase lost --last "${at#at }" || ok=1
+      done
+      return $ok ;;
+    anchor)
+      home="$(copy55 anchor)" || return 1
+      run anchor "$home" --selftest anchor ;;
+    library|launch)
+      home="$(copy55 "$1")" || return 1
+      test_in "$home" "$1" ;;
+    import)
+      home="$(fresh import)"
+      test_in "$home" import --asks ;;
+    watch)
+      home="$(fresh watch)"
+      test_in "$home" watch || return 1
+      home="$(fresh watch-closed)"
+      test_in "$home" watch --phase arm || return 1
+      # Added while the app was closed.
+      cp "$home/scratch/closed/Watch Closed.epub" "$home/scratch/closed/Drop Here/" || return 1
+      test_in "$home" watch --phase pick ;;
+    safety)
+      home="$(fresh safety)"
+      test_in "$home" safety ;;
+    damage)
+      home="$(fresh damage)"
+      printf '{"wpm": 300, "places": ' > "$home/progress.json"
+      printf 'not settings' > "$home/settings.json"
+      test_in "$home" damage --phase both || return 1
+      home="$(fresh damage-locked)"
+      printf '{"places":{},"wpm":425}' > "$home/progress.json"
+      chmod 000 "$home/progress.json"
+      test_in "$home" damage --phase locked ;;
+    *)
+      home="$(fresh "$1")"
+      test_in "$home" "$1" ;;
+  esac
+}
+
+# An app that quits part way through its test leaves with no error, so its own words count, not only its exit. The
+# resume test is meant to be cut off.
+said_so() {
+  ! grep -q '^  FAIL' "$proof/$1.txt" && { [[ "$1" == resume ]] || [[ "$(tail -1 "$proof/$1.txt")" == "PASS $1" ]]; }
+}
+
+failed=()
+for name in "${want[@]}"; do
+  echo "== $name"
+  rm -f "$proof/$name.txt"
+  if row "$name" && said_so "$name"; then echo "== $name: pass"; else echo "== $name: FAIL"; failed+=("$name"); fi
+done
+echo "logs: $proof" | sed "s|$home_re|~|g"
+[[ ${#failed[@]} -eq 0 ]] || { echo "FAILED: ${failed[*]}"; exit 1; }
+echo "all passed"

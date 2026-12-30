@@ -1,0 +1,10 @@
+ok   Ctrl+O opens the file window
+ok   a picked file is imported
+ok   Delete asks for real
+ok   Esc is Cancel
+ok   a file held over the window shows the rim
+ok   dropped, it's asked about, as the book is there already  ([Asteria.Importer.State.asking])
+ok   the rim goes
+ok   a click on Replace
+ok   puts the new one in
+dialogs: passed

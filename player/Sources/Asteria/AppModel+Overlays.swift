@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import PlayerCore
 
 /// Reader keys, and the two things that open over the reader: the zoom and the chapter list.
@@ -62,10 +62,7 @@ extension AppModel {
 
     func mapDown() {
         guard mapTimer == nil else { return }
-        mapTimer = Timer(timeInterval: Reader.holdSeconds, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.openZoom() }
-        }
-        RunLoop.main.add(mapTimer!, forMode: .common)
+        mapTimer = Desktop.after(Reader.holdSeconds) { [weak self] in self?.openZoom() }
     }
 
     /// Up before the timer fired is a tap; after it, the end of a hold.
@@ -86,7 +83,7 @@ extension AppModel {
         zoomClicked = false
         reader.pause()
         // Sized before it's shown, so the chapter is laid out and centred on the word at once.
-        let window = wordView.window?.contentView?.bounds.size ?? CGSize(width: 960, height: 600)
+        let window = windowSize ?? CGSize(width: 960, height: 600)
         zoomSize = CGSize(width: (window.width * 0.64).rounded(), height: (window.height * 0.76).rounded())
         zoomView.frame.size = zoomSize
         zoomView.show(reader.chapter, current: reader.index)
@@ -98,7 +95,7 @@ extension AppModel {
     func closeZoom(resume: Bool) {
         guard zoomVisible else { return }
         zoomVisible = false
-        let now = CACurrentMediaTime()
+        let now = Desktop.now()
         if resume, zoomResumes, !zoomClicked { reader?.play(now) }
         zoomResumes = false
         refresh(at: now)
@@ -130,8 +127,8 @@ extension AppModel {
     func closeChapterList() {
         guard chapterListVisible else { return }
         chapterListVisible = false
-        // Now, not when SwiftUI takes the search box down: a key pressed before that would go into it.
-        mainWindow?.makeFirstResponder(nil)
+        // Now, not when the search box is taken down: a key pressed before that would go into it.
+        leaveSearchField()
     }
 
     func searchChapters(_ query: String) {

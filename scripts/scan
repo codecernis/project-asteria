@@ -63,9 +63,9 @@ look() { # file, where, path
     fi
     while IFS= read -r n; do [[ -n "$n" ]] && hit "$name" "$where" "$path" "$n"; done < <(LC_ALL=C grep $flag -e "$re" "$file" 2>/dev/null | cut -d: -f1)
   done
-  # A home folder's name. The test strings /Users/k/ are made up and fine.
+  # A home folder's name. The tests' /Users/k/, and the Linux tests' users reader and friend, are made up and fine.
   while IFS= read -r n; do [[ -n "$n" ]] && hit username "$where" "$path" "$n"; done \
-    < <(LC_ALL=C grep -aonE -e "$home" "$file" 2>/dev/null | grep -v ':/Users/k$' | cut -d: -f1 | sort -un)
+    < <(LC_ALL=C grep -aonE -e "$home" "$file" 2>/dev/null | grep -vE ':(/Users/k|/home/(reader|friend))$' | cut -d: -f1 | sort -un)
 }
 
 # What the path alone gives away. where, path, whether this commit may carry the film

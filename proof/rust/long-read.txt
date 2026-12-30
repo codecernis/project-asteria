@@ -1,0 +1,35 @@
+  minute 1: 111.7 MB, 483 words
+  minute 2: 111.7 MB, 956 words
+  minute 3: 111.8 MB, 1426 words
+  minute 4: 114.1 MB, 1906 words
+  minute 5: 114.1 MB, 2400 words
+  minute 6: 114.2 MB, 2903 words
+  minute 7: 114.2 MB, 3381 words
+  minute 8: 115.4 MB, 3859 words
+  minute 9: 115.4 MB, 4332 words
+  minute 10: 115.2 MB, 4825 words
+  minute 11: 115.2 MB, 5305 words
+  minute 12: 115.4 MB, 5794 words
+  minute 13: 118.7 MB, 6277 words
+  minute 14: 115.3 MB, 6769 words
+  minute 15: 115.2 MB, 7238 words
+  minute 16: 115.8 MB, 7722 words
+  minute 17: 115.1 MB, 8200 words
+  minute 18: 116.3 MB, 8674 words
+  minute 19: 116.5 MB, 9157 words
+  minute 20: 116.2 MB, 9641 words
+  minute 21: 116.2 MB, 10133 words
+  minute 22: 116.3 MB, 10618 words
+  minute 23: 119.0 MB, 11086 words
+  minute 24: 118.9 MB, 11568 words
+  minute 25: 118.7 MB, 12048 words
+  minute 26: 118.7 MB, 12537 words
+  minute 27: 118.7 MB, 13017 words
+  minute 28: 118.9 MB, 13492 words
+  minute 29: 118.9 MB, 13978 words
+  minute 30: 118.7 MB, 14447 words
+600 wpm: 14447 words in 1799.726 s, formula says 1799.727 s, drift 0.0001%, worst single word 4.8 ms off
+  typically begun 0.97 ms into the frame, 0.10 ms before Slint draws
+  minimap visible; work per word 0.59 ms typical, 9.76 ms worst; 16 late for their frame, 151 still swapping when due, 0 never drawn; 16 of 215990 frames skipped
+  memory 114.1 MB early, 118.7 MB at the end: flat
+PASS timing

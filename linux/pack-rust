@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Packs the built Rust app for friends, as dist/asteria-linux-rust-ARCH.tar.gz. Usage: linux/pack-rust [x86_64|arm64], after linux/build-rust.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+arch="${1:-x86_64}"; built="dist/linux-rust-$arch"
+[[ -x "$built/asteria" ]] || { echo "Run linux/build-rust $arch first." >&2; exit 1; }
+work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+name="asteria-linux-$arch"; to="$work/$name"
+mkdir -p "$to/fonts"
+cp "$built/asteria" "$built/asteria-book" "$to/"
+cp linux/install-rust "$to/install"
+# The friends' note is the Swift version's, but for what this one needs.
+sed -e '/^NEEDS$/,/^READ$/c\
+NEEDS\
+  A computer with Ubuntu 22.04, Fedora 36, Debian 12 or newer, or an up-to-date Arch,\
+  Mint 21 and the like. It uses fontconfig, OpenGL and unzip.\
+  If something'\''s missing, ./install says so.\
+\
+READ' linux/README.txt > "$to/README.txt"
+cp linux/fonts/* "$to/fonts/"
+# Most of the crates ask for their licence to travel with what's built from them.
+[[ "$arch" == arm64 ]] && target=aarch64-unknown-linux-gnu || target=x86_64-unknown-linux-gnu
+scripts/crate-licences "$target" > "$to/fonts/Crates.txt"
+cp LICENSE "$to/LICENSE.txt"
+cp linux/asteria.png "$to/asteria.png"
+sed -n 's/^version = "\(.*\)"$/\1/p' crates/app/Cargo.toml | head -1 > "$to/version"
+[[ "$arch" == arm64 ]] && echo aarch64 > "$to/arch" || echo "$arch" > "$to/arch"
+chmod 755 "$to/asteria" "$to/asteria-book" "$to/install"
+if LC_ALL=C grep -rlaF "$HOME" "$to" >&2; then echo "It names this Mac's home folder, so it wasn't packed." >&2; exit 1; fi
+out="dist/asteria-linux-rust-$arch.tar.gz"
+COPYFILE_DISABLE=1 tar -C "$work" --uid 0 --gid 0 --uname root --gname root --no-xattrs -czf "$out" "$name"
+ls -l "$out" | awk '{print $5, $9}'
+shasum -a 256 "$out"

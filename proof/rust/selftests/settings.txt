@@ -1,0 +1,67 @@
+  ok   a book is reading
+  ok   no Settings window yet
+  ok   ⌘, opens Settings
+  ok   opening it pauses reading (Settings has the focus: true)
+  ok   h, l and Space there don't reach the reader
+  ok   the sample plays while Settings is in front
+  ok   Faster is 25 more
+  ok   Slower is 25 fewer
+  ok   (one up, for a new book)
+  ok   the ramp switch turns it off
+  ok   in the open book too
+  ok   Pauses: Short, and in the book
+  ok   Pauses: Long, and in the book
+  ok   Pauses: Normal, and in the book
+  ok   Pauses: Long, and in the book
+  ok   Status windows: Shorter, and in the book
+  ok   Status windows: Longer, and in the book
+  ok   Status windows: Normal, and in the book
+  ok   Status windows: Until Space, and in the book
+  ok   stopping at chapters, in the book too
+  ok   Nod off: 10 min, in the book too
+  ok   Nod off: 30, in the book too
+  ok   Nod off: Never, in the book too
+  ok   Nod off: 20, in the book too
+  ok   Nod off: 10 min, in the book too
+  ok   Theme: Paper is saved
+  ok   and goes on both windows
+  ok   Theme: Night is saved
+  ok   and goes on both windows
+  ok   Theme: Everforest is saved
+  ok   and goes on both windows
+  ok   Theme: Mocha is saved
+  ok   and goes on both windows
+  ok   Theme: Paper is saved
+  ok   and goes on both windows
+  ok   Typeface: Sans is saved
+  ok   and the reader's word is drawn again
+  ok   Typeface: Rounded is saved
+  ok   and the reader's word is drawn again
+  ok   Typeface: Serif is saved
+  ok   and the reader's word is drawn again
+  ok   Typeface: Rounded is saved
+  ok   and the reader's word is drawn again
+  ok   Bigger text
+  ok   bigger in the reader
+  ok   Smaller text
+  ok   Smaller again
+  ok   no guide lines
+  ok   none in the reader
+  ok   the minimap switch hides it, saved
+  ok   no key hints
+  ok   only the word
+  ok   two Choose… buttons: 2
+  ok   Choose… moves the library
+  ok   and writes it down
+  ok   Use Default goes back
+  ok   the watch switch asks for a folder, and watches it
+  ok   off again, and the watcher stops
+  ok   on without asking
+  ok   the other Choose… changes the watched folder
+  ok   the sample plays again on its tab
+  ok   with the book in front it stands still
+  ok   in front again, it plays
+  ok   ⌘W closes Settings, not the app
+  ok   closed, it does nothing: 0 new words, 4 themes
+  ok   a book not opened before opens at the chosen speed: 325
+PASS settings

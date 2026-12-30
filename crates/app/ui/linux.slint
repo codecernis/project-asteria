@@ -1,0 +1,48 @@
+import { BookWindow, Main, Theme, Motion, Reading, Tile, HintText, CardLine, Shelf, Drawn, Cell, ImportRow, Question, Flight, Over, ChapterRow, Files } from "app.slint";
+import { SettingsWindow as SettingsPage, Choices, Swatch } from "settings.slint";
+
+export { Main, Theme, Motion, Reading, Tile, HintText, CardLine, Shelf, Drawn, Cell, ImportRow, Question, Flight, Over, ChapterRow, Files, Choices, Swatch }
+
+// What the keys that stand in for a menu ask of the app.
+export global Menus {
+    in property <bool> can-import;
+    in property <bool> can-delete;
+    callback chosen(string);
+}
+
+export component Book inherits BookWindow {
+    // There's no menu bar under the desktop's own title bar, so the Mac menu's keys are heard here, with Ctrl for ⌘.
+    shortcuts := FocusScope {
+        width: 0;
+        height: 0;
+        KeyBinding { keys: @keys(Control + O); enabled: Menus.can-import; activated => { Menus.chosen("import"); } }
+        KeyBinding { keys: @keys(Control + Backspace); enabled: Menus.can-delete; activated => { Menus.chosen("delete"); } }
+        KeyBinding { keys: @keys(Delete); enabled: Menus.can-delete; activated => { Menus.chosen("delete"); } }
+        KeyBinding { keys: @keys(Control + ","); activated => { Menus.chosen("settings"); } }
+        KeyBinding { keys: @keys(Control + Q); activated => { Menus.chosen("quit"); } }
+        KeyBinding { keys: @keys(Control + W); activated => { Menus.chosen("close"); } }
+        KeyBinding { keys: @keys(Control + M); activated => { Menus.chosen("minimize"); } }
+        KeyBinding { keys: @keys(F11); activated => { Menus.chosen("full"); } }
+        // Shift is what types + on many keyboards, and is let by.
+        KeyBinding { keys: @keys(Control + Shift? + "+"); activated => { Menus.chosen("bigger"); } }
+        KeyBinding { keys: @keys(Control + "="); activated => { Menus.chosen("bigger"); } }
+        KeyBinding { keys: @keys(Control + "-"); activated => { Menus.chosen("smaller"); } }
+    }
+    forward-focus: shortcuts;
+
+    // The chapter list's search field takes the keyboard, and gives it to nobody when the list goes.
+    property <bool> list: Over.list-shown;
+    changed list => { if (!self.list) { shortcuts.focus(); } }
+}
+
+// On a Mac the menu bar hears these whichever window is in front.
+export component SettingsWindow inherits SettingsPage {
+    shortcuts := FocusScope {
+        width: 0;
+        height: 0;
+        KeyBinding { keys: @keys(Control + W); activated => { Menus.chosen("close"); } }
+        KeyBinding { keys: @keys(Control + Q); activated => { Menus.chosen("quit"); } }
+        KeyBinding { keys: @keys(Control + M); activated => { Menus.chosen("minimize"); } }
+    }
+    forward-focus: shortcuts;
+}

@@ -1,0 +1,66 @@
+import { Theme, Motion, Words } from "theme.slint";
+
+export component ProgressLine inherits Rectangle {
+    in property <float> fraction;
+    in property <color> colour: Theme.place;
+    border-radius: self.height / 2;
+    clip: true;
+    background: Theme.line.with-alpha(0.35);
+    Rectangle {
+        x: 0;
+        width: parent.width * clamp(root.fraction, 0, 1);
+        background: root.colour;
+    }
+}
+
+// Fades in from a little way off once it's made; gone the moment it isn't wanted.
+export component Arrive inherits Rectangle {
+    in property <length> from: 0px;
+    in property <duration> over: Motion.settle;
+    property <float> there: 0;
+    out property <float> shown: there;
+    init => { there = 1; }
+    animate there { duration: over; easing: cubic-bezier(0.2, 0.9, 0.3, 1.0); }
+    opacity: there;
+    Rectangle {
+        y: Motion.off(root.from) * (1 - root.there);
+        @children
+    }
+}
+
+// Drawn, because the system's font has no such letter.
+export component Cross inherits Path {
+    in property <color> colour;
+    width: 9px;
+    height: 9px;
+    viewbox-width: 8;
+    viewbox-height: 8;
+    commands: "M1 1 L7 7 M7 1 L1 7";
+    stroke: root.colour;
+    stroke-width: 1.6px;
+    stroke-line-cap: round;
+}
+
+// Something went wrong. A click puts it away.
+export component Problem inherits Rectangle {
+    in property <string> message;
+    callback closed;
+    width: min(layout.preferred-width, 560px);
+    height: layout.preferred-height;
+    border-radius: 16px;
+    background: Theme.error;
+    opacity: touch.pressed ? 0.75 : 1;
+    accessible-role: button;
+    accessible-label: root.message;
+    accessible-description: "Closes this message";
+    accessible-action-default => { root.closed(); }
+    layout := HorizontalLayout {
+        padding: 8px;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 10px;
+        Words { text: root.message; color: Theme.panel; font-size: 12px; wrap: word-wrap; horizontal-stretch: 1; }
+        VerticalLayout { alignment: center; Cross { colour: Theme.panel; } }
+    }
+    touch := TouchArea { clicked => { root.closed(); } }
+}

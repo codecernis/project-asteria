@@ -45,3 +45,10 @@ Seven agents and the reading review; what isn't here was built in 1.0.2 and 1.1.
 10. A "Match my Mac" theme that follows light and dark
 11. Status window time for each book: some are all stats
 12. Click the page to play or pause
+
+## Left from the Linux version, 2026-12-25
+
+1. A Flatpak, if a friend's system is too old for the plain download. Kyle would have to write Flathub's files himself
+2. Books whose file name isn't valid text can't be imported on Linux; it says to rename them
+3. An ARM download. It builds and passes, but nobody has asked
+4. Publish the Linux file with the next GitHub release

@@ -1,0 +1,8 @@
+  ok   it stops at the chapter's end, on the next one's first word
+  ok   and says so: "End of the chapter. Space reads on."
+  ok   with the place saved
+  ok   Space reads on
+  ok   the book ends
+  ok   and the last page is up, with its title
+  ok   Esc from the last page goes to the library
+PASS chapterend

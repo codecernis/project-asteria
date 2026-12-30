@@ -2,6 +2,70 @@
 
 `proof/` and `proof/stress/` are from 1.1.0, run on 2026-12-23 at commit `c454667` on `feat/premium`, apart from the 30-minute read, which is from `aa50d60`. All on kyle-osx (macOS 27.3). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
+## Rust, 2026-12-30 (merged into `main` and installed, not released)
+
+The whole app written again in Rust with Slint. Raw output is in `proof/rust/`; the job is in [the handover](docs/superpowers/specs/2026-12-30-rust-handover.md). To run it again: `scripts/test`, `scripts/build-rust`, `scripts/prove-rust`, `scripts/compare-homes`, `scripts/compare-timing HOME`, and for Linux `linux/build-rust`, then `linux/try-rust arm64 all`. All on kyle-osx, macOS 27.3, on copies of Kyle's five books or made-up ones.
+
+- [x] **Every reading rule's test has a Rust twin,** 142 of 142, checked by `scripts/test-twins`. Moving a pre-Asteria library is left out, as the handover says.
+- [x] **The reading rules agree with Swift over the five books,** 8,321,804 words: every time, red letter, blink, pause, map and saved place. A rule changed by a thousandth of a word made the comparison fail.
+- [x] **The red letter stays within 0.062 pt** over 1,000 words (553 different), in three fonts at three sizes, on Retina and on ordinary pixels: 18 runs, limit 0.1. That's the middle of the letter's solid pixels. A second, rougher reading that counts the blurred edges too gives up to 0.19 on Retina and 0.31 on ordinary pixels. [anchor.txt](proof/rust/anchor.txt)
+- [x] **300, 400 and 600 wpm, two minutes each, minimap showing:** drift at most 0.0036%. Late words 3, 2 and 5; Swift, by turns with it, 3, 4 and 5. An earlier run on battery had Rust 2 and Swift 0 at 400, so a difference this size is chance. [timing.txt](proof/rust/timing.txt)
+- [x] **A 30-minute read at 600 wpm:** memory 114.1 MB early and 118.7 MB at the end, drift 0.0001%, 16 of 14,447 words late. Other work was running. [long-read.txt](proof/rust/long-read.txt)
+- [x] **Every key in the README,** as key events sent to the window: [keys.txt](proof/rust/selftests/keys.txt), [chapters.txt](proof/rust/selftests/chapters.txt), [minimap.txt](proof/rust/selftests/minimap.txt)
+- [x] **Killed while reading: 1.8, 2.4 and 3.2 s lost.** Quit and opened again: the same word. [resume.txt](proof/rust/selftests/resume.txt)
+- [x] **One library, both apps.** Each opens the other's at the same word, with the same settings and order, and neither opens a library the other has open: 49 checks. [homes.txt](proof/rust/homes.txt)
+- [x] **Imports are byte for byte the released importer's:** the five books, 61 made-up ones and 55 broken or hostile EPUBs, with the same messages. [packs-hostile.txt](proof/rust/packs-hostile.txt)
+- [x] **55 books: the first frame 571 ms after launch,** every cover at 792 ms. Scrolling dropped 0 of 7,323 frames in three runs; Swift, by turns with it, 1 of 4,646. Coming back to the front while scrolling costs a frame or two, as the library reads its folder again. [launch.txt](proof/rust/selftests/launch.txt), [scrolling.txt](proof/rust/scrolling.txt)
+- [x] **`scripts/test` passes:** 284 Rust and 181 Swift tests. `scripts/scan` is clean, and the Swift app still builds. [test.txt](proof/rust/test.txt)
+- [x] **Kyle's own library is as it was:** `progress.json` and `settings.json` had the same SHA-1 at 13:52 and at the end.
+- [x] **Every fault in `CHECKS.md`** that isn't about Swift, GTK or the old library has a check: [rust-checks.md](docs/rust-checks.md).
+- [x] **Every screen looked at beside Swift's,** in all four themes. What differs is listed in [RUST.md](docs/RUST.md).
+- [ ] **Linux, on hidden screens in a virtual machine, ARM.** On X11 every self-test passes. On Wayland all but one do: scrolling 55 books drops one frame of 2,241 in two runs of three, with no graphics card to draw it. The red letter there is checked at one size. [linux/](proof/rust/linux/)
+- [x] **The files for friends install, open and remove themselves** as an ordinary user, ARM and Intel/AMD, on Ubuntu 22.04. The library stays. On ARM the crates' tests pass there: 298.
+- [ ] **The Intel/AMD file on a real machine.** Here it only runs emulated, about 25 times slower than ARM (first frame 6.3 s against 0.24). `resume` and `settings` pass; `import` and `launch` run out of time, and `keys` passes two times of three with the first key lost. That fits slowness, but nothing here can prove it. [keys](proof/rust/linux/x86_64-keys.txt), [import and launch](proof/rust/linux/x86_64-import-launch.txt)
+- [ ] **Kyle:** whether it feels as good to read in. A real Linux screen. VoiceOver.
+
+Not shown: a book dragged in from Finder, a real hand on the keyboard, wheel or trackpad, the right-click menu as macOS draws it, a Russian or Greek keyboard, logging out, and the screen going to sleep. On Linux: a real desktop, its file window and dragging, the pointer hiding, and any graphics card. "Late" is when the app has finished drawing; for 35 to 60 words a run Slint was still handing the picture over when the word was due, and Swift's test has no such figure.
+
+**A mistake to know about:** at 16:59 an unfinished Rust build was started by hand without a test folder and had Kyle's real library open for about two minutes. Nothing changed: same checksums, no newer file. A build in Cargo's folder now refuses to start that way.
+
+## Linux, 2026-12-25 (on `feat/linux`, not merged)
+
+All of it ran on hidden screens in a virtual machine, on Ubuntu 24.04. Raw output is in `proof/linux/`. To run it again: `linux/build`, then `linux/try NAME`, with `ASTERIA_SCREEN=wayland` for Wayland.
+
+- [x] **Every key in the README's tables,** with real key presses: 48 checks on X11 and the same 48 on Wayland. [keys.txt](proof/linux/keys.txt), [keys-wayland.txt](proof/linux/keys-wayland.txt)
+- [x] **Mouse, minimap, page view and the cover's menu** on both, 20 checks; **every setting** by its own control and the watched folder, 21. [mouse.txt](proof/linux/mouse.txt), [settings.txt](proof/linux/settings.txt)
+- [x] **The file window, the delete question and a file dragged in,** for real, on X11. [dialogs.txt](proof/linux/dialogs.txt)
+- [x] **The red letter stays within 0.1 px** over 1,000 different words, in each of the three typefaces. [hold.txt](proof/linux/hold.txt)
+- [x] **Five minutes at 400 wpm:** the last fifth is as late as the first, within 0.1 ms, on X11 and Wayland. 99.9% of words come within a frame of their moment on X11 and 96.5% on Wayland. [steady-x11.txt](proof/linux/steady-x11.txt), [steady-wayland.txt](proof/linux/steady-wayland.txt)
+- [x] **Quit and opened again: the same word. Killed while reading: under 5 seconds lost,** three times. The importer killed five times over a book already there: nothing changed. [safety.txt](proof/linux/safety.txt)
+- [x] **Broken, odd and huge EPUBs:** 20 files, the same messages and the same 1,262 files as the Mac's importer. [hostile.txt](proof/linux/hostile.txt)
+- [x] **A library from the Mac's importer opens at the right word.** The place in it was written by hand in the Mac's format, not by the Mac app.
+- [x] **The engine's tests on Linux:** 142. The other 39 are about moving an old Mac library, which Linux leaves out. **The importer's:** 58 + 32.
+- [x] **Every screen looked at** in all four themes at normal size; and again at double size.
+- [x] **The packed file installs, runs and removes itself** as an ordinary user, on ARM and on Intel/AMD (emulated), both on Ubuntu 24.04. [pack-x86_64.txt](proof/linux/pack-x86_64.txt) Books and places stay, someone else's `asteria` is left alone.
+- [x] **The Mac app is unharmed:** it builds, and the Rust tests pass, 58 + 32. After the last changes Kyle's five books import exactly as before the split.
+- [x] **A fresh review** found 12 faults and no crash or lost place. All 12 fixed.
+- [x] **The Mac's tests after the last changes:** 58 + 32 Rust, 181 Swift, all pass.
+- [x] **`scripts/scan` is clean** on every branch and tag. The Linux tests' made-up users, `reader` and `friend`, are let through by their whole name, as Kyle agreed; `scripts/test-scan` checks that a longer name, or a real one beside them, is still caught.
+- [x] **The install command in the README and release notes** works as printed on the packed Intel/AMD file, as an ordinary user, and so does `--remove`. `linux/test-pack x86_64` passes again. 2026-12-26, Ubuntu 24.04, emulated.
+- [ ] **`scripts/prove` on the Mac.** It opens windows, so it waits until Kyle is away.
+- [ ] **A friend reads a chapter on a real screen and says it's smooth.** Only they can tick this.
+
+**Speed, 2026-12-26.** The ARM build in a virtual machine on the M1 Pro, 4 cores, with nothing drawn by a graphics card. Kyle's five books. To run it again: `linux/bench FOLDER`. [speed.txt](proof/linux/speed.txt)
+
+| What | Measured |
+| --- | --- |
+| Importing a book | 1.0 to 2.2 s. The Mac's own importer took 1.1 to 2.6 s on the same five |
+| Memory while importing | 124 to 295 MB at most |
+| From launch to a window | 122 ms, middle of seven |
+| From launch to a book open at its place | 107 ms, middle of seven |
+| Reading for 20 s | 7.9% of one core; 133 MB, the same at the end |
+
+These aren't a friend's numbers: the Intel/AMD build only runs emulated here, so timing it would say nothing. Launches after the first find the files already in memory. Timing on screen was measured at 400 wpm only.
+
+Not shown: any real Linux screen or graphics card. Fedora, Debian and Arch, which should have what it needs but weren't tried. Fractional scaling, touchscreens, a screen reader. Dialogs and dragging on Wayland. Chinese, Japanese and Korean letters, as the test system has no font for them.
+
 ## v1.1.0, 2026-12-23 (merged into `main` and installed, not released)
 
 - [x] **`scripts/prove` passes in full,** 35 of 35. Drift is at most 0.004%, and the red letter stays within 0.03 pt over 1,000 words at every size.

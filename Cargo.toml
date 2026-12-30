@@ -13,5 +13,15 @@ path = "src/main.rs"
 
 [dependencies]
 
+[workspace]
+members = ["crates/core", "crates/shell", "crates/app"]
+
 [profile.release]
 lto = true
+
+# Drawing words and pictures without optimising takes minutes in tests.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.asteria-shell]
+opt-level = 3

@@ -1,0 +1,18 @@
+Built dist/linux-x86_64
+23831740 dist/asteria-linux-x86_64.tar.gz
+86a63c62b9ae3f3e6e670cf159d38c212f1d8a39a9c365c359b043c1accaa0cd  dist/asteria-linux-x86_64.tar.gz
+Installed Asteria 1.1.0. Look for Asteria in your apps, or run ~/.local/opt/asteria/asteria
+ok   it has an icon
+ok   it runs through its link
+ok   books go to ~/.local/share/asteria
+ok   a window opens
+ok   a second launch gives way to the first
+ok   which is still there
+ok   the first one comes forward
+ok   being told to quit saves the place
+Asteria is gone. Your books and places are still in ~/.local/share/asteria.
+ok   --remove takes it all out
+ok   another program called asteria is left alone
+ok   no icon cache is left behind
+ok   the menu entry works from an awkward home folder
+ok   and leaves the books and places

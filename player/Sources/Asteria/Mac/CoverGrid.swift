@@ -4,38 +4,13 @@ import SwiftUI
 
 struct CoverGrid: View {
     let model: AppModel
-    static let cell: CGFloat = 150
-    static let rowGap: CGFloat = 32
+    static let cell = GridColumns.cell
+    static let rowGap = GridColumns.rowGap
     /// Room for the ring around a cover at the edge.
     static let rim: CGFloat = 6
-    /// Cover, title, progress. Fixed, so a click's cell is plain arithmetic.
-    static let cellHeight: CGFloat = cell * 1.5 + 8 + 36 + 8 + 16
+    static let cellHeight = GridColumns.cellHeight
 
-    /// How the covers share a width: as many as fit 24 pt apart, then spread to both margins.
-    struct Columns: Equatable {
-        let count: Int
-        let gap: CGFloat
-
-        init(width: CGFloat) {
-            count = max(1, Int((width + 24) / (cell + 24)))
-            gap = count > 1 ? (width - CGFloat(count) * cell) / CGFloat(count - 1) : 24
-        }
-
-        /// A cover, in the grid's own coordinates.
-        func cover(_ i: Int) -> CGRect {
-            CGRect(x: CGFloat(i % count) * (cell + gap), y: CGFloat(i / count) * (cellHeight + rowGap), width: cell, height: cell * 1.5)
-        }
-
-        /// The cell under a point, or nil between cells.
-        func index(at point: CGPoint, of total: Int) -> Int? {
-            guard point.x >= 0, point.y >= 0 else { return nil }
-            let (column, row) = (Int(point.x / (cell + gap)), Int(point.y / (cellHeight + rowGap)))
-            guard column < count, point.x - CGFloat(column) * (cell + gap) < cell, point.y - CGFloat(row) * (cellHeight + rowGap) < cellHeight
-            else { return nil }
-            let i = row * count + column
-            return i < total ? i : nil
-        }
-    }
+    typealias Columns = GridColumns
 
     var body: some View {
         GeometryReader { g in
@@ -124,13 +99,6 @@ struct CoverArt: View {
         case .unknown: Color(\.mantle)
         }
     }
-}
-
-/// "New", "Just started" or a percentage.
-func progressLabel(_ fraction: Double) -> String {
-    if fraction <= 0 { return "New" }
-    if fraction < 0.001 { return "Just started" }
-    return fraction.formatted(.percent.precision(.fractionLength(fraction < 0.1 ? 1 : 0)))
 }
 
 /// One drawing for the whole cell. As a dozen small views, a row took longer to appear than a frame lasts.

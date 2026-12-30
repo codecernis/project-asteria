@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Packs the built Linux app for friends, as dist/asteria-linux-ARCH.tar.gz. Usage: linux/pack [x86_64|arm64], after linux/build.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+arch="${1:-x86_64}"; built="dist/linux-$arch"
+[[ -x "$built/asteria" ]] || { echo "Run linux/build $arch first." >&2; exit 1; }
+work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+to="$work/asteria-linux-$arch"
+mkdir -p "$to/fonts"
+cp "$built/asteria" "$built/asteria-book" linux/install linux/README.txt "$to/"
+cp linux/fonts/* "$to/fonts/"
+cp LICENSE "$to/LICENSE.txt"
+cp linux/asteria.png "$to/asteria.png"
+sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1 > "$to/version"
+[[ "$arch" == arm64 ]] && echo aarch64 > "$to/arch" || echo "$arch" > "$to/arch"
+chmod 755 "$to/asteria" "$to/asteria-book" "$to/install"
+if LC_ALL=C grep -rlaF "$HOME" "$to" >&2; then echo "It names this Mac's home folder, so it wasn't packed." >&2; exit 1; fi
+COPYFILE_DISABLE=1 tar -C "$work" --uid 0 --gid 0 --uname root --gname root --no-xattrs -czf "dist/asteria-linux-$arch.tar.gz" "asteria-linux-$arch"
+ls -l "dist/asteria-linux-$arch.tar.gz" | awk '{print $5, $9}'
+shasum -a 256 "dist/asteria-linux-$arch.tar.gz"

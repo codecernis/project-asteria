@@ -1,0 +1,15 @@
+  ok   delete asks: Move “Selftest selftest-del-89547-b” to the Trash?
+  ok   other keys do nothing
+  ok   Esc cancels, and the book stays
+  ok   a click on Cancel keeps it too
+  ok   Return moves it to the Trash
+  ok   its reading place is kept
+  ok   and no other file went
+  ok   what's at that path in the Trash is this test's own made-up pack
+  ok   and it's removed from there
+  ok   ⌘⌫ while reading asks about the open book
+  ok   and the click on Move to Trash does it
+  ok   the book was closed, and the library is empty
+  ok   what's at that path in the Trash is this test's own made-up pack
+  ok   and it's removed from there
+PASS delete

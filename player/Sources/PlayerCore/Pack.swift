@@ -132,8 +132,8 @@ public struct Chapter: Decodable, Sendable {
     }
 }
 
-public struct BookInfo: Decodable, Identifiable, Sendable {
-    public struct ChapterInfo: Decodable, Sendable {
+public struct BookInfo: Decodable, Identifiable, Equatable, Sendable {
+    public struct ChapterInfo: Decodable, Equatable, Sendable {
         public let title: String
         public let words: Int
         public let weight: Double
@@ -258,7 +258,13 @@ public struct Library: Sendable {
         if let home = ProcessInfo.processInfo.environment["ASTERIA_HOME"] {
             return Library(root: URL(filePath: home, directoryHint: .isDirectory))
         }
+        #if os(Linux)
+        // As `books_dir` in the importer has it.
+        let data = ProcessInfo.processInfo.environment["XDG_DATA_HOME"].flatMap { $0.hasPrefix("/") ? URL(filePath: $0) : nil }
+        return Library(root: (data ?? URL(filePath: NSHomeDirectory()).appending(path: ".local/share")).appending(path: "asteria", directoryHint: .isDirectory))
+        #else
         return Library(root: URL.applicationSupportDirectory.appending(path: "Asteria", directoryHint: .isDirectory))
+        #endif
     }
 
     public enum Access: Equatable, Sendable { case ready, readOnly, missing }

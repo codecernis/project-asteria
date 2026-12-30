@@ -1,0 +1,104 @@
+== x11, drawn by femtovg, scale 1
+-- library
+  ok   55 books listed: 55
+  ok   every cover is decoded: 45 of 45
+  ok   right moves one, the ring with it (5 columns)
+  ok   down moves a row
+  ok   up and left come back
+  ok   up from the top row stays
+  ok   right goes on to the next row, without gliding across
+  ok   down to the last row and no further: 50
+  ok   with the picked book scrolled into view
+  ok   Return opens the picked book
+  ok   five clicks open the covers clicked: [true, true, true, true, true]
+  ok   scrolled 3115 pt there and back, 40 of 40 ways, in 20.5 s, 1238 frames drawn
+  ok   frames dropped while scrolling: 0 of 1227 (longest 16.7 ms); standing still: 0 of 120
+  ok   scrolling decodes nothing again: 45 then 45
+PASS library
+-- library
+  ok   55 books listed: 55
+  ok   every cover is decoded: 45 of 45
+  ok   right moves one, the ring with it (5 columns)
+  ok   down moves a row
+  ok   up and left come back
+  ok   up from the top row stays
+  ok   right goes on to the next row, without gliding across
+  ok   down to the last row and no further: 50
+  ok   with the picked book scrolled into view
+  ok   Return opens the picked book
+  ok   five clicks open the covers clicked: [true, true, true, true, true]
+  ok   scrolled 3115 pt there and back, 40 of 40 ways, in 20.5 s, 1240 frames drawn
+  ok   frames dropped while scrolling: 0 of 1229 (longest 16.7 ms); standing still: 0 of 120
+  ok   scrolling decodes nothing again: 45 then 45
+PASS library
+-- library
+  ok   55 books listed: 55
+  ok   every cover is decoded: 45 of 45
+  ok   right moves one, the ring with it (5 columns)
+  ok   down moves a row
+  ok   up and left come back
+  ok   up from the top row stays
+  ok   right goes on to the next row, without gliding across
+  ok   down to the last row and no further: 50
+  ok   with the picked book scrolled into view
+  ok   Return opens the picked book
+  ok   five clicks open the covers clicked: [true, true, true, true, true]
+  ok   scrolled 3115 pt there and back, 40 of 40 ways, in 20.5 s, 1242 frames drawn
+  ok   frames dropped while scrolling: 0 of 1232 (longest 16.7 ms); standing still: 0 of 120
+  ok   scrolling decodes nothing again: 45 then 45
+PASS library
+== x11 passed: library library library
+== x11 failed: none
+== weston, drawn by femtovg, scale 1
+-- library
+  ok   55 books listed: 55
+  ok   every cover is decoded: 45 of 45
+  ok   right moves one, the ring with it (5 columns)
+  ok   down moves a row
+  ok   up and left come back
+  ok   up from the top row stays
+  ok   right goes on to the next row, without gliding across
+  ok   down to the last row and no further: 50
+  ok   with the picked book scrolled into view
+  ok   Return opens the picked book
+  ok   five clicks open the covers clicked: [true, true, true, true, true]
+    late: frame 203, 50.0 ms
+  ok   scrolled 3115 pt there and back, 40 of 40 ways, in 37.4 s, 1662 frames drawn
+  FAIL frames dropped while scrolling: 1 of 2241 (longest 50.0 ms); standing still: 0 of 120
+  ok   scrolling decodes nothing again: 45 then 45
+FAIL library
+-- library
+  ok   55 books listed: 55
+  ok   every cover is decoded: 45 of 45
+  ok   right moves one, the ring with it (5 columns)
+  ok   down moves a row
+  ok   up and left come back
+  ok   up from the top row stays
+  ok   right goes on to the next row, without gliding across
+  ok   down to the last row and no further: 50
+  ok   with the picked book scrolled into view
+  ok   Return opens the picked book
+  ok   five clicks open the covers clicked: [true, true, true, true, true]
+  ok   scrolled 3115 pt there and back, 40 of 40 ways, in 37.4 s, 1647 frames drawn
+  ok   frames dropped while scrolling: 0 of 2241 (longest 16.7 ms); standing still: 0 of 120
+  ok   scrolling decodes nothing again: 45 then 45
+PASS library
+-- library
+  ok   55 books listed: 55
+  ok   every cover is decoded: 45 of 45
+  ok   right moves one, the ring with it (5 columns)
+  ok   down moves a row
+  ok   up and left come back
+  ok   up from the top row stays
+  ok   right goes on to the next row, without gliding across
+  ok   down to the last row and no further: 50
+  ok   with the picked book scrolled into view
+  ok   Return opens the picked book
+  ok   five clicks open the covers clicked: [true, true, true, true, true]
+    late: frame 175, 50.0 ms
+  ok   scrolled 3115 pt there and back, 40 of 40 ways, in 37.4 s, 1648 frames drawn
+  FAIL frames dropped while scrolling: 1 of 2241 (longest 50.0 ms); standing still: 0 of 120
+  ok   scrolling decodes nothing again: 45 then 45
+FAIL library
+== weston passed: library
+== weston failed: library library

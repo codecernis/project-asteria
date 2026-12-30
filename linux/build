@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Builds the Linux app in Docker, into dist/linux-ARCH. Usage: linux/build [arm64|x86_64] [debug]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+arch="${1:-arm64}"; config="${2:-release}"
+case "$arch" in arm64) platform=arm64 target=aarch64 ;; x86_64) platform=amd64 target=x86_64 ;; *) echo "arm64 or x86_64" >&2; exit 2 ;; esac
+docker image inspect "asteria-linux:$platform" >/dev/null 2>&1 || docker build --platform "linux/$platform" -t "asteria-linux:$platform" - < linux/Dockerfile
+out="dist/linux-$arch"
+mkdir -p "$out/fonts"
+# The importer needs nothing from the system it runs on. rust-lld comes with Rust, so no other tools.
+lld="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin"
+upper="$(echo "$target" | tr a-z A-Z)"
+env "PATH=$lld:$PATH" "CARGO_TARGET_${upper}_UNKNOWN_LINUX_MUSL_LINKER=rust-lld" RUSTFLAGS="--remap-path-prefix=$HOME=~" \
+  cargo build --release --offline --quiet --target "$target-unknown-linux-musl"
+cp "target/$target-unknown-linux-musl/release/asteria-book" "$out/"
+cp linux/fonts/* "$out/fonts/"
+docker run --rm --platform "linux/$platform" -v "$PWD/player:/player:ro" -v "$PWD/$out:/out" -v "asteria-build-$platform:/work" "asteria-linux:$platform" bash -euc "
+  mkdir -p /work/app && cp -ru /player/Package.swift /player/Sources /player/Tests /work/app/
+  # What's gone from the source goes from the copy too.
+  cd /work/app && find Sources Tests -type f | while read -r f; do [ -e \"/player/\$f\" ] || rm \"\$f\"; done
+  # A failed build has to stop here, or yesterday's app would pass for today's.
+  swift build -c $config --product Asteria --scratch-path /work/app-build -Xswiftc -static-stdlib >/work/log 2>&1 || { grep -E 'error:' /work/log | sort -u >&2; echo 'build failed' >&2; exit 1; }
+  grep -E '^/.*warning:' /work/log | sort -u || true
+  strip -o /out/asteria /work/app-build/$config/Asteria"
+echo "Built $out"

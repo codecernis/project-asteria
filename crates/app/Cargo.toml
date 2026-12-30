@@ -1,0 +1,39 @@
+[package]
+name = "asteria-app"
+version = "2.0.0-dev"
+edition = "2024"
+license = "MIT"
+
+[lib]
+name = "asteria_app"
+
+[dependencies]
+asteria-core = { path = "../core" }
+asteria-shell = { path = "../shell" }
+image = { version = "=0.25.10", default-features = false, features = ["jpeg"] }
+libc = "=0.2.192"
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "raw-window-handle-06", "unstable-winit-030"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "=0.6.2"
+objc2-uniform-type-identifiers = { version = "=0.3.2", default-features = false, features = ["std", "UTType"] }
+objc2 = "=0.6.5"
+# Slint's own, already in its tree: only here can its default menu bar be turned off.
+i-slint-backend-winit = { version = "=1.19.1", default-features = false }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSCursor", "NSEvent", "NSGraphicsContext", "NSResponder", "NSScreen", "NSView", "NSWindow", "NSWorkspace", "NSAccessibility", "NSOpenPanel", "NSSavePanel", "NSPanel", "NSAppearance", "NSRunningApplication", "block2", "objc2-uniform-type-identifiers", "objc2-core-foundation", "objc2-quartz-core", "objc2-core-graphics"] }
+objc2-core-graphics = { version = "=0.3.2", default-features = false, features = ["std", "CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSGeometry", "NSObject", "NSProcessInfo", "NSRunLoop", "NSString", "NSNotification", "NSOperation", "NSArray", "NSBundle", "NSDictionary", "NSError", "NSFileManager", "NSURL", "block2", "objc2-core-foundation"] }
+objc2-quartz-core = { version = "=0.3.2", default-features = false, features = ["std", "CADisplayLink", "CAFrameRateRange", "objc2-core-foundation"] }
+
+# All in the tree already, through winit and Slint. The extra picture kinds are for covers, which a Mac shrinks with `sips`.
+[target.'cfg(target_os = "linux")'.dependencies]
+image = { version = "=0.25.10", default-features = false, features = ["gif", "png", "webp"] }
+x11rb = { version = "=0.13.2", features = ["xfixes", "xtest"] }
+zbus = { version = "=5.19.2", default-features = false, features = ["async-io", "blocking-api"] }
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[[bin]]
+name = "asteria-app"
+path = "src/main.rs"

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# What linux/try runs in the container: an ordinary user, a screen nobody sees, and the test.
+id reader >/dev/null 2>&1 || useradd -m reader
+mkdir -p /home/reader/library; chown reader /home/reader /home/reader/library; chmod 777 /shots
+cat > /tmp/go <<'IN'
+export HOME=/home/reader ASTERIA_HOME=/home/reader/library GSK_RENDERER=cairo LANG=C.UTF-8 XDG_RUNTIME_DIR=/tmp/run GTK_A11Y=none
+mkdir -p -m 700 /tmp/run
+wide=$((1200 * SCALE)) high=$((800 * SCALE))
+Xvfb :9 -screen 0 "${wide}x${high}x24" >/dev/null 2>&1 & screen=$!
+export DISPLAY=:9 GDK_BACKEND=x11
+for _ in $(seq 100); do xdpyinfo >/dev/null 2>&1 && break; sleep 0.05; done
+if [ "$SCREEN" = wayland ]; then
+  # A Wayland desktop in a window of that screen, so the same keys and clicks reach the app through Wayland.
+  unset GDK_SCALE
+  weston --backend=x11 --renderer=pixman --shell=kiosk --socket=w1 --idle-time=0 --width=1200 --height=800 --scale="$SCALE" >/tmp/weston.log 2>&1 &
+  for _ in $(seq 100); do [ -S /tmp/run/w1 ] && break; sleep 0.05; done
+  export WAYLAND_DISPLAY=w1 GDK_BACKEND=wayland
+fi
+if [ "$1" = safety ] || [ "$1" = speed ]; then dbus-run-session -- bash "/linux/$1"; else dbus-run-session -- /app/asteria --selftest "$1"; fi; code=$?
+[ "$code" = 0 ] || [ "$SCREEN" != wayland ] || tail -3 /tmp/weston.log
+kill $screen; exit $code
+IN
+exec runuser -u reader --preserve-environment -- bash /tmp/go "$@"

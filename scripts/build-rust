@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Build "dist/Asteria Rust.app", the Rust rebuild, signed ad hoc for this Mac. It sits beside the Swift app, and there is
+# no way to install it from here: it writes only under dist/ and target/.
+#   scripts/build-rust          build only
+#   scripts/build-rust --zip    also pack it, as dist/Asteria-Rust-VERSION.zip
+set -euo pipefail
+cd "$(dirname "$0")/.."
+case "${1:-}" in ""|--zip) ;; *) echo "usage: scripts/build-rust [--zip]" >&2; exit 2 ;; esac
+version="$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/app/Cargo.toml | head -1)"
+name="Asteria Rust"
+app="dist/$name.app"
+zip="dist/Asteria-Rust-$version.zip"
+# Yesterday's goes first, so whatever stops this leaves nothing that could pass for today's.
+rm -rf "$app" "$zip" dist/rust-build.*
+mkdir -p dist
+work="$(mktemp -d "$PWD/dist/rust-build.XXXXXX")"
+done=
+trap 'rm -rf "$work"; [[ -n "$done" ]] || { rm -rf "$app" "$zip"; echo "build failed" >&2; }' EXIT
+
+# Rust keeps source paths for its panic messages. The app gets shared, so they mustn't name this Mac's home folder.
+# The minimum system is the one the Info.plist names, and the Swift app's.
+MACOSX_DEPLOYMENT_TARGET=15.0 RUSTFLAGS="--remap-path-prefix=$HOME=~" \
+  cargo build --release --offline --quiet -p asteria-app -p asteria
+
+# Put together out of sight, and moved into place only once it has passed everything.
+new="$work/$name.app"
+mkdir -p "$new/Contents/MacOS" "$new/Contents/Resources/Licences"
+cp target/release/asteria-app "$new/Contents/MacOS/$name"
+# The app runs this as a child process, from beside its own executable.
+cp target/release/asteria-book "$new/Contents/MacOS/"
+strip -S -x "$new/Contents/MacOS/$name" "$new/Contents/MacOS/asteria-book" 2>/dev/null
+# The two bundled fonts are inside the executable already; their licences have to travel with them.
+cp LICENSE linux/fonts/*-OFL.txt "$new/Contents/Resources/Licences/"
+scripts/crate-licences "$(rustc -vV | sed -n 's/^host: //p')" > "$new/Contents/Resources/Licences/Crates.txt"
+# The same star as the Swift app's, in blue.
+swift -module-cache-path "$PWD/target/swift-modules" scripts/icon.swift "$work/AppIcon.iconset" 89B4FA
+iconutil -c icns -o "$new/Contents/Resources/AppIcon.icns" "$work/AppIcon.iconset"
+cat > "$new/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>$name</string>
+  <key>CFBundleExecutable</key><string>$name</string>
+  <key>CFBundleIdentifier</key><string>local.kyle.asteria.rust</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>$version</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>15.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.books</string>
+  <key>NSHighResolutionCapable</key><true/>
+</dict></plist>
+PLIST
+plutil -lint -s "$new/Contents/Info.plist"
+codesign --force --sign - "$new/Contents/MacOS/asteria-book"
+codesign --force --sign - "$new"
+codesign --verify --deep --strict "$new"
+# Every byte of every file: binaries, not text.
+if LC_ALL=C grep -rlaF "$HOME" "$new" >&2; then echo "The app names this Mac's home folder." >&2; exit 1; fi
+
+if [[ "${1:-}" == "--zip" ]]; then
+  ditto -c -k --keepParent "$new" "$work/packed.zip"
+  # What people get is the copy that comes out, so check that one.
+  ditto -x -k "$work/packed.zip" "$work/out"
+  codesign --verify --deep --strict "$work/out/$name.app"
+  diff -r "$new" "$work/out/$name.app"
+fi
+mv "$new" "$app"
+echo "Built $app ($version)"
+if [[ "${1:-}" == "--zip" ]]; then
+  mv "$work/packed.zip" "$zip"
+  echo "Packed $zip"
+  shasum -a 256 "$zip"
+fi
+done=1

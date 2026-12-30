@@ -1,0 +1,19 @@
+  ok   an empty library
+  ok   ⌘O and two files: both come in
+  ok   their rows say Added, then go
+  ok   the pack is in the library
+  ok   the Import button asks too
+  ok   books already there ask: [Asking, Asking]
+  ok   Cancel turns one down
+  ok   Replace takes the other
+  ok   and there are still two books
+  ok   Replace All takes both
+  ok   files that can't be read say why: ["This isn't an EPUB.", "This isn't an EPUB."]
+  ok   and their rows close
+  ok   ⌘O does nothing while reading
+  ok   quitting mid-import asks: Quit Asteria?
+  ok   other keys leave the question up
+  ok   Return is Keep Importing
+  ok   Esc keeps going too
+  ok   and all three arrive
+PASS import

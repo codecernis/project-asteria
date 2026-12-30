@@ -44,16 +44,27 @@ const DRM: &str = "This book is copy-protected (DRM), so it can't be imported.";
 /// The most text a book may unpack to. Compiling takes about 25 times as much memory, and the longest real book so far
 /// is a tenth of this.
 const MOST_TEXT: u64 = 200 << 20;
+/// Every Mac has it. Most Linux systems do.
+const NO_UNZIP: &str = "Asteria needs a small program called unzip. Install it, then import again.";
 const TOO_BIG: &str = "This book is too big to import.";
 /// How often to measure a book while it unpacks.
 const LOOK_EVERY: Duration = Duration::from_millis(10);
+
+/// `unzip`, told on Linux that names are UTF-8: in a plain `C` locale it would write `第1章` as `#U7b2c1#U7ae0`.
+pub fn unzip_command() -> Command {
+    let mut command = Command::new("/usr/bin/unzip");
+    if cfg!(target_os = "linux") {
+        command.env("LC_ALL", "C.UTF-8");
+    }
+    command
+}
 
 /// Unzip some entries. Never prompts: stdin is closed and the password is empty.
 /// Exit 1 is a warning and 11 is "pattern matched nothing"; both are fine,
 /// but after a warning a file may be empty. Refused too if a link came out: it could show a file from outside the book.
 /// The size in the zip's listing can lie, so what comes out is measured on the way, and `unzip` is stopped past `MOST_TEXT`.
 fn unzip(zip: &Path, patterns: &[String], into: &Path) -> Result<(), &'static str> {
-    let mut child = Command::new("/usr/bin/unzip")
+    let mut child = unzip_command()
         .args(["-qq", "-o", "-P", ""])
         .arg(zip)
         .args(patterns)
@@ -63,7 +74,7 @@ fn unzip(zip: &Path, patterns: &[String], into: &Path) -> Result<(), &'static st
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|_| DAMAGED)?;
+        .map_err(|e| if cfg!(target_os = "linux") && e.kind() == std::io::ErrorKind::NotFound { NO_UNZIP } else { DAMAGED })?;
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break status,
@@ -101,7 +112,7 @@ fn size(dir: &Path) -> Option<u64> {
 
 /// What the zip says some entries unpack to, from the last line of its listing: `3 files, 357 bytes uncompressed, …`.
 fn claimed_size(zip: &Path, patterns: &[String]) -> Option<u64> {
-    let out = Command::new("/usr/bin/unzip").args(["-Z", "-t"]).arg(zip).args(patterns).stdin(Stdio::null()).output().ok()?;
+    let out = unzip_command().args(["-Z", "-t"]).arg(zip).args(patterns).stdin(Stdio::null()).output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout);
     text.lines().rev().find_map(|l| l.split_once(", ")?.1.split_once(" bytes uncompressed")?.0.parse().ok())
 }

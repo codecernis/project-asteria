@@ -1,0 +1,10 @@
+  it says: Your reading places were damaged. Asteria kept what it could, and a copy of the file in progress.damaged-2026-12-30-190543.json.
+Your settings were damaged. Asteria kept what it could, and a copy of the file in settings.damaged-2026-12-30-190543.json.
+  ok   both warnings show
+  ok   and a copy of each is kept: 2
+  ok   a click puts it away
+PASS damage
+  it says: Your reading places couldn't be read, so nothing new will be saved over them. Quit Asteria and open it again.
+  ok   a file that can't be read is said
+  ok   and nothing is saved over it
+PASS damage

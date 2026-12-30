@@ -1,0 +1,5 @@
+ok   it read all along  (1549 words)
+ok   lateness doesn't build up  (first fifth 2.5 ms, last fifth 2.5 ms)
+ok   95 words in 100 come within a frame of their moment  (1548 of 1549, worst 24.4 ms)
+     17990 frames, 9 with one missing before them, work not done in time for 1
+steady: passed

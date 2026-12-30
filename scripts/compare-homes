@@ -1,0 +1,400 @@
+#!/usr/bin/env bash
+# The Swift app and the Rust app on one throwaway library of made-up books: what one writes the other opens at the right
+# word with the same choices, and only one of them can have the library at a time.
+#   scripts/compare-homes
+# Opens windows, taking the window lock other scripts share. Never touches the real library: every launch has
+# ASTERIA_HOME. The Swift app runs straight out of its build folder, so it has none of the installed app's preferences.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repo="$PWD"
+export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
+unset ASTERIA_OLD_HOME
+tmp="$(cd "$(mktemp -d)" && pwd -P)"
+window=/private/tmp/asteria-window-lock
+locked=
+pids=()
+tidy() {
+  for pid in ${pids[@]+"${pids[@]}"}; do kill "$pid" 2>/dev/null || true; done
+  [[ -z "$locked" ]] || rmdir "$window"
+  rm -rf "$tmp"
+}
+trap tidy EXIT
+lock() { until mkdir "$window" 2>/dev/null; do sleep 2; done; locked=1; }
+unlock() { rmdir "$window"; locked=; }
+failed=0
+ok() { echo "ok    $1"; }
+no() { echo "FAIL  $1"; failed=$((failed + 1)); }
+check() { local what="$1"; shift; if "$@"; then ok "$what"; else no "$what"; fi; }
+
+echo "== build"
+log="$tmp/build.log"
+swift build --package-path player -c release >"$log" 2>&1 || { grep error "$log" >&2; echo "build failed" >&2; exit 1; }
+bin="$(swift build --package-path player -c release --show-bin-path 2>/dev/null)"
+swift_app="$bin/Asteria"
+cargo build --release --offline --quiet -p asteria-app -p asteria
+rust_app="$repo/target/release/asteria-app"
+book_tool="$repo/target/release/asteria-book"
+cargo test --offline --quiet -p asteria-app --test swift_home --no-run
+
+# The Swift half: the Swift app's own rules and library code, without its windows.
+mkdir "$tmp/swift"
+swiftc -O -suppress-warnings -swift-version 6 -parse-as-library -module-name PlayerCore -emit-module \
+  -emit-module-path "$tmp/swift/PlayerCore.swiftmodule" -emit-library -static -o "$tmp/swift/libPlayerCore.a" player/Sources/PlayerCore/*.swift
+cat >"$tmp/swift/main.swift" <<'SWIFT'
+import Foundation
+import PlayerCore
+
+let env = ProcessInfo.processInfo.environment
+let (verb, home) = (CommandLine.arguments[1], URL(filePath: CommandLine.arguments[2], directoryHint: .isDirectory))
+precondition(!home.path.contains("Application Support"), "not a throwaway home")
+var library = Library(root: home)
+
+func chapter(_ c: Int, _ book: BookInfo) -> Chapter { try! library.chapter(c, of: book) }
+
+/// The chapter and word each kind of place means; the Rust half has the same.
+func spot(_ book: BookInfo, _ kind: String) -> (Int, Int) {
+    switch kind {
+    case "first": return (0, 0)
+    case "mid":
+        let t = chapter(1, book).tokens
+        return (1, (t.count / 2..<t.count).first { t[$0].tag != .pause }!)
+    case "silent":
+        let t = chapter(2, book).tokens
+        precondition(t.last!.tag == .pause, "the chapter doesn't end in silence")
+        return (2, t.count - 1)
+    case "card":
+        for c in book.chapters.indices {
+            if let i = chapter(c, book).tokens.firstIndex(where: { $0.tag == .card }) { return (c, i) }
+        }
+        fatalError("no status window")
+    case "end": return (book.chapters.count - 1, chapter(book.chapters.count - 1, book).tokens.count - 1)
+    default: fatalError("no such place \(kind)")
+    }
+}
+
+/// With the pacing from the settings, as both apps open a book: it changes how far through a word is.
+func reader(_ book: BookInfo, _ at: Position, _ wpm: Int) -> Reader {
+    let reader = Reader(book: book, at: at, wpm: wpm, load: { try? library.chapter($0, of: book) })!
+    let settings = library.settings()
+    reader.pacing = Pacing(pauses: settings.pauses, cards: settings.cards)
+    return reader
+}
+
+/// The grid's order: most recently read first, then by title, as `AppModel.reload` has it.
+func grid(_ progress: Library.Progress) -> [BookInfo] {
+    library.books().enumerated().sorted { a, b in
+        let (x, y) = (progress.places[a.element.id]?.updated, progress.places[b.element.id]?.updated)
+        if x != y { return (x ?? .distantPast) > (y ?? .distantPast) }
+        return a.offset < b.offset
+    }.map(\.element)
+}
+
+switch verb {
+case "folder":
+    try library.setBooksFolder(URL(filePath: CommandLine.arguments[3], directoryHint: .isDirectory))
+case "write":
+    // The choices first: the pacing among them changes how far through each place is.
+    var s = library.settings()
+    s.defaultWpm = 425
+    s.rampUp = false
+    s.textScale = 1.3
+    s.watchFolder = home.appending(path: "watch für me").path(percentEncoded: false)
+    s.watching = false
+    s.seen = ["a book.epub": "12-34"]
+    s.pauses = .long
+    s.cards = .wait
+    s.stopsAtChapterEnd = true
+    s.idleMinutes = 45
+    s.theme = .everforest
+    s.font = .rounded
+    s.guides = false
+    s.keyHints = false
+    s.wordOnly = true
+    try library.save(s)
+    let books = library.books()
+    var progress = Library.Progress()
+    progress.wpm = 350
+    progress.minimapHidden = true
+    let plan = try String(contentsOfFile: env["ASTERIA_SWIFT_PLAN"]!, encoding: .utf8)
+    for (i, line) in plan.split(separator: "\n").enumerated() {
+        let part = line.split(separator: "\t").map(String.init)
+        let book = books.first { $0.id == part[0] }!
+        let (c, t) = spot(book, part[1])
+        let position = Position(chapter: c, in: chapter(c, book), token: t)
+        let wpm = Int(part[2])
+        let fraction = reader(book, position, wpm ?? 350).bookFraction
+        progress.places[book.id] = .init(
+            position: position, fraction: fraction, updated: Date(timeIntervalSinceReferenceDate: 800_000_000 + Double(i)), wpm: wpm)
+    }
+    try library.save(progress)
+case "read":
+    let places = library.openProgress()
+    let choices = library.openSettings()
+    for problem in [places.problem, choices.problem].compactMap(\.self) { print("problem \(problem)") }
+    let (progress, s) = (places.value, choices.value)
+    print("defaultWpm \(s.defaultWpm ?? 0)")
+    print("rampUp \(s.rampUp)\ntextScale \(String(format: "%.2f", s.textScale))\nwatchFolder \(s.watchFolder ?? "-")\nwatching \(s.watching)")
+    for (name, stamp) in s.seen.sorted(by: { $0.key < $1.key }) { print("seen \(name) \(stamp)") }
+    print("pauses \(s.pauses.rawValue)\ncards \(s.cards.rawValue)\nstopsAtChapterEnd \(s.stopsAtChapterEnd)\nidleMinutes \(s.idleMinutes)")
+    print("theme \(s.theme.rawValue)\nfont \(s.font.rawValue)\nguides \(s.guides)\nkeyHints \(s.keyHints)\nwordOnly \(s.wordOnly)")
+    print("wpm \(progress.wpm)\nminimap \(!(progress.minimapHidden ?? false))")
+    for book in grid(progress) {
+        guard let place = progress.places[book.id] else {
+            print("new \(book.id)")
+            continue
+        }
+        let wpm = place.wpm ?? progress.wpm
+        let r = reader(book, place.position, wpm)
+        print("book \(book.id) chapter \(r.chapterIndex) token \(r.index) \(r.token.tag.rawValue) wpm \(r.wpm) at \(String(format: "%.9f", r.bookFraction)) shelf \(String(format: "%.9f", place.fraction)) word \"\(r.token.text.replacingOccurrences(of: "\n", with: "\\n"))\"")
+    }
+case "resave":
+    var progress = library.openProgress().value
+    let settings = library.openSettings().value
+    for (i, book) in grid(progress).filter({ progress.places[$0.id] != nil }).reversed().enumerated() {
+        let place = progress.places[book.id]!
+        let r = reader(book, place.position, place.wpm ?? progress.wpm)
+        progress.places[book.id] = .init(
+            position: r.position, fraction: r.bookFraction, updated: Date(timeIntervalSinceReferenceDate: 810_000_000 + Double(i)), wpm: r.wpm)
+    }
+    try library.save(progress)
+    try library.save(settings)
+default: fatalError("can't \(verb)")
+}
+SWIFT
+swiftc -O -swift-version 5 -I "$tmp/swift" -L "$tmp/swift" -lPlayerCore -o "$tmp/swift/home" "$tmp/swift/main.swift"
+# Asks an app to quit as the Dock or a shutdown does.
+cat >"$tmp/swift/quit.swift" <<'SWIFT'
+import AppKit
+exit(NSRunningApplication(processIdentifier: pid_t(CommandLine.arguments[1])!)?.terminate() == true ? 0 : 1)
+SWIFT
+swiftc -O -o "$tmp/swift/quit" "$tmp/swift/quit.swift"
+
+rust() { # read|write|resave HOME [OUT]
+  ASTERIA_SWIFT_DO="$1" ASTERIA_SWIFT_HOME="$2" ASTERIA_SWIFT_PLAN="$tmp/plan" ASTERIA_SWIFT_OUT="${3:-$tmp/unused}" \
+    cargo test --offline --quiet -p asteria-app --test swift_home -- --ignored >"$tmp/rust.log" 2>&1 || { cat "$tmp/rust.log" >&2; return 1; }
+}
+swiftly() { # read|write|resave HOME [OUT]
+  ASTERIA_SWIFT_PLAN="$tmp/plan" "$tmp/swift/home" "$1" "$2" >"${3:-$tmp/unused}"
+}
+
+python3 scripts/make-books "$tmp/made" >/dev/null
+import() { # HOME file...
+  local home="$1" f; shift
+  for f in "$@"; do ASTERIA_HOME="$home" "$book_tool" import "$f" >/dev/null; done
+}
+epubs=("$tmp"/made/film/*.epub "$tmp"/made/many/book-0[1-7].epub)
+mkdir "$tmp/base"
+import "$tmp/base" "${epubs[@]}"
+ids=()
+for d in "$tmp"/base/books/*/; do ids+=("$(basename "$d")"); done
+echo "${#ids[@]} made-up books"
+# The kinds of place, over as many books; the rest stay new, so the grid's order by title is compared too.
+has_card() { grep -q '"card"' "$tmp/base/books/$1"/chapters/*.json; }
+cards=() others=()
+for id in "${ids[@]}"; do if has_card "$id"; then cards+=("$id"); else others+=("$id"); fi; done
+[[ ${#cards[@]} -ge 2 ]] || { echo "no books with status windows" >&2; exit 1; }
+rest=("${cards[@]:2}" ${others[@]+"${others[@]}"})
+{
+  printf '%s\tcard\t325\n' "${cards[0]}"
+  printf '%s\tcard\t-\n' "${cards[1]}"
+  printf '%s\tfirst\t100\n' "${rest[0]}"
+  printf '%s\tmid\t1000\n' "${rest[1]}"
+  printf '%s\tsilent\t275\n' "${rest[2]}"
+  printf '%s\tend\t500\n' "${rest[3]}"
+  printf '%s\tmid\t-\n' "${rest[4]}"
+  printf '%s\tsilent\t-\n' "${rest[5]}"
+} >"$tmp/plan"
+
+same() { # label, file, file
+  if diff "$2" "$3" >"$tmp/diff"; then ok "$1"; else no "$1"; head -20 "$tmp/diff"; fi
+}
+# The two settings and places files as values: key order, spacing and how a number is written don't count.
+values() { python3 -I -c 'import json,sys
+for f in sys.argv[1:]:
+    v = json.load(open(f))
+    for p in v.get("places", {}).values(): p.pop("updated", None)
+    print(json.dumps(v, sort_keys=True, ensure_ascii=False))' "$1/settings.json" "$1/progress.json"; }
+
+round() { # label, writer, reader, home
+  local name="$1" write="$2" read="$3" home="$4"
+  "$write" write "$home"
+  "$write" read "$home" "$tmp/$name.writer"
+  cp "$home/progress.json" "$tmp/$name.progress"; cp "$home/settings.json" "$tmp/$name.settings"
+  "$read" read "$home" "$tmp/$name.reader"
+  same "$name: the other app opens every book at the same word, with the same choices and grid" "$tmp/$name.writer" "$tmp/$name.reader"
+  check "$name: reading it changed neither file" eval "cmp -s '$home/progress.json' '$tmp/$name.progress' && cmp -s '$home/settings.json' '$tmp/$name.settings'"
+  check "$name: no problem was reported" eval "! grep -q '^problem' '$tmp/$name.reader'"
+  values "$home" >"$tmp/$name.before"
+  "$read" resave "$home"
+  values "$home" >"$tmp/$name.after"
+  # Two things saving again is meant to change. A place from v1.1 has no speed of its own until then. And a place on a
+  # chapter's closing silence opens on the word before it, in both apps, so that is what gets saved.
+  python3 -I - "$tmp/$name.before" "$tmp/plan" <<'PY'
+import json, sys
+lines = open(sys.argv[1]).read().splitlines()
+progress = json.loads(lines[1])
+for p in progress["places"].values(): p.setdefault("wpm", progress["wpm"])
+for book, kind, _ in (l.split("\t") for l in open(sys.argv[2]).read().splitlines()):
+    if kind in ("silent", "end"): progress["places"][book]["position"]["word"] -= 1
+open(sys.argv[1], "w").write(lines[0] + "\n" + json.dumps(progress, sort_keys=True, ensure_ascii=False) + "\n")
+PY
+  same "$name: saved again by the other app, the files hold the same values" "$tmp/$name.before" "$tmp/$name.after"
+  "$write" read "$home" "$tmp/$name.back"
+  same "$name: and the first app still opens them the same" "$tmp/$name.writer" "$tmp/$name.back"
+}
+
+echo "== Swift writes, Rust reads"
+cp -R "$tmp/base" "$tmp/s2r"; round swift-to-rust swiftly rust "$tmp/s2r"
+echo "== Rust writes, Swift reads"
+cp -R "$tmp/base" "$tmp/r2s"; round rust-to-swift rust swiftly "$tmp/r2s"
+echo "== the places each app wrote"
+awk '/^book /{print "      " $3, $4, $5, $6, $7, $8, $9}' "$tmp/swift-to-rust.writer"
+cp -R "$tmp/base" "$tmp/s-bytes"; swiftly write "$tmp/s-bytes"
+cp -R "$tmp/base" "$tmp/r-bytes"; rust write "$tmp/r-bytes"
+for f in progress settings; do
+  python3 -I -c 'import json,sys; a,b=(json.load(open(f)) for f in sys.argv[1:]); sys.exit(a!=b)' "$tmp/s-bytes/$f.json" "$tmp/r-bytes/$f.json" &&
+    values_equal=yes || values_equal=no
+  # The watched folder is inside each home, so its name alone differs.
+  [[ $f == settings ]] && values_equal="yes, but for the home's own name"
+  if cmp -s "$tmp/s-bytes/$f.json" "$tmp/r-bytes/$f.json"; then echo "note  $f.json: both apps write the same bytes"
+  else echo "note  $f.json: not the same bytes (same values: $values_equal)"; diff <(head -8 "$tmp/s-bytes/$f.json") <(head -8 "$tmp/r-bytes/$f.json") | head -12 || true; fi
+done
+
+echo "== a library folder of the reader's own"
+for first in swiftly rust; do
+  home="$tmp/own-$first"; shelf="$tmp/Böcker on a drive $first"
+  mkdir -p "$home" "$shelf"
+  "$tmp/swift/home" folder "$home" "$shelf"
+  import "$home" "${epubs[@]}"
+  second=rust; [[ $first == rust ]] && second=swiftly
+  round "own-folder-$first-first" "$first" "$second" "$home"
+  check "own-folder-$first-first: the books are in the chosen folder and nowhere else" eval "[[ ! -e '$home/books' && \$(ls '$shelf' | wc -l) -eq ${#ids[@]} ]]"
+done
+
+echo "== keys from a later version"
+for app in swiftly rust; do
+  home="$tmp/future-$app"; cp -R "$tmp/base" "$home"
+  swiftly write "$home"
+  python3 -I - "$home" <<'PY'
+import json, sys
+def edit(name, act):
+    f = f"{sys.argv[1]}/{name}"
+    v = json.load(open(f)); act(v); json.dump(v, open(f, "w"))
+def places(v):
+    v["zzTop"] = 1
+    p = v["places"][sorted(v["places"])[0]]
+    p["zzPlace"] = 1; p["position"]["zzPosition"] = 1
+edit("progress.json", places)
+edit("settings.json", lambda v: v.update(zzSettings=1))
+PY
+  "$app" read "$home" "$tmp/future.read"
+  check "future keys, $app: the files still open without a complaint" eval "! grep -q '^problem' '$tmp/future.read'"
+  "$app" resave "$home"
+  kept=""; lost=""
+  for key in zzTop zzPlace zzPosition zzSettings; do
+    if grep -q "$key" "$home"/{progress,settings}.json; then kept+=" $key"; else lost+=" $key"; fi
+  done
+  echo "note  $app saving keeps:${kept:- none}; drops:${lost:- none}"
+done
+
+# Waits for a program to end. False if it's still going after so many seconds.
+ends() { local i; for ((i = 0; i < $2 * 10; i++)); do kill -0 "$1" 2>/dev/null || return 0; sleep 0.1; done; return 1; }
+start() { # swift|rust HOME OUT: leaves its pid in $started
+  if [[ $1 == swift ]]; then ASTERIA_HOME="$2" "$swift_app" -ApplePersistenceIgnoreState YES >"$3" 2>&1 &
+  else ASTERIA_HOME="$2" "$rust_app" >"$3" 2>&1 & fi
+  started=$!
+  pids+=("$started")
+}
+prints() { (cd "$1" && find . -type f ! -name .lock -exec shasum {} + | sort -k2); }
+
+echo "== one app at a time"
+cp -R "$tmp/base" "$tmp/lock"; swiftly write "$tmp/lock"
+ln -s "$tmp/lock" "$tmp/lock-by-another-name"
+lock
+for pair in "swift rust" "rust swift"; do
+  read -r first second <<<"$pair"
+  start "$first" "$tmp/lock" "$tmp/first.log"; one=$started
+  sleep 3
+  check "$first first: it's running" kill -0 "$one"
+  prints "$tmp/lock" >"$tmp/held"
+  for path in lock lock-by-another-name; do
+    start "$second" "$tmp/$path" "$tmp/second.log"; two=$started
+    if ends "$two" 15; then
+      code=0; wait "$two" || code=$?
+      check "$first first: $second, opening $path, says it's already open and leaves (exit $code)" eval "[[ $code == 0 ]] && grep -q 'already open' '$tmp/second.log'"
+    else
+      no "$first first: $second opened $path as well"; kill "$two"
+    fi
+  done
+  prints "$tmp/lock" >"$tmp/after"
+  same "$first first: its files are as they were" "$tmp/held" "$tmp/after"
+  check "$first first: it's still running" kill -0 "$one"
+  check "$first first: it quits when asked" eval "'$tmp/swift/quit' $one && ends $one 10"
+  kill "$one" 2>/dev/null || true
+  start "$second" "$tmp/lock" "$tmp/second.log"; two=$started
+  sleep 3
+  check "$first gone: $second can now have the library" kill -0 "$two"
+  # Killed outright, the lock goes with it.
+  kill -9 "$two"; wait "$two" 2>/dev/null || true
+  start "$first" "$tmp/lock" "$tmp/first.log"; one=$started
+  sleep 3
+  check "$second killed: $first can have it again" kill -0 "$one"
+  kill "$one"; wait "$one" 2>/dev/null || true
+done
+unlock
+
+echo "== the real apps"
+home="$tmp/apps"; cp -R "$tmp/base" "$home"
+book="${rest[1]}"
+place() { sed -n 's/^place: chapter \([0-9]*\) token \([0-9]*\) \(".*"\) playing .*/\1 \2 \3/p' "$1"; }
+model_place() { sed -n "s/^book $book chapter \([0-9]*\) token \([0-9]*\) .* word \(\".*\"\)$/\1 \2 \3/p" "$1"; }
+lock
+ASTERIA_HOME="$home" "$swift_app" -ApplePersistenceIgnoreState YES --selftest resume --phase read --book "$book" >"$tmp/read.log"
+unlock
+cp "$home/progress.json" "$tmp/apps.progress"
+rust read "$home" "$tmp/apps.rust"
+lock
+ASTERIA_HOME="$home" "$swift_app" -ApplePersistenceIgnoreState YES --selftest resume --phase check --book "$book" >"$tmp/check.log"
+unlock
+echo "      Swift app quit while reading at $(place "$tmp/read.log"); it reopens at $(place "$tmp/check.log"); Rust opens at $(model_place "$tmp/apps.rust")"
+check "Swift app's own place: it reopens there" eval "[[ -n '$(place "$tmp/read.log")' && '$(place "$tmp/read.log")' == '$(place "$tmp/check.log")' ]]"
+check "Swift app's own place: Rust opens at the same word" eval "[[ '$(model_place "$tmp/apps.rust")' == '$(place "$tmp/read.log")' ]]"
+
+# The Rust app's `look` test jumps to a word and saves it as it quits.
+mkdir "$tmp/shots"
+lock
+ASTERIA_HOME="$home" "$rust_app" --selftest look --book "$book" --at 3:41 --out "$tmp/shots" >"$tmp/look.log" || { cat "$tmp/look.log"; }
+unlock
+rust read "$home" "$tmp/apps.rust"
+lock
+ASTERIA_HOME="$home" "$swift_app" -ApplePersistenceIgnoreState YES --selftest resume --phase check --book "$book" >"$tmp/check.log"
+unlock
+echo "      Rust app saved $(model_place "$tmp/apps.rust"); the Swift app opens at $(place "$tmp/check.log")"
+check "Rust app's place (chapter 3): the Swift app opens at the same word" eval "[[ '$(model_place "$tmp/apps.rust")' == 3\ * && '$(model_place "$tmp/apps.rust")' == '$(place "$tmp/check.log")' ]]"
+
+echo "== quit from outside while reading (Dock, log out, shut down)"
+# The place is saved every five seconds, and once more if the app gets to finish.
+gap() { python3 -I -c 'import json,sys; print(f"{float(sys.argv[3]) - 978307200 - json.load(open(sys.argv[1]))["places"][sys.argv[2]]["updated"]:.2f}")' "$home/progress.json" "$book" "$1"; }
+for app in swift rust; do
+  for after in 7 9 11; do
+    lock
+    if [[ $app == swift ]]; then
+      ASTERIA_HOME="$home" "$swift_app" -ApplePersistenceIgnoreState YES --selftest timing --book "$book" --seconds 40 --wpm 300 >"$tmp/quit.log" 2>&1 &
+    else
+      ASTERIA_HOME="$home" "$rust_app" --selftest timing --book "$book" --seconds 40 --wpm 300 >"$tmp/quit.log" 2>&1 &
+    fi
+    one=$!; pids+=("$one")
+    sleep "$after"
+    at="$(python3 -c 'import time; print(time.time())')"
+    "$tmp/swift/quit" "$one" || no "$app app couldn't be asked to quit"
+    ends "$one" 10 || { no "$app app didn't quit"; kill "$one"; }
+    unlock
+    wait "$one" 2>/dev/null || true
+    g="$(gap "$at")"
+    check "$app app, asked to quit ${after}s in: saved as it went (last save ${g}s before the request; below 0 is during the quit)" eval "python3 -c 'import sys; sys.exit(not $g < 0.5)'"
+  done
+done
+
+echo
+[[ $failed -eq 0 ]] || { echo "$failed checks FAILED"; exit 1; }
+echo "all checks passed"

@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# What linux/try-rust runs in the container: an ordinary user, a screen nobody sees, a library made for the occasion, and
+# the self-tests named, one after the other.
+id reader >/dev/null 2>&1 || useradd -m reader
+chmod 777 /shots
+cat > /tmp/go <<'IN'
+set -u
+export HOME=/home/reader ASTERIA_HOME=/home/reader/library LANG=C.UTF-8 XDG_RUNTIME_DIR=/tmp/run
+mkdir -p -m 700 /tmp/run "$ASTERIA_HOME" /tmp/books "/shots/$SCREEN"
+
+# Two made-up books with a status window each: enough words for every test.
+words=(the a lantern quietly river mountain "extraordinarily" I walked northward fjord jumping quickly over "misunderstanding" glass gym yellow oak "O" minimum waffle)
+book() { # name title
+  local to="/tmp/books/$1"; mkdir -p "$to/META-INF"
+  echo '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' > "$to/META-INF/container.xml"
+  local items="" spine="" c p w text line
+  for c in 1 2 3 4 5 6; do
+    text="<h1>Chapter $c</h1><table><tr><td>Name: Nobody</td></tr><tr><td>Level: $c</td></tr></table>"
+    for p in $(seq 1 40); do
+      line="Then"
+      for w in $(seq 1 14); do line+=" ${words[$(( (c * 7 + p * 11 + w * 3 + w * p) % ${#words[@]} ))]}"; done
+      text+="<p>$line, and the road went on.</p>"
+    done
+    echo "<html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>$c</title></head><body>$text</body></html>" > "$to/c$c.xhtml"
+    items+="<item id=\"c$c\" href=\"c$c.xhtml\" media-type=\"application/xhtml+xml\"/>"; spine+="<itemref idref=\"c$c\"/>"
+  done
+  # A real picture for one cover, so the app's own shrinking is seen to work.
+  if [ "$1" = one ]; then
+    convert -size 600x900 gradient:navy-orange "$to/cover.png"
+    items+='<item id="cover" href="cover.png" media-type="image/png" properties="cover-image"/>'
+  fi
+  echo "<?xml version=\"1.0\"?><package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"id\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:identifier id=\"id\">$2</dc:identifier><dc:title>$2</dc:title><dc:creator>A Writer</dc:creator><dc:language>en</dc:language></metadata><manifest>$items</manifest><spine>$spine</spine></package>" > "$to/book.opf"
+  (cd "$to" && zip -qr "../$1.epub" .) && /app/asteria-book import "/tmp/books/$1.epub" >/dev/null
+}
+book one "The Road North" && book two "A Lantern by the River" || { echo "FAIL the books didn't import"; exit 1; }
+
+# The pointer over the middle of the screen is what gives a window there the keyboard.
+screen_up() { for _ in $(seq 100); do xdpyinfo >/dev/null 2>&1 && return; sleep 0.05; done; return 1; }
+socket_up() { for _ in $(seq 100); do [ -S /tmp/run/w1 ] && return; sleep 0.05; done; cat /tmp/weston.log; return 1; }
+x=""; w=""
+if [ "$SCREEN" != headless ]; then
+  Xvfb :9 -screen 0 "$((1200 * SCALE))x$((800 * SCALE))x24" >/tmp/xvfb.log 2>&1 & x=$!
+  export DISPLAY=:9; screen_up || exit 1
+fi
+case "$SCREEN" in
+  # A window manager, as any desktop has: without one a second window is never given the keyboard.
+  x11) export WINIT_X11_SCALE_FACTOR="$SCALE"; openbox >/tmp/openbox.log 2>&1 & w=$!
+    for _ in $(seq 100); do xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | grep -q 'window id' && break; sleep 0.05; done ;;
+  weston) weston --backend=x11-backend.so --use-pixman --shell="${WESTON_SHELL:-kiosk-shell.so}" --socket=w1 --idle-time=0 --width=960 --height=600 >/tmp/weston.log 2>&1 & w=$!
+    socket_up || exit 1; export WAYLAND_DISPLAY=w1 ;;
+  headless) weston --backend=headless-backend.so --use-pixman --shell="${WESTON_SHELL:-kiosk-shell.so}" --socket=w1 --idle-time=0 --width=960 --height=600 >/tmp/weston.log 2>&1 & w=$!
+    socket_up || exit 1; export WAYLAND_DISPLAY=w1 ;;
+  *) echo "x11, weston or headless" >&2; exit 2 ;;
+esac
+[ "$SCREEN" = headless ] || xdotool mousemove 480 300
+
+echo "== $SCREEN, drawn by $ASTERIA_RENDERER, scale $SCALE"
+# 55 made-up books from scripts/make-books, imported once, for the tests that want a full shelf.
+shelf55() {
+  [ -d /home/reader/shelf55/books ] && return
+  mkdir -p /home/reader/shelf55
+  for epub in /books/many/*.epub /books/film/*.epub; do ASTERIA_HOME=/home/reader/shelf55 /app/asteria-book import "$epub" >/dev/null || return 1; done
+}
+fresh() { home="/home/reader/homes/$1"; chmod -R u+rwX "$home" 2>/dev/null; rm -rf "$home"; mkdir -p "$home/books"; }
+# One run of a self-test on $home. It passes only if it says so: an app that quits part way through leaves with no error.
+one() {
+  # With no window manager, the window is given the keyboard before the first key, or that key is lost.
+  local nudger=""
+  if [ "$SCREEN" = x11 ]; then timeout 30 xdotool search --sync --onlyvisible --class asteria windowfocus >/dev/null 2>&1 & nudger=$!; fi
+  ASTERIA_HOME="$home" timeout 900 dbus-run-session -- /app/asteria --selftest "$@" 2>&1 | grep -v '^dbus-daemon\|^ *$' | tee /tmp/out
+  local ended="${PIPESTATUS[0]}"
+  [ -z "$nudger" ] || { kill "$nudger" 2>/dev/null; wait "$nudger" 2>/dev/null; }
+  [ "$ended" = 0 ] && ! grep -q '^  FAIL' /tmp/out && { [ "$1" = resume ] || [ "$(tail -1 /tmp/out)" = "PASS $1" ]; }
+}
+# What each test is given, as scripts/prove-rust gives it.
+row() {
+  local name="$1" at last ok=0
+  case "$name" in
+    anchor|library|launch) shelf55 || return 1; fresh "$name"; cp -a /home/reader/shelf55/books/. "$home/books/"; one "$@" ;;
+    timing) home="$ASTERIA_HOME"; one "$@" ;;
+    look) home="$ASTERIA_HOME"; one "$@" --out "/shots/$SCREEN" ;;
+    resume)
+      fresh resume
+      [ $# = 1 ] || { one "$@"; return; }
+      one resume --phase read || return 1
+      last="$(grep '^at ' /tmp/out | tail -1)"
+      one resume --phase check --last "${last#at }" || ok=1
+      # Killed outright, at three moments.
+      for seconds in 9.7 14.6 19.5; do
+        fresh "kill$seconds"
+        : > /tmp/killed
+        ASTERIA_HOME="$home" dbus-run-session -- sh -c 'echo $$ > /tmp/pid; exec /app/asteria --selftest resume --phase run' > /tmp/killed 2>&1 &
+        for _ in $(seq 100); do grep -q '^at ' /tmp/killed && break; sleep 0.1; done
+        sleep "$seconds"; kill -9 "$(cat /tmp/pid)"; wait "$!"
+        at="$(grep '^at ' /tmp/killed | tail -1)"
+        echo "killed ${seconds} s into the reading, last word seen ${at#at }"
+        one resume --phase lost --last "${at#at }" || ok=1
+      done
+      return $ok ;;
+    import) fresh import; one "$@" --asks ;;
+    watch)
+      fresh watch; one "$@" || return 1
+      fresh watch-closed; one "$@" --phase arm || return 1
+      # Added while the app was closed.
+      cp "$home/scratch/closed/Watch Closed.epub" "$home/scratch/closed/Drop Here/" || return 1
+      one "$@" --phase pick ;;
+    damage)
+      fresh damage
+      printf '{"wpm": 300, "places": ' > "$home/progress.json"; printf 'not settings' > "$home/settings.json"
+      one damage --phase both || return 1
+      fresh damage-locked
+      printf '{"places":{},"wpm":425}' > "$home/progress.json"; chmod 000 "$home/progress.json"
+      one damage --phase locked ;;
+    *) fresh "$name"; one "$@" ;;
+  esac
+}
+
+status=0
+passed=(); failed=()
+for test in "$@"; do
+  read -ra args <<< "$test"
+  echo "-- $test"
+  if row "${args[@]}"; then passed+=("${args[0]}"); else failed+=("${args[0]}"); status=1; fi
+done
+echo "== $SCREEN passed: ${passed[*]:-none}"
+echo "== $SCREEN failed: ${failed[*]:-none}"
+for shot in "/shots/$SCREEN"/*.ppm; do [ -f "$shot" ] && convert "$shot" "${shot%.ppm}.png" && rm "$shot"; done
+[ -z "$w" ] || kill "$w"
+[ -z "$x" ] || kill "$x"
+exit $status
+IN
+chmod 755 /tmp/go
+exec runuser -u reader --preserve-environment -- bash /tmp/go "$@"

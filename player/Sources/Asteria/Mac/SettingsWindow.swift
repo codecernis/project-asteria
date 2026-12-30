@@ -2,17 +2,6 @@ import AppKit
 import PlayerCore
 import SwiftUI
 
-enum SettingsTab: String, CaseIterable {
-    case reading = "Reading", appearance = "Appearance", library = "Library"
-    var symbol: String {
-        switch self {
-        case .reading: "book"
-        case .appearance: "textformat"
-        case .library: "books.vertical"
-        }
-    }
-}
-
 extension AppModel {
     /// ⌘, : one window, made on first use and brought back after that.
     func openSettings() {

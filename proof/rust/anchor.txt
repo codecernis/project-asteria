@@ -1,0 +1,30 @@
+== density 2 serif
+1000 words through the window, 553 different, Serif at 1, 2 pixels to a point: furthest 0.023 pt; read off the screen's own blurred edges, 0.098
+1000 words through the window, 553 different, Serif at 0.6, 2 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.126
+1000 words through the window, 553 different, Serif at 1.6, 2 pixels to a point: furthest 0.016 pt; read off the screen's own blurred edges, 0.190
+PASS anchor
+== density 2 sans
+1000 words through the window, 553 different, Sans at 1, 2 pixels to a point: furthest 0.016 pt; read off the screen's own blurred edges, 0.143
+1000 words through the window, 553 different, Sans at 0.6, 2 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.151
+1000 words through the window, 553 different, Sans at 1.6, 2 pixels to a point: furthest 0.018 pt; read off the screen's own blurred edges, 0.087
+PASS anchor
+== density 2 rounded
+1000 words through the window, 553 different, Rounded at 1, 2 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.029
+1000 words through the window, 553 different, Rounded at 0.6, 2 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.029
+1000 words through the window, 553 different, Rounded at 1.6, 2 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.017
+PASS anchor
+== density 1 serif
+1000 words through the window, 553 different, Serif at 1, 1 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.170
+1000 words through the window, 553 different, Serif at 0.6, 1 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.173
+1000 words through the window, 553 different, Serif at 1.6, 1 pixels to a point: furthest 0.017 pt; read off the screen's own blurred edges, 0.312
+PASS anchor
+== density 1 sans
+1000 words through the window, 553 different, Sans at 1, 1 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.270
+1000 words through the window, 553 different, Sans at 0.6, 1 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.174
+1000 words through the window, 553 different, Sans at 1.6, 1 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.245
+PASS anchor
+== density 1 rounded
+1000 words through the window, 553 different, Rounded at 1, 1 pixels to a point: furthest 0.021 pt; read off the screen's own blurred edges, 0.048
+1000 words through the window, 553 different, Rounded at 0.6, 1 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.048
+1000 words through the window, 553 different, Rounded at 1.6, 1 pixels to a point: furthest 0.062 pt; read off the screen's own blurred edges, 0.023
+PASS anchor

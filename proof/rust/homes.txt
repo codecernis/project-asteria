@@ -1,0 +1,59 @@
+== build
+== Swift writes, Rust reads
+ok    swift-to-rust: the other app opens every book at the same word, with the same choices and grid
+ok    swift-to-rust: reading it changed neither file
+ok    swift-to-rust: no problem was reported
+ok    swift-to-rust: saved again by the other app, the files hold the same values
+ok    swift-to-rust: and the first app still opens them the same
+== Rust writes, Swift reads
+ok    rust-to-swift: the other app opens every book at the same word, with the same choices and grid
+ok    rust-to-swift: reading it changed neither file
+ok    rust-to-swift: no problem was reported
+ok    rust-to-swift: saved again by the other app, the files hold the same values
+ok    rust-to-swift: and the first app still opens them the same
+== the places each app wrote
+== a library folder of the reader's own
+ok    own-folder-swiftly-first: the other app opens every book at the same word, with the same choices and grid
+ok    own-folder-swiftly-first: reading it changed neither file
+ok    own-folder-swiftly-first: no problem was reported
+ok    own-folder-swiftly-first: saved again by the other app, the files hold the same values
+ok    own-folder-swiftly-first: and the first app still opens them the same
+ok    own-folder-swiftly-first: the books are in the chosen folder and nowhere else
+ok    own-folder-rust-first: the other app opens every book at the same word, with the same choices and grid
+ok    own-folder-rust-first: reading it changed neither file
+ok    own-folder-rust-first: no problem was reported
+ok    own-folder-rust-first: saved again by the other app, the files hold the same values
+ok    own-folder-rust-first: and the first app still opens them the same
+ok    own-folder-rust-first: the books are in the chosen folder and nowhere else
+== keys from a later version
+ok    future keys, swiftly: the files still open without a complaint
+ok    future keys, rust: the files still open without a complaint
+== one app at a time
+ok    swift first: it's running
+ok    swift first: rust, opening lock, says it's already open and leaves (exit 0)
+ok    swift first: rust, opening lock-by-another-name, says it's already open and leaves (exit 0)
+ok    swift first: its files are as they were
+ok    swift first: it's still running
+ok    swift first: it quits when asked
+ok    swift gone: rust can now have the library
+ok    rust killed: swift can have it again
+ok    rust first: it's running
+ok    rust first: swift, opening lock, says it's already open and leaves (exit 0)
+ok    rust first: swift, opening lock-by-another-name, says it's already open and leaves (exit 0)
+ok    rust first: its files are as they were
+ok    rust first: it's still running
+ok    rust first: it quits when asked
+ok    rust gone: swift can now have the library
+ok    swift killed: rust can have it again
+== the real apps
+ok    Swift app's own place: it reopens there
+ok    Swift app's own place: Rust opens at the same word
+ok    Rust app's place (chapter 3): the Swift app opens at the same word
+== quit from outside while reading (Dock, log out, shut down)
+ok    swift app, asked to quit 7s in: saved as it went (last save -0.07s before the request; below 0 is during the quit)
+ok    swift app, asked to quit 9s in: saved as it went (last save -0.05s before the request; below 0 is during the quit)
+ok    swift app, asked to quit 11s in: saved as it went (last save -0.06s before the request; below 0 is during the quit)
+ok    rust app, asked to quit 7s in: saved as it went (last save -0.08s before the request; below 0 is during the quit)
+ok    rust app, asked to quit 9s in: saved as it went (last save -0.07s before the request; below 0 is during the quit)
+ok    rust app, asked to quit 11s in: saved as it went (last save -0.06s before the request; below 0 is during the quit)
+all checks passed

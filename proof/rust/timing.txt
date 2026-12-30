@@ -1,0 +1,40 @@
+Now drawing from 'AC Power', low power mode 0, load { 4.70 5.36 5.04 }
+== Asteria 400
+  minute 1: 86.3 MB, 319 words
+  minute 2: 86.7 MB, 641 words
+400 wpm: 641 words in 120.283 s, formula says 120.278 s, drift 0.0049%, worst single word 5.8 ms off
+  minimap visible, mark on the word 641 of 641 times; work per word 3.01 ms typical, 9.77 ms worst; 4 late for their frame
+PASS timing
+== asteria-app 400
+  minute 1: 112.0 MB, 317 words
+  minute 2: 114.3 MB, 637 words
+400 wpm: 637 words in 119.379 s, formula says 119.384 s, drift 0.0036%, worst single word 6.2 ms off
+  typically begun 0.90 ms into the frame, 0.40 ms before Slint draws
+  minimap visible; work per word 2.81 ms typical, 7.69 ms worst; 2 late for their frame, 35 still swapping when due, 0 never drawn; 1 of 14399 frames skipped
+PASS timing
+== Asteria 300
+  minute 1: 86.0 MB, 241 words
+  minute 2: 86.1 MB, 487 words
+300 wpm: 487 words in 120.596 s, formula says 120.598 s, drift 0.0018%, worst single word 6.0 ms off
+  minimap visible, mark on the word 487 of 487 times; work per word 3.20 ms typical, 10.05 ms worst; 3 late for their frame
+PASS timing
+== asteria-app 300
+  minute 1: 113.9 MB, 237 words
+  minute 2: 116.2 MB, 484 words
+300 wpm: 484 words in 119.717 s, formula says 119.718 s, drift 0.0011%, worst single word 4.3 ms off
+  typically begun 0.91 ms into the frame, 0.38 ms before Slint draws
+  minimap visible; work per word 2.67 ms typical, 8.38 ms worst; 3 late for their frame, 37 still swapping when due, 0 never drawn; 2 of 14397 frames skipped
+PASS timing
+== Asteria 600
+  minute 1: 87.4 MB, 490 words
+  minute 2: 87.9 MB, 964 words
+600 wpm: 964 words in 120.579 s, formula says 120.576 s, drift 0.0026%, worst single word 7.8 ms off
+  minimap visible, mark on the word 964 of 964 times; work per word 3.21 ms typical, 8.88 ms worst; 5 late for their frame
+PASS timing
+== asteria-app 600
+  minute 1: 118.5 MB, 483 words
+  minute 2: 112.3 MB, 956 words
+600 wpm: 956 words in 119.708 s, formula says 119.706 s, drift 0.0020%, worst single word 5.7 ms off
+  typically begun 0.92 ms into the frame, 0.38 ms before Slint draws
+  minimap visible; work per word 2.76 ms typical, 8.83 ms worst; 5 late for their frame, 60 still swapping when due, 0 never drawn; 0 of 14401 frames skipped
+PASS timing

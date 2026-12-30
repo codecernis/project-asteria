@@ -1,0 +1,430 @@
+== weston, drawn by femtovg, scale 1
+-- keys
+  ok   the library shows three books
+  ok   right picks the next book
+  ok   right stops at the last
+  ok   left goes back one
+  ok   Return opens the picked book, paused
+  ok   Space, tapped, plays
+  ok   and words go by: 0 to 7
+  ok   the screen is kept awake while reading
+  ok   Space, tapped, pauses
+  ok   and the screen is let go
+  ok   Space held is half speed: 3 words in 1.2 s at 300 wpm
+  ok   and the footer says so: 150 wpm, half speed
+  ok   letting go is full speed again, still reading
+  ok   Space held from paused reads at once
+  ok   and goes on once let go
+  ok   Ctrl down leaves a hold alone
+  ok   and the up that follows doesn't pause
+  ok   Space still pauses after that
+  ok   a held Space's repeats are one press
+  ok   right is 25 wpm faster
+  ok   and the footer says it
+  ok   left is 25 wpm slower
+  ok   up is bigger text, saved
+  ok   down is smaller text
+  ok   ⌘= (⌘+ on the keyboard) is bigger text: 1.0
+  ok   ⇧⌘+ is bigger text: 1.1
+  ok   ⌘- is smaller text: 1.0
+  ok   j is a word back
+  ok   k is a word forward
+  ok   [ goes to the start of the sentence: 20
+  ok   ] goes on a sentence: 25
+  ok   j pauses, then steps
+  ok   l is the next chapter
+  ok   h is the one before
+  ok   b goes back to the word before the jump: (1, 7) for (1, 7)
+  ok   b again is where you jumped to
+  ok   capital L works too
+  ok   and capital H
+  ok   Return plays
+  ok   Return pauses
+  ok   t opens the chapter list and pauses
+  ok   Esc closes the list, and its repeats don't close the book
+  ok   m, tapped, hides the minimap
+  ok   and shows it again
+  ok   m, held, opens the page view
+  ok   Esc closes the page view, and its repeats don't close the book
+  ok   letting m go after that does nothing
+  ok   keys that mean nothing do nothing
+  ok   Esc goes back to the library
+  ok   with the closed book picked, first
+  ok   and the same from the third cover
+  ok   ⌘O asks for books
+  ok   ⌘⌫ asks before deleting: Move “Selftest c” to the Trash?
+  ok   other keys do nothing while it asks
+  ok   Esc cancels, and nothing went
+  ok   ⌘, opens Settings
+PASS keys
+-- chapters
+  ok   t opens the list and pauses
+  ok   with every chapter, the current one picked
+  ok   and its row is on screen, marked
+  ok   typing 12 fills the box: "12"
+  ok   and puts chapter 12 first: "Chapter 12"
+  ok   Return goes to it, paused, first word: (13, 0)
+  ok   down moves the pick
+  ok   up moves it back
+  ok   the screen shows the same row
+  ok   Return goes to the picked one
+  ok   Esc closes it and nothing moves
+  ok   t in the empty box is typed: "t"
+  ok   so "the" can be typed, and h doesn't act as a key: "the"
+  ok   a search that finds nothing says so
+  ok   Return with nothing found stays put
+  ok   a held t types nothing: ""
+  ok   a key straight after Return closes the list is never lost: 10 of 10
+  ok   nor after Esc: 10 of 10
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   a click on a row goes there
+  ok   a click outside closes the list
+PASS chapters
+-- minimap
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   the minimap is shown
+  ok   a click on the strip picks that word and pauses: 130 for 130
+  ok   and the place is saved
+  ok   button down picks at once: 90 for 90
+  ok   a drag follows the pointer: 300 for 300, the strip still
+  ok   far into the chapter the strip has scrolled: 1072 pt
+  ok   a click on the scrolled strip picks the right word: 4990 for 4990
+  ok   no bar is drawn above the strip: 0 points differ from the panel
+  ok   m held opens the page view and reading stops
+  ok   no word moves while it's up
+  ok   letting go closes it and reads on
+  ok   a click in the page view picks the word under it: 373, expected Some(373), from 403
+  ok   the page view scrolls: 1137 to 1337
+  ok   after a click, letting go stays paused at the picked word
+  ok   and that place is saved
+PASS minimap
+-- resume
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   the book opens at the start
+  ok   it reads
+at 2:1 a2w0x1
+at 2:2 a2w0x2
+at 2:3 a2w0x3
+at 2:4 a2w0x4
+at 2:5 a2w0x5
+at 2:6 a2w0x6
+at 2:7 a2w0x7
+at 2:8 a2w0x8
+at 2:9 a2w0x9
+at 2:10 a2w0x10
+at 2:11 a2w0x11
+at 2:12 a2w0x12
+at 2:13 a2w0x13
+at 2:14 a2w0x14
+at 2:15 a2w0x15
+at 2:16 a2w0x16
+at 2:17 a2w0x17
+at 2:18 a2w0x18
+at 2:19 a2w0x19
+at 2:20 a2w0x20
+at 2:21 a2w0x21
+at 2:22 a2w0x22
+at 2:23 a2w0x23
+at 2:24 a2w0x24
+at 2:25 a2w0x25
+at 2:26 a2w0x26
+at 2:27 a2w0x27
+at 2:28 a2w0x28
+at 2:29 a2w0x29
+at 2:30 a2w0x30
+at 2:31 a2w0x31
+at 2:32 a2w0x32
+at 2:33 a2w0x33
+at 2:34 a2w0x34
+at 2:35 a2w0x35
+  ok   still reading when it quits
+PASS resume
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  reopened at 2:35 a2w0x35; reading had got to 2:35 a2w0x35
+  ok   quit and reopened: the same word
+  ok   and Space starts that sentence again
+PASS resume
+killed 9.7 s into the reading, last word seen 2:48 a2w1x8
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  reopened at 2:39 a2w0x39; reading had got to 2:48 a2w1x8
+  ok   killed while reading: 1.8 s lost
+  ok   and Space starts that sentence again
+PASS resume
+killed 14.6 s into the reading, last word seen 2:73 a2w1x33
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  reopened at 2:60 a2w1x20; reading had got to 2:73 a2w1x33
+  ok   killed while reading: 2.6 s lost
+  ok   and Space starts that sentence again
+PASS resume
+killed 19.5 s into the reading, last word seen 2:97 a2w2x17
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  reopened at 2:81 a2w2x1; reading had got to 2:97 a2w2x17
+  ok   killed while reading: 3.2 s lost
+  ok   and Space starts that sentence again
+PASS resume
+-- blink
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   five alike in a row blink four times, of [68.0, 70.0, 57.0, 65.0] ms
+  ok   nothing red is on screen during a blink: Some(0) pixels
+  ok   and the word comes back with its red letter
+  ok   stopped 6 words into a sentence for 1 s: carried on 6 words in
+  ok   stopped 6 words into a sentence for 6 s: carried on 0 words in
+PASS blink
+-- cards
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   a status window comes up and reading goes on by itself
+  ok   with its title: "[Level Up!]"
+  ok   after its time the words come again
+  ok   Space, tapped, skips it
+  ok   Space held keeps it open past its time, saying "held"
+  ok   letting go doesn't snatch it away
+  ok   and then it goes on
+  ok   Return pauses on it: "paused"
+  ok   and Return again plays
+  ok   set to wait: a status window comes up
+  ok   the screen may sleep while it waits
+  ok   it stays after its time, saying "space to go on"
+  ok   Space goes on, and the screen is kept awake again
+PASS cards
+-- nodoff
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   with no key pressed it stops at the chapter's end
+  ok   and says why: "No key for a while, so reading stopped here. b goes back to the last one."
+  ok   with the place saved there
+  ok   and lets the screen sleep
+  ok   b goes back to where the last key was: (0, 30), pressed at (0, 30)
+  ok   a key in time reads on into the next chapter
+PASS nodoff
+-- chapterend
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   it stops at the chapter's end, on the next one's first word
+  ok   and says so: "End of the chapter. Space reads on."
+  ok   with the place saved
+  ok   Space reads on
+  ok   the book ends
+  ok   and the last page is up, with its title
+  ok   Esc from the last page goes to the library
+PASS chapterend
+-- import
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   an empty library
+  ok   ⌘O and two files: both come in
+  ok   their rows say Added, then go
+  ok   the pack is in the library
+  ok   the Import button asks too
+  ok   books already there ask: [Asking, Asking]
+  ok   Cancel turns one down
+  ok   Replace takes the other
+  ok   and there are still two books
+  ok   Replace All takes both
+  ok   files that can't be read say why: ["This isn't an EPUB.", "This isn't an EPUB."]
+  ok   and their rows close
+  ok   ⌘O does nothing while reading
+  ok   quitting mid-import asks: Quit Asteria?
+  ok   other keys leave the question up
+  ok   Return is Keep Importing
+  ok   Esc keeps going too
+  ok   and all three arrive
+PASS import
+-- delete
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   delete asks: Move “Selftest selftest-del-1826-b” to the Trash?
+  ok   other keys do nothing
+  ok   Esc cancels, and the book stays
+  ok   a click on Cancel keeps it too
+  ok   Return moves it to the Trash
+  ok   its reading place is kept
+  ok   and no other file went
+  ok   what's at that path in the Trash is this test's own made-up pack
+  ok   and it's removed from there
+  ok   ⌘⌫ while reading asks about the open book
+  ok   and the click on Move to Trash does it
+  ok   the book was closed, and the library is empty
+  ok   what's at that path in the Trash is this test's own made-up pack
+  ok   and it's removed from there
+PASS delete
+-- reset
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   Reset Book asks: Go back to the start of “Selftest a”?
+  ok   Space doesn't answer it
+  ok   Esc keeps the place
+  ok   (reset chapter) goes to the chapter's start and keeps the speed
+  ok   Return resets the book
+  ok   saved
+PASS reset
+-- menu
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   a new book's menu fills
+  ok   with its EPUB: Open With / Re-import
+  ok   and nothing to reset: Reset Chapter Progress (not started)
+  ok   a book with no EPUB says why it can't be opened with anything
+  ok   once started, it can be reset
+  ok   Reset Chapter Progress
+  ok   Reset Book Progress asks
+  ok   and resets
+  ok   Re-import imports it again without asking
+  ok   a moved EPUB says so: Open With (the original EPUB has moved)
+  ok   Delete… asks
+PASS menu
+-- watch
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   choosing a folder switches watching on
+  ok   what was already there is ignored
+  ok   a new file is imported
+  ok   once
+  ok   a folder that's gone is said
+  ok   and found again
+  ok   the library folder is refused: Some("That's your library folder. Choose another one.")
+PASS watch
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   armed, and what was there is seen, not imported
+  ok   five files are handed over
+  ok   quitting with 5 unfinished, none saved as seen
+PASS watch
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   the launch picks up the file added while closed, and the five a quit cut short
+  ok   not the one that was there before: ["Selftest Watch Closed", "Selftest Watch Quit 1", "Selftest Watch Quit 2", "Selftest Watch Quit 3", "Selftest Watch Quit 4", "Selftest Watch Quit 5"]
+  ok   now they're all seen
+PASS watch
+-- damage
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  it says: Your reading places were damaged. Asteria kept what it could, and a copy of the file in progress.damaged-2026-12-30-104258.json.
+Your settings were damaged. Asteria kept what it could, and a copy of the file in settings.damaged-2026-12-30-104258.json.
+  ok   both warnings show
+  ok   and a copy of each is kept: 2
+  ok   a click puts it away
+PASS damage
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  it says: Your reading places couldn't be read, so nothing new will be saved over them. Quit Asteria and open it again.
+  ok   a file that can't be read is said
+  ok   and nothing is saved over it
+PASS damage
+-- settings
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   a book is reading
+  ok   no Settings window yet
+  ok   ⌘, opens Settings
+  ok   opening it pauses reading (Settings has the focus: true)
+  ok   h, l and Space there don't reach the reader
+  ok   the sample plays while Settings is in front
+  ok   Faster is 25 more
+  ok   Slower is 25 fewer
+  ok   (one up, for a new book)
+  ok   the ramp switch turns it off
+  ok   in the open book too
+  ok   Pauses: Short, and in the book
+  ok   Pauses: Long, and in the book
+  ok   Pauses: Normal, and in the book
+  ok   Pauses: Long, and in the book
+  ok   Status windows: Shorter, and in the book
+  ok   Status windows: Longer, and in the book
+  ok   Status windows: Normal, and in the book
+  ok   Status windows: Until Space, and in the book
+  ok   stopping at chapters, in the book too
+  ok   Nod off: 10 min, in the book too
+  ok   Nod off: 30, in the book too
+  ok   Nod off: Never, in the book too
+  ok   Nod off: 20, in the book too
+  ok   Nod off: 10 min, in the book too
+  ok   Theme: Paper is saved
+  ok   and goes on both windows
+  ok   Theme: Night is saved
+  ok   and goes on both windows
+  ok   Theme: Everforest is saved
+  ok   and goes on both windows
+  ok   Theme: Mocha is saved
+  ok   and goes on both windows
+  ok   Theme: Paper is saved
+  ok   and goes on both windows
+  ok   Typeface: Sans is saved
+  ok   and the reader's word is drawn again
+  ok   Typeface: Rounded is saved
+  ok   and the reader's word is drawn again
+  ok   Typeface: Serif is saved
+  ok   and the reader's word is drawn again
+  ok   Typeface: Rounded is saved
+  ok   and the reader's word is drawn again
+  ok   Bigger text
+  ok   bigger in the reader
+  ok   Smaller text
+  ok   Smaller again
+  ok   no guide lines
+  ok   none in the reader
+  ok   the minimap switch hides it, saved
+  ok   no key hints
+  ok   only the word
+  ok   two Choose… buttons: 2
+  ok   Choose… moves the library
+  ok   and writes it down
+  ok   Use Default goes back
+  ok   the watch switch asks for a folder, and watches it
+  ok   off again, and the watcher stops
+  ok   on without asking
+  ok   the other Choose… changes the watched folder
+  ok   the sample plays again on its tab
+  not tried: the book in front of Settings, as Wayland lets no program bring its own window forward
+  ok   in front again, it plays
+  ok   ⌘W closes Settings, not the app
+  ok   closed, it does nothing: 0 new words, 4 themes
+  ok   a book not opened before opens at the chosen speed: 325
+PASS settings
+-- motion
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+  ok   Return opens the book with its cover flying
+  ok   the cover doesn't flash up at full size where it's going
+  ok   and it lands by itself
+  ok   the closing cover isn't there twice
+  ok   Space in the middle of opening ends it and reads
+  ok   an arrow in the middle of closing ends it and moves
+  ok   l in the middle of opening is heard, and ends it
+  ok   t in the middle of opening is heard, and ends it
+  ok   m in the middle of opening is heard, and ends it
+  ok   Return, Esc, Return, Esc, Return in a quarter of a second: the book is open
+  ok   and nothing is left over it
+  ok   Esc and Space together: opened again and not lost
+PASS motion
+-- anchor
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+60 words through the window, 47 different, Serif at 1, 1 pixels to a point: furthest 0.019 pt (iron.); read off the screen's own blurred edges, 0.183
+60 words through the window, 47 different, Serif at 0.6, 1 pixels to a point: furthest 0.019 pt (dusk); read off the screen's own blurred edges, 0.184
+60 words through the window, 47 different, Serif at 1.6, 1 pixels to a point: furthest 0.020 pt (smelled); read off the screen's own blurred edges, 0.334
+60 words through the window, 47 different, Sans at 1, 1 pixels to a point: furthest 0.035 pt (smelled); read off the screen's own blurred edges, 0.016
+60 words through the window, 47 different, Sans at 0.6, 1 pixels to a point: furthest 0.062 pt (bigger); read off the screen's own blurred edges, 0.016
+60 words through the window, 47 different, Sans at 1.6, 1 pixels to a point: furthest 0.062 pt (Paths); read off the screen's own blurred edges, 0.016
+60 words through the window, 47 different, Rounded at 1, 1 pixels to a point: furthest 0.062 pt (off); read off the screen's own blurred edges, 0.071
+60 words through the window, 47 different, Rounded at 0.6, 1 pixels to a point: furthest 0.062 pt (at); read off the screen's own blurred edges, 0.024
+60 words through the window, 47 different, Rounded at 1.6, 1 pixels to a point: furthest 0.017 pt (water); read off the screen's own blurred edges, 0.015
+PASS anchor
+-- look
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+PASS look
+== weston passed: keys chapters minimap resume blink cards nodoff chapterend import delete reset menu watch damage settings motion anchor look
+== weston failed: none
+== weston, drawn by femtovg, scale 1
+-- safety
+  ok   a second copy on this library says so and quits: "Asteria is already open on this library."
+  ok   the text under the word starts 22 pt below the guide line
+  ok   at 640 by 440 the paused text still holds the word "Part": (640.0, 440.0)
+  ok   and keeps clear of the line: 22 pt
+  ok   (the page view is up)
+  ok   the open book is the new edition: 443 words, then 883
+  ok   and the strip shows it
+  ok   and the page view on the old text is closed
+  ok   the new edition has a prologue: 3 chapters
+  ok   Reset Chapter finds the chapter by its text: Some(2)
+  ok   an import is under way
+  ok   all three books are in the new folder
+  ok   and the old one has only what it had: 1 thing
+  ok   no row says it failed
+  ok   a read-only library folder says so
+  ok   ⌘⌫ does nothing there
+  ok   a book still opens
+  ok   a missing folder is the reason an import gives
+    it says: Can't find the library folder HOME/scratch/safety/Other Library.
+  ok   the library says it can't find it
+  ok   and it isn't made again
+  ok   back to the default folder
+  ok   a 900,000 letter title doesn't freeze the library: 0.07 s
+PASS safety
+== weston passed: safety
+== weston failed: none
