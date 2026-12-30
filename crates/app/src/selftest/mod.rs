@@ -1,6 +1,8 @@
 //! Checks that need the real window, display and event queue. Run with `asteria-app --selftest NAME` and a home of its own.
 
 mod anchor;
+mod harness;
+mod keys;
 mod look;
 mod timing;
 
@@ -36,6 +38,8 @@ fn number(flag: &str, otherwise: f64) -> f64 {
 /// Starts the one asked for, if any, and leaves with its answer.
 pub fn run(app: &Rc<App>) {
     let Some(name) = value("--selftest") else { return };
+    refuse_the_real_library(app);
+    give_up_after(number("--limit", if name == "timing" { 0.0 } else { 110.0 }));
     // Using the Mac mid-run must not pause the reader; only the focus test wants that.
     app.model.borrow_mut().ignores_focus = name != "focus";
     let app = app.clone();
@@ -55,6 +59,7 @@ pub fn run(app: &Rc<App>) {
             "timing" => timing::run(&app).await,
             "anchor" => anchor::run(&app).await,
             "look" => look::run(&app).await,
+            "keys" => keys::run(&app).await,
             _ => {
                 println!("unknown self-test {name}");
                 false
@@ -66,6 +71,27 @@ pub fn run(app: &Rc<App>) {
         }
         let _ = slint::quit_event_loop();
     });
+}
+
+/// These tests write, delete and reset, so never where someone's books are.
+fn refuse_the_real_library(app: &App) {
+    let real = asteria_shell::folders::data("Asteria");
+    let library = app.library();
+    if [library.root(), library.books_folder()].iter().any(|folder| asteria_core::Library::is_inside(folder, &real)) {
+        eprintln!("A self-test never runs on the real library.");
+        std::process::exit(2);
+    }
+}
+
+/// A test stuck in a loop would outlast any limit of its own, so this one is on a thread.
+fn give_up_after(seconds: f64) {
+    if seconds > 0.0 {
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_secs_f64(seconds));
+            println!("  FAIL still running after {seconds} s\nFAIL");
+            std::process::exit(1);
+        });
+    }
 }
 
 /// Slint's timers carry on whatever else is happening.
