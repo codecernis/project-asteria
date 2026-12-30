@@ -23,7 +23,11 @@ if [[ "${1:-}" == test ]]; then
     id reader >/dev/null 2>&1 || useradd -m reader
     chown -R reader /work
     cd /src
-    exec runuser -u reader --preserve-environment -- env HOME=/home/reader LANG=C.UTF-8 cargo test --locked --workspace --no-fail-fast "$@"' tests "$@"
+    exec runuser -u reader --preserve-environment -- env HOME=/home/reader LANG=C.UTF-8 bash -euc '\''
+      # The importer finds the app beside itself, by the name it has once built for friends.
+      cargo build --locked -p asteria-app
+      ln -sf asteria-app "$CARGO_TARGET_DIR/debug/asteria"
+      cargo test --locked --workspace --no-fail-fast "$@"'\'' tests "$@"' tests "$@"
 fi
 
 [[ -x "dist/linux-rust-$arch/asteria" ]] || { echo "Run linux/build-rust $arch first." >&2; exit 1; }
