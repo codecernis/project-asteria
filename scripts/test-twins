@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Every Swift test of the reading rules has a Rust test of the same name, in snake case, and that Rust test runs.
+# Migration is left out: the move from the app's old name is done, and the Rust version doesn't do it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+swift="$(cat $(ls player/Tests/PlayerCoreTests/*.swift | grep -v MigrationTests) |
+  perl -0777 -ne 'while (/\@Test(?:\((?:[^()]|\([^()]*\))*\))?\s*func (\w+)/g) { $n = $1; $n =~ s/([A-Z])/_\l$1/g; print "$n\n" }' | sort)"
+rust="$(cargo test --offline --quiet -p asteria-core -p asteria-shell -- --list 2>/dev/null | sed -n 's/^\(.*::\)\{0,1\}\([a-z0-9_]*\): test$/\2/p' | sort)"
+# A name counted wrongly here would hide a missing test, so count the Swift tests a second way.
+marks="$(cat $(ls player/Tests/PlayerCoreTests/*.swift | grep -v MigrationTests) | grep -c '@Test')"
+count="$(wc -l <<<"$swift" | tr -d ' ')"
+[[ "$marks" == "$count" ]] || { echo "test-twins: $marks Swift tests, but only $count names read" >&2; exit 1; }
+missing="$(comm -23 <(uniq <<<"$swift") <(uniq <<<"$rust"))"
+if [[ -n "$missing" ]]; then
+  echo "Swift tests with no Rust twin:" >&2
+  echo "$missing" >&2
+  exit 1
+fi
+echo "test-twins: all $count Swift tests have a Rust twin"

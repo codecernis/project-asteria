@@ -13,5 +13,8 @@ path = "src/main.rs"
 
 [dependencies]
 
+[workspace]
+members = ["crates/core", "crates/shell"]
+
 [profile.release]
 lto = true

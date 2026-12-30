@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Hold the Rust reading rules against the Swift ones, over every word of real books.
+#   scripts/compare-rules HOME    HOME is a throwaway library home with books/ in it, and perhaps watched/
+# Each side prints every word's time and anchor, sentence and chapter jumps, saved places, pacings and maps. Both prints
+# hold book text, so they're compared as they come and never kept.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+home="${1:?usage: scripts/compare-rules HOME}"
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+cargo build --release --offline --quiet -p asteria-core --example compare
+swiftc -O -suppress-warnings -swift-version 6 -parse-as-library -module-name PlayerCore -emit-module -emit-module-path "$tmp/PlayerCore.swiftmodule" \
+  -emit-library -static -o "$tmp/libPlayerCore.a" player/Sources/PlayerCore/*.swift
+swiftc -O -swift-version 5 -I "$tmp" -L "$tmp" -lPlayerCore -o "$tmp/swift" proof/compare/main.swift
+one() { # a book's id, or "rest"
+  "$tmp/swift" "$home" "$1" >"$tmp/$1.swift" & local swift=$!
+  target/release/examples/compare "$home" "$1" >"$tmp/$1.rust" && wait $swift || { echo "$1: a side failed" >&2; return 1; }
+  if cmp -s "$tmp/$1.swift" "$tmp/$1.rust"; then
+    echo "identical: $(grep -c '^[0-9]' "$tmp/$1.rust") words, $(wc -l <"$tmp/$1.rust" | tr -d ' ') lines, $1"
+  else
+    # Kinds of line only: the lines themselves may hold book text.
+    echo "DIFFERENT, $1:"
+    diff "$tmp/$1.swift" "$tmp/$1.rust" | grep '^<' | awk '{print $2 ~ /^[0-9]/ ? "word" : $2}' | sort | uniq -c
+    return 1
+  fi
+}
+jobs=()
+for id in $(ls "$home/books") rest; do one "$id" & jobs+=($!); done
+bad=0; for job in "${jobs[@]}"; do wait "$job" || bad=1; done
+(( bad )) && { echo "NOT THE SAME"; exit 1; }
+echo "IDENTICAL: $(cat "$tmp"/*.rust | grep -c '^[0-9]') words"

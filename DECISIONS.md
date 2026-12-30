@@ -2,6 +2,20 @@
 
 Calls made by the builder. Kyle can overrule any of them.
 
+## Rust
+
+The rebuild on `feat/rust`, from 2026-12-30. Newest at the top.
+
+| Call | Why |
+| --- | --- |
+| `crates/core`, `crates/shell`, `crates/app` beside the importer, in one workspace | The handover's shape. `core` knows nothing of Slint or colours, `shell` nothing of books |
+| Colours are in `shell`; the theme's *name* is in `core`, because it's in `settings.json` | So `shell` can be lifted out for the other apps |
+| Rust tests keep the Swift tests' names, in snake case, and `scripts/test-twins` checks none is missing | A list kept by hand would go stale |
+| The two sets of rules are compared by their bits, not to so many decimals | They came out identical, so there's no need for a tolerance |
+| Titles are sorted by our own code, and the order macOS gives is written into a test | Swift asks the system, which Linux doesn't have. Two titles in 58 I made up still differ: ones starting with `…` or `Ⅳ` |
+| `progress.json` and `settings.json` look slightly different inside (`"a": 1`, not `"a" : 1`) | Both apps read both. Every key and value is the same |
+| Crates: `serde` 1.0.230 and `serde_json` 1.0.157 (reading packs and settings), `unicode-segmentation` 1.14.0 (an accent stays with its letter), `unicode-normalization` 0.1.26 (searching "cafe" finds "Café"), `libc` 0.2.192 (is this folder writable, what's the local time). All MIT or Apache-2.0 | Only `unicode-normalization` had to be downloaded, about 125 KB. Writing a JSON reader or Unicode tables by hand would be more code to get wrong |
+
 | Call | Why |
 | --- | --- |
 | No Xcode | The Command Line Tools build and test this app. Only SwiftUI's `@State` macro needs Xcode, so the code uses `@Observable` instead |
