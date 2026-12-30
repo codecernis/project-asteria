@@ -43,10 +43,12 @@ if [ "$SCREEN" != headless ]; then
   export DISPLAY=:9; screen_up || exit 1
 fi
 case "$SCREEN" in
-  x11) export WINIT_X11_SCALE_FACTOR="$SCALE" ;;
-  weston) weston --backend=x11-backend.so --use-pixman --shell=kiosk-shell.so --socket=w1 --idle-time=0 --width=960 --height=600 >/tmp/weston.log 2>&1 & w=$!
+  # A window manager, as any desktop has: without one a second window is never given the keyboard.
+  x11) export WINIT_X11_SCALE_FACTOR="$SCALE"; openbox >/tmp/openbox.log 2>&1 & w=$!
+    for _ in $(seq 100); do xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | grep -q 'window id' && break; sleep 0.05; done ;;
+  weston) weston --backend=x11-backend.so --use-pixman --shell="${WESTON_SHELL:-kiosk-shell.so}" --socket=w1 --idle-time=0 --width=960 --height=600 >/tmp/weston.log 2>&1 & w=$!
     socket_up || exit 1; export WAYLAND_DISPLAY=w1 ;;
-  headless) weston --backend=headless-backend.so --use-pixman --shell=kiosk-shell.so --socket=w1 --idle-time=0 --width=960 --height=600 >/tmp/weston.log 2>&1 & w=$!
+  headless) weston --backend=headless-backend.so --use-pixman --shell="${WESTON_SHELL:-kiosk-shell.so}" --socket=w1 --idle-time=0 --width=960 --height=600 >/tmp/weston.log 2>&1 & w=$!
     socket_up || exit 1; export WAYLAND_DISPLAY=w1 ;;
   *) echo "x11, weston or headless" >&2; exit 2 ;;
 esac

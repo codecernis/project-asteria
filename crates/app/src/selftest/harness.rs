@@ -40,6 +40,7 @@ pub struct T {
 
 impl T {
     pub fn new(app: &Rc<App>) -> T {
+        platform::stand_in_desktop();
         T { app: app.clone(), ok: Cell::new(true) }
     }
 
@@ -352,12 +353,7 @@ pub async fn settled(t: &T) -> bool {
     until(30.0, || !t.app.importer.borrow().busy() && !t.jobs().iter().any(|j| matches!(j.state, State::Waiting | State::Working(_)))).await
 }
 
-/// Whether this process holds the system's "keep the display on" claim, as `pmset` sees it.
-pub fn keeps_screen_on() -> bool {
-    let said = std::process::Command::new("pmset").args(["-g", "assertions"]).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
-    let mine = format!("pid {}(", std::process::id());
-    said.lines().any(|l| l.contains(&mine) && l.contains("PreventUserIdleDisplaySleep"))
-}
+pub use crate::platform::keeps_screen_on;
 
 /// The window comes forward, for the tests that need it to have the focus.
 pub async fn front(window: &slint::Window) {

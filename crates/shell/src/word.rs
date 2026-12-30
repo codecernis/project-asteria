@@ -70,6 +70,23 @@ impl Face {
         Some(Face { file: None, shaper: ShaperData::new(&font), outlines: font.outline_glyphs(), font, weight, sized: RefCell::new(None) })
     }
 
+    /// What this computer uses for plain text, if it has every letter of a plain English word.
+    pub(crate) fn desktop_sans(weight: f32) -> Option<Face> {
+        let options = fontique::CollectionOptions { system_fonts: true, ..Default::default() };
+        let (mut collection, mut cache) = (fontique::Collection::new(options), fontique::SourceCache::default());
+        let mut query = collection.query(&mut cache);
+        query.set_families([fontique::QueryFamily::Generic(fontique::GenericFamily::SansSerif)]);
+        query.set_attributes(fontique::Attributes { weight: fontique::FontWeight::new(weight), ..Default::default() });
+        let mut found = None;
+        query.matches_with(|font| {
+            // Kept for as long as the app runs, as the other reading fonts are.
+            let blob: &'static fontique::Blob<u8> = Box::leak(Box::new(font.blob.clone()));
+            found = Face::from_bytes(blob.as_ref(), font.index, weight).filter(|face| ('a'..='z').chain('A'..='Z').all(|c| face.draws(c)));
+            if found.is_some() { fontique::QueryStatus::Stop } else { fontique::QueryStatus::Continue }
+        });
+        found
+    }
+
     fn has(&self, c: char) -> bool {
         self.font.charmap().map(c).is_some_and(|g| g != GlyphId::NOTDEF)
     }

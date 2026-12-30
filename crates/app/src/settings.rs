@@ -16,7 +16,7 @@ use slint::{ComponentHandle, Model as _, ModelRc, PlatformError, VecModel};
 use crate::app::App;
 use crate::platform::{self, Clock, Frame};
 use crate::screen::{self, Stage, colour, colours, family, image, paint};
-use crate::ui::{Choices, Drawn, Motion, SettingsWindow, Swatch, Theme};
+use crate::ui::{Choices, Menus, Drawn, Motion, SettingsWindow, Swatch, Theme};
 
 const PAUSES: [Pauses; 3] = [Pauses::Short, Pauses::Normal, Pauses::Long];
 const CARDS: [Cards; 4] = [Cards::Shorter, Cards::Normal, Cards::Longer, Cards::Wait];
@@ -46,6 +46,8 @@ impl SettingsPage {
         to.set_reveal(platform::REVEAL.into());
         to.set_version(concat!("Asteria ", env!("CARGO_PKG_VERSION")).into());
         connect(app, &to);
+        let weak = Rc::downgrade(app);
+        page.ui.global::<Menus>().on_chosen(move |what| if let Some(app) = weak.upgrade() { app.choose_menu(&what) });
         let (weak, back) = (Rc::downgrade(app), Rc::downgrade(&page));
         page.ui.window().on_winit_window_event(move |_, event| {
             if let (Some(page), Some(app)) = (back.upgrade(), weak.upgrade()) {
@@ -152,7 +154,8 @@ impl SettingsPage {
 
     /// Only while this window is the one in use: the book must never have to share.
     fn run(&self) {
-        let on = self.focused.get() && self.choice.get().is_some_and(|c| c.3);
+        // On X11 the keyboard can come back for a moment to a window that has just been closed.
+        let on = self.focused.get() && self.ui.window().is_visible() && self.choice.get().is_some_and(|c| c.3);
         if let Some(reader) = &mut *self.reader.borrow_mut() {
             if on && !reader.playing() {
                 reader.play(platform::now());

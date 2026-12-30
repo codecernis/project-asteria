@@ -93,9 +93,12 @@ impl Drop for Clock {
 }
 
 /// Until it's moved.
-pub fn hide_pointer() {
+pub fn hide_pointer(_: &Window) {
     NSCursor::setHiddenUntilMouseMoves(true);
 }
+
+/// The system shows it again by itself.
+pub fn pointer_moved(_: &Window) {}
 
 pub fn reduces_motion() -> bool {
     NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion()
@@ -339,6 +342,16 @@ fn walk(node: &AnyObject, window: &NSWindow, tall: f64, depth: usize, all: &mut 
         }
     }
 }
+
+/// For self-tests: whether this process holds the system's "keep the display on" claim, as `pmset` sees it.
+pub fn keeps_screen_on() -> bool {
+    let said = std::process::Command::new("pmset").args(["-g", "assertions"]).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+    let mine = format!("pid {}(", std::process::id());
+    said.lines().any(|l| l.contains(&mine) && l.contains("PreventUserIdleDisplaySleep"))
+}
+
+/// Nothing: the Mac under a self-test is a real one.
+pub fn stand_in_desktop() {}
 
 /// Says when a folder's contents change, or that the folder itself is gone. A thread waits for the system to tell it.
 pub struct FolderEvents {

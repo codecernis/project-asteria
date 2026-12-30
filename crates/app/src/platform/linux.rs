@@ -147,16 +147,26 @@ impl Drop for Clock {
     }
 }
 
-/// Until it's moved. X11 only: a Wayland program may hide the pointer only through its own window, which this isn't given.
-pub fn hide_pointer() {
+/// Until it's moved. A Wayland program may hide the pointer only over its own window, and is told when it moves there.
+pub fn hide_pointer(window: &Window) {
     static HIDDEN: AtomicBool = AtomicBool::new(false);
-    if std::env::var_os("WAYLAND_DISPLAY").is_some() || HIDDEN.swap(true, Ordering::SeqCst) {
+    if x11_id(window).is_none() {
+        window.set_cursor_visible(false);
+        return;
+    }
+    if HIDDEN.swap(true, Ordering::SeqCst) {
         return;
     }
     std::thread::spawn(|| {
         let _ = hide_until_moved();
         HIDDEN.store(false, Ordering::SeqCst);
     });
+}
+
+pub fn pointer_moved(window: &Window) {
+    if x11_id(window).is_none() {
+        window.set_cursor_visible(true);
+    }
 }
 
 /// The server shows it again by itself if this program ends first.
@@ -555,10 +565,99 @@ pub struct Control {
     pub y: f64,
 }
 
-/// Nothing yet: here the screen reader's tree is only on its own D-Bus (AT-SPI), and reading it isn't written. A self-test
-/// that clicks something by its name therefore fails on Linux, saying it found none.
-pub fn controls(_: &Window) -> Vec<Control> {
-    Vec::new()
+/// For self-tests: everything the window tells a screen reader about, so a click can land on a button by its name. The tree
+/// is on a bus of its own (AT-SPI), where this asks for it as a screen reader would. The first call only turns it on.
+pub fn controls(window: &Window) -> Vec<Control> {
+    thread_local! {
+        static READERS_BUS: std::cell::OnceCell<Option<Connection>> = const { std::cell::OnceCell::new() };
+    }
+    READERS_BUS.with(|bus| bus.get_or_init(readers_bus).as_ref().and_then(|bus| spoken(bus, window)).unwrap_or_default())
+}
+
+fn readers_bus() -> Option<Connection> {
+    let session = session()?;
+    let status = Proxy::new(&session, "org.a11y.Bus", "/org/a11y/bus", "org.a11y.Status").ok()?;
+    status.set_property("IsEnabled", true).ok()?;
+    let address: String = Proxy::new(&session, "org.a11y.Bus", "/org/a11y/bus", "org.a11y.Bus").ok()?.call("GetAddress", &()).ok()?;
+    connection::Builder::address(address.as_str()).ok()?.method_timeout(Duration::from_secs(2)).build().ok()
+}
+
+/// Something in the tree: whose it is on the bus, and where.
+type Spoken = (String, OwnedObjectPath);
+
+fn spoken(bus: &Connection, window: &Window) -> Option<Vec<Control>> {
+    let desktop = ("org.a11y.atspi.Registry".to_string(), OwnedObjectPath::try_from("/org/a11y/atspi/accessible/root").ok()?);
+    let mut frames: Vec<Spoken> = children(bus, &desktop)?.iter().filter_map(|app| children(bus, app)).flatten().collect();
+    // Two windows are told apart by which is in front, or if neither is, by their size: X11 won't say a window's title back.
+    if frames.len() > 1 {
+        let size = window.inner_size();
+        let this_size = |frame: &Spoken| extents(bus, frame).is_some_and(|(_, _, w, h)| (w - size.width as i32).abs() <= 2 && (h - size.height as i32).abs() <= 2);
+        let in_front = |frame: &Spoken| {
+            let states: Option<Vec<u32>> = Proxy::new(bus, frame.0.as_str(), &frame.1, "org.a11y.atspi.Accessible").ok().and_then(|a| a.call("GetState", &()).ok());
+            // The second state is "active".
+            states.is_some_and(|s| s.first().is_some_and(|s| s & 2 != 0))
+        };
+        if frames.iter().filter(|frame| in_front(frame) == window.has_focus()).count() == 1 {
+            frames.retain(|frame| in_front(frame) == window.has_focus());
+        } else {
+            frames.retain(this_size);
+        }
+    }
+    let (mut all, mut left) = (Vec::new(), vec![frames.into_iter().next()?]);
+    while let Some(node) = left.pop() {
+        let ask = Proxy::new(bus, node.0.as_str(), &node.1, "org.a11y.atspi.Accessible").ok()?;
+        if let Some((x, y, w, h)) = extents(bus, &node) {
+            let role: u32 = ask.call("GetRole", &()).unwrap_or_default();
+            let middle = |from: i32, long: i32| (f64::from(from) + f64::from(long) / 2.0) / window.scale_factor();
+            all.push(Control {
+                // The one role a test asks about, by the name the Mac gives it. 29 is a label.
+                role: if role == 29 { "AXStaticText".into() } else { role.to_string() },
+                label: ask.get_property("Name").unwrap_or_default(), value: String::new(), x: middle(x, w), y: middle(y, h),
+            });
+        }
+        left.extend(children(bus, &node).unwrap_or_default().into_iter().rev());
+    }
+    Some(all)
+}
+
+fn children(bus: &Connection, of: &Spoken) -> Option<Vec<Spoken>> {
+    Proxy::new(bus, of.0.as_str(), &of.1, "org.a11y.atspi.Accessible").ok()?.call("GetChildren", &()).ok()
+}
+
+/// Left, top, width and height in pixels, from the window's own corner.
+fn extents(bus: &Connection, of: &Spoken) -> Option<(i32, i32, i32, i32)> {
+    let ((x, y, w, h),): ((i32, i32, i32, i32),) = Proxy::new(bus, of.0.as_str(), &of.1, "org.a11y.atspi.Component").ok()?.call("GetExtents", &(1u32,)).ok()?;
+    Some((x, y, w, h))
+}
+
+/// How many times the stand-in below has been asked to keep the screen on, less the times it's been let go.
+static KEPT_ON: AtomicI32 = AtomicI32::new(0);
+
+struct StandInSaver;
+
+#[zbus::interface(name = "org.freedesktop.ScreenSaver")]
+impl StandInSaver {
+    fn inhibit(&self, _app: String, _reason: String) -> u32 {
+        KEPT_ON.fetch_add(1, Ordering::SeqCst) as u32 + 1
+    }
+    fn un_inhibit(&self, _cookie: u32) {
+        KEPT_ON.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+/// For self-tests: a screen nobody sees has no screen saver to ask, so this answers for one. A real desktop's keeps its name.
+pub fn stand_in_desktop() {
+    static SAVER: Mutex<Option<Connection>> = Mutex::new(None);
+    let mut saver = SAVER.lock().unwrap_or_else(|e| e.into_inner());
+    if saver.is_none() {
+        let serve = || connection::Builder::session()?.serve_at("/org/freedesktop/ScreenSaver", StandInSaver)?.name("org.freedesktop.ScreenSaver")?.build();
+        *saver = serve().ok();
+    }
+}
+
+/// For self-tests: whether the desktop is keeping the screen on for this program.
+pub fn keeps_screen_on() -> bool {
+    KEPT_ON.load(Ordering::SeqCst) > 0
 }
 
 /// Says when a folder's contents change, or that the folder itself is gone. A thread waits for the kernel to tell it.

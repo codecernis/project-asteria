@@ -72,12 +72,17 @@ pub async fn run(app: &Rc<App>) -> bool {
     wait(0.2).await;
     t.check("and goes on once let go", t.playing());
 
-    // ⌘ down ends a hold.
+    // ⌘ down ends a hold, as the Mac then drops the key's up. Linux doesn't, so there the hold goes on until the up.
     t.down(SPACE);
     wait(HOLD_SECONDS + 0.2).await;
     let was = app.model.borrow().reader.as_ref().is_some_and(|r| r.slowed());
     t.key_with((16, "y"), Held { command: true, ..Held::default() }).await;
-    t.check("⌘ down ends a hold", was && !app.model.borrow().reader.as_ref().is_some_and(|r| r.slowed()));
+    let slowed = app.model.borrow().reader.as_ref().is_some_and(|r| r.slowed());
+    if cfg!(target_os = "macos") {
+        t.check("⌘ down ends a hold", was && !slowed);
+    } else {
+        t.check("Ctrl down leaves a hold alone", was && slowed);
+    }
     t.up(SPACE);
     wait(0.2).await;
     t.check("and the up that follows doesn't pause", t.playing());

@@ -8,6 +8,8 @@
 # ASTERIA_SCREENS picks the screens, of: x11 (Xvfb), weston (on a hidden X screen, so keys can be typed), headless (Weston
 # with no screen at all, where only tests that press no key can run). ASTERIA_RENDERER=software draws without GL.
 # ASTERIA_SCALE=2 doubles the pixels on x11.
+# ASTERIA_WESTON_SHELL=desktop-shell.so lets a Wayland window have its own size, which `safety` needs; the usual kiosk-shell
+# makes every window fill the screen.
 # Pictures land in dist/linux-rust-shots/SCREEN.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -42,6 +44,6 @@ shots="$PWD/dist/linux-rust-shots"; mkdir -p "$shots"; chmod 777 "$shots"
 status=0
 for screen in ${ASTERIA_SCREENS:-x11 weston}; do
   docker run --rm --platform "linux/$platform" -v "$PWD/dist/linux-rust-$arch:/app:ro" -v "$shots:/shots" -v "$PWD/linux:/linux:ro" -v "$books:/books:ro" \
-    -e "SCREEN=$screen" -e "ASTERIA_RENDERER=${ASTERIA_RENDERER:-femtovg}" -e "SCALE=${ASTERIA_SCALE:-1}" "$image" bash /linux/inside-rust "$@" || status=1
+    -e "SCREEN=$screen" -e "ASTERIA_RENDERER=${ASTERIA_RENDERER:-femtovg}" -e "SCALE=${ASTERIA_SCALE:-1}" -e "WESTON_SHELL=${ASTERIA_WESTON_SHELL:-kiosk-shell.so}" "$image" bash /linux/inside-rust "$@" || status=1
 done
 exit $status

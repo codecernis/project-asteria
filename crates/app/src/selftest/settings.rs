@@ -143,7 +143,7 @@ pub async fn run(app: &Rc<App>) -> bool {
     }));
     // The two Choose… buttons: the library folder's is the upper one.
     let chooses = || {
-        let mut all: Vec<_> = controls(window).into_iter().filter(|c| c.label == "Choose…").collect();
+        let mut all: Vec<_> = controls(window).into_iter().filter(|c| c.label == "Choose…" && c.role != "AXStaticText").collect();
         all.sort_by(|a, b| a.y.total_cmp(&b.y));
         all
     };
@@ -176,11 +176,16 @@ pub async fn run(app: &Rc<App>) -> bool {
     // The sample, behind and closed
     press("Reading").await;
     t.check("the sample plays again on its tab", changes(&page, 1.5).await >= 3);
-    front(app.ui.window()).await;
-    t.check("with the book in front it stands still", !page.focused() && changes(&page, 1.5).await == 0);
+    if cfg!(target_os = "linux") && std::env::var_os("WAYLAND_DISPLAY").is_some() {
+        println!("  not tried: the book in front of Settings, as Wayland lets no program bring its own window forward");
+    } else {
+        front(app.ui.window()).await;
+        t.check("with the book in front it stands still", !page.focused() && changes(&page, 1.5).await == 0);
+    }
     front(window).await;
     t.check("in front again, it plays", changes(&page, 1.5).await >= 3);
-    t.command((13, "w")).await;
+    // Typed into whichever window is in front, as a hand would.
+    crate::platform::post_command(13);
     wait(0.5).await;
     t.check("⌘W closes Settings, not the app", !window.is_visible() && app.ui.window().is_visible());
     let word = page.ui.global::<Choices>().get_word();
@@ -188,7 +193,7 @@ pub async fn run(app: &Rc<App>) -> bool {
     t.open_id("a").await;
     t.key(RIGHT).await;
     wait(0.5).await;
-    t.check("closed, it does nothing", still == 0 && page.ui.global::<Choices>().get_word() == word && page.ui.global::<Choices>().get_themes().row_count() == 4);
+    t.check(format!("closed, it does nothing: {still} new words, {} themes", page.ui.global::<Choices>().get_themes().row_count()), still == 0 && page.ui.global::<Choices>().get_word() == word && page.ui.global::<Choices>().get_themes().row_count() == 4);
     t.close();
     shelve(&t, &[("b", 1)], 2, 20);
     t.open_id("b").await;

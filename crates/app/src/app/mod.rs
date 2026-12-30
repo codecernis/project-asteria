@@ -161,6 +161,10 @@ impl App {
                 }
                 EventResult::Propagate
             }
+            WindowEvent::CursorMoved { .. } => {
+                self.ui.window().with_winit_window(platform::pointer_moved);
+                EventResult::Propagate
+            }
             WindowEvent::CloseRequested => {
                 self.quit();
                 EventResult::PreventDefault
@@ -318,7 +322,9 @@ impl App {
 
     fn carry_out(self: &Rc<App>, effect: Effect) {
         match effect {
-            Effect::HidePointer => platform::hide_pointer(),
+            Effect::HidePointer => {
+                self.ui.window().with_winit_window(platform::hide_pointer);
+            }
             Effect::Dress => self.dress(),
             Effect::Listed => self.shelf.borrow_mut().load_covers(&self.model.borrow()),
             Effect::Watch => self.start_watching(true),

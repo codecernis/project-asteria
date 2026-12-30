@@ -73,6 +73,8 @@ struct Log {
     frames: usize,
     long_frames: usize,
     last: f64,
+    /// One frame of this screen, in seconds.
+    frame: f64,
 }
 
 pub async fn measure(app: &Rc<App>, seconds: f64, wpm: f64, visible: bool) -> bool {
@@ -89,6 +91,7 @@ pub async fn measure(app: &Rc<App>, seconds: f64, wpm: f64, visible: bool) -> bo
             log.long_frames += 1;
         }
         log.last = frame.shown_at;
+        log.frame = frame.length;
         if changed != Changed::Word {
             return;
         }
@@ -176,5 +179,5 @@ pub async fn measure(app: &Rc<App>, seconds: f64, wpm: f64, visible: bool) -> bo
         println!("  memory {early:.1} MB early, {last:.1} MB at the end: {}", if flat { "flat" } else { "GROWING" });
     }
     // On a short run, one frame's grain is more than that share.
-    (drift < 0.01 || seconds < 120.0 && (measured - expected).abs() < 0.0085) && log.never == 0 && flat
+    (drift < 0.01 || seconds < 120.0 && (measured - expected).abs() < log.frame * 1.02) && log.never == 0 && flat
 }

@@ -4,7 +4,7 @@ FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential pkg-config libfontconfig1-dev curl ca-certificates \
-    xvfb weston xdotool x11-utils imagemagick dbus fontconfig fonts-dejavu-core zip unzip \
+    xvfb weston openbox at-spi2-core xdotool x11-utils imagemagick dbus fontconfig fonts-dejavu-core zip unzip \
     libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 libxkbcommon-x11-0 libx11-xcb1 libxcursor1 libxrandr2 libxi6 \
     libwayland-client0 libwayland-cursor0 libwayland-egl1 \
  && rm -rf /var/lib/apt/lists/*

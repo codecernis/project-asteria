@@ -36,7 +36,13 @@ pub fn open(family: Family, weight: Weight, others: &Rc<Others>) -> Typeface {
 
 pub fn system(family: Family, weight: Weight) -> Option<Face> {
     if !cfg!(target_os = "macos") {
-        return None;
+        // Serif and Rounded are the bundled ones by design; Sans is whatever this desktop uses.
+        let weight = match weight {
+            Weight::Regular => 400.0,
+            Weight::Medium => 500.0,
+            Weight::Semibold => 600.0,
+        };
+        return if family == Family::Sans { Face::desktop_sans(weight) } else { None };
     }
     let (file, medium) = match family {
         Family::Serif => ("NewYork.ttf", 496.0),

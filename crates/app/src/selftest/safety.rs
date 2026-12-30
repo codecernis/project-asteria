@@ -5,8 +5,6 @@ use std::process::{Command, Stdio};
 use std::rc::Rc;
 
 use asteria_core::Access;
-use slint::winit_030::WinitWindowAccessor;
-use slint::winit_030::winit::dpi::LogicalSize;
 use slint::{ComponentHandle, Model as _};
 
 use super::harness::*;
@@ -47,15 +45,14 @@ pub async fn run(app: &Rc<App>) -> bool {
     t.check(format!("the text under the word starts {gap:.0} pt below the guide line"), to.get_peek_shown() && gap >= 5.0);
     // A small window keeps the current paragraph.
     let resize = |w: f64, h: f64| {
-        app.ui.window().with_winit_window(|window| {
-            let _ = window.request_inner_size(LogicalSize::new(w, h));
-        });
+        // Through Slint, which on Wayland is told of the new size in the answer and not by an event.
+        app.ui.window().set_size(slint::LogicalSize::new(w as f32, h as f32));
     };
     t.jump(1, 60);
     resize(640.0, 440.0);
     wait(0.6).await;
     let word = t.word();
-    t.check(format!("at 640 by 440 the paused text still holds the word {word:?}"), t.size() == (640.0, 440.0) && to.get_peek_shown() && to.get_peek_text().contains(&word));
+    t.check(format!("at 640 by 440 the paused text still holds the word {word:?}: {:?}", t.size()), t.size() == (640.0, 440.0) && to.get_peek_shown() && to.get_peek_text().contains(&word));
     let gap = to.get_peek_y() - (to.get_centre_y() + to.get_reach());
     t.check(format!("and keeps clear of the line: {gap:.0} pt"), gap >= 5.0);
     resize(960.0, 600.0);
