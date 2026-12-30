@@ -5,7 +5,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use slint::winit_030::WinitWindowAccessor;
-use slint::{ComponentHandle, LogicalPosition, RenderingState};
+use slint::{ComponentHandle, RenderingState};
 
 use super::harness::*;
 use super::{until, wait};
@@ -13,22 +13,26 @@ use crate::app::App;
 use crate::platform::{self, Clock};
 use crate::ui::Shelf;
 
-/// Gaps between frames longer than one and a half, how many frames, and the longest.
-async fn frames(app: &Rc<App>, seconds: f64, each: impl Fn() + 'static) -> (usize, usize, f64) {
+/// Gaps between frames longer than one and a half, how many frames, and the longest, for as long as `each` wants more.
+async fn frames(app: &Rc<App>, seconds: f64, each: impl Fn() -> bool + 'static) -> (usize, usize, f64) {
     let log = Rc::new(RefCell::new((0usize, 0usize, 0.0f64, 0.0f64)));
     let to = log.clone();
     let clock = app.ui.window().with_winit_window(|window| {
         Clock::new(window, move |frame| {
+            if !each() {
+                return;
+            }
             let mut log = to.borrow_mut();
             let (late, count, longest, last) = &mut *log;
             if *last > 0.0 {
                 let gap = frame.shown_at - *last;
-                *late += usize::from(gap > frame.length * 1.5);
+                if gap > frame.length * 1.5 {
+                    *late += 1;
+                    println!("    late: frame {count}, {:.1} ms", gap * 1000.0);
+                }
                 *longest = longest.max(gap);
             }
             (*last, *count) = (frame.shown_at, *count + 1);
-            drop(log);
-            each();
         })
     }).flatten();
     let Some(clock) = clock else { return (usize::MAX, 0, 0.0) };
@@ -38,6 +42,9 @@ async fn frames(app: &Rc<App>, seconds: f64, each: impl Fn() + 'static) -> (usiz
     let log = log.borrow();
     (log.0, log.1, log.2)
 }
+
+/// How many times the list is scrolled from one end to the other, about half a second each.
+const WAYS: usize = 40;
 
 pub async fn library(app: &Rc<App>) -> bool {
     let t = T::new(app);
@@ -123,11 +130,11 @@ pub async fn library(app: &Rc<App>) -> bool {
     }
     t.check(format!("five clicks open the covers clicked: {right:?}"), right.iter().all(|&ok| ok));
 
-    // Scrolling there and back 12 times
+    // Scrolling there and back
     shelf.set_scroll(0.0);
     wait(0.5).await;
     let tall = shelf.get_content_height() - shelf.get_grid_height();
-    let idle = frames(app, 2.0, || {}).await;
+    let idle = frames(app, 2.0, || true).await;
     let (before, drawn) = (decodes(), Rc::new(Cell::new(0usize)));
     let to = drawn.clone();
     let _ = app.ui.window().set_rendering_notifier(move |state, _| {
@@ -137,29 +144,26 @@ pub async fn library(app: &Rc<App>) -> bool {
     });
     let trips = Rc::new(Cell::new(0usize));
     let (count, weak, down) = (trips.clone(), Rc::downgrade(app), Cell::new(true));
-    let (width, height) = t.size();
-    let middle = LogicalPosition::new((width / 2.0) as f32, (height / 2.0) as f32);
     let began = platform::now();
     let ended = Rc::new(Cell::new(0.0));
     let done = ended.clone();
     let scrolled = frames(app, 25.0, move || {
-        let Some(app) = weak.upgrade() else { return };
-        if count.get() >= 12 {
+        let Some(app) = weak.upgrade() else { return false };
+        if count.get() >= WAYS {
             if done.get() == 0.0 {
                 done.set(platform::now());
             }
-            return;
+            return false;
         }
         let at = -app.ui.global::<Shelf>().get_scroll();
         if down.get() && at >= tall - 0.5 || !down.get() && at <= 0.5 {
             down.set(!down.get());
             count.set(count.get() + 1);
         }
-        let by = if down.get() { -60.0 } else { 60.0 };
-        app.ui.window().dispatch_event(slint::platform::WindowEvent::PointerScrolled { position: middle, delta_x: 0.0, delta_y: by });
-        app.ui.window().with_winit_window(|w| w.request_redraw());
+        app.ui.window().with_winit_window(|w| platform::post_wheel(w, if down.get() { -60 } else { 60 }));
+        true
     }).await;
-    t.check(format!("scrolled {tall:.0} pt there and back, {} of 12 ways, in {:.1} s, {} frames drawn", trips.get(), ended.get() - began, drawn.get()), trips.get() == 12);
+    t.check(format!("scrolled {tall:.0} pt there and back, {} of {WAYS} ways, in {:.1} s, {} frames drawn", trips.get(), ended.get() - began, drawn.get()), trips.get() == WAYS);
     t.check(format!("frames dropped while scrolling: {} of {} (longest {:.1} ms); standing still: {} of {}", scrolled.0, scrolled.1, scrolled.2 * 1000.0, idle.0, idle.1),
         scrolled.0 <= idle.0);
     t.check(format!("scrolling decodes nothing again: {} then {}", before, decodes()), decodes() == before);

@@ -21,7 +21,7 @@ Plan: draw the word in `crates/shell`, prove the red letter, then `crates/app`: 
 
 - [x] The word: shaped by harfrust, outlines by skrifa, drawn by tiny-skia. `cargo test -p asteria-shell --test word`: 1,000 words, five fonts, three sizes, at most 0.073 pt off on ordinary pixels, 0.029 on Retina. A word takes 0.8 ms
 - [x] Letters sit where macOS puts them: `scripts/compare-words HOME`, 7,270 real words, three fonts, five sizes
-- [ ] The reading screen: word, guides, play, hold, speed, jumps, blink, status windows, nod-off, ramp
+- [x] The reading screen: word, guides, play, hold, speed, jumps, blink, status windows, nod-off, ramp: `scripts/prove-rust keys chapters minimap resume blink cards nodoff chapterend`, all pass with posted key and mouse events. Killed while reading: 1.8, 2.6 and 3.2 s lost. Quit and reopened: the same word
 - [x] The red letter on screen, through Slint: `--selftest anchor --words 1000`, three fonts, three sizes, Retina and ordinary pixels (`SLINT_SCALE_FACTOR=1`), 1,000 words each, 553 of them different. At most 0.062 pt off. With the word nudged one pixel it fails. On ordinary pixels the window was 1920 by 1200 points, so its usual size there is only covered by the test of the word above
 - [ ] The clock: drift and late words beside Swift's. `scripts/compare-timing HOME`, two minutes each, minimap on, on battery, 2026-12-30 14:40. Drift passes; 400 wpm needs another go, with the Mac plugged in and quiet:
 
@@ -37,18 +37,24 @@ Plan: an importer, a folder watcher and a cover store that never wait (threads s
 
 - [x] Imports: queue, progress, ask, replace, cancel, quit, a changed library folder: `cargo test -p asteria-app --test importing`, 9 pass, against the real compiler
 - [x] The watched folder: `cargo test -p asteria-app --test watching`, 6 pass, with real files
-- [ ] Grid, covers, ring, menu, delete, reset, drop
-- [ ] Self-tests with real keys and clicks, 55 books, launch time
+- [x] Grid, covers, ring, menu, delete, reset: `scripts/prove-rust import delete reset menu watch safety damage`, all pass. Dropping a file from Finder is tried by hand only
+- [x] 55 books: first frame 583 ms after the process begins, every cover ready at 820 ms: `scripts/prove-rust launch`
+- [ ] Scrolling them drops no more frames than Swift. Real wheel events, 40 ways: 0, 0 and 1 of 2,441 late in three runs with a Linux build running beside it; Swift's `stressgrid` 0 of 1,432. Again on a quiet Mac
 
 ## Part 4: the rest
 
 Plan: the page view drawn in pieces as they come into view, a chapter list that holds only the rows on screen, Settings in its own window with a real reader for its sample, the opening cover as one overlay that a key ends.
 
-- [ ] Page view, chapter list
-- [ ] Settings and themes
-- [ ] The opening and closing cover, Reduce Motion
+- [x] Page view, chapter list: `scripts/prove-rust chapters minimap keys`
+- [x] Settings and themes: `scripts/prove-rust settings`
+- [x] The opening and closing cover, Reduce Motion: `scripts/prove-rust motion`
 
 ## Part 5: Mac app
+
+- [x] `scripts/build-rust` makes `dist/Asteria Rust.app`, 2.0.0-dev, its own bundle ID and a blue star, signed ad hoc, with every crate's licence inside
+- [x] One library, both apps: `scripts/compare-homes`, 49 pass. The same word, settings and order both ways, one app at a time, and a quit from outside saves the place
+- [x] Packs: `scripts/compare-packs --hostile`, 55 broken and hostile EPUBs identical to the released importer's, messages, exits and bytes. The five books and 61 made-up ones too, run by a helper
+- [x] `scripts/test` passes: Rust, twins and the 181 Swift tests. `scripts/build-app` still builds the Swift app
 
 ## Part 6: Linux
 
@@ -57,7 +63,8 @@ Plan: the page view drawn in pieces as they come into view, a chapter list that 
 Plan: the Swift app's own picture tests (`stills`, `themes`, `readlook`) beside `--selftest look`, then the same words measured in both.
 
 - [x] Library in every state, chapter list, the end, in Mocha and Paper
-- [ ] Settings, the page view, a status window, a system message, the longest word, 640 by 440, beside Swift's
+- [x] Settings, a status window, a system message, the longest word, 640 by 440, beside Swift's: `--selftest look --hard` and Swift's `looks`. Found and fixed: a giant word was cut off, the minimap was left scrolled, theme tiles were blurred, a long folder path lost its end, the end page sat 14 pt low
+- [x] Night and Everforest too
 
 Differences left, for Kyle:
 

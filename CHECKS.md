@@ -119,3 +119,8 @@ Every correction gets a check, so it can't come back.
 | Rust, 2026-12-30 | The end page had no cover | `--selftest look --tour`, by eye |
 | Rust, 2026-12-30 | Text looked thinner and tighter than the Swift app's: macOS swells light letters on a dark page, and gives small text a wider cut. Titles had three quarters of the ink | The same words measured in pictures of both apps: widths within a pixel or two, titles' ink within 2% |
 | Rust, 2026-12-30 | Slint's notice was white on white in Paper when the Mac is in dark mode | `--selftest look --tour --theme paper`, by eye |
+| Rust, 2026-12-30 | A book opened part way through a chapter left its minimap scrolled further than it need be | `crates/app/tests/map.rs` |
+| Rust, 2026-12-30 | A word wider than the page was cut off under the big word | `a_word_wider_than_the_page_is_broken_to_fit` |
+| Rust, 2026-12-30 | Words on the theme tiles were blurred, drawn before the window knew its screen | `--selftest look --tour`, by eye |
+| Rust, 2026-12-30 | "End of the chapter" stayed set while reading went on; a kill could lose just over 5 seconds; a novel-long title froze the library | `scripts/prove-rust chapterend resume safety` |
+| Rust, 2026-12-30 | A self-test whose app quit half way counted as a pass | `scripts/prove-rust` wants the closing PASS line and no FAIL |

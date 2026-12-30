@@ -19,6 +19,9 @@ The rebuild on `feat/rust`, from 2026-12-30. Newest at the top.
 | `i-slint-backend-winit` 1.19.1 is named in `Cargo.toml` | It's already in Slint. Only there can Slint's default menu bar be turned off, which would replace ours when Settings is in front |
 | Questions are sheets drawn in the window, not macOS alerts | One set of screens for the Mac and Linux |
 | A greyed menu item says why in its own title | Slint's menus have no tooltips |
+| The place is saved every 4 seconds while reading, where Swift waits for 5 | Swift can lose a little over 5 seconds to a kill, and the goal is under 5 |
+| Titles are cut at 400 letters wherever they're shown | Nothing shows more, and laying out a million letters takes 6 seconds |
+| `scripts/crate-licences` writes the crates' licences into the app | Most ask for it, and no tool had to be added. The crate `objc2-core-graphics` 0.3.2 (MIT) was already in the lockfile; the self-tests now use it to post real keys and wheel turns |
 | Light words other than the big one are drawn 0.19 pt fatter on each side, and small interface text gets its own spacing and weight | macOS does both for the Swift app. The amounts come from the same words in pictures of both apps. The big word is left as its letter was proven |
 | Slint 1.19.1 with its FemtoVG renderer | Slint's own licence is the royalty-free one, which asks for a notice: it's in Settings, Library. The other packages in the tree offer MIT, Apache-2.0, BSD, Zlib, ISC, BSL, Unicode or CC0 |
 | `image` 0.25.10 reads covers; `serde` and `serde_json` the settings and places; `unicode-normalization` and `unicode-segmentation` split words as Swift does; `libc`, `block2` and the `objc2` family call macOS | Each does one job the standard library doesn't. All are MIT or Apache-2.0 |
