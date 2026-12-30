@@ -53,19 +53,71 @@ esac
 [ "$SCREEN" = headless ] || xdotool mousemove 480 300
 
 echo "== $SCREEN, drawn by $ASTERIA_RENDERER, scale $SCALE"
+# 55 made-up books from scripts/make-books, imported once, for the tests that want a full shelf.
+shelf55() {
+  [ -d /home/reader/shelf55/books ] && return
+  mkdir -p /home/reader/shelf55
+  for epub in /books/many/*.epub /books/film/*.epub; do ASTERIA_HOME=/home/reader/shelf55 /app/asteria-book import "$epub" >/dev/null || return 1; done
+}
+fresh() { home="/home/reader/homes/$1"; chmod -R u+rwX "$home" 2>/dev/null; rm -rf "$home"; mkdir -p "$home/books"; }
+# One run of a self-test on $home. It passes only if it says so: an app that quits part way through leaves with no error.
+one() {
+  ASTERIA_HOME="$home" timeout 900 dbus-run-session -- /app/asteria --selftest "$@" 2>&1 | grep -v '^dbus-daemon\|^ *$' | tee /tmp/out
+  local ended="${PIPESTATUS[0]}"
+  [ "$ended" = 0 ] && ! grep -q '^  FAIL' /tmp/out && { [ "$1" = resume ] || [ "$(tail -1 /tmp/out)" = "PASS $1" ]; }
+}
+# What each test is given, as scripts/prove-rust gives it.
+row() {
+  local name="$1" at last ok=0
+  case "$name" in
+    anchor|library|launch) shelf55 || return 1; fresh "$name"; cp -a /home/reader/shelf55/books/. "$home/books/"; one "$@" ;;
+    timing) home="$ASTERIA_HOME"; one "$@" ;;
+    look) home="$ASTERIA_HOME"; one "$@" --out "/shots/$SCREEN" ;;
+    resume)
+      fresh resume
+      [ $# = 1 ] || { one "$@"; return; }
+      one resume --phase read || return 1
+      last="$(grep '^at ' /tmp/out | tail -1)"
+      one resume --phase check --last "${last#at }" || ok=1
+      # Killed outright, at three moments.
+      for seconds in 9.7 14.6 19.5; do
+        fresh "kill$seconds"
+        : > /tmp/killed
+        ASTERIA_HOME="$home" dbus-run-session -- sh -c 'echo $$ > /tmp/pid; exec /app/asteria --selftest resume --phase run' > /tmp/killed 2>&1 &
+        for _ in $(seq 100); do grep -q '^at ' /tmp/killed && break; sleep 0.1; done
+        sleep "$seconds"; kill -9 "$(cat /tmp/pid)"; wait
+        at="$(grep '^at ' /tmp/killed | tail -1)"
+        echo "killed ${seconds} s into the reading, last word seen ${at#at }"
+        one resume --phase lost --last "${at#at }" || ok=1
+      done
+      return $ok ;;
+    import) fresh import; one "$@" --asks ;;
+    watch)
+      fresh watch; one "$@" || return 1
+      fresh watch-closed; one "$@" --phase arm || return 1
+      # Added while the app was closed.
+      cp "$home/scratch/closed/Watch Closed.epub" "$home/scratch/closed/Drop Here/" || return 1
+      one "$@" --phase pick ;;
+    damage)
+      fresh damage
+      printf '{"wpm": 300, "places": ' > "$home/progress.json"; printf 'not settings' > "$home/settings.json"
+      one damage --phase both || return 1
+      fresh damage-locked
+      printf '{"places":{},"wpm":425}' > "$home/progress.json"; chmod 000 "$home/progress.json"
+      one damage --phase locked ;;
+    *) fresh "$name"; one "$@" ;;
+  esac
+}
+
 status=0
+passed=(); failed=()
 for test in "$@"; do
   read -ra args <<< "$test"
-  extra=(); [ "${args[0]}" = look ] && extra=(--out "/shots/$SCREEN")
-  # The rest make their own books, and want an empty home each, as scripts/prove-rust gives them.
-  case "${args[0]}" in
-    anchor|timing|look) home="$ASTERIA_HOME" ;;
-    *) home="/home/reader/homes/${args[0]}"; rm -rf "$home"; mkdir -p "$home/books" ;;
-  esac
   echo "-- $test"
-  ASTERIA_HOME="$home" timeout 900 dbus-run-session -- /app/asteria --selftest "${args[@]}" "${extra[@]}" 2>&1 | grep -v '^dbus-daemon\|^ *$'
-  [ "${PIPESTATUS[0]}" = 0 ] || status=1
+  if row "${args[@]}"; then passed+=("${args[0]}"); else failed+=("${args[0]}"); status=1; fi
 done
+echo "== $SCREEN passed: ${passed[*]:-none}"
+echo "== $SCREEN failed: ${failed[*]:-none}"
 for shot in "/shots/$SCREEN"/*.ppm; do [ -f "$shot" ] && convert "$shot" "${shot%.ppm}.png" && rm "$shot"; done
 [ -z "$w" ] || kill "$w"
 [ -z "$x" ] || kill "$x"
