@@ -1,9 +1,12 @@
 //! Checks that need the real window, display and event queue. Run with `asteria-app --selftest NAME` and a home of its own.
 
 mod anchor;
+mod chapters;
 mod harness;
 mod keys;
 mod look;
+mod marks;
+mod resume;
 mod timing;
 
 use std::cell::RefCell;
@@ -60,6 +63,12 @@ pub fn run(app: &Rc<App>) {
             "anchor" => anchor::run(&app).await,
             "look" => look::run(&app).await,
             "keys" => keys::run(&app).await,
+            "chapters" => chapters::run(&app).await,
+            "resume" => resume::run(&app).await,
+            "blink" => marks::blink(&app).await,
+            "cards" => marks::cards(&app).await,
+            "nodoff" => marks::nodoff(&app).await,
+            "chapterend" => marks::chapterend(&app).await,
             _ => {
                 println!("unknown self-test {name}");
                 false

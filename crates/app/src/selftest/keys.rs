@@ -138,7 +138,11 @@ pub async fn run(app: &Rc<App>) -> bool {
     t.key(J).await;
     t.check("j pauses, then steps", !t.playing());
 
-    // Chapters and the way back
+    // Chapters and the way back. A place read for a moment is one to go back to.
+    t.key(SPACE).await;
+    t.playing_within(1.0, true).await;
+    t.key(RETURN).await;
+    t.playing_within(1.0, false).await;
     t.jump(1, 7);
     t.key(L).await;
     t.check("l is the next chapter", t.at() == (2, 0));
@@ -234,15 +238,14 @@ pub async fn run(app: &Rc<App>) -> bool {
     t.command((31, "o")).await;
     t.check("⌘O asks for books", ASKED.load(Ordering::Relaxed) == 1);
     app.stand_in.set(None);
+    // What the real Delete key sends.
     t.command((51, "\u{7f}")).await;
     wait(0.5).await;
-    println!("DBG 7f {} can {}", t.asking(), app.ui.global::<crate::ui::Menus>().get_can_delete());
-    if !t.asking() {
+    if !t.check(format!("⌘⌫ asks before deleting: {}", t.asks()), t.asking() && t.asks().contains("Trash")) {
+        // What the menu item is registered with, so the rest can still be checked.
         t.command((51, "\u{8}")).await;
         wait(0.5).await;
-        println!("DBG 08 {}", t.asking());
     }
-    t.check(format!("⌘⌫ asks before deleting: {}", t.asks()), t.asking() && t.asks().contains("Trash"));
     let books = t.books();
     for key in [RIGHT, LEFT, SPACE, L, T_KEY] {
         t.key(key).await;
