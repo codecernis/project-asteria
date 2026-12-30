@@ -89,7 +89,7 @@ row() {
         : > /tmp/killed
         ASTERIA_HOME="$home" dbus-run-session -- sh -c 'echo $$ > /tmp/pid; exec /app/asteria --selftest resume --phase run' > /tmp/killed 2>&1 &
         for _ in $(seq 100); do grep -q '^at ' /tmp/killed && break; sleep 0.1; done
-        sleep "$seconds"; kill -9 "$(cat /tmp/pid)"; wait
+        sleep "$seconds"; kill -9 "$(cat /tmp/pid)"; wait "$!"
         at="$(grep '^at ' /tmp/killed | tail -1)"
         echo "killed ${seconds} s into the reading, last word seen ${at#at }"
         one resume --phase lost --last "${at#at }" || ok=1
