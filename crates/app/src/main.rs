@@ -9,6 +9,14 @@ use asteria_shell::folders;
 use slint::ComponentHandle;
 
 fn main() -> ExitCode {
+    // The importer runs this program to shrink a cover (`asteria --cover`): no window, no library, and it's done.
+    #[cfg(target_os = "linux")]
+    {
+        let arguments: Vec<_> = std::env::args_os().skip(1).collect();
+        if arguments.first().is_some_and(|a| a == "--cover") {
+            return ExitCode::from(platform::shrink_cover(&arguments[1..]));
+        }
+    }
     // A launch that is only a test must never open the real library, and nor must a build that isn't finished.
     let own_home = std::env::var_os("ASTERIA_HOME").filter(|home| !home.is_empty()).map(PathBuf::from);
     if own_home.is_none() && (selftest::requested() || cfg!(debug_assertions)) {
