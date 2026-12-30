@@ -2,7 +2,7 @@
 
 `proof/` and `proof/stress/` are from 1.1.0, run on 2026-12-23 at commit `c454667` on `feat/premium`, apart from the 30-minute read, which is from `aa50d60`. All on kyle-osx (macOS 27.3). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
-## Rust, 2026-12-30 (merged into `main`, not installed or released)
+## Rust, 2026-12-30 (merged into `main` and installed, not released)
 
 The whole app written again in Rust with Slint. Raw output is in `proof/rust/`; the job is in [the handover](docs/superpowers/specs/2026-12-30-rust-handover.md). To run it again: `scripts/test`, `scripts/build-rust`, `scripts/prove-rust`, `scripts/compare-homes`, `scripts/compare-timing HOME`, and for Linux `linux/build-rust`, then `linux/try-rust arm64 all`. All on kyle-osx, macOS 27.3, on copies of Kyle's five books or made-up ones.
 

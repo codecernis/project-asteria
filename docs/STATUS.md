@@ -8,16 +8,16 @@ Read this first. Evidence is in [PROOF.md](../PROOF.md), reasons in [DECISIONS.m
 
 ## Now
 
-**Rebuilt in Rust and Slint** on 2026-12-30, and merged into `main` on Kyle's word the same day, with the GTK Linux version and the Windows plan. Not installed or released: the Swift app, v1.1.0, stays the one in use, and the published download is still 1.0.1. Evidence: [PROOF.md](../PROOF.md). Progress and differences: [RUST.md](RUST.md). [Handover](superpowers/specs/2026-12-30-rust-handover.md).
+**Rebuilt in Rust and Slint** on 2026-12-30, and merged into `main` on Kyle's word the same day, with the GTK Linux version and the Windows plan. It's installed as `~/Applications/Asteria.app`, version 2.0.0-dev, on his word too. The Swift app, v1.1.0, is kept beside it as `Asteria 1.1.app`. Nothing new is released: the published download is still 1.0.1. Evidence: [PROOF.md](../PROOF.md). Progress and differences: [RUST.md](RUST.md). [Handover](superpowers/specs/2026-12-30-rust-handover.md).
 
 - **Works on the Mac:** everything the Swift app does, on the same library. The red letter stays within 0.062 pt, no more words are late than in Swift, a 30-minute read keeps its memory flat, and imports are byte for byte the same.
 - **Works on Linux, on hidden screens only:** the same app, one file with an installer. Nobody has seen it on a real desktop.
 - **Doesn't, or not shown:** scrolling a full library on Wayland drops a frame now and then in the virtual machine. The Intel/AMD file has only run emulated, too slowly to pass every test. Dragging a book in, VoiceOver and a real Linux screen haven't been tried by anyone.
-- **Kyle, try first:** open `dist/Asteria Rust.app`, the one with the blue star, with the usual Asteria closed. It opens the real library, so it's the same books and places, and going back is just opening the old app. Read a chapter at the usual speed, then drag a book in.
-- Then: whether it replaces the Swift app. Friends' Linux files would come from here too.
+- **Kyle, try first:** open Asteria (now the blue star), read a chapter at the usual speed, then drag a book in. It's the same library, so the books and places are the same. To go back, quit it and open `Asteria 1.1`. The menu bar says "Asteria Rust". `scripts/build-app --install` would put the Swift app back in its place.
+- Then: whether the Swift app can go for good. Friends' Linux files would come from here too.
 - Known difference: a title starting with `…` or a Roman-numeral sign may sort in another place. The rest are in RUST.md.
 
-Before that: **v1.1.0 is on `main`, installed and pushed to GitHub**, not released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are the builder's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
+Before that: **v1.1.0 is on `main` and pushed to GitHub**, not released: pacing, status window and nod-off settings, a way back (**b**), four themes, a new Settings window and animations. Notes: [release-notes-v1.1.md](release-notes-v1.1.md). Design: [2026-12-23-premium-design.md](superpowers/specs/2026-12-23-premium-design.md). Kyle was asleep, so the design calls are the builder's, listed in [DECISIONS.md](../DECISIONS.md) for him to veto.
 
 Before that: **v1.0.2**, never released by itself. The cleaner now knows status windows in tables, `<pre>` blocks and plain `Name: value` lines. Repeated words blink, and Space after a break starts the sentence again. Notes: [release-notes-v1.0.2.md](release-notes-v1.0.2.md). `scripts/prove` passed in full on it, 34 of 34; `scripts/stress` hasn't been run on it.
 
@@ -109,4 +109,5 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 | 2026-12-26 | Kyle on the Windows plan: for anyone, no Windows 10, unsigned is fine, the app first |
 | 2026-12-26 | On Kyle's word: the Windows version waits until he's back. Nothing created or pushed for it |
 | 2026-12-30 | Asteria rebuilt in Rust and Slint, beside the Swift app and on the same library. Proven on the Mac; on Linux, on hidden screens only |
-| 2026-12-30 | On Kyle's word: the rebuild merged into `main` with `feat/linux` and `feat/windows`, which it was built on, and pushed. No tag, release or install |
+| 2026-12-30 | On Kyle's word: the rebuild merged into `main` with `feat/linux` and `feat/windows`, which it was built on, and pushed. No tag or release |
+| 2026-12-30 | On Kyle's word: the Rust app installed as `Asteria.app`, the Swift one kept as `Asteria 1.1.app`. The installed copy matches the tested build and passes its settings self-test on a throwaway library; his places and settings are unchanged |
