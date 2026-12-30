@@ -13,7 +13,7 @@ This table says which check covers what. It doesn't say the check passes: run it
 | The anchor check looked at one word over and over, or at the minimap's mark | `--selftest anchor` fails if it doesn't move on |
 | Anchor self-test crashed past chapter 5 | `--selftest anchor` |
 | A short line resumed in the wrong chapter | `a_short_line_does_not_match_in_another_chapter` |
-| The screen could sleep mid-chapter | `--selftest keys` and `cards`, by `pmset -g assertions` |
+| The screen could sleep mid-chapter | `--selftest keys` and `cards`, by `pmset -g assertions`; on Linux, by a stand-in screen saver |
 | Esc left the wrong book selected | `--selftest keys` |
 | A repeated word looked frozen | `--selftest blink`, `a_repeated_word_blinks`, `a_blink_never_takes_most_of_a_word` |
 | Reading after a break started mid-sentence | `--selftest blink`, `a_long_break_starts_the_sentence_again`, `a_word_you_picked_is_where_it_starts` |

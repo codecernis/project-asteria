@@ -39,7 +39,7 @@ fi
 # `all` is scripts/prove-rust's list, and the timing and look runs.
 [[ "$*" != all ]] || set -- keys chapters minimap resume blink cards nodoff chapterend anchor library import delete reset menu watch safety damage settings motion launch "timing --seconds 20" look
 # The made-up shelf is written here, where there's Python, and imported in the container.
-books="$PWD/dist/linux-rust-books"; rm -rf "$books"; scripts/make-books "$books" >/dev/null
+books="$PWD/dist/linux-rust-books-$$"; trap 'rm -rf "$books"' EXIT; rm -rf "$books"; scripts/make-books "$books" >/dev/null
 shots="$PWD/dist/linux-rust-shots"; mkdir -p "$shots"; chmod 777 "$shots"
 status=0
 for screen in ${ASTERIA_SCREENS:-x11 weston}; do

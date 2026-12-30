@@ -125,3 +125,6 @@ Every correction gets a check, so it can't come back.
 | Rust, 2026-12-30 | "End of the chapter" stayed set while reading went on; a kill could lose just over 5 seconds; a novel-long title froze the library | `scripts/prove-rust chapterend resume safety` |
 | Rust, 2026-12-30 | A self-test whose app quit half way counted as a pass | `scripts/prove-rust` wants the closing PASS line and no FAIL |
 | Rust, 2026-12-30 | An unfinished build run by hand with no `ASTERIA_HOME` opened Kyle's real library for about two minutes. Nothing in it changed: same checksums, no newer file | A build still in Cargo's folder refuses to start without one: `crates/app/tests/launch.rs`, and by hand on the release build |
+| Rust on Linux, 2026-12-30 | Ctrl+W, Ctrl+Q and Ctrl+M did nothing while Settings was in front: there's no menu bar to hear them. The self-test missed it by always typing into the main window | `--selftest settings` types into whichever window is in front |
+| Rust on X11, 2026-12-30 | The sample in Settings could go on playing after the window was closed | `--selftest settings`, "closed, it does nothing" |
+| Rust on Linux, 2026-12-30 | Self-tests that click a button by its name couldn't find any, so seven failed for the test's sake and hid the two faults above | They read the screen reader's tree, over D-Bus |

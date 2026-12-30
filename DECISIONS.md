@@ -19,6 +19,9 @@ The rebuild on `feat/rust`, from 2026-12-30. Newest at the top.
 | `i-slint-backend-winit` 1.19.1 is named in `Cargo.toml` | It's already in Slint. Only there can Slint's default menu bar be turned off, which would replace ours when Settings is in front |
 | Questions are sheets drawn in the window, not macOS alerts | One set of screens for the Mac and Linux |
 | A greyed menu item says why in its own title | Slint's menus have no tooltips |
+| On Linux, Sans is the desktop's own font | The Linux design says so; Literata and Nunito stand in only for Serif and Rounded |
+| `openbox` and `at-spi2-core` join the Linux test image, from Ubuntu's own packages | A second window only gets the keyboard from a window manager, and buttons are found through the screen reader's service. Neither goes in the file for friends |
+| Two self-test rows differ on Linux: Ctrl leaves a hold alone, and bringing the book in front of Settings isn't tried on Wayland | Only the Mac drops key-ups under ⌘. Wayland lets no program bring its own window forward |
 | Each frame still waits for the screen as it's handed over | Tried without, as our clock already keeps time: scrolling 0 late of 7,323 against 1, but at 600 wpm 6 frames were still being handed over when due, against 0. Not worth it |
 | The place is saved every 4 seconds while reading, where Swift waits for 5 | Swift can lose a little over 5 seconds to a kill, and the goal is under 5 |
 | Titles are cut at 400 letters wherever they're shown | Nothing shows more, and laying out a million letters takes 6 seconds |
