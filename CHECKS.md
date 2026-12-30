@@ -124,3 +124,4 @@ Every correction gets a check, so it can't come back.
 | Rust, 2026-12-30 | Words on the theme tiles were blurred, drawn before the window knew its screen | `--selftest look --tour`, by eye |
 | Rust, 2026-12-30 | "End of the chapter" stayed set while reading went on; a kill could lose just over 5 seconds; a novel-long title froze the library | `scripts/prove-rust chapterend resume safety` |
 | Rust, 2026-12-30 | A self-test whose app quit half way counted as a pass | `scripts/prove-rust` wants the closing PASS line and no FAIL |
+| Rust, 2026-12-30 | An unfinished build run by hand with no `ASTERIA_HOME` opened Kyle's real library for about two minutes. Nothing in it changed: same checksums, no newer file | A build still in Cargo's folder refuses to start without one: `crates/app/tests/launch.rs`, and by hand on the release build |

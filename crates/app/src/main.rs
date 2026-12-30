@@ -11,7 +11,7 @@ use slint::ComponentHandle;
 fn main() -> ExitCode {
     // A launch that is only a test must never open the real library, and nor must a build that isn't finished.
     let own_home = std::env::var_os("ASTERIA_HOME").filter(|home| !home.is_empty()).map(PathBuf::from);
-    if own_home.is_none() && (selftest::requested() || cfg!(debug_assertions)) {
+    if own_home.is_none() && (selftest::requested() || cfg!(debug_assertions) || straight_from_cargo()) {
         eprintln!("This launch needs ASTERIA_HOME set to a folder of its own.");
         return ExitCode::from(2);
     }
@@ -28,6 +28,11 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Still in Cargo's own folder, so run by someone building it rather than reading with it.
+fn straight_from_cargo() -> bool {
+    std::env::current_exe().is_ok_and(|exe| exe.parent().is_some_and(|folder| folder.with_file_name("CACHEDIR.TAG").exists()))
 }
 
 fn run(library: Library) -> Result<(), slint::PlatformError> {
