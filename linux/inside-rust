@@ -57,8 +57,13 @@ status=0
 for test in "$@"; do
   read -ra args <<< "$test"
   extra=(); [ "${args[0]}" = look ] && extra=(--out "/shots/$SCREEN")
+  # The rest make their own books, and want an empty home each, as scripts/prove-rust gives them.
+  case "${args[0]}" in
+    anchor|timing|look) home="$ASTERIA_HOME" ;;
+    *) home="/home/reader/homes/${args[0]}"; rm -rf "$home"; mkdir -p "$home/books" ;;
+  esac
   echo "-- $test"
-  timeout 900 dbus-run-session -- /app/asteria --selftest "${args[@]}" "${extra[@]}" 2>&1 | grep -v '^dbus-daemon\|^ *$'
+  ASTERIA_HOME="$home" timeout 900 dbus-run-session -- /app/asteria --selftest "${args[@]}" "${extra[@]}" 2>&1 | grep -v '^dbus-daemon\|^ *$'
   [ "${PIPESTATUS[0]}" = 0 ] || status=1
 done
 for shot in "/shots/$SCREEN"/*.ppm; do [ -f "$shot" ] && convert "$shot" "${shot%.ppm}.png" && rm "$shot"; done
