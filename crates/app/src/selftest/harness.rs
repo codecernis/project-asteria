@@ -96,10 +96,6 @@ impl T {
         click(self.app.ui.window(), x, y).await;
     }
 
-    pub fn controls(&self) -> Vec<Control> {
-        controls(self.app.ui.window())
-    }
-
     /// A click on whatever is called that. False if nothing is.
     pub async fn press(&self, label: &str) -> bool {
         press_in(self.app.ui.window(), label).await

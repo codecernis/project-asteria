@@ -1,12 +1,18 @@
 //! Checks that need the real window, display and event queue. Run with `asteria-app --selftest NAME` and a home of its own.
 
 mod anchor;
+mod books;
 mod chapters;
+mod grid;
 mod harness;
 mod keys;
 mod look;
 mod marks;
+mod minimap;
+mod motion;
 mod resume;
+mod safety;
+mod settings;
 mod timing;
 
 use std::cell::RefCell;
@@ -45,6 +51,10 @@ pub fn run(app: &Rc<App>) {
     give_up_after(number("--limit", if name == "timing" { 0.0 } else { 110.0 }));
     // Using the Mac mid-run must not pause the reader; only the focus test wants that.
     app.model.borrow_mut().ignores_focus = name != "focus";
+    // Timed from the very start, before anything here gets in the way.
+    if name == "launch" {
+        return grid::launch(app);
+    }
     let app = app.clone();
     let _ = slint::spawn_local(async move {
         // A window that can't resize isn't tiled, so tests are always this size.
@@ -69,17 +79,32 @@ pub fn run(app: &Rc<App>) {
             "cards" => marks::cards(&app).await,
             "nodoff" => marks::nodoff(&app).await,
             "chapterend" => marks::chapterend(&app).await,
+            "minimap" => minimap::run(&app).await,
+            "library" => grid::library(&app).await,
+            "import" => books::import(&app).await,
+            "delete" => books::delete(&app).await,
+            "reset" => books::reset(&app).await,
+            "menu" => books::menu(&app).await,
+            "watch" => books::watch(&app).await,
+            "safety" => safety::run(&app).await,
+            "damage" => safety::damage(&app).await,
+            "settings" => settings::run(&app).await,
+            "motion" => motion::run(&app).await,
             _ => {
                 println!("unknown self-test {name}");
                 false
             }
         };
-        println!("{} {name}", if ok { "PASS" } else { "FAIL" });
-        if !ok {
-            std::process::exit(1);
-        }
-        let _ = slint::quit_event_loop();
+        end(&name, ok);
     });
+}
+
+fn end(name: &str, ok: bool) {
+    println!("{} {name}", if ok { "PASS" } else { "FAIL" });
+    if !ok {
+        std::process::exit(1);
+    }
+    let _ = slint::quit_event_loop();
 }
 
 /// These tests write, delete and reset, so never where someone's books are.

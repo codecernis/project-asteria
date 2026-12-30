@@ -138,20 +138,22 @@ pub async fn run(app: &Rc<App>) -> bool {
     t.key(J).await;
     t.check("j pauses, then steps", !t.playing());
 
-    // Chapters and the way back. A place read for a moment is one to go back to.
-    t.key(SPACE).await;
-    t.playing_within(1.0, true).await;
-    t.key(RETURN).await;
-    t.playing_within(1.0, false).await;
+    // Chapters and the way back
     t.jump(1, 7);
     t.key(L).await;
     t.check("l is the next chapter", t.at() == (2, 0));
     t.key(H).await;
     t.check("h is the one before", t.at() == (1, 0));
+    // A place read for a moment is one to go back to.
     t.jump(1, 7);
+    t.key(RETURN).await;
+    t.playing_within(1.0, true).await;
+    t.key(RETURN).await;
+    t.playing_within(1.0, false).await;
+    let read = t.at();
     t.key(L).await;
     t.key(B).await;
-    t.check(format!("b goes back to the word before the jump: {:?}", t.at()), t.at() == (1, 7) && !t.playing());
+    t.check(format!("b goes back to the word before the jump: {:?} for {read:?}", t.at()), t.at() == read && !t.playing());
     t.key(B).await;
     t.check("b again is where you jumped to", t.at() == (2, 0));
     t.key(B).await;
