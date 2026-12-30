@@ -63,13 +63,13 @@ impl App {
             }
         }));
         to.on_revealed(on(self, |app| if let Some(file) = app.original() { platform::reveal(&file) }));
-        to.on_chapter_reset(on(self, |app| app.with_book(|app, book| {
+        to.on_chapter_reset(on(self, |app| app.with_picked(|app, book| {
             app.model.borrow_mut().reset_chapter(book);
             app.refresh();
         })));
-        to.on_book_reset(on(self, |app| app.with_book(|app, book| app.confirm_reset(book))));
-        to.on_reimported(on(self, |app| app.with_book(|app, book| app.reimport(book))));
-        to.on_deleted(on(self, |app| app.with_book(|app, book| app.confirm_delete(book))));
+        to.on_book_reset(on(self, |app| app.with_picked(|app, book| app.confirm_reset(book))));
+        to.on_reimported(on(self, |app| app.with_picked(|app, book| app.reimport(book))));
+        to.on_deleted(on(self, |app| app.with_picked(|app, book| app.confirm_delete(book))));
 
         let question = self.ui.global::<Question>();
         let weak = Rc::downgrade(self);
@@ -97,7 +97,7 @@ impl App {
     }
 
     /// The picked book, which a right-click picks.
-    fn with_book(self: &Rc<App>, act: impl FnOnce(&Rc<App>, &BookInfo)) {
+    pub fn with_picked(self: &Rc<App>, act: impl FnOnce(&Rc<App>, &BookInfo)) {
         let book = self.model.borrow().target_book().cloned();
         if let Some(book) = book {
             act(self, &book);
@@ -320,7 +320,7 @@ impl App {
         }
     }
 
-    fn may_quit(self: &Rc<App>) -> bool {
+    pub(super) fn may_quit(self: &Rc<App>) -> bool {
         let Some(message) = quit_check::warning(self.importer.borrow().unfinished_by_hand()) else { return true };
         if crate::selftest::requested() && !crate::selftest::has("--asks") {
             return true;
@@ -462,7 +462,7 @@ impl App {
             return;
         }
         drop(model);
-        self.with_book(|app, book| app.confirm_delete(book));
+        self.with_picked(|app, book| app.confirm_delete(book));
     }
 
     pub(super) fn can_delete(&self) -> bool {

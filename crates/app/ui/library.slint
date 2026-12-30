@@ -1,5 +1,5 @@
 import { Theme, Motion } from "theme.slint";
-import { ProgressLine, Arrive } from "parts.slint";
+import { ProgressLine, Arrive, Cross } from "parts.slint";
 
 // Text in the reading face is drawn by the app and comes as a picture.
 export struct Drawn { picture: image, width: length, height: length }
@@ -146,9 +146,7 @@ component Row inherits Rectangle {
         }
         if job.state == 3: Text { text: "Added"; font-size: 12px; color: Theme.system; vertical-alignment: center; }
         if job.state == 4: Text {
-            horizontal-stretch: 0;
-            preferred-width: min(self.min-width, 420px);
-            max-width: 420px;
+            width: min(self.preferred-width, 420px);
             text: job.reason; font-size: 12px; color: Theme.error; vertical-alignment: center; overflow: elide;
         }
         if job.state == 4: close := TouchArea {
@@ -157,7 +155,7 @@ component Row inherits Rectangle {
             accessible-label: "Close";
             accessible-action-default => { Shelf.dismiss(job.id); }
             clicked => { Shelf.dismiss(job.id); }
-            Text { text: "✕"; font-size: 10px; font-weight: 700; color: Theme.secondary; opacity: close.pressed ? 0.75 : 1; }
+            Cross { colour: Theme.secondary; opacity: close.pressed ? 0.75 : 1; }
         }
     }
 }
@@ -168,6 +166,7 @@ component Rows inherits VerticalLayout {
     spacing: 6px;
     padding-bottom: count == 0 ? 0px : 12px;
     if Shelf.asking > 1: HorizontalLayout {
+        height: 22px;
         alignment: end;
         Pill { text: "Replace All"; side: 10px; above: 3px; clicked => { Shelf.replace-all(); } }
     }

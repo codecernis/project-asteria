@@ -8,6 +8,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::rc::{Rc, Weak};
 
+use asteria_shell::palette::Palette;
 use slint::winit_030::winit::event::{ElementState, KeyEvent, WindowEvent};
 use slint::winit_030::winit::keyboard::{Key as Typed, KeyCode, ModifiersState, NamedKey, PhysicalKey};
 use slint::winit_030::{EventResult, WinitWindowAccessor};
@@ -19,7 +20,7 @@ use crate::key::Key;
 use crate::model::{Changed, Effect, Model};
 use crate::over::Over;
 use crate::platform::{self, Choose, Clock, Frame, Opener};
-use crate::screen::{Screen, paint};
+use crate::screen::{Screen, colours, paint};
 use crate::settings::SettingsPage;
 use crate::shelf::Shelf;
 use crate::ui::{Book, Main, Reading, Theme};
@@ -121,6 +122,26 @@ impl App {
             app.screen.borrow_mut().resize_map(f64::from(height));
             app.refresh();
         });
+    }
+
+    /// Once the window is there: what the system tells an app rather than its window.
+    pub fn hear_the_system(self: &Rc<App>) {
+        dress_window(self.ui.window(), &self.screen.borrow().colours);
+        let weak = Rc::downgrade(self);
+        platform::on_leave(move || weak.upgrade().is_none_or(|app| {
+            let goes = app.may_quit();
+            if goes {
+                app.finish();
+            }
+            goes
+        }));
+        platform::on_screen_sleep(on(self, |app| {
+            app.model.borrow_mut().screen_slept(platform::now());
+            app.refresh();
+        }));
+        if !crate::selftest::requested() {
+            self.ui.window().with_winit_window(platform::remember_place);
+        }
     }
 
     fn event(self: &Rc<App>, event: &WindowEvent) -> EventResult {
@@ -236,6 +257,7 @@ impl App {
     }
 
     fn dress(&self) {
+        dress_window(self.ui.window(), &colours(self.model.borrow().settings().theme));
         self.screen.borrow_mut().dress(&self.model.borrow(), &self.ui);
         self.shelf.borrow_mut().undress();
         self.over.borrow_mut().undress();
@@ -260,6 +282,13 @@ impl App {
         {
             let screen = self.screen.borrow();
             self.over.borrow_mut().show(&model, &screen.page, &screen.colours, &self.ui);
+        }
+        // The last page has the book's cover.
+        if let Some(reader) = model.reader.as_ref().filter(|r| r.at_end() && !r.playing()) {
+            let art = self.shelf.borrow_mut().art(reader.book(), &self.screen.borrow().colours);
+            let to = self.ui.global::<Reading>();
+            to.set_end_has_cover(art.is_some());
+            to.set_end_cover(art.unwrap_or_default());
         }
         self.run_clock(model.playing());
         let stays = model.stays_awake();
@@ -344,6 +373,12 @@ impl App {
             }
         }
     }
+}
+
+/// The window's own buttons, and the menus and choosers that open from it, dark or light with the page.
+pub fn dress_window(window: &slint::Window, colours: &Palette) {
+    use slint::winit_030::winit::window::Theme;
+    window.with_winit_window(|window| window.set_theme(Some(if colours.dark { Theme::Dark } else { Theme::Light })));
 }
 
 /// A callback that does nothing once the app is gone.
