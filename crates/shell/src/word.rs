@@ -40,6 +40,8 @@ struct Sized {
     shaping: ShaperInstance,
     place: Location,
     x_height: f32,
+    ascent: f32,
+    line: f32,
 }
 
 impl Face {
@@ -87,7 +89,8 @@ impl Face {
         let place = self.font.axes().location(wanted.iter().copied());
         let shaping = ShaperInstance::from_coords(&self.font, place.coords().iter().copied());
         let metrics = Metrics::new(&self.font, Size::new(size), &place);
-        let sized = Rc::new(Sized { shaping, x_height: metrics.x_height.unwrap_or(size * 0.5), place });
+        let sized = Rc::new(Sized { shaping, x_height: metrics.x_height.unwrap_or(size * 0.5), ascent: metrics.ascent,
+            line: metrics.ascent - metrics.descent + metrics.leading, place });
         *self.sized.borrow_mut() = Some((size, sized.clone()));
         sized
     }
@@ -237,6 +240,16 @@ impl Typeface {
         }
     }
 
+    /// From the top of a line of text to its baseline, and to the top of the next.
+    pub fn line(&self, size: f32) -> (f32, f32) {
+        let sized = self.main.at(size);
+        (sized.ascent, sized.line)
+    }
+
+    pub fn width(&self, text: &str, size: f32) -> f32 {
+        self.layout(text, &(0..0), size).width
+    }
+
     pub fn layout(&self, text: &str, anchor: &Range<usize>, size: f32) -> Layout {
         let mut glyphs = Vec::new();
         let mut at = 0.0;
@@ -305,15 +318,7 @@ impl Typeface {
         let (width, height) = ((right - left).max(1.0) as u32, (bottom - top).max(1.0) as u32);
         // tiny-skia puts an edge on the nearest quarter of a pixel, which would shake the letter on an ordinary screen.
         // Drawn wide and averaged down, it's a thirty-second.
-        let wide = Transform::from_translate(-left, -top).post_scale(WIDE as f32, 1.0);
-        let cover = |anchor: bool| -> Option<Vec<u8>> {
-            let mut mask = Mask::new(width * WIDE, height)?;
-            for (path, _) in paths.iter().filter(|(_, red)| *red == anchor) {
-                mask.fill_path(path, FillRule::Winding, true, wide);
-            }
-            Some(mask.data().chunks_exact(WIDE as usize)
-                .map(|part| ((part.iter().map(|&c| u32::from(c)).sum::<u32>() + WIDE / 2) / WIDE) as u8).collect())
-        };
+        let cover = |anchor: bool| cover(paths.iter().filter(|(_, red)| *red == anchor).map(|(path, _)| path), (left, top), (width, height), WIDE);
         let (plain, red) = (cover(false)?, cover(true)?);
         let mut pixels = Vec::with_capacity(plain.len() * 4);
         for (&plain, &red) in plain.iter().zip(&red) {
@@ -345,13 +350,24 @@ impl Typeface {
     }
 }
 
+/// How much of each pixel these shapes cover. Drawn `wide` times too wide and averaged down, for finer edges.
+pub(crate) fn cover<'a>(paths: impl Iterator<Item = &'a tiny_skia::Path>, corner: (f32, f32), size: (u32, u32), wide: u32) -> Option<Vec<u8>> {
+    let mut mask = Mask::new(size.0.checked_mul(wide)?, size.1)?;
+    let place = Transform::from_translate(-corner.0, -corner.1).post_scale(wide as f32, 1.0);
+    for path in paths {
+        mask.fill_path(path, FillRule::Winding, true, place);
+    }
+    let average = |part: &[u8]| ((part.iter().map(|&c| u32::from(c)).sum::<u32>() + wide / 2) / wide) as u8;
+    Some(mask.data().chunks_exact(wide as usize).map(average).collect())
+}
+
 fn is_mark(c: char) -> bool {
     matches!(u32::from(c), 0x0300..=0x036F | 0x1AB0..=0x1AFF | 0x1DC0..=0x1DFF | 0x20D0..=0x20FF | 0xFE00..=0xFE0F | 0x200D)
 }
 
 impl Layout {
     /// A letter's outline at `scale` pixels to a point, with the baseline starting at x, y. The y axis points down.
-    fn path(&self, glyph: &Glyph, scale: f32, x: f32, y: f32) -> Option<tiny_skia::Path> {
+    pub(crate) fn path(&self, glyph: &Glyph, scale: f32, x: f32, y: f32) -> Option<tiny_skia::Path> {
         let sized = glyph.face.at(self.size);
         let mut pen = Pen { path: PathBuilder::new(), x: x + glyph.x * scale, y: y - glyph.y * scale };
         let settings = DrawSettings::unhinted(Size::new(self.size * scale), &sized.place);

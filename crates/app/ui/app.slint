@@ -1,0 +1,34 @@
+import { Theme, Motion } from "theme.slint";
+import { Problem, Arrive } from "parts.slint";
+import { Reader, Reading, Tile, HintText, CardLine } from "reader.slint";
+
+export { Theme, Motion, Reading, Tile, HintText, CardLine }
+
+export component Book inherits Window {
+    title: "Asteria";
+    preferred-width: 960px;
+    preferred-height: 600px;
+    min-width: 640px;
+    min-height: 440px;
+    background: Theme.page;
+    in property <bool> reading;
+    in property <string> problem;
+    callback problem-closed;
+    out property <length> inner-width: self.width;
+    out property <length> inner-height: self.height;
+    callback resized;
+    changed width => { root.resized(); }
+    changed height => { root.resized(); }
+
+    if root.reading: Reader { width: 100%; height: 100%; }
+    if root.problem != "": Arrive {
+        from: 8px;
+        height: 100%;
+        Problem {
+            x: (parent.width - self.width) / 2;
+            y: parent.height - self.height - 24px;
+            message: root.problem;
+            closed => { root.problem-closed(); }
+        }
+    }
+}

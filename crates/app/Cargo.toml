@@ -1,0 +1,27 @@
+[package]
+name = "asteria-app"
+version = "2.0.0-dev"
+edition = "2024"
+license = "MIT"
+
+[lib]
+name = "asteria_app"
+
+[dependencies]
+asteria-core = { path = "../core" }
+asteria-shell = { path = "../shell" }
+libc = "=0.2.192"
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "raw-window-handle-06", "unstable-winit-030"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "=0.6.5"
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSCursor", "NSEvent", "NSGraphicsContext", "NSResponder", "NSScreen", "NSView", "NSWindow", "NSWorkspace", "NSAccessibility", "objc2-core-foundation", "objc2-quartz-core"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSGeometry", "NSObject", "NSProcessInfo", "NSRunLoop", "NSString", "NSNotification", "objc2-core-foundation"] }
+objc2-quartz-core = { version = "=0.3.2", default-features = false, features = ["std", "CADisplayLink", "CAFrameRateRange", "objc2-core-foundation"] }
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[[bin]]
+name = "asteria-app"
+path = "src/main.rs"

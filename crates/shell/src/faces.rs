@@ -21,24 +21,32 @@ pub enum Family {
 
 pub const ALL: [Family; 3] = [Family::Serif, Family::Sans, Family::Rounded];
 
-/// The system's font, or the bundled one that stands in for it.
-pub fn open(family: Family, others: &Rc<Others>) -> Typeface {
-    Typeface::new(system(family).unwrap_or_else(|| bundled(family)), others.clone())
+/// Regular is for text on a page, medium for the one big word.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Weight {
+    Regular,
+    Medium,
 }
 
-pub fn system(family: Family) -> Option<Face> {
+/// The system's font, or the bundled one that stands in for it.
+pub fn open(family: Family, weight: Weight, others: &Rc<Others>) -> Typeface {
+    Typeface::new(system(family, weight).unwrap_or_else(|| bundled(family, weight)), others.clone())
+}
+
+pub fn system(family: Family, weight: Weight) -> Option<Face> {
     if !cfg!(target_os = "macos") {
         return None;
     }
-    let (file, weight) = match family {
+    let (file, medium) = match family {
         Family::Serif => ("NewYork.ttf", 496.0),
         Family::Sans => ("SFNS.ttf", 510.0),
         Family::Rounded => ("SFNSRounded.ttf", 508.0),
     };
+    let weight = if weight == Weight::Medium { medium } else { 400.0 };
     Face::open(&Path::new("/System/Library/Fonts").join(file), weight)
 }
 
-pub fn bundled(family: Family) -> Face {
+pub fn bundled(family: Family, weight: Weight) -> Face {
     let bytes = if family == Family::Serif { LITERATA } else { NUNITO };
-    Face::from_bytes(bytes, 0, 500.0).expect("a bundled font opens")
+    Face::from_bytes(bytes, 0, if weight == Weight::Medium { 500.0 } else { 400.0 }).expect("a bundled font opens")
 }

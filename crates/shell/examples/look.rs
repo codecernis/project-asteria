@@ -2,7 +2,7 @@
 //!   cargo run --release -p asteria-shell --example look OUT.ppm
 use std::rc::Rc;
 
-use asteria_shell::faces;
+use asteria_shell::faces::{self, Weight};
 use asteria_shell::palette::MOCHA;
 use asteria_shell::word::{Spot, Word};
 
@@ -13,7 +13,7 @@ fn main() {
     let mut page = [(MOCHA.page >> 16) as u8, (MOCHA.page >> 8) as u8, MOCHA.page as u8].repeat(w * h * words.len() * 3);
     let (mut slowest, mut all, mut n) = (0.0f64, 0.0f64, 0);
     for (f, family) in faces::ALL.into_iter().enumerate() {
-        let face = faces::open(family, &others);
+        let face = faces::open(family, Weight::Medium, &others);
         for (i, (text, at)) in words.iter().enumerate() {
             face.prepare(text);
             let (start, c) = text.char_indices().nth(*at).unwrap();

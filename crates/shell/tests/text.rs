@@ -1,0 +1,47 @@
+use std::rc::Rc;
+
+use asteria_shell::faces::{self, Family, Weight};
+use asteria_shell::text::{Paragraphs, Piece};
+use asteria_shell::word::Typeface;
+
+fn face() -> Typeface {
+    Typeface::new(faces::bundled(Family::Serif, Weight::Regular), Rc::default())
+}
+
+fn plain(text: &str) -> Vec<Piece> {
+    vec![Piece { text: text.into(), ink: 0xFFFFFF, behind: None }]
+}
+
+#[test]
+fn text_wraps_and_grows_down() {
+    let face = face();
+    let tall = |text: &str, width: f32| Paragraphs::new(&face, &plain(text), 15.0, width, 5.0).height;
+    let one = tall("one", 400.0);
+    let line = face.line(15.0).1 + 5.0;
+    assert!((tall("one\n\ntwo", 400.0) - (one + 2.0 * line)).abs() < 0.01);
+    let long = "word ".repeat(100);
+    assert!(tall(&long, 200.0) > tall(&long, 400.0) * 1.6);
+    // A word wider than the page gets a line to itself, and nothing hangs.
+    assert!((tall(&format!("a {} b", "m".repeat(300)), 100.0) - (one + 2.0 * line)).abs() < 0.01);
+}
+
+#[test]
+fn a_word_split_by_colour_stays_together() {
+    let face = face();
+    let two = |a: &str, b: &str| vec![Piece { text: a.into(), ink: 1, behind: None }, Piece { text: b.into(), ink: 2, behind: Some((3, 80)) }];
+    let wide = face.width("aaaa bbbb", 15.0);
+    let height = |pieces: &[Piece]| Paragraphs::new(&face, pieces, 15.0, wide + 2.0, 0.0).height;
+    assert_eq!(height(&two("aaaa bb", "bb")), face.line(15.0).1);
+    assert_eq!(height(&two("aaaa bbb", "bbb")), 2.0 * face.line(15.0).1);
+}
+
+#[test]
+fn it_draws_ink_and_the_mark_behind() {
+    let face = face();
+    let pieces = [Piece { text: "one ".into(), ink: 0x00FF00, behind: None }, Piece { text: "two".into(), ink: 0xFFFFFF, behind: Some((0xFF0000, 77)) }];
+    let picture = Paragraphs::new(&face, &pieces, 15.0, 100.0, 0.0).draw(2.0).unwrap();
+    assert_eq!(picture.width, 200);
+    let has = |f: &dyn Fn(&[u8]) -> bool| picture.pixels.chunks(4).any(f);
+    assert!(has(&|p| p == [0, 255, 0, 255]) && has(&|p| p == [77, 0, 0, 77]) && has(&|p| p[0] == 255 && p[1] > 200 && p[3] == 255));
+    assert!(Paragraphs::new(&face, &[], 15.0, 100.0, 0.0).draw(1.0).is_some_and(|p| p.pixels.iter().all(|&b| b == 0)));
+}

@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use asteria::token::anchor_offset;
-use asteria_shell::faces::{self, Family};
+use asteria_shell::faces::{self, Family, Weight};
 use asteria_shell::word::{Picture, Spot, Typeface, Word};
 
 const WORDS: usize = 1000;
@@ -82,7 +82,7 @@ fn the_bundled_fonts_hold_the_red_letter_still() {
     std::thread::scope(|s| {
         for family in [Family::Serif, Family::Sans] {
             for scale in SCALES {
-                s.spawn(move || check(&format!("bundled {family:?}"), &Typeface::new(faces::bundled(family), Rc::default()), scale));
+                s.spawn(move || check(&format!("bundled {family:?}"), &Typeface::new(faces::bundled(family, Weight::Medium), Rc::default()), scale));
             }
         }
     });
@@ -94,7 +94,7 @@ fn the_systems_fonts_hold_the_red_letter_still() {
         for family in faces::ALL {
             for scale in SCALES {
                 s.spawn(move || {
-                    if let Some(face) = faces::system(family) {
+                    if let Some(face) = faces::system(family, Weight::Medium) {
                         check(&format!("{family:?}"), &Typeface::new(face, Rc::default()), scale);
                     }
                 });
@@ -104,7 +104,7 @@ fn the_systems_fonts_hold_the_red_letter_still() {
 }
 
 fn serif() -> Typeface {
-    Typeface::new(faces::bundled(Family::Serif), Rc::default())
+    Typeface::new(faces::bundled(Family::Serif, Weight::Medium), Rc::default())
 }
 
 const SPOT: Spot = Spot { width: 640.0, anchor_x: 269.0, centre_y: 185.0, size: 49.0, density: 2.0 };

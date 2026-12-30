@@ -1,0 +1,32 @@
+// The colours in use, by what they're for (crates/shell/src/palette.rs), and how things move.
+export global Theme {
+    in property <bool> dark: true;
+    in property <color> page;
+    in property <color> panel;
+    in property <color> raised;
+    in property <color> line;
+    in property <color> text;
+    in property <color> secondary;
+    in property <color> faint;
+    in property <color> place;
+    in property <color> system;
+    in property <color> message;
+    in property <color> title;
+    in property <color> error;
+}
+
+// Every movement in the app is one of these. Things may arrive softly, but leave at once if they cover the word or hold
+// the keyboard, and no key ever waits for one. With Reduce Motion on, they're all a short fade.
+export global Motion {
+    in property <bool> reduced;
+    out property <duration> fade: 150ms;
+    out property <duration> dim: 200ms;
+    // A cover opening into its book.
+    out property <duration> glide: reduced ? 150ms : 380ms;
+    // Things arriving.
+    out property <duration> settle: reduced ? 150ms : 300ms;
+    // Things following your hand.
+    out property <duration> snap: reduced ? 1ms : 220ms;
+    // How far off something starts.
+    public pure function off(far: length) -> length { reduced ? 0px : far }
+}

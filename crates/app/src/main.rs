@@ -1,0 +1,44 @@
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use asteria_app::app::App;
+use asteria_app::model::Model;
+use asteria_app::{platform, selftest, single};
+use asteria_core::Library;
+use asteria_shell::folders;
+use slint::ComponentHandle;
+
+fn main() -> ExitCode {
+    // A launch that is only a test must never open the real library, and nor must a build that isn't finished.
+    let own_home = std::env::var_os("ASTERIA_HOME").filter(|home| !home.is_empty()).map(PathBuf::from);
+    if own_home.is_none() && (selftest::requested() || cfg!(debug_assertions)) {
+        eprintln!("This launch needs ASTERIA_HOME set to a folder of its own.");
+        return ExitCode::from(2);
+    }
+    let root = own_home.unwrap_or_else(|| folders::data("Asteria"));
+    let Some(_claim) = single::claim(&root) else {
+        println!("Asteria is already open on this library.");
+        return ExitCode::SUCCESS;
+    };
+    match run(Library::new(&root)) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("Asteria couldn't open its window: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run(library: Library) -> Result<(), slint::PlatformError> {
+    slint::BackendSelector::new()
+        .backend_name("winit".into())
+        .renderer_name(std::env::var("ASTERIA_RENDERER").unwrap_or("femtovg".into()))
+        .with_winit_window_attributes_hook(platform::window_attributes)
+        .select()?;
+    let app = App::new(Model::new(library))?;
+    app.ui.show()?;
+    selftest::run(&app);
+    slint::run_event_loop()?;
+    app.model.borrow_mut().save(platform::now());
+    Ok(())
+}

@@ -5,7 +5,7 @@ use std::process::{Command, Stdio};
 use std::rc::Rc;
 
 use asteria_core::Library;
-use asteria_shell::faces::{self, Family};
+use asteria_shell::faces::{self, Family, Weight};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -43,7 +43,7 @@ fn main() {
     let mut lines = from.lines();
     let mut bad = false;
     for (family, size) in cases {
-        let face = faces::open(family, &others);
+        let face = faces::open(family, Weight::Medium, &others);
         let (mut wide, mut mid, mut tall, mut far, mut borrowed) = (0.0f64, 0.0f64, 0.0f64, 0, 0);
         for (word, anchor) in &words {
             let line = lines.next().unwrap().unwrap();
