@@ -90,13 +90,23 @@ pub async fn library(app: &Rc<App>) -> bool {
     let cover_at = |i: usize| app.shelf.borrow().cover_in_window(i, &app.ui);
     let mut right = Vec::new();
     // Which of the covers wholly on screen, so it works at any window size and place in the list.
-    for (scroll_to, offset) in [(0.0f32, 0usize), (0.0, 3), (0.0, usize::MAX), (-900.0, 2), (-2000.0, usize::MAX)] {
+    for (scroll_to, offset) in [(0.0f32, 0usize), (0.0, 3), (0.0, usize::MAX), (-900.0, 2), (-1960.0, usize::MAX)] {
+        // Setting it from here doesn't stop at the last row by itself.
+        let scroll_to = scroll_to.max(shelf.get_grid_height() - shelf.get_content_height());
         shelf.set_scroll(scroll_to);
         wait(0.3).await;
         let now = t.books();
-        let seen: Vec<usize> = (0..55).filter(|&i| cover_at(i).is_some()).collect();
+        let visible = || (0..55).filter(|&i| cover_at(i).is_some()).collect::<Vec<usize>>();
+        // A short window can fall between two rows with no cover whole: on a little until one is.
+        let mut further = 0.0;
+        while visible().is_empty() && further < 400.0 {
+            further += 40.0;
+            shelf.set_scroll(scroll_to - further);
+            wait(0.1).await;
+        }
+        let seen = visible();
         let Some(&i) = seen.get(offset.min(seen.len().saturating_sub(1))) else {
-            println!("    no cover in view at scroll {scroll_to}");
+            println!("    no cover in view at scroll {scroll_to}: it is at {}, the grid {} of {} tall", shelf.get_scroll(), shelf.get_grid_height(), shelf.get_content_height());
             right.push(false);
             continue;
         };
