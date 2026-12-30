@@ -1,11 +1,12 @@
-//! Shows 1,000 words through the real window and finds the red letter in what came out.
+//! Shows words through the real window and finds the red letter in what came out: `--words` of them in every typeface, or in
+//! `--font`, at three sizes.
 
 use std::rc::Rc;
 
-use asteria_core::Tag;
+use asteria_core::{ReadingFont, Tag};
 use slint::ComponentHandle;
 
-use super::{open_book, wait};
+use super::{number, open_book, value, wait};
 use crate::app::App;
 use crate::ui::Reading;
 
@@ -13,27 +14,30 @@ pub async fn run(app: &Rc<App>) -> bool {
     if !open_book(app) {
         return false;
     }
-    let mut ok = true;
-    for minimap in [true, false] {
-        {
-            let mut model = app.model.borrow_mut();
-            if model.minimap_visible != minimap {
-                model.toggle_minimap();
+    let fonts = value("--font").map_or(ReadingFont::ALL.to_vec(), |name| {
+        ReadingFont::ALL.into_iter().filter(|f| format!("{f:?}").eq_ignore_ascii_case(&name)).collect()
+    });
+    let words = number("--words", 60.0) as usize;
+    let mut ok = !fonts.is_empty();
+    for font in fonts {
+        for (scale, minimap) in [(1.0, true), (0.6, false), (1.6, true)] {
+            {
+                let mut model = app.model.borrow_mut();
+                if model.minimap_visible != minimap {
+                    model.toggle_minimap();
+                }
+                model.change(|s| (s.font, s.text_scale) = (font, scale));
             }
-        }
-        for scale in [1.0, 0.6, 1.6] {
-            app.model.borrow_mut().change(|s| s.text_scale = scale);
             app.refresh();
             wait(0.4).await;
-            ok &= holds(app, if minimap { 170 } else { 164 });
+            ok &= holds(app, words).await;
         }
     }
-    app.model.borrow_mut().change(|s| s.text_scale = 1.0);
     ok
 }
 
-/// Its own words each time, a thousand between them.
-fn holds(app: &Rc<App>, count: usize) -> bool {
+/// Carries on from the last word looked at.
+async fn holds(app: &Rc<App>, count: usize) -> bool {
     let place = app.screen.borrow().colours.place;
     let page = app.screen.borrow().colours.page;
     let (mut seen, mut furthest, mut worst) = (0, 0.0f32, String::new());
@@ -63,7 +67,10 @@ fn holds(app: &Rc<App>, count: usize) -> bool {
         let to = app.ui.global::<Reading>();
         let density = app.ui.window().scale_factor();
         let (x, y, reach) = (to.get_anchor_x(), to.get_centre_y(), to.get_reach());
-        let Some(centre) = red_centre(&shot, place, page, density, (y - reach + 13.0, y + reach - 13.0)) else {
+        // The minimap's own mark is red too.
+        let across = if app.model.borrow().minimap_visible { crate::map::WIDTH as f32 } else { 0.0 };
+        let across = shot.width() as usize - (across * density) as usize;
+        let Some(centre) = red_centre(&shot, place, page, density, across, (y - reach + 13.0, y + reach - 13.0)) else {
             println!("  no red letter in {}", token.text);
             return false;
         };
@@ -72,15 +79,19 @@ fn holds(app: &Rc<App>, count: usize) -> bool {
             (furthest, worst) = (off, token.text.clone());
         }
         seen += 1;
+        if seen % 50 == 0 {
+            wait(0.0).await;
+        }
     }
-    let size = app.model.borrow().settings().text_scale;
-    println!("{seen} words through the window, text at {size}: furthest {furthest:.3} pt ({worst})");
+    let settings = app.model.borrow().settings().clone();
+    let density = app.ui.window().scale_factor();
+    println!("{seen} words through the window, {:?} at {}, {density} pixels to a point: furthest {furthest:.3} pt ({worst})", settings.font, settings.text_scale);
     furthest < 0.1
 }
 
 /// The middle of the red ink, in points. Its edges are part covered pixels, so how red the first and last columns get
 /// says how far into them the letter goes.
-fn red_centre(shot: &slint::SharedPixelBuffer<slint::Rgba8Pixel>, place: u32, page: u32, density: f32, rows: (f32, f32)) -> Option<f32> {
+fn red_centre(shot: &slint::SharedPixelBuffer<slint::Rgba8Pixel>, place: u32, page: u32, density: f32, across: usize, rows: (f32, f32)) -> Option<f32> {
     let part = |hex: u32, shift: u32| (hex >> shift & 0xFF) as f32;
     // Along the line from the page's colour to the red one, and not off to one side of it as the other ink is.
     let way = [16, 8, 0].map(|s| part(place, s) - part(page, s));
@@ -92,7 +103,7 @@ fn red_centre(shot: &slint::SharedPixelBuffer<slint::Rgba8Pixel>, place: u32, pa
         let from = [f32::from(p.r) - part(page, 16), f32::from(p.g) - part(page, 8), f32::from(p.b) - part(page, 0)];
         let along = from.iter().zip(way).map(|(a, b)| a * b).sum::<f32>() / long;
         let aside: f32 = from.iter().zip(way).map(|(a, b)| (a - b * along).powi(2)).sum::<f32>().sqrt();
-        if along > 0.02 && aside < 12.0 {
+        if along > 0.02 && aside < 12.0 && i % wide < across {
             columns[i % wide] = columns[i % wide].max(along.min(1.0));
         }
     }

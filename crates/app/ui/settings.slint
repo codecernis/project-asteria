@@ -82,7 +82,8 @@ component Row inherits HorizontalLayout {
     }
     VerticalLayout {
         alignment: center;
-        HorizontalLayout { spacing: 8px; @children }
+        horizontal-stretch: 0;
+        HorizontalLayout { alignment: end; spacing: 8px; @children }
     }
 }
 
@@ -410,7 +411,7 @@ export component SettingsWindow inherits Window {
                     Text { text: Choices.version; font-size: 13px; color: Theme.text; }
                     Text { text: "Literata and Nunito are used under the SIL Open Font License."; font-size: 10px; color: Theme.faint; wrap: word-wrap; }
                 }
-                AboutSlint { width: 110px; height: 60px; }
+                AboutSlint { width: 120px; height: 90px; }
             }
         }
     }

@@ -31,13 +31,10 @@ fn main() -> ExitCode {
 }
 
 fn run(library: Library) -> Result<(), slint::PlatformError> {
-    slint::BackendSelector::new()
-        .backend_name("winit".into())
-        .renderer_name(std::env::var("ASTERIA_RENDERER").unwrap_or("femtovg".into()))
-        .with_winit_window_attributes_hook(platform::window_attributes)
-        .select()?;
+    platform::start(&std::env::var("ASTERIA_RENDERER").unwrap_or("femtovg".into()))?;
     let app = App::new(Model::new(library))?;
     app.ui.show()?;
+    app.hear_the_system();
     app.start_library();
     selftest::run(&app);
     slint::run_event_loop()?;

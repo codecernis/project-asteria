@@ -1,21 +1,24 @@
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::ffi::CString;
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
+use std::ptr::NonNull;
 
 use block2::RcBlock;
 use objc2::rc::Retained;
-use objc2::runtime::{AnyObject, NSObjectProtocol, ProtocolObject};
+use objc2::runtime::{AnyClass, AnyObject, Imp, NSObjectProtocol, ProtocolObject, Sel};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSApplication, NSApplicationActivationOptions, NSCursor, NSEvent, NSEventModifierFlags, NSEventType, NSModalResponse, NSModalResponseOK, NSOpenPanel,
     NSRunningApplication, NSView, NSWindow, NSWorkspace, NSWorkspaceOpenConfiguration,
+    NSWorkspaceScreensDidSleepNotification,
 };
 use objc2_foundation::{
-    NSActivityOptions, NSArray, NSBundle, NSFileManager, NSObject, NSPoint, NSProcessInfo, NSRect, NSRunLoop, NSRunLoopCommonModes, NSString, NSURL,
+    NSActivityOptions, NSArray, NSBundle, NSFileManager, NSNotification, NSObject, NSPoint, NSProcessInfo, NSRect, NSRunLoop, NSRunLoopCommonModes, NSString, NSURL,
 };
 use objc2_quartz_core::{CADisplayLink, CAFrameRateRange};
 use objc2_uniform_type_identifiers::UTType;
+use slint::PlatformError;
 use slint::winit_030::winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::winit_030::winit::platform::macos::WindowAttributesExtMacOS;
 use slint::winit_030::winit::window::{Window, WindowAttributes};
@@ -113,8 +116,63 @@ impl Drop for Awake {
     }
 }
 
+/// The one menu bar is the book window's. Slint would swap in its own whenever Settings came forward.
+pub fn start(renderer: &str) -> Result<(), PlatformError> {
+    let backend = i_slint_backend_winit::Backend::builder().with_renderer_name(renderer).with_window_attributes_hook(window_attributes)
+        .with_default_menu_bar(false).build()?;
+    slint::platform::set_platform(Box::new(backend)).map_err(|error| PlatformError::from(error.to_string()))
+}
+
+thread_local! {
+    static MAY_LEAVE: RefCell<Option<Box<dyn Fn() -> bool>>> = const { RefCell::new(None) };
+}
+
+/// Quit from the Dock, a log-out or a shutdown never gets as far as the end of `main`, so it's asked here whether the app
+/// may go, and this has to leave everything saved.
+pub fn on_leave(may: impl Fn() -> bool + 'static) {
+    const CANCEL: usize = 0;
+    const NOW: usize = 1;
+    extern "C-unwind" fn should_terminate(_: *mut AnyObject, _: Sel, _: *mut AnyObject) -> usize {
+        MAY_LEAVE.with_borrow(|may| if may.as_ref().is_none_or(|may| may()) { NOW } else { CANCEL })
+    }
+    MAY_LEAVE.set(Some(Box::new(may)));
+    let Some(main) = MainThreadMarker::new() else { return };
+    let Some(delegate) = NSApplication::sharedApplication(main).delegate() else { return };
+    let class: *const AnyClass = AsRef::<AnyObject>::as_ref(&*delegate).class();
+    // SAFETY: winit's delegate doesn't answer this message itself, and the types are the ones AppKit asks with: an object
+    // and a selector, then the application, for an NSUInteger.
+    unsafe {
+        let ask: extern "C-unwind" fn(*mut AnyObject, Sel, *mut AnyObject) -> usize = should_terminate;
+        objc2::ffi::class_addMethod(class.cast_mut(), sel!(applicationShouldTerminate:), std::mem::transmute::<_, Imp>(ask), c"Q@:@".as_ptr());
+        // Which messages a delegate answers is only looked up when it's set.
+        let app = NSApplication::sharedApplication(main);
+        app.setDelegate(None);
+        app.setDelegate(Some(&delegate));
+    }
+}
+
+pub fn on_screen_sleep(act: impl Fn() + 'static) {
+    let block = RcBlock::new(move |_: NonNull<NSNotification>| act());
+    let center = NSWorkspace::sharedWorkspace().notificationCenter();
+    // SAFETY: with no queue it's called on the thread that posts it, which for this one is the main thread.
+    let watch = unsafe { center.addObserverForName_object_queue_usingBlock(Some(NSWorkspaceScreensDidSleepNotification), None, None, &block) };
+    // For as long as the app runs.
+    std::mem::forget(watch);
+}
+
+/// Opens where it was left, the size it was; in the middle the first time.
+pub fn remember_place(window: &Window) {
+    let Ok(RawWindowHandle::AppKit(handle)) = window.window_handle().map(|h| h.as_raw()) else { return };
+    // SAFETY: winit's handle points at its live NSView, and this is the main thread.
+    let view: &NSView = unsafe { handle.ns_view.cast().as_ref() };
+    if let Some(window) = view.window() {
+        window.center();
+        window.setFrameAutosaveName(&NSString::from_str("main"));
+    }
+}
+
 /// The page goes right up to the top, with the window's three buttons over it.
-pub fn window_attributes(attributes: WindowAttributes) -> WindowAttributes {
+fn window_attributes(attributes: WindowAttributes) -> WindowAttributes {
     attributes.with_titlebar_transparent(true).with_title_hidden(true).with_fullsize_content_view(true)
         .with_resizable(!crate::selftest::requested())
 }

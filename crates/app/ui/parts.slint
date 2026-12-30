@@ -28,6 +28,19 @@ export component Arrive inherits Rectangle {
     }
 }
 
+// Drawn, because the system's font has no such letter.
+export component Cross inherits Path {
+    in property <color> colour;
+    width: 8px;
+    height: 8px;
+    viewbox-width: 8;
+    viewbox-height: 8;
+    commands: "M1 1 L7 7 M7 1 L1 7";
+    stroke: root.colour;
+    stroke-width: 1.6px;
+    stroke-line-cap: round;
+}
+
 // Something went wrong. A click puts it away.
 export component Problem inherits Rectangle {
     in property <string> message;
@@ -47,7 +60,7 @@ export component Problem inherits Rectangle {
         padding-right: 14px;
         spacing: 10px;
         Text { text: root.message; color: Theme.panel; font-size: 12px; wrap: word-wrap; horizontal-stretch: 1; }
-        Text { text: "✕"; color: Theme.panel; font-size: 10px; font-weight: 700; vertical-alignment: center; }
+        VerticalLayout { alignment: center; Cross { colour: Theme.panel; } }
     }
     touch := TouchArea { clicked => { root.closed(); } }
 }

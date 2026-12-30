@@ -82,6 +82,7 @@ impl SettingsPage {
         let settings = model.settings();
         let to = self.ui.global::<Choices>();
         paint(&colours(settings.theme), &self.ui.global::<Theme>());
+        crate::app::dress_window(self.ui.window(), &colours(settings.theme));
         self.ui.global::<Motion>().set_reduced(platform::reduces_motion());
         let wpm = default_wpm(app.model.borrow().settings().default_wpm, model.progress.wpm);
         to.set_wpm(wpm as i32);

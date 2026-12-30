@@ -21,6 +21,9 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 **Being rebuilt in Rust and Slint** on the branch `feat/rust` since 2026-12-30, on Kyle's word. Progress: [RUST.md](RUST.md). [Handover](superpowers/specs/2026-12-30-rust-handover.md), [loop](../LOOP.md). The Swift app stays the one in use.
 
 - Part 1, the reading rules, is done: `crates/core`, checked word for word against Swift over five books, 8.3 million words, no difference.
+- Parts 2 to 4, the reader, library, page view, chapter list and settings, work in a window and have been looked at in all four themes. Not yet proven with real key presses, and not compared screen by screen with Swift.
+- Three Sonnet helpers are on the Mac app, the Linux build and the key tests. Their work is on local branches named `worktree-agent-…`, not merged into this one yet.
+- Not proven: late words at 400 wpm (Swift 0, Rust 2 in the one run so far), the 30-minute read. Both need the Mac plugged in, awake and quiet.
 - Every Swift rule test has a Rust twin, and `scripts/test-twins` fails if one goes missing.
 - Known difference: a title starting with `…` or a Roman-numeral sign may sort in another place.
 
