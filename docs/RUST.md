@@ -22,7 +22,7 @@ Plan: draw the word in `crates/shell`, prove the red letter, then `crates/app`: 
 - [x] The word: shaped by harfrust, outlines by skrifa, drawn by tiny-skia. `cargo test -p asteria-shell --test word`: 1,000 words, five fonts, three sizes, at most 0.073 pt off on ordinary pixels, 0.029 on Retina. A word takes 0.8 ms
 - [x] Letters sit where macOS puts them: `scripts/compare-words HOME`, 7,270 real words, three fonts, five sizes
 - [ ] The reading screen: word, guides, play, hold, speed, jumps, blink, status windows, nod-off, ramp
-- [ ] The red letter on screen, through Slint
+- [x] The red letter on screen, through Slint: `--selftest anchor --words 1000`, three fonts, three sizes, Retina and ordinary pixels (`SLINT_SCALE_FACTOR=1`), 1,000 words each, 553 of them different. At most 0.062 pt off. With the word nudged one pixel it fails. On ordinary pixels the window was 1920 by 1200 points, so its usual size there is only covered by the test of the word above
 - [ ] The clock: drift and late words beside Swift's. `scripts/compare-timing HOME`, two minutes each, minimap on, on battery, 2026-12-30 14:40. Drift passes; 400 wpm needs another go, with the Mac plugged in and quiet:
 
   | wpm | Swift drift | Rust drift | Swift late | Rust late | Swift work per word | Rust work per word |

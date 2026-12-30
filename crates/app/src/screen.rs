@@ -249,6 +249,12 @@ impl Screen {
         })
     }
 
+    /// For self-tests: a word as it's shown, but black with a pure red letter, at any number of pixels to a point.
+    pub fn redrawn(&self, token: &Token, density: f32) -> Option<Picture> {
+        let word = Word { text: &token.text, anchor: token.anchor_range(), ink: 0x000000, anchor_ink: 0xFF0000 };
+        self.big.draw(&word, Stage { density, ..self.stage? }.spot())
+    }
+
     /// With a frame to spare, draws the word that comes next, so that when it's due it only has to be shown.
     /// Returns whether there was anything to do.
     pub fn look_ahead(&mut self, reader: &Reader) -> bool {

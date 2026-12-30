@@ -14,7 +14,7 @@ The rebuild on `feat/rust`, from 2026-12-30. Newest at the top.
 
 | Call | Why |
 | --- | --- |
-| The red letter in the real window is measured in three steps, with the limit still 0.1 pt: the window shows exactly the pixels drawn, the letter's middle is right when the word is drawn eight times finer, and the screen's pixels don't move its balance point | Read straight off a screen's blurred edges, the middle can be out by up to 0.27 pt with the letter in the right place. The Swift check draws four times finer for the same reason. The rough reading is still printed |
+| The red letter in the real window is measured in three steps, with the limit still 0.1 pt: the window shows exactly the pixels drawn, the letter's middle is right when the word is drawn eight times finer, and the screen's pixels don't move its balance point | Read straight off a screen's blurred edges, the middle can be out by up to 0.31 pt with the letter in the right place. The Swift check draws four times finer for the same reason. The rough reading is still printed |
 | The system is asked before the app goes, by adding one method to winit's own app delegate | Quit from the Dock, a log-out and a shutdown don't pass through the window. winit has no hook for it |
 | `i-slint-backend-winit` 1.19.1 is named in `Cargo.toml` | It's already in Slint. Only there can Slint's default menu bar be turned off, which would replace ours when Settings is in front |
 | Questions are sheets drawn in the window, not macOS alerts | One set of screens for the Mac and Linux |
