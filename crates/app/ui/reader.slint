@@ -186,13 +186,15 @@ component EndPage inherits Rectangle {
     VerticalLayout {
         alignment: center;
         spacing: 14px;
+        // The page starts below the title bar, but it's centred in the whole window.
+        padding-bottom: 28px;
         HorizontalLayout {
             alignment: center;
             if Reading.end-has-cover: Rectangle {
                 width: 100px;
                 height: 150px;
                 border-radius: 6px;
-                drop-shadow-blur: 18px;
+                drop-shadow-blur: 36px;
                 drop-shadow-offset-y: 6px;
                 drop-shadow-color: #00000066;
                 background: Theme.panel;

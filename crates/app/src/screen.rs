@@ -128,6 +128,11 @@ impl Screen {
     }
 
     /// New colours or a new typeface: everything drawn by hand is drawn again.
+    /// How wide interface text comes out.
+    pub fn plain_width(&self, text: &str, size: f32) -> f32 {
+        self.plain.width(text, size)
+    }
+
     pub fn dress(&mut self, model: &Model, ui: &Book) {
         let family = family(model.settings().font);
         self.big = faces::open(family, Weight::Medium, &self.others);
@@ -183,7 +188,7 @@ impl Screen {
         to.set_guides(settings.guides);
         to.set_playing(playing);
         to.set_finished(reader.at_end());
-        to.set_chapter(reader.chapter().title.as_str().into());
+        to.set_chapter(crate::shelf::start(&reader.chapter().title).into());
         to.set_time_left(wording::time_left(reader.seconds_left_in_chapter()).into());
         to.set_chapter_fraction(reader.chapter_fraction() as f32);
         to.set_speed(wording::speed(reader.wpm(), reader.slowed()).into());
@@ -192,11 +197,11 @@ impl Screen {
         to.set_chrome_opacity(dimmed(0.45));
         to.set_map_opacity(dimmed(0.4));
         self.show_card(reader, stage, &to, now);
+        to.set_notice(wording::notice(reader.stop()).into());
         if !playing {
             let place = BookPlace::new(reader);
             to.set_place_long(place.long().into());
             to.set_place_short(place.short().into());
-            to.set_notice(wording::notice(reader.stop()).into());
             let hints = if settings.key_hints { self.hints(reader.can_go_back(), stage.width) } else { Vec::new() };
             // A new list is a new row of words to lay out, so only when it's different.
             if !same(&to.get_hints(), &hints) {
@@ -368,7 +373,7 @@ impl Screen {
     }
 
     fn show_end(&self, reader: &Reader, density: f32, to: &Reading) {
-        to.set_end_title(reader.book().title.as_str().into());
+        to.set_end_title(crate::shelf::start(&reader.book().title).into());
         let serif = faces::open(Family::Serif, Weight::Medium, &self.others);
         let size = serif.width("The end", 32.0).ceil() + 2.0;
         let words = Paragraphs::new(&serif, &[Piece { text: "The end".into(), ink: self.colours.text, behind: None }], 32.0, size, 0.0);

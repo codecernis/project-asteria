@@ -10,11 +10,11 @@ use objc2::runtime::{AnyClass, AnyObject, Imp, NSObjectProtocol, ProtocolObject,
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSApplication, NSApplicationActivationOptions, NSCursor, NSEvent, NSEventModifierFlags, NSEventType, NSModalResponse, NSModalResponseOK, NSOpenPanel,
-    NSRunningApplication, NSView, NSWorkspace, NSWorkspaceOpenConfiguration,
+    NSRunningApplication, NSView, NSWindow, NSWorkspace, NSWorkspaceOpenConfiguration,
     NSWorkspaceScreensDidSleepNotification,
 };
 use objc2_foundation::{
-    NSActivityOptions, NSArray, NSBundle, NSFileManager, NSNotification, NSObject, NSPoint, NSProcessInfo, NSRunLoop, NSRunLoopCommonModes, NSString, NSURL,
+    NSActivityOptions, NSArray, NSBundle, NSFileManager, NSNotification, NSObject, NSPoint, NSProcessInfo, NSRect, NSRunLoop, NSRunLoopCommonModes, NSString, NSURL,
 };
 use objc2_quartz_core::{CADisplayLink, CAFrameRateRange};
 use objc2_uniform_type_identifiers::UTType;
@@ -189,17 +189,135 @@ pub fn footprint() -> f64 {
 
 /// For self-tests: a key through the app's own event queue, so the real key handling runs.
 pub fn post_key(window: &Window, down: bool, code: u16, typed: &str, command: bool) {
+    post_key_with(window, down, code, typed, Held { command, ..Held::default() });
+}
+
+/// What a posted key says about itself besides which key it is.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Held {
+    pub command: bool,
+    pub shift: bool,
+    /// Sent by the system because the key is still down.
+    pub repeat: bool,
+}
+
+pub fn post_key_with(window: &Window, down: bool, code: u16, typed: &str, held: Held) {
     let Some(main) = MainThreadMarker::new() else { return };
     let Ok(RawWindowHandle::AppKit(handle)) = window.window_handle().map(|h| h.as_raw()) else { return };
     // SAFETY: winit's handle points at its live NSView, and this is the main thread.
     let view: &NSView = unsafe { handle.ns_view.cast().as_ref() };
     let number = view.window().map_or(0, |w| w.windowNumber());
     let typed = NSString::from_str(typed);
+    let mut flags = NSEventModifierFlags::empty();
+    flags.set(NSEventModifierFlags::Command, held.command);
+    flags.set(NSEventModifierFlags::Shift, held.shift);
     let event = NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
-        if down { NSEventType::KeyDown } else { NSEventType::KeyUp }, NSPoint::ZERO,
-        if command { NSEventModifierFlags::Command } else { NSEventModifierFlags::empty() }, now(), number, None, &typed, &typed, false, code);
+        if down { NSEventType::KeyDown } else { NSEventType::KeyUp }, NSPoint::ZERO, flags, now(), number, None, &typed, &typed, held.repeat, code);
     if let Some(event) = event {
         NSApplication::sharedApplication(main).postEvent_atStart(&event, false);
+    }
+}
+
+/// For self-tests: ⌘ with a key exactly as a keyboard sends it, with the letters macOS itself gives that key.
+pub fn post_command(code: u16) {
+    use objc2_core_graphics::{CGEvent, CGEventFlags};
+    let Some(main) = MainThreadMarker::new() else { return };
+    for down in [true, false] {
+        let made = CGEvent::new_keyboard_event(None, code, down);
+        CGEvent::set_flags(made.as_deref(), CGEventFlags::MaskCommand);
+        if let Some(event) = made.and_then(|made| NSEvent::eventWithCGEvent(&made)) {
+            NSApplication::sharedApplication(main).postEvent_atStart(&event, false);
+        }
+    }
+}
+
+/// What a self-test does with the mouse.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mouse {
+    Down,
+    Drag,
+    Up,
+}
+
+/// For self-tests: the left button through the app's own event queue. `x` and `y` are points from the top left of the page.
+pub fn post_mouse(window: &Window, what: Mouse, x: f64, y: f64) {
+    let Some(main) = MainThreadMarker::new() else { return };
+    let Ok(RawWindowHandle::AppKit(handle)) = window.window_handle().map(|h| h.as_raw()) else { return };
+    // SAFETY: winit's handle points at its live NSView, and this is the main thread.
+    let view: &NSView = unsafe { handle.ns_view.cast().as_ref() };
+    let number = view.window().map_or(0, |w| w.windowNumber());
+    let kind = match what {
+        Mouse::Down => NSEventType::LeftMouseDown,
+        Mouse::Drag => NSEventType::LeftMouseDragged,
+        Mouse::Up => NSEventType::LeftMouseUp,
+    };
+    // AppKit counts from the bottom.
+    let at = NSPoint::new(x, view.frame().size.height - y);
+    let event = NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
+        kind, at, NSEventModifierFlags::empty(), now(), number, None, 0, 1, if what == Mouse::Up { 0.0 } else { 1.0 });
+    if let Some(event) = event {
+        NSApplication::sharedApplication(main).postEvent_atStart(&event, false);
+    }
+}
+
+/// Something on screen, as a screen reader sees it, with its middle in points from the top left of the page.
+#[derive(Clone, Debug)]
+pub struct Control {
+    pub role: String,
+    pub label: String,
+    pub value: String,
+    pub x: f64,
+    pub y: f64,
+}
+
+/// For self-tests: everything the window tells a screen reader about, so a click can land on a button by its name.
+pub fn controls(window: &Window) -> Vec<Control> {
+    let Ok(RawWindowHandle::AppKit(handle)) = window.window_handle().map(|h| h.as_raw()) else { return Vec::new() };
+    // SAFETY: winit's handle points at its live NSView, and this is the main thread.
+    let view: &NSView = unsafe { handle.ns_view.cast().as_ref() };
+    let Some(on) = view.window() else { return Vec::new() };
+    let mut all = Vec::new();
+    walk(view, &on, view.frame().size.height, 0, &mut all);
+    all
+}
+
+fn walk(node: &AnyObject, window: &NSWindow, tall: f64, depth: usize, all: &mut Vec<Control>) {
+    // SAFETY: each is asked only of an object that says it answers it, and returns what NSAccessibility says it does.
+    unsafe {
+        let answers = |what| -> bool { msg_send![node, respondsToSelector: what] };
+        let text = |what| -> String {
+            if !answers(what) {
+                return String::new();
+            }
+            let got: Option<Retained<AnyObject>> = if what == sel!(accessibilityRole) {
+                msg_send![node, accessibilityRole]
+            } else if what == sel!(accessibilityTitle) {
+                msg_send![node, accessibilityTitle]
+            } else if what == sel!(accessibilityLabel) {
+                msg_send![node, accessibilityLabel]
+            } else {
+                msg_send![node, accessibilityValue]
+            };
+            got.map_or_else(String::new, |o| {
+                let said: Retained<NSString> = msg_send![&*o, description];
+                said.to_string()
+            })
+        };
+        if answers(sel!(accessibilityRole)) && answers(sel!(accessibilityFrame)) {
+            let frame: NSRect = msg_send![node, accessibilityFrame];
+            let at = window.convertRectFromScreen(frame);
+            let (title, label) = (text(sel!(accessibilityTitle)), text(sel!(accessibilityLabel)));
+            all.push(Control {
+                role: text(sel!(accessibilityRole)), label: if title.is_empty() { label } else { title }, value: text(sel!(accessibilityValue)),
+                x: at.origin.x + at.size.width / 2.0, y: tall - at.origin.y - at.size.height / 2.0,
+            });
+        }
+        if depth < 24 && answers(sel!(accessibilityChildren)) {
+            let children: Option<Retained<NSArray<AnyObject>>> = msg_send![node, accessibilityChildren];
+            for child in children.iter().flat_map(|c| c.iter()) {
+                walk(&child, window, tall, depth + 1, all);
+            }
+        }
     }
 }
 

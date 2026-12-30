@@ -1,12 +1,13 @@
 //! Saves pictures of the window to look at. `--out FOLDER` and then either one place in a book (`--at CHAPTER:WORD`,
 //! `--playing`), or `--tour`, every screen in turn, in the theme `--theme` names, or
+//! `--hard`, the book's biggest status window, longest word and longest short message, found the way the Swift app's test does, or
 //! `--shelves`, the library in every state, starting empty, with the EPUBs in `--epubs`.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use asteria_core::{Tag, ThemeName};
+use asteria_core::{Tag, ThemeName, Token};
 use slint::{ComponentHandle, Window};
 
 use super::{has, open_book, press, until, value, wait};
@@ -26,6 +27,9 @@ pub async fn run(app: &Rc<App>) -> bool {
     if !open_book(app) {
         return false;
     }
+    if has("--hard") {
+        return hard(app, &out).await;
+    }
     let at = value("--at").unwrap_or("0:0".into());
     let (chapter, word) = at.split_once(':').unwrap_or((&at, "0"));
     go(app, chapter.parse().unwrap_or(0), word.parse().unwrap_or(0));
@@ -35,6 +39,41 @@ pub async fn run(app: &Rc<App>) -> bool {
         wait(1.0).await;
     }
     save(app.ui.window(), &out.join(format!("{}.ppm", value("--name").unwrap_or("look".into()))))
+}
+
+async fn hard(app: &Rc<App>, out: &Path) -> bool {
+    type Score = fn(&Token) -> usize;
+    let picks: [(&str, Score); 3] = [
+        ("big-card", |t| if t.tag == Tag::Card { t.text.chars().count() } else { 0 }),
+        ("long-word", |t| if t.tag == Tag::Card { 0 } else { t.text.chars().count() }),
+        ("system", |t| if t.tag == Tag::System && t.sentence > 3 && t.text.chars().count() < 12 { t.text.chars().count() } else { 0 }),
+    ];
+    let mut found = [(0, 0, 0); 3];
+    {
+        let mut model = app.model.borrow_mut();
+        let Some(reader) = &mut model.reader else { return false };
+        for c in 0..reader.book().chapters.len().min(300) {
+            reader.go_to_chapter(c);
+            for (t, token) in reader.chapter().tokens.iter().enumerate() {
+                for (best, (_, score)) in found.iter_mut().zip(picks) {
+                    if score(token) > best.0 {
+                        *best = (score(token), c, t);
+                    }
+                }
+            }
+        }
+    }
+    let mut ok = true;
+    for ((size, chapter, word), (name, _)) in found.into_iter().zip(picks) {
+        if size > 0 {
+            go(app, chapter, word as isize);
+            wait(0.6).await;
+            ok &= save(app.ui.window(), &out.join(format!("{name}.ppm")));
+        }
+    }
+    go(app, 0, 60);
+    wait(0.6).await;
+    ok && save(app.ui.window(), &out.join("start.ppm"))
 }
 
 fn go(app: &Rc<App>, chapter: usize, word: isize) {

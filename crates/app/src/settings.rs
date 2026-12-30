@@ -32,8 +32,8 @@ pub struct SettingsPage {
     choice: Cell<Option<(Pacing, i64, bool, bool)>>,
     clock: RefCell<Option<Clock>>,
     focused: Cell<bool>,
-    /// What the four themes are drawn in now.
-    swatches: Cell<Option<ReadingFont>>,
+    /// The font the four themes are drawn in now, and how fine.
+    swatches: Cell<Option<(ReadingFont, u32)>>,
 }
 
 impl SettingsPage {
@@ -48,9 +48,18 @@ impl SettingsPage {
         connect(app, &to);
         let (weak, back) = (Rc::downgrade(app), Rc::downgrade(&page));
         page.ui.window().on_winit_window_event(move |_, event| {
-            if let (WindowEvent::Focused(on), Some(page), Some(app)) = (event, back.upgrade(), weak.upgrade()) {
-                page.focused.set(*on);
-                page.show(&app);
+            if let (Some(page), Some(app)) = (back.upgrade(), weak.upgrade()) {
+                match event {
+                    WindowEvent::Focused(on) => {
+                        page.focused.set(*on);
+                        page.show(&app);
+                    }
+                    // The words are pictures, drawn for one screen. Slint hears of the new one after this.
+                    WindowEvent::ScaleFactorChanged { .. } => {
+                        let _ = slint::spawn_local(async move { page.show(&app) });
+                    }
+                    _ => {}
+                }
             }
             EventResult::Propagate
         });
@@ -100,18 +109,21 @@ impl SettingsPage {
         to.set_map(model.minimap_visible);
         to.set_hints(settings.key_hints);
         to.set_word_only(settings.word_only);
+        let screen = app.screen.borrow();
+        let wide = |text: &str| screen.plain_width(text, 12.0);
         let folder = model.library.books_folder();
-        to.set_folder(tilde(folder).into());
+        to.set_folder(shorten(&tilde(folder), 418.0, &wide).into());
         to.set_folder_custom(folder != model.library.default_folder());
         to.set_watching(settings.watching);
-        to.set_watched(settings.watch_folder.as_deref().map(|f| tilde(Path::new(f))).unwrap_or_default().into());
+        to.set_watched(settings.watch_folder.as_deref().map(|f| shorten(&tilde(Path::new(f)), 337.0, &wide)).unwrap_or_default().into());
         let lost = (model.watch_missing && settings.watching).then(|| "This folder can't be found.".to_owned());
         to.set_watch_problem([lost, model.watch_problem.clone()].into_iter().flatten().collect::<Vec<_>>().join("\n").into());
 
         if self.face.borrow().as_ref().is_none_or(|(font, _)| *font != settings.font) {
             *self.face.borrow_mut() = Some((settings.font, faces::open(family(settings.font), Weight::Medium, &app.screen.borrow().others)));
         }
-        if self.swatches.replace(Some(settings.font)) != Some(settings.font) || to.get_themes().row_count() == 0 {
+        let drawn = Some((settings.font, self.ui.window().scale_factor().to_bits()));
+        if self.swatches.replace(drawn) != drawn || to.get_themes().row_count() == 0 {
             to.set_themes(ModelRc::new(VecModel::from(self.draw_themes())));
         }
         let plays = to.get_tab() == 0 && !platform::reduces_motion();
@@ -122,6 +134,7 @@ impl SettingsPage {
         let stage = self.stage(settings.text_scale as f32);
         to.set_anchor_x(stage.anchor_x());
         to.set_reach(self.letters(&stage) * 1.05);
+        drop(screen);
         drop(model);
         self.show_word(app);
         self.run();
@@ -255,6 +268,25 @@ fn tilde(path: &Path) -> String {
         Some(rest) => format!("~/{}", rest.display()),
         None => path.display().to_string(),
     }
+}
+
+/// Short enough to fit, by leaving out the middle: a path's ends say the most.
+pub fn shorten(text: &str, room: f32, wide: &dyn Fn(&str) -> f32) -> String {
+    let letters: Vec<char> = text.chars().collect();
+    let cut = |keep: usize| -> String {
+        let head = keep.div_ceil(2);
+        letters[..head].iter().chain(&['…']).chain(&letters[letters.len() - (keep - head)..]).collect()
+    };
+    if wide(text) <= room {
+        return text.into();
+    }
+    // Keeping more is always wider, so the most that fits is found by halves.
+    let (mut fits, mut spills) = (0, letters.len());
+    while spills - fits > 1 {
+        let keep = (fits + spills) / 2;
+        if wide(&cut(keep)) <= room { fits = keep } else { spills = keep }
+    }
+    cut(fits)
 }
 
 fn connect(app: &Rc<App>, to: &Choices) {

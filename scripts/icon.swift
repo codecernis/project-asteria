@@ -1,5 +1,5 @@
 // Draws the app icon: one falling star, head in the anchor red, trail dissolving to the upper right.
-// Usage: swift icon.swift out.iconset
+// Usage: swift icon.swift out.iconset [RRGGBB]    another accent than the red, to tell a second build apart
 import AppKit
 
 let out = URL(filePath: CommandLine.arguments[1])
@@ -7,7 +7,7 @@ try FileManager.default.createDirectory(at: out, withIntermediateDirectories: tr
 func color(_ hex: Int, _ alpha: CGFloat = 1) -> NSColor {
     NSColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: alpha)
 }
-let red = 0xF38BA8
+let red = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2], radix: 16)! : 0xF38BA8
 func mix(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat { a + (b - a) * t }
 
 /// A five-pointed star with one point aimed at `facing` (radians): the way it falls.

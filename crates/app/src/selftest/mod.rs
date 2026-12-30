@@ -1,7 +1,18 @@
 //! Checks that need the real window, display and event queue. Run with `asteria-app --selftest NAME` and a home of its own.
 
 mod anchor;
+mod books;
+mod chapters;
+mod grid;
+mod harness;
+mod keys;
 mod look;
+mod marks;
+mod minimap;
+mod motion;
+mod resume;
+mod safety;
+mod settings;
 mod timing;
 
 use std::cell::RefCell;
@@ -36,8 +47,14 @@ fn number(flag: &str, otherwise: f64) -> f64 {
 /// Starts the one asked for, if any, and leaves with its answer.
 pub fn run(app: &Rc<App>) {
     let Some(name) = value("--selftest") else { return };
+    refuse_the_real_library(app);
+    give_up_after(number("--limit", if name == "timing" { 0.0 } else { 110.0 }));
     // Using the Mac mid-run must not pause the reader; only the focus test wants that.
     app.model.borrow_mut().ignores_focus = name != "focus";
+    // Timed from the very start, before anything here gets in the way.
+    if name == "launch" {
+        return grid::launch(app);
+    }
     let app = app.clone();
     let _ = slint::spawn_local(async move {
         // A window that can't resize isn't tiled, so tests are always this size.
@@ -55,17 +72,60 @@ pub fn run(app: &Rc<App>) {
             "timing" => timing::run(&app).await,
             "anchor" => anchor::run(&app).await,
             "look" => look::run(&app).await,
+            "keys" => keys::run(&app).await,
+            "chapters" => chapters::run(&app).await,
+            "resume" => resume::run(&app).await,
+            "blink" => marks::blink(&app).await,
+            "cards" => marks::cards(&app).await,
+            "nodoff" => marks::nodoff(&app).await,
+            "chapterend" => marks::chapterend(&app).await,
+            "minimap" => minimap::run(&app).await,
+            "library" => grid::library(&app).await,
+            "import" => books::import(&app).await,
+            "delete" => books::delete(&app).await,
+            "reset" => books::reset(&app).await,
+            "menu" => books::menu(&app).await,
+            "watch" => books::watch(&app).await,
+            "safety" => safety::run(&app).await,
+            "damage" => safety::damage(&app).await,
+            "settings" => settings::run(&app).await,
+            "motion" => motion::run(&app).await,
             _ => {
                 println!("unknown self-test {name}");
                 false
             }
         };
-        println!("{} {name}", if ok { "PASS" } else { "FAIL" });
-        if !ok {
-            std::process::exit(1);
-        }
-        let _ = slint::quit_event_loop();
+        end(&name, ok);
     });
+}
+
+fn end(name: &str, ok: bool) {
+    println!("{} {name}", if ok { "PASS" } else { "FAIL" });
+    if !ok {
+        std::process::exit(1);
+    }
+    let _ = slint::quit_event_loop();
+}
+
+/// These tests write, delete and reset, so never where someone's books are.
+fn refuse_the_real_library(app: &App) {
+    let real = asteria_shell::folders::data("Asteria");
+    let library = app.library();
+    if [library.root(), library.books_folder()].iter().any(|folder| asteria_core::Library::is_inside(folder, &real)) {
+        eprintln!("A self-test never runs on the real library.");
+        std::process::exit(2);
+    }
+}
+
+/// A test stuck in a loop would outlast any limit of its own, so this one is on a thread.
+fn give_up_after(seconds: f64) {
+    if seconds > 0.0 {
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_secs_f64(seconds));
+            println!("  FAIL still running after {seconds} s\nFAIL");
+            std::process::exit(1);
+        });
+    }
 }
 
 /// Slint's timers carry on whatever else is happening.

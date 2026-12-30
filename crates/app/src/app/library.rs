@@ -304,12 +304,12 @@ impl App {
 
     pub fn confirm_reset(self: &Rc<App>, book: &BookInfo) {
         let of = book.clone();
-        self.ask(&format!("Go back to the start of “{}”?", book.title), "", "Reset", move |app| app.model.borrow_mut().reset_book(&of));
+        self.ask(&format!("Go back to the start of “{}”?", crate::shelf::start(&book.title)), "", "Reset", move |app| app.model.borrow_mut().reset_book(&of));
     }
 
     pub fn confirm_delete(self: &Rc<App>, book: &BookInfo) {
         let of = book.clone();
-        let asks = format!("Move “{}” to the Trash?", book.title);
+        let asks = format!("Move “{}” to the Trash?", crate::shelf::start(&book.title));
         self.ask(&asks, "Your EPUB file and your reading place are kept.", "Move to Trash", move |app| app.delete(of));
     }
 
@@ -367,7 +367,7 @@ impl App {
                     let Some(app) = HERE.with_borrow(|app| app.upgrade()) else { return };
                     match went {
                         Ok(to) => *app.trashed.borrow_mut() = Some(to),
-                        Err(_) => app.model.borrow_mut().problem = Some(format!("Couldn't move {} to the Trash.", book.title)),
+                        Err(_) => app.model.borrow_mut().problem = Some(format!("Couldn't move {} to the Trash.", crate::shelf::start(&book.title))),
                     }
                     app.model.borrow_mut().reload();
                     app.refresh();

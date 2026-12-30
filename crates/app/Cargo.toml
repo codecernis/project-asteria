@@ -20,7 +20,8 @@ objc2-uniform-type-identifiers = { version = "=0.3.2", default-features = false,
 objc2 = "=0.6.5"
 # Slint's own, already in its tree: only here can its default menu bar be turned off.
 i-slint-backend-winit = { version = "=1.19.1", default-features = false }
-objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSCursor", "NSEvent", "NSGraphicsContext", "NSResponder", "NSScreen", "NSView", "NSWindow", "NSWorkspace", "NSAccessibility", "NSOpenPanel", "NSSavePanel", "NSPanel", "NSAppearance", "NSRunningApplication", "block2", "objc2-uniform-type-identifiers", "objc2-core-foundation", "objc2-quartz-core"] }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSCursor", "NSEvent", "NSGraphicsContext", "NSResponder", "NSScreen", "NSView", "NSWindow", "NSWorkspace", "NSAccessibility", "NSOpenPanel", "NSSavePanel", "NSPanel", "NSAppearance", "NSRunningApplication", "block2", "objc2-uniform-type-identifiers", "objc2-core-foundation", "objc2-quartz-core", "objc2-core-graphics"] }
+objc2-core-graphics = { version = "=0.3.2", default-features = false, features = ["std", "CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation"] }
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSGeometry", "NSObject", "NSProcessInfo", "NSRunLoop", "NSString", "NSNotification", "NSOperation", "NSArray", "NSBundle", "NSDictionary", "NSError", "NSFileManager", "NSURL", "block2", "objc2-core-foundation"] }
 objc2-quartz-core = { version = "=0.3.2", default-features = false, features = ["std", "CADisplayLink", "CAFrameRateRange", "objc2-core-foundation"] }
 

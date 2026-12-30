@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Hold this branch's importer against the released one: the same words on stdout and stderr, the same exit and the same
+# packs, byte for byte, for every EPUB.
+#   scripts/compare-packs [--hostile] DIR...    every *.epub under each DIR
+#   --hostile    also the broken and hostile EPUBs that tests/import.rs builds as it runs
+# OLD is the released source, 3e7d881 unless set. Each file goes into two fresh homes, so nothing is ever a reimport by
+# accident. Files are called by number, as the folders may hold private books: NAMES=1 names the ones that differ.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repo="$PWD"
+hostile=
+[[ "${1:-}" == "--hostile" ]] && { hostile=1; shift; }
+[[ $# -gt 0 || -n "$hostile" ]] || { echo "usage: scripts/compare-packs [--hostile] DIR..." >&2; exit 2; }
+for dir in "$@"; do [[ -d "$dir" ]] || { echo "no folder $dir" >&2; exit 2; }; done
+ref="${OLD:-3e7d881}"
+tmp="$(cd "$(mktemp -d)" && pwd -P)"
+trap 'chmod -R u+w "$tmp"; rm -rf "$tmp"' EXIT
+
+if git diff --quiet "$ref" -- src tests; then echo "src/ and tests/ are as in $ref"
+else echo "src/ or tests/ differ from $ref:"; git diff --stat "$ref" -- src tests; fi
+
+# Outside the repo, or cargo would take the old source for part of this workspace.
+mkdir "$tmp/source"
+git archive "$ref" -- Cargo.toml Cargo.lock src | tar -x -C "$tmp/source"
+(cd "$tmp/source" && CARGO_TARGET_DIR="$tmp/build" cargo build --release --offline --quiet --bin asteria-book)
+cargo build --release --offline --quiet -p asteria
+cp "$tmp/build/release/asteria-book" "$tmp/old-book"
+cp target/release/asteria-book "$tmp/new-book"
+
+if [[ -n "$hostile" ]]; then
+  # The tests make their EPUBs, import them and delete them. A stand-in for the importer keeps a copy of each.
+  mkdir "$tmp/hostile"
+  export CARGO_TARGET_DIR="$repo/target/hostile-corpus"
+  made="$(cargo test --offline -p asteria --test import --no-run 2>&1 | sed -n 's/.*Executable .*(\(.*\))$/\1/p')"
+  [[ "$made" == /* ]] || made="$repo/$made"
+  [[ -x "$made" ]] || { echo "build failed: no test program" >&2; exit 1; }
+  real="$CARGO_TARGET_DIR/debug/asteria-book"
+  mv "$real" "$real.real"
+  cat >"$real" <<STAND
+#!/bin/bash
+for a in "\$@"; do [[ -f "\$a" && "\$a" == *.epub ]] && cp "\$a" "$tmp/hostile/\$(uuidgen).epub" 2>/dev/null; done
+exec "$real.real" "\$@"
+STAND
+  chmod +x "$real"
+  "$made" --quiet >"$tmp/tests.log" 2>&1 || { echo "note: tests/import.rs didn't pass with the stand-in:"; grep -E "^test result|panicked" "$tmp/tests.log" | head; }
+  mv "$real.real" "$real"
+  unset CARGO_TARGET_DIR
+  echo "kept $(find "$tmp/hostile" -name '*.epub' | wc -l | tr -d ' ') EPUBs from tests/import.rs"
+  set -- "$@" "$tmp/hostile"
+fi
+
+# One side's run. What it says, and where its own folders are named, is made the same for both.
+run() { # side, label, arguments...
+  local side="$1" label="$2" at="$tmp/now/$1" code=0; shift 2
+  ASTERIA_HOME="$at/library" TMPDIR="$at/tmp" "$tmp/$side-book" "$@" >"$at/out" 2>"$at/err" || code=$?
+  { echo "== $label: exit $code"; echo "-- stdout"; cat "$at/out"; echo "-- stderr"; cat "$at/err"; } |
+    LC_ALL=C sed -E "s|$at|SIDE|g; s, in [0-9]+\.[0-9]+s\$,," >>"$at/said"
+}
+fresh() {
+  [[ ! -e "$tmp/now" ]] || chmod -R u+w "$tmp/now"
+  rm -rf "$tmp/now"
+  mkdir -p "$tmp/now/old/library" "$tmp/now/old/tmp" "$tmp/now/new/library" "$tmp/now/new/tmp"
+}
+# Everything left behind, leftovers and all. book.json says when it was imported, which is the one thing let off.
+settle() {
+  local side
+  for side in old new; do
+    find "$tmp/now/$side/library" -name book.json -exec env LC_ALL=C sed -i '' -E 's/"imported_at": ?[0-9]+/"imported_at":0/' {} +
+    (cd "$tmp/now/$side" && find library tmp | LC_ALL=C sort) >"$tmp/now/$side.list"
+  done
+}
+# What differs, in words that give nothing away.
+differs() {
+  local what=""
+  settle
+  cmp -s "$tmp/now/old/said" "$tmp/now/new/said" || what+=" messages"
+  cmp -s "$tmp/now/old.list" "$tmp/now/new.list" || what+=" file-names"
+  diff -rq "$tmp/now/old/library" "$tmp/now/new/library" >/dev/null 2>&1 || what+=" bytes"
+  printf '%s' "$what"
+}
+
+files=0 packed=0 written=0 bad=0
+while IFS= read -r -d '' file; do
+  files=$((files + 1))
+  fresh
+  for side in old new; do
+    run "$side" first import "$file"
+    run "$side" again import --porcelain "$file"
+    run "$side" kept import --porcelain --no-replace "$file"
+  done
+  what="$(differs)"
+  n="$(find "$tmp/now/new/library" -type f | wc -l | tr -d ' ')"
+  [[ -d "$tmp/now/new/library/books" && -n "$(ls "$tmp/now/new/library/books")" ]] && packed=$((packed + 1))
+  written=$((written + n))
+  if [[ -n "$what" ]]; then
+    bad=$((bad + 1))
+    echo "file $files differs:$what${NAMES:+ (${file##*/})}"
+  fi
+done < <(for dir in "$@"; do find "$dir" -type f -iname '*.epub' -print0 | LC_ALL=C sort -z; done)
+
+# The messages that don't depend on a book.
+fresh
+for side in old new; do
+  at="$tmp/now/$side"
+  run "$side" none
+  run "$side" no-file import
+  run "$side" odd-flag import --frobnicate x.epub
+  run "$side" no-folder import --books
+  run "$side" missing import "$at/not-here.epub"
+  run "$side" tidy tidy
+  echo "$at/gone" >"$at/library/library-folder"
+  run "$side" gone import x.epub
+  run "$side" gone-porcelain import --porcelain x.epub
+  rm "$at/library/library-folder"
+done
+what="$(differs)"
+[[ -z "$what" ]] || { bad=$((bad + 1)); echo "the command's own messages differ:$what"; }
+
+[[ $files -gt 0 ]] || { echo "no EPUBs found" >&2; exit 1; }
+echo "$files EPUBs, $packed made a pack, $written files written by each side"
+[[ $bad -eq 0 ]] || { echo "DIFFERENT: $bad" >&2; exit 1; }
+echo "IDENTICAL: messages, exits and every byte (but imported_at)"
