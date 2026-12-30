@@ -55,6 +55,10 @@ impl Map {
     }
 
     fn follow(&mut self) {
+        // Made before its window is laid out. Scrolling for no height at all would leave it further down than it need be.
+        if self.height <= 0.0 {
+            return;
+        }
         let Some(bar) = self.layout.rects(self.anchor).next() else { return };
         self.offset = MinimapLayout::scroll(self.offset, bar.center().1, self.height, self.layout.height);
     }
