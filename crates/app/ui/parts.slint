@@ -1,4 +1,4 @@
-import { Theme, Motion } from "theme.slint";
+import { Theme, Motion, Words } from "theme.slint";
 
 export component ProgressLine inherits Rectangle {
     in property <float> fraction;
@@ -31,8 +31,8 @@ export component Arrive inherits Rectangle {
 // Drawn, because the system's font has no such letter.
 export component Cross inherits Path {
     in property <color> colour;
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     viewbox-width: 8;
     viewbox-height: 8;
     commands: "M1 1 L7 7 M7 1 L1 7";
@@ -59,7 +59,7 @@ export component Problem inherits Rectangle {
         padding-left: 14px;
         padding-right: 14px;
         spacing: 10px;
-        Text { text: root.message; color: Theme.panel; font-size: 12px; wrap: word-wrap; horizontal-stretch: 1; }
+        Words { text: root.message; color: Theme.panel; font-size: 12px; wrap: word-wrap; horizontal-stretch: 1; }
         VerticalLayout { alignment: center; Cross { colour: Theme.panel; } }
     }
     touch := TouchArea { clicked => { root.closed(); } }

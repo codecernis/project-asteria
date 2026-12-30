@@ -1,5 +1,5 @@
-import { AboutSlint } from "std-widgets.slint";
-import { Theme, Motion } from "theme.slint";
+import { AboutSlint, Palette } from "std-widgets.slint";
+import { Theme, Motion, Words } from "theme.slint";
 import { Pill, Drawn, Reading-Text } from "library.slint";
 
 export struct Swatch { name: string, page: color, word: Drawn }
@@ -77,8 +77,8 @@ component Row inherits HorizontalLayout {
         alignment: center;
         spacing: 2px;
         horizontal-stretch: 1;
-        Text { text: root.title; font-size: 13px; color: Theme.text; }
-        if root.help != "": Text { text: root.help; font-size: 10px; color: Theme.faint; }
+        Words { text: root.title; font-size: 13px; color: Theme.text; }
+        if root.help != "": Words { text: root.help; font-size: 10px; color: Theme.faint; }
     }
     VerticalLayout {
         alignment: center;
@@ -151,7 +151,7 @@ component Option inherits Rectangle {
     accessible-checkable: true;
     accessible-checked: root.on;
     accessible-action-default => { root.clicked(); }
-    label := Text { text: root.text; font-size: 12px; font-weight: root.on ? 500 : 400; color: root.on ? Theme.text : Theme.secondary; }
+    label := Words { text: root.text; font-size: 12px; heavy: root.on ? 500 : 400; color: root.on ? Theme.text : Theme.secondary; }
     TouchArea { clicked => { root.clicked(); } }
 }
 
@@ -223,7 +223,7 @@ component Tab inherits Rectangle {
         stroke-line-cap: round;
         stroke-line-join: round;
     }
-    Text { y: 30px; text: root.title; font-size: 11px; font-weight: 500; color: root.on ? Theme.text : Theme.faint; }
+    Words { y: 30px; text: root.title; font-size: 11px; heavy: 500; color: root.on ? Theme.text : Theme.faint; }
     touch := TouchArea { clicked => { Choices.tab-picked(root.index); } }
 }
 
@@ -280,10 +280,10 @@ component Look inherits TouchArea {
             Reading-Text { drawn: root.swatch.word; }
         }
     }
-    Text { y: 64px; text: root.swatch.name; font-size: 10px; color: root.picked ? Theme.text : Theme.faint; }
+    Words { y: 64px; text: root.swatch.name; font-size: 10px; color: root.picked ? Theme.text : Theme.faint; }
 }
 
-component PathText inherits Text {
+component PathText inherits Words {
     font-size: 12px;
     color: Theme.secondary;
     overflow: elide;
@@ -295,6 +295,10 @@ export component SettingsWindow inherits Window {
     background: Theme.page;
     width: 520px;
     height: column.preferred-height;
+    // Slint's own notice goes by this, and would go by the computer's otherwise: white on a white page.
+    property <bool> dark: Theme.dark;
+    init => { Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
+    changed dark => { Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
     column := VerticalLayout {
         // The window's own title bar is above, over the same colour.
         padding: 24px;
@@ -315,7 +319,7 @@ export component SettingsWindow inherits Window {
         if Choices.tab == 0: Panel {
             Row {
                 title: "Default speed"; help: "For books you haven't opened yet.";
-                Text { text: Choices.wpm + " wpm"; font-size: 12px; color: Theme.secondary; vertical-alignment: center; }
+                Words { text: Choices.wpm + " wpm"; font-size: 12px; color: Theme.secondary; vertical-alignment: center; }
                 Step { label: "Slower"; enabled: Choices.wpm > 100; clicked => { Choices.faster(-25); } }
                 Step { label: "Faster"; more: true; enabled: Choices.wpm < 1000; clicked => { Choices.faster(25); } }
             }
@@ -349,7 +353,7 @@ export component SettingsWindow inherits Window {
             Line { }
             Row {
                 title: "Text size"; help: "Also ↑ and ↓ while you read.";
-                Text { text: Choices.text-size; font-size: 12px; color: Theme.secondary; vertical-alignment: center; }
+                Words { text: Choices.text-size; font-size: 12px; color: Theme.secondary; vertical-alignment: center; }
                 Step { label: "Smaller"; enabled: Choices.can-shrink; clicked => { Choices.bigger(-1); } }
                 Step { label: "Bigger"; more: true; enabled: Choices.can-grow; clicked => { Choices.bigger(1); } }
             }
@@ -370,13 +374,13 @@ export component SettingsWindow inherits Window {
                 spacing: 6px;
                 HorizontalLayout {
                     spacing: 8px;
-                    Text { text: "Library folder"; font-size: 13px; color: Theme.text; vertical-alignment: center; horizontal-stretch: 1; }
+                    Words { text: "Library folder"; font-size: 13px; color: Theme.text; vertical-alignment: center; horizontal-stretch: 1; }
                     Pill { text: "Choose…"; side: 10px; above: 3px; clicked => { Choices.folder-chosen(); } }
                     Pill { text: Choices.reveal; side: 10px; above: 3px; clicked => { Choices.folder-revealed(); } }
                     if Choices.folder-custom: Pill { text: "Use Default"; side: 10px; above: 3px; clicked => { Choices.folder-reset(); } }
                 }
                 PathText { text: Choices.folder; }
-                Text { text: "Changing this doesn't move any books."; font-size: 10px; color: Theme.faint; }
+                Words { text: "Changing this doesn't move any books."; font-size: 10px; color: Theme.faint; }
             }
         }
         if Choices.tab == 2: Panel {
@@ -385,17 +389,17 @@ export component SettingsWindow inherits Window {
                 padding-bottom: 12px;
                 spacing: 6px;
                 HorizontalLayout {
-                    Text { text: "Watched folder"; font-size: 13px; color: Theme.text; vertical-alignment: center; horizontal-stretch: 1; }
+                    Words { text: "Watched folder"; font-size: 13px; color: Theme.text; vertical-alignment: center; horizontal-stretch: 1; }
                     Switch { title: "Watched folder"; on: Choices.watching; clicked => { Choices.toggled("watching"); } }
                 }
                 HorizontalLayout {
                     spacing: 8px;
                     if Choices.watched != "": PathText { text: Choices.watched; vertical-alignment: center; }
-                    if Choices.watched == "": Text { text: "No folder chosen"; font-size: 12px; color: Theme.faint; vertical-alignment: center; horizontal-stretch: 1; }
+                    if Choices.watched == "": Words { text: "No folder chosen"; font-size: 12px; color: Theme.faint; vertical-alignment: center; horizontal-stretch: 1; }
                     Pill { text: "Choose…"; side: 10px; above: 3px; clicked => { Choices.watched-chosen(); } }
                 }
-                Text { text: "New EPUBs dropped here are imported by themselves."; font-size: 10px; color: Theme.faint; }
-                if Choices.watch-problem != "": Text { text: Choices.watch-problem; font-size: 10px; color: Theme.error; }
+                Words { text: "New EPUBs dropped here are imported by themselves."; font-size: 10px; color: Theme.faint; }
+                if Choices.watch-problem != "": Words { text: Choices.watch-problem; font-size: 10px; color: Theme.error; }
             }
         }
         // Slint's free licence asks for this. The fonts' credits sit beside it.
@@ -408,8 +412,8 @@ export component SettingsWindow inherits Window {
                     alignment: center;
                     spacing: 3px;
                     horizontal-stretch: 1;
-                    Text { text: Choices.version; font-size: 13px; color: Theme.text; }
-                    Text { text: "Literata and Nunito are used under the SIL Open Font License."; font-size: 10px; color: Theme.faint; wrap: word-wrap; }
+                    Words { text: Choices.version; font-size: 13px; color: Theme.text; }
+                    Words { text: "Literata and Nunito are used under the SIL Open Font License."; font-size: 10px; color: Theme.faint; wrap: word-wrap; }
                 }
                 AboutSlint { width: 120px; height: 90px; }
             }

@@ -151,6 +151,15 @@ fn put(pixels: &mut [u8], at: usize, ink: u32, cover: u32) {
     pixels[at + 3] = (cover + (u32::from(pixels[at + 3]) * (255 - cover) + 127) / 255) as u8;
 }
 
+/// How far macOS moves a light letter's edge outwards, in points. Light on dark looks thinner than it is, and AppKit makes up
+/// for it, so without this a page looks lighter than the Swift app's.
+const SWELL: f32 = 0.19;
+
+fn is_light(ink: u32) -> bool {
+    let part = |shift: u32| (ink >> shift & 0xFF) as f32;
+    part(16) * 0.3 + part(8) * 0.6 + part(0) * 0.1 > 128.0
+}
+
 /// Draws words over what's there, one colour at a time.
 pub fn draw_runs(runs: &[Run], pixels: &mut [u8], width: u32, height: u32, density: f32) -> Option<()> {
     let mut inks: Vec<u32> = runs.iter().map(|r| r.ink).collect();
@@ -163,7 +172,9 @@ pub fn draw_runs(runs: &[Run], pixels: &mut [u8], width: u32, height: u32, densi
                 path.transform(tiny_skia::Transform::from_scale(run.squeeze, 1.0).post_translate(run.x * density, 0.0))
             })
         }).collect();
-        for (i, c) in cover(paths.iter(), (0.0, 0.0), (width, height), 2)?.into_iter().enumerate() {
+        let swell = tiny_skia::Stroke { width: SWELL * 2.0 * density, line_join: tiny_skia::LineJoin::Round, ..Default::default() };
+        let edges: Vec<_> = if is_light(ink) { paths.iter().filter_map(|p| p.stroke(&swell, 1.0)).collect() } else { Vec::new() };
+        for (i, c) in cover(paths.iter().chain(&edges), (0.0, 0.0), (width, height), 2)?.into_iter().enumerate() {
             if c > 0 {
                 put(pixels, i * 4, ink, u32::from(c));
             }

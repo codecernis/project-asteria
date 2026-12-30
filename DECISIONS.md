@@ -14,6 +14,14 @@ The rebuild on `feat/rust`, from 2026-12-30. Newest at the top.
 
 | Call | Why |
 | --- | --- |
+| The red letter in the real window is measured in three steps, with the limit still 0.1 pt: the window shows exactly the pixels drawn, the letter's middle is right when the word is drawn eight times finer, and the screen's pixels don't move its balance point | Read straight off a screen's blurred edges, the middle can be out by up to 0.31 pt with the letter in the right place. The Swift check draws four times finer for the same reason. The rough reading is still printed |
+| The system is asked before the app goes, by adding one method to winit's own app delegate | Quit from the Dock, a log-out and a shutdown don't pass through the window. winit has no hook for it |
+| `i-slint-backend-winit` 1.19.1 is named in `Cargo.toml` | It's already in Slint. Only there can Slint's default menu bar be turned off, which would replace ours when Settings is in front |
+| Questions are sheets drawn in the window, not macOS alerts | One set of screens for the Mac and Linux |
+| A greyed menu item says why in its own title | Slint's menus have no tooltips |
+| Light words other than the big one are drawn 0.19 pt fatter on each side, and small interface text gets its own spacing and weight | macOS does both for the Swift app. The amounts come from the same words in pictures of both apps. The big word is left as its letter was proven |
+| Slint 1.19.1 with its FemtoVG renderer | Slint's own licence is the royalty-free one, which asks for a notice: it's in Settings, Library. The other packages in the tree offer MIT, Apache-2.0, BSD, Zlib, ISC, BSL, Unicode or CC0 |
+| `image` 0.25.10 reads covers; `serde` and `serde_json` the settings and places; `unicode-normalization` and `unicode-segmentation` split words as Swift does; `libc`, `block2` and the `objc2` family call macOS | Each does one job the standard library doesn't. All are MIT or Apache-2.0 |
 | `crates/core`, `crates/shell`, `crates/app` beside the importer, in one workspace | The handover's shape. `core` knows nothing of Slint or colours, `shell` nothing of books |
 | Colours are in `shell`; the theme's *name* is in `core`, because it's in `settings.json` | So `shell` can be lifted out for the other apps |
 | Rust tests keep the Swift tests' names, in snake case, and `scripts/test-twins` checks none is missing | A list kept by hand would go stale |

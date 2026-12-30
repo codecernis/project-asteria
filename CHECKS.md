@@ -113,3 +113,9 @@ Every correction gets a check, so it can't come back.
 | Linux review, 2026-12-25 | Settings, once opened, rebuilt itself every few seconds while reading | `linux/try settings`: "closed, it does nothing while a place is saved" |
 | Linux review, 2026-12-25 | Letter keys and shortcuts did nothing on a Russian or Greek keyboard | `linux/try layout` |
 | Linux review, 2026-12-25 | A title as long as a novel would freeze the library | `linux/try safety`, with a 900,000-letter title |
+| Rust, 2026-12-30 | The check for the red letter passed while looking at one word a thousand times: a jump to a pause lands back on the word before | `--selftest anchor` fails if it doesn't move on, and prints how many words were different |
+| Rust, 2026-12-30 | The same check took the minimap's red mark for the letter | It looks only left of the minimap |
+| Rust, 2026-12-30 | A failed import didn't say why, its close mark was an empty box, and "Replace All" was a tall oval | `--selftest look --shelves`, by eye |
+| Rust, 2026-12-30 | The end page had no cover | `--selftest look --tour`, by eye |
+| Rust, 2026-12-30 | Text looked thinner and tighter than the Swift app's: macOS swells light letters on a dark page, and gives small text a wider cut. Titles had three quarters of the ink | The same words measured in pictures of both apps: widths within a pixel or two, titles' ink within 2% |
+| Rust, 2026-12-30 | Slint's notice was white on white in Paper when the Mac is in dark mode | `--selftest look --tour --theme paper`, by eye |

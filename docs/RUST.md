@@ -22,7 +22,7 @@ Plan: draw the word in `crates/shell`, prove the red letter, then `crates/app`: 
 - [x] The word: shaped by harfrust, outlines by skrifa, drawn by tiny-skia. `cargo test -p asteria-shell --test word`: 1,000 words, five fonts, three sizes, at most 0.073 pt off on ordinary pixels, 0.029 on Retina. A word takes 0.8 ms
 - [x] Letters sit where macOS puts them: `scripts/compare-words HOME`, 7,270 real words, three fonts, five sizes
 - [ ] The reading screen: word, guides, play, hold, speed, jumps, blink, status windows, nod-off, ramp
-- [ ] The red letter on screen, through Slint
+- [x] The red letter on screen, through Slint: `--selftest anchor --words 1000`, three fonts, three sizes, Retina and ordinary pixels (`SLINT_SCALE_FACTOR=1`), 1,000 words each, 553 of them different. At most 0.062 pt off. With the word nudged one pixel it fails. On ordinary pixels the window was 1920 by 1200 points, so its usual size there is only covered by the test of the word above
 - [ ] The clock: drift and late words beside Swift's. `scripts/compare-timing HOME`, two minutes each, minimap on, on battery, 2026-12-30 14:40. Drift passes; 400 wpm needs another go, with the Mac plugged in and quiet:
 
   | wpm | Swift drift | Rust drift | Swift late | Rust late | Swift work per word | Rust work per word |
@@ -53,6 +53,19 @@ Plan: the page view drawn in pieces as they come into view, a chapter list that 
 ## Part 6: Linux
 
 ## Part 7: compare
+
+Plan: the Swift app's own picture tests (`stills`, `themes`, `readlook`) beside `--selftest look`, then the same words measured in both.
+
+- [x] Library in every state, chapter list, the end, in Mocha and Paper
+- [ ] Settings, the page view, a status window, a system message, the longest word, 640 by 440, beside Swift's
+
+Differences left, for Kyle:
+
+- Questions are drawn in the window, with the action above Cancel, not as macOS alerts.
+- A greyed menu item says why in its title; Swift has a tooltip.
+- The chapter list's scroll bar stays; macOS fades it.
+- Small text on dark themes has up to about a tenth less ink. Widths match.
+- Settings has Slint's notice, which its licence asks for.
 
 ## Stuck
 

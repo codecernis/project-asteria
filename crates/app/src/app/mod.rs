@@ -23,7 +23,7 @@ use crate::platform::{self, Choose, Clock, Frame, Opener};
 use crate::screen::{Screen, colours, paint};
 use crate::settings::SettingsPage;
 use crate::shelf::Shelf;
-use crate::ui::{Book, Main, Reading, Theme};
+use crate::ui::{Book, Main, Motion, Reading, Theme};
 use crate::watcher::Watcher;
 use library::{once, wake};
 
@@ -166,6 +166,8 @@ impl App {
                 EventResult::PreventDefault
             }
             WindowEvent::Focused(true) => {
+                // It's changed in System Settings, so this app comes back to the front afterwards.
+                self.ui.global::<Motion>().set_reduced(platform::reduces_motion());
                 let mut model = self.model.borrow_mut();
                 if model.reader.is_none() {
                     model.reload();

@@ -1,4 +1,4 @@
-import { Theme, Motion } from "theme.slint";
+import { Theme, Motion, Words } from "theme.slint";
 import { Pill } from "library.slint";
 
 // A question on the window, so reading isn't interrupted by a pop-up. The app answers Return and Escape.
@@ -25,7 +25,7 @@ component Answer inherits Rectangle {
     accessible-role: button;
     accessible-label: root.text;
     accessible-action-default => { root.clicked(); }
-    Text { text: root.text; font-size: 13px; font-weight: 500; color: root.main ? Theme.panel : Theme.text; }
+    Words { text: root.text; font-size: 13px; heavy: 500; color: root.main ? Theme.panel : Theme.text; }
     touch := TouchArea { clicked => { root.clicked(); } }
 }
 
@@ -54,8 +54,8 @@ export component QuestionSheet inherits Rectangle {
         column := VerticalLayout {
             padding: 20px;
             spacing: 10px;
-            Text { text: Question.asks; font-size: 13px; font-weight: 700; color: Theme.text; wrap: word-wrap; horizontal-alignment: center; }
-            if Question.detail != "": Text { text: Question.detail; font-size: 11px; color: Theme.secondary; wrap: word-wrap; horizontal-alignment: center; }
+            Words { text: Question.asks; font-size: 13px; heavy: 700; color: Theme.text; wrap: word-wrap; horizontal-alignment: center; }
+            if Question.detail != "": Words { text: Question.detail; font-size: 11px; color: Theme.secondary; wrap: word-wrap; horizontal-alignment: center; }
             VerticalLayout {
                 padding-top: 6px;
                 spacing: 8px;
