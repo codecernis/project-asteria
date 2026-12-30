@@ -32,6 +32,7 @@ Plan: draw the word in `crates/shell`, prove the red letter, then `crates/app`: 
   | 600 | 0.0026% | 0.0020% | 5 | 5 | 3.21 ms | 2.76 ms |
 
   An earlier run on battery had Rust two behind at 400 (2 against 0) and one ahead at 600, so a difference of one or two is chance. "Late" is when the app finished drawing. Slint then hands the picture over, which was still going when the word was due for 35 to 60 words a run; Swift's test has no such figure to compare
+- [x] A 30-minute read at 600 wpm: memory 114.1 MB early, 118.7 MB at the end, drift 0.0001%
 
 ## Part 3: the library
 
@@ -65,6 +66,8 @@ Plan: the same app, with `platform/linux.rs` for what only a desktop can do: D-B
 - [x] `linux/build-rust arm64` builds it, and needs glibc 2.35 or newer
 - [x] `linux/try-rust arm64 all`: every self-test passes on X11
 - [ ] On Wayland all but scrolling pass: see Stuck
+- [x] `linux/pack-rust` makes the files for friends, 13 MB, ARM and Intel/AMD. Both install, open and remove cleanly
+- [ ] The Intel/AMD one on a real machine: emulated it's too slow for three of the self-tests' time limits
 - [x] Found and fixed: Settings had no Ctrl+W, Ctrl+Q or Ctrl+M; its sample could play on after closing; Ctrl and + failed where + needs Shift; the pointer didn't hide on Wayland; Sans wasn't the desktop's own font
 
 ## Part 7: compare

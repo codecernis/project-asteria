@@ -22,7 +22,7 @@ Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/A
 
 - **Works on the Mac:** everything the Swift app does, on the same library. The red letter stays within 0.062 pt, no more words are late than in Swift, a 30-minute read keeps its memory flat, and imports are byte for byte the same.
 - **Works on Linux, on hidden screens only:** the same app, one file with an installer. Nobody has seen it on a real desktop.
-- **Doesn't, or not shown:** scrolling a full library on Wayland drops a frame now and then in the virtual machine. Dragging a book in, VoiceOver and a real Linux screen haven't been tried by anyone.
+- **Doesn't, or not shown:** scrolling a full library on Wayland drops a frame now and then in the virtual machine. The Intel/AMD file has only run emulated, too slowly to pass every test. Dragging a book in, VoiceOver and a real Linux screen haven't been tried by anyone.
 - **Kyle, try first:** open `dist/Asteria Rust.app`, the one with the blue star, with the usual Asteria closed. It opens the real library, so it's the same books and places, and going back is just opening the old app. Read a chapter at the usual speed, then drag a book in.
 - Then: merge or not, and whether it replaces the Swift app. Friends' Linux files would come from here too.
 - Known difference: a title starting with `…` or a Roman-numeral sign may sort in another place. The rest are in RUST.md.

@@ -88,20 +88,20 @@ Crate layout, the clock, how to draw the minimap (a picture is likely fastest), 
 
 Evidence for each goes in `PROOF.md` under "Rust, not merged".
 
-- [ ] Every `PlayerCore` test has a Rust twin that passes, apart from Migration, and the list of names is checked by a script
-- [ ] The comparison over the five books is identical
-- [ ] The red letter stays within 0.1 points over 1,000 words, in every font, at the smallest, normal and largest text, at Retina and ordinary pixels
-- [ ] At 300, 400 and 600 wpm for two minutes each, with the minimap showing: drift under 0.01%, and no more late words than the Swift app timed the same day, the same way
-- [ ] A 30-minute read: memory flat within 10 MB
-- [ ] Every key in the README does what it says, with real key presses
-- [ ] Killed while reading: under 5 seconds lost, three times. Quit and reopened: the same word
-- [ ] A library written by the Swift app opens at the right word, and the other way round
-- [ ] Both apps can't have one library open at once
-- [ ] Import gives byte-identical packs to today's importer. The hostile and broken EPUBs give the same messages
-- [ ] Opens in under a second, with 55 books. Scrolling them drops no more frames than Swift
-- [ ] Every fault in `CHECKS.md` that isn't about Swift, GTK or migration has a check here
-- [ ] The Linux build passes the same checks on hidden screens
-- [ ] `scripts/test` and `scripts/scan` pass, and the Swift app still builds
-- [ ] Every screen looked at beside the Swift one, and each difference listed for Kyle
+- [x] Every `PlayerCore` test has a Rust twin that passes, apart from Migration, and the list of names is checked by a script
+- [x] The comparison over the five books is identical
+- [x] The red letter stays within 0.1 points over 1,000 words, in every font, at the smallest, normal and largest text, at Retina and ordinary pixels
+- [x] At 300, 400 and 600 wpm for two minutes each, with the minimap showing: drift under 0.01%, and no more late words than the Swift app timed the same day, the same way
+- [x] A 30-minute read: memory flat within 10 MB
+- [x] Every key in the README does what it says, with real key presses
+- [x] Killed while reading: under 5 seconds lost, three times. Quit and reopened: the same word
+- [x] A library written by the Swift app opens at the right word, and the other way round
+- [x] Both apps can't have one library open at once
+- [x] Import gives byte-identical packs to today's importer. The hostile and broken EPUBs give the same messages
+- [x] Opens in under a second, with 55 books. Scrolling them drops no more frames than Swift
+- [x] Every fault in `CHECKS.md` that isn't about Swift, GTK or migration has a check here
+- [ ] The Linux build passes the same checks on hidden screens (all on X11; on Wayland all but scrolling, see `docs/RUST.md`)
+- [x] `scripts/test` and `scripts/scan` pass, and the Swift app still builds
+- [x] Every screen looked at beside the Swift one, and each difference listed for Kyle
 
 **Only Kyle can tick:** it feels as good to read in. A real Linux screen. VoiceOver.
