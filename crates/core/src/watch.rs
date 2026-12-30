@@ -9,6 +9,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 /// File name to "size-mtime".
 pub type Listing = BTreeMap<String, String>;
 
+/// Seconds between the two looks that must agree.
+pub const GAP: f64 = 1.0;
+
 pub struct WatchState {
     seen: Listing,
     /// The first look at each file that isn't seen yet, and when it was.
@@ -19,7 +22,7 @@ pub struct WatchState {
 
 impl WatchState {
     pub fn new(seen: Listing) -> WatchState {
-        WatchState { seen, waiting: BTreeMap::new(), gap: 1.0 }
+        WatchState { seen, waiting: BTreeMap::new(), gap: GAP }
     }
 
     /// Files already handled.

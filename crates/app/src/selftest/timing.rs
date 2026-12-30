@@ -28,7 +28,7 @@ pub async fn run(app: &Rc<App>) -> bool {
             let longest = reader.book().chapters.iter().enumerate().max_by_key(|(_, c)| c.words).map_or(0, |(i, _)| i);
             reader.go_to_chapter(longest);
         }
-        let change = wpm as i64 - i64::from(reader.wpm());
+        let change = wpm as i64 - reader.wpm();
         reader.change_speed(change as _, platform::now());
     }
     app.refresh();

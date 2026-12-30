@@ -76,7 +76,6 @@ impl Model {
         if self.reader.is_some() {
             self.close();
         }
-        self.effects.push(Effect::RestartImports);
         // The default folder is stored as no choice, so it follows the home if that moves.
         let default = self.library.default_folder();
         let folder = folder.filter(|f| !(Library::is_inside(f, &default) && Library::is_inside(&default, f)));

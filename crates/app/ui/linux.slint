@@ -1,0 +1,13 @@
+import { BookWindow, Main, Theme, Motion, Reading, Tile, HintText, CardLine, Shelf, Drawn, Cell, ImportRow, Question, Flight, Over, ChapterRow, Files } from "app.slint";
+import { SettingsWindow, Choices, Swatch } from "settings.slint";
+
+export { Main, Theme, Motion, Reading, Tile, HintText, CardLine, Shelf, Drawn, Cell, ImportRow, Question, Flight, Over, ChapterRow, Files, SettingsWindow, Choices, Swatch }
+
+// What the keys that stand in for a menu ask of the app.
+export global Menus {
+    in property <bool> can-import;
+    in property <bool> can-delete;
+    callback chosen(string);
+}
+
+export component Book inherits BookWindow { }

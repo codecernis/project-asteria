@@ -1,0 +1,128 @@
+import { Theme, Motion } from "theme.slint";
+import { Pill } from "library.slint";
+
+// A question on the window, so reading isn't interrupted by a pop-up. The app answers Return and Escape.
+export global Question {
+    in property <bool> shown;
+    in property <string> asks;
+    in property <string> detail;
+    in property <string> yes;
+    in property <string> no: "Cancel";
+    // The safe answer comes first, for quitting.
+    in property <bool> no-first;
+    callback answered(bool);
+}
+
+component Answer inherits Rectangle {
+    in property <string> text;
+    in property <bool> main;
+    in property <bool> harm;
+    callback clicked();
+    height: 28px;
+    border-radius: 6px;
+    background: main ? (harm ? Theme.error : Theme.system) : Theme.raised;
+    opacity: touch.pressed ? 0.75 : 1;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+    Text { text: root.text; font-size: 13px; font-weight: 500; color: root.main ? Theme.panel : Theme.text; }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}
+
+export component QuestionSheet inherits Rectangle {
+    background: #00000059;
+    property <float> there: 0;
+    init => { there = 1; }
+    animate there { duration: Motion.settle; easing: cubic-bezier(0.2, 0.9, 0.3, 1.0); }
+    opacity: there;
+    // Nothing behind it takes a click.
+    TouchArea { }
+    Rectangle {
+        width: 320px;
+        height: column.preferred-height;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2 + Motion.off(10px) * (1 - root.there);
+        border-radius: 14px;
+        background: Theme.panel;
+        border-width: 1px;
+        border-color: Theme.raised;
+        drop-shadow-color: #00000066;
+        drop-shadow-blur: 36px;
+        drop-shadow-offset-y: 6px;
+        accessible-role: groupbox;
+        accessible-label: Question.asks;
+        column := VerticalLayout {
+            padding: 20px;
+            spacing: 10px;
+            Text { text: Question.asks; font-size: 13px; font-weight: 700; color: Theme.text; wrap: word-wrap; horizontal-alignment: center; }
+            if Question.detail != "": Text { text: Question.detail; font-size: 11px; color: Theme.secondary; wrap: word-wrap; horizontal-alignment: center; }
+            VerticalLayout {
+                padding-top: 6px;
+                spacing: 8px;
+                Answer {
+                    text: Question.no-first ? Question.no : Question.yes;
+                    main: true;
+                    harm: !Question.no-first;
+                    clicked => { Question.answered(!Question.no-first); }
+                }
+                Answer {
+                    text: Question.no-first ? Question.yes : Question.no;
+                    clicked => { Question.answered(Question.no-first); }
+                }
+            }
+        }
+    }
+}
+
+// The cover that opens into its book, and closes back into the library. The new screen is live underneath from the first
+// frame; this only sits on top, takes no clicks, and goes the moment a key is pressed.
+export global Flight {
+    in property <bool> flying;
+    in property <bool> leaving;
+    in property <bool> has-cover;
+    in property <image> cover;
+    in property <length> from-x;
+    in property <length> from-y;
+    in property <length> from-width;
+    in property <length> to-x;
+    in property <length> to-y;
+    in property <length> to-width;
+}
+
+export component FlightSheet inherits Rectangle {
+    property <float> way: 0;
+    property <float> cover-shown: Flight.leaving ? 1 : 0.4;
+    property <float> page-shown: 1;
+    property <bool> moves: Flight.has-cover && !Motion.reduced;
+    init => {
+        way = 1;
+        cover-shown = Flight.leaving ? 0 : 1;
+        page-shown = 0;
+    }
+    // A spring with no bounce.
+    animate way { duration: 380ms; easing: cubic-bezier(0.25, 0.85, 0.35, 1.0); }
+    animate cover-shown { delay: Flight.leaving ? 120ms : 0ms; duration: Flight.leaving ? 200ms : 100ms; easing: ease-out; }
+    animate page-shown {
+        delay: !moves ? 0ms : Flight.leaving ? 120ms : 50ms;
+        duration: !moves ? 150ms : Flight.leaving ? 200ms : 250ms;
+        easing: ease-out;
+    }
+    Rectangle { background: Theme.page; opacity: root.page-shown; }
+    if root.moves: Rectangle {
+        // The library's own copy is covered while the flying one lands on it.
+        if !Flight.leaving: Rectangle {
+            x: Flight.to-x; y: Flight.to-y;
+            width: Flight.to-width; height: Flight.to-width * 1.5;
+            border-radius: 6px;
+            background: Theme.page;
+        }
+        Image {
+            x: Flight.from-x + (Flight.to-x - Flight.from-x) * root.way;
+            y: Flight.from-y + (Flight.to-y - Flight.from-y) * root.way;
+            width: Flight.from-width + (Flight.to-width - Flight.from-width) * root.way;
+            height: self.width * 1.5;
+            source: Flight.cover;
+            opacity: root.cover-shown;
+        }
+    }
+}

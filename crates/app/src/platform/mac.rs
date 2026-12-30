@@ -1,16 +1,26 @@
 use std::cell::Cell;
+use std::ffi::CString;
+use std::os::unix::ffi::OsStrExt;
+use std::path::{Path, PathBuf};
 
+use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::{NSObjectProtocol, ProtocolObject};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
-use objc2_app_kit::{NSApplication, NSCursor, NSEvent, NSEventModifierFlags, NSEventType, NSView, NSWorkspace};
-use objc2_foundation::{NSActivityOptions, NSObject, NSPoint, NSProcessInfo, NSRunLoop, NSRunLoopCommonModes, NSString};
+use objc2_app_kit::{
+    NSApplication, NSApplicationActivationOptions, NSCursor, NSEvent, NSEventModifierFlags, NSEventType, NSModalResponse, NSModalResponseOK, NSOpenPanel,
+    NSRunningApplication, NSView, NSWorkspace, NSWorkspaceOpenConfiguration,
+};
+use objc2_foundation::{
+    NSActivityOptions, NSArray, NSBundle, NSFileManager, NSObject, NSPoint, NSProcessInfo, NSRunLoop, NSRunLoopCommonModes, NSString, NSURL,
+};
 use objc2_quartz_core::{CADisplayLink, CAFrameRateRange};
+use objc2_uniform_type_identifiers::UTType;
 use slint::winit_030::winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::winit_030::winit::platform::macos::WindowAttributesExtMacOS;
 use slint::winit_030::winit::window::{Window, WindowAttributes};
 
-use super::Frame;
+use super::{Choose, Frame, Opener};
 
 /// Seconds, on the clock the display link uses.
 pub fn now() -> f64 {
@@ -132,5 +142,144 @@ pub fn post_key(window: &Window, down: bool, code: u16, typed: &str, command: bo
         if command { NSEventModifierFlags::Command } else { NSEventModifierFlags::empty() }, now(), number, None, &typed, &typed, false, code);
     if let Some(event) = event {
         NSApplication::sharedApplication(main).postEvent_atStart(&event, false);
+    }
+}
+
+/// Says when a folder's contents change, or that the folder itself is gone. A thread waits for the system to tell it.
+pub struct FolderEvents {
+    queue: libc::c_int,
+}
+
+/// Any number; it's what the queue is told to stop with.
+const STOP: usize = 1;
+
+impl FolderEvents {
+    pub fn new(folder: &Path, changed: impl Fn(bool) + Send + 'static) -> Option<FolderEvents> {
+        let name = CString::new(folder.as_os_str().as_bytes()).ok()?;
+        let event = |ident: usize, filter: i16, flags: u16, fflags: u32| libc::kevent {
+            ident, filter, flags, fflags, data: 0, udata: std::ptr::null_mut(),
+        };
+        // SAFETY: plain calls on descriptors this owns; the thread closes both when it ends.
+        let (fd, queue) = unsafe {
+            let fd = libc::open(name.as_ptr(), libc::O_EVTONLY | libc::O_CLOEXEC);
+            if fd < 0 {
+                return None;
+            }
+            let queue = libc::kqueue();
+            libc::fcntl(queue, libc::F_SETFD, libc::FD_CLOEXEC);
+            let wanted = [
+                event(fd as usize, libc::EVFILT_VNODE, libc::EV_ADD | libc::EV_CLEAR,
+                    libc::NOTE_WRITE | libc::NOTE_DELETE | libc::NOTE_RENAME | libc::NOTE_REVOKE),
+                event(STOP, libc::EVFILT_USER, libc::EV_ADD, 0),
+            ];
+            if queue < 0 || libc::kevent(queue, wanted.as_ptr(), 2, std::ptr::null_mut(), 0, std::ptr::null()) < 0 {
+                libc::close(fd);
+                libc::close(queue);
+                return None;
+            }
+            (fd, queue)
+        };
+        std::thread::spawn(move || {
+            loop {
+                let mut got = event(0, 0, 0, 0);
+                // SAFETY: room for one event, and it's told so.
+                let count = unsafe { libc::kevent(queue, std::ptr::null(), 0, &mut got, 1, std::ptr::null()) };
+                if count < 0 && std::io::Error::last_os_error().kind() == std::io::ErrorKind::Interrupted {
+                    continue;
+                }
+                if count < 1 || got.filter == libc::EVFILT_USER {
+                    break;
+                }
+                changed(got.fflags & (libc::NOTE_DELETE | libc::NOTE_RENAME | libc::NOTE_REVOKE) != 0);
+            }
+            // SAFETY: nothing else uses them once the thread is done; `Drop` only runs before that.
+            unsafe {
+                libc::close(fd);
+                libc::close(queue);
+            }
+        });
+        Some(FolderEvents { queue })
+    }
+}
+
+impl Drop for FolderEvents {
+    fn drop(&mut self) {
+        let stop = libc::kevent {
+            ident: STOP, filter: libc::EVFILT_USER, flags: 0, fflags: libc::NOTE_TRIGGER, data: 0, udata: std::ptr::null_mut(),
+        };
+        // SAFETY: tells the thread to end. It's still there: only this ends it.
+        unsafe { libc::kevent(self.queue, &stop, 1, std::ptr::null_mut(), 0, std::ptr::null()) };
+    }
+}
+
+fn url(path: &Path) -> Retained<NSURL> {
+    NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()))
+}
+
+/// Returns where it went.
+pub fn trash(path: &Path) -> std::io::Result<PathBuf> {
+    let mut landed: Option<Retained<NSURL>> = None;
+    NSFileManager::defaultManager().trashItemAtURL_resultingItemURL_error(&url(path), Some(&mut landed))
+        .map_err(|e| std::io::Error::other(e.localizedDescription().to_string()))?;
+    Ok(landed.and_then(|u| u.path()).map(|p| p.to_string().into()).unwrap_or_default())
+}
+
+/// The apps that open this file, the usual one first.
+pub fn openers(file: &Path) -> Vec<Opener> {
+    let (workspace, file) = (NSWorkspace::sharedWorkspace(), url(file));
+    let usual = workspace.URLForApplicationToOpenURL(&file).and_then(|u| u.path()).map(|p| p.to_string());
+    let mut all: Vec<Opener> = workspace.URLsForApplicationsToOpenURL(&file).iter().filter_map(|app| {
+        let path = app.path()?.to_string();
+        let name = NSFileManager::defaultManager().displayNameAtPath(&NSString::from_str(&path)).to_string();
+        Some(Opener { name: name.trim_end_matches(".app").into(), usual: Some(&path) == usual.as_ref(), id: path })
+    }).collect();
+    all.sort_by_key(|app| (!app.usual, Path::new(&app.id).file_name().map(|n| n.to_os_string())));
+    all
+}
+
+pub fn open_with(file: &Path, opener: &Opener) {
+    NSWorkspace::sharedWorkspace().openURLs_withApplicationAtURL_configuration_completionHandler(
+        &NSArray::from_retained_slice(&[url(file)]), &url(Path::new(&opener.id)), &NSWorkspaceOpenConfiguration::configuration(), None);
+}
+
+pub const REVEAL: &str = "Reveal in Finder";
+
+pub fn reveal(file: &Path) {
+    NSWorkspace::sharedWorkspace().activateFileViewerSelectingURLs(&NSArray::from_retained_slice(&[url(file)]));
+}
+
+/// A sheet on the window. `done` gets what was picked, or nothing.
+pub fn choose(window: &Window, what: Choose, done: impl FnOnce(Vec<PathBuf>) + 'static) {
+    let (Some(main), Ok(RawWindowHandle::AppKit(handle))) = (MainThreadMarker::new(), window.window_handle().map(|h| h.as_raw())) else { return };
+    // SAFETY: winit's handle points at its live NSView, and this is the main thread.
+    let view: &NSView = unsafe { handle.ns_view.cast().as_ref() };
+    let Some(window) = view.window() else { return };
+    let panel = NSOpenPanel::openPanel(main);
+    let books = what == Choose::Books;
+    panel.setCanChooseFiles(books);
+    panel.setCanChooseDirectories(!books);
+    panel.setAllowsMultipleSelection(books);
+    panel.setCanCreateDirectories(!books);
+    panel.setMessage(Some(&NSString::from_str(what.message())));
+    panel.setPrompt(Some(&NSString::from_str(what.button())));
+    if books && let Some(epub) = UTType::typeWithIdentifier(&NSString::from_str("org.idpf.epub-container")) {
+        panel.setAllowedContentTypes(&NSArray::from_retained_slice(&[epub]));
+    }
+    let (chosen, done) = (panel.clone(), Cell::new(Some(done)));
+    let finished = RcBlock::new(move |answer: NSModalResponse| {
+        let picked = if answer == NSModalResponseOK { chosen.URLs() } else { NSArray::new() };
+        if let Some(done) = done.take() {
+            done(picked.iter().filter_map(|u| u.path()).map(|p| p.to_string().into()).collect());
+        }
+    });
+    panel.beginSheetModalForWindow_completionHandler(&window, &finished);
+}
+
+/// Brings the copy that's already running to the front.
+pub fn show_other() {
+    let Some(me) = NSBundle::mainBundle().bundleIdentifier() else { return };
+    let mine = NSRunningApplication::currentApplication();
+    if let Some(other) = NSRunningApplication::runningApplicationsWithBundleIdentifier(&me).iter().find(|app| **app != *mine) {
+        other.activateWithOptions(NSApplicationActivationOptions::empty());
     }
 }

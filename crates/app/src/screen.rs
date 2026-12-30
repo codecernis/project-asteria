@@ -100,10 +100,10 @@ struct Shown {
 }
 
 pub struct Screen {
-    others: Rc<Others>,
+    pub others: Rc<Others>,
     /// The one big word, the text around it, and the interface's own font for measuring.
     big: Typeface,
-    page: Typeface,
+    pub page: Rc<Typeface>,
     plain: Typeface,
     pub colours: Palette,
     stage: Option<Stage>,
@@ -121,7 +121,7 @@ impl Screen {
         let others = Rc::<Others>::default();
         let family = family(model.settings().font);
         Screen {
-            big: faces::open(family, Weight::Medium, &others), page: faces::open(family, Weight::Regular, &others),
+            big: faces::open(family, Weight::Medium, &others), page: Rc::new(faces::open(family, Weight::Regular, &others)),
             plain: faces::open(Family::Sans, Weight::Regular, &others), others, colours: colours(model.settings().theme), stage: None,
             word: None, map: None, map_height: 0.0, peeked: None, card: None, ahead: None,
         }
@@ -131,7 +131,7 @@ impl Screen {
     pub fn dress(&mut self, model: &Model, ui: &Book) {
         let family = family(model.settings().font);
         self.big = faces::open(family, Weight::Medium, &self.others);
-        self.page = faces::open(family, Weight::Regular, &self.others);
+        self.page = Rc::new(faces::open(family, Weight::Regular, &self.others));
         self.colours = colours(model.settings().theme);
         (self.word, self.ahead, self.map, self.peeked, self.card) = (None, None, None, None, None);
         paint(&self.colours, &ui.global::<Theme>());

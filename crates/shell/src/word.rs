@@ -251,6 +251,15 @@ impl Typeface {
     }
 
     pub fn layout(&self, text: &str, anchor: &Range<usize>, size: f32) -> Layout {
+        self.shape(text, anchor, size, true)
+    }
+
+    /// Each letter at its own width, however it sits beside the next, so a word is as wide as its letters added up.
+    pub fn letters(&self, text: &str, size: f32) -> Layout {
+        self.shape(text, &(0..0), size, false)
+    }
+
+    fn shape(&self, text: &str, anchor: &Range<usize>, size: f32, kerned: bool) -> Layout {
         let mut glyphs = Vec::new();
         let mut at = 0.0;
         for (face, range) in self.spans(text) {
@@ -261,8 +270,9 @@ impl Typeface {
             buffer.guess_segment_properties();
             // A ligature would fuse the anchor letter with its neighbour.
             let off = |tag: &[u8; 4]| Feature::new(Tag::new(tag), 0, ..);
-            let features = [off(b"liga"), off(b"clig"), off(b"dlig")];
-            let shaped = shaper.shape(buffer, ShapeOptions::new().features(&features).point_size(Some(size)));
+            let features = [off(b"liga"), off(b"clig"), off(b"dlig"), off(b"kern")];
+            let features = if kerned { &features[..3] } else { &features };
+            let shaped = shaper.shape(buffer, ShapeOptions::new().features(features).point_size(Some(size)));
             let unit = size / shaper.units_per_em() as f32;
             for (info, place) in shaped.glyph_infos().iter().zip(shaped.glyph_positions()) {
                 let byte = range.start + info.cluster as usize;

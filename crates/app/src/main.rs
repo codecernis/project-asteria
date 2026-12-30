@@ -18,6 +18,7 @@ fn main() -> ExitCode {
     let root = own_home.unwrap_or_else(|| folders::data("Asteria"));
     let Some(_claim) = single::claim(&root) else {
         println!("Asteria is already open on this library.");
+        platform::show_other();
         return ExitCode::SUCCESS;
     };
     match run(Library::new(&root)) {
@@ -37,8 +38,9 @@ fn run(library: Library) -> Result<(), slint::PlatformError> {
         .select()?;
     let app = App::new(Model::new(library))?;
     app.ui.show()?;
+    app.start_library();
     selftest::run(&app);
     slint::run_event_loop()?;
-    app.model.borrow_mut().save(platform::now());
+    app.finish();
     Ok(())
 }

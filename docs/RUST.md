@@ -23,11 +23,30 @@ Plan: draw the word in `crates/shell`, prove the red letter, then `crates/app`: 
 - [x] Letters sit where macOS puts them: `scripts/compare-words HOME`, 7,270 real words, three fonts, five sizes
 - [ ] The reading screen: word, guides, play, hold, speed, jumps, blink, status windows, nod-off, ramp
 - [ ] The red letter on screen, through Slint
-- [ ] The clock: drift and late words beside Swift's
+- [ ] The clock: drift and late words beside Swift's. `scripts/compare-timing HOME`, two minutes each, minimap on, on battery, 2026-12-30 14:40. Drift passes; 400 wpm needs another go, with the Mac plugged in and quiet:
+
+  | wpm | Swift drift | Rust drift | Swift late | Rust late | Swift work per word | Rust work per word |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 300 | 0.0017% | 0.0011% | 2 | 2 | 3.15 ms | 2.52 ms |
+  | 400 | 0.0043% | 0.0034% | 0 | 2 | 2.91 ms | 2.50 ms |
+  | 600 | 0.0061% | 0.0050% | 5 | 4 | 3.01 ms | 2.65 ms |
 
 ## Part 3: the library
 
+Plan: an importer, a folder watcher and a cover store that never wait (threads send, the app polls), tested without a window against the real compiler; a grid that lays out only what's in view; questions drawn in the window; the system's own menus and choosers behind `platform`.
+
+- [x] Imports: queue, progress, ask, replace, cancel, quit, a changed library folder: `cargo test -p asteria-app --test importing`, 9 pass, against the real compiler
+- [x] The watched folder: `cargo test -p asteria-app --test watching`, 6 pass, with real files
+- [ ] Grid, covers, ring, menu, delete, reset, drop
+- [ ] Self-tests with real keys and clicks, 55 books, launch time
+
 ## Part 4: the rest
+
+Plan: the page view drawn in pieces as they come into view, a chapter list that holds only the rows on screen, Settings in its own window with a real reader for its sample, the opening cover as one overlay that a key ends.
+
+- [ ] Page view, chapter list
+- [ ] Settings and themes
+- [ ] The opening and closing cover, Reduce Motion
 
 ## Part 5: Mac app
 

@@ -62,3 +62,40 @@ pub fn pack(books: &Path, id: &str, title: &str, chapters: usize) {
 pub fn chapter_file(folder: &Path, c: usize) -> PathBuf {
     folder.join("chapters").join(format!("{c:04}.json"))
 }
+
+/// Writes a small EPUB, zipped by the system's own `zip`.
+pub fn epub(file: &Path, title: &str, chapters: usize, words: usize) {
+    let folder = file.with_extension("unzipped");
+    let _ = std::fs::remove_dir_all(&folder);
+    let _ = std::fs::remove_file(file);
+    std::fs::create_dir_all(folder.join("META-INF")).unwrap();
+    let write = |name: &str, text: String| std::fs::write(folder.join(name), text).unwrap();
+    write("mimetype", "application/epub+zip".into());
+    write("META-INF/container.xml", r#"<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>"#.into());
+    let items: String = (0..chapters).map(|c| format!(r#"<item id="c{c}" href="c{c}.xhtml" media-type="application/xhtml+xml"/>"#)).collect();
+    let spine: String = (0..chapters).map(|c| format!(r#"<itemref idref="c{c}"/>"#)).collect();
+    write("book.opf", format!(r#"<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">{title}</dc:identifier><dc:title>{title}</dc:title><dc:creator>A Writer</dc:creator><dc:language>en</dc:language></metadata><manifest>{items}</manifest><spine>{spine}</spine></package>"#));
+    for c in 0..chapters {
+        let text: String = (0..words / 10).map(|p| format!("<p>Line {p} of part {c} went quietly along the old road.</p>")).collect();
+        write(&format!("c{c}.xhtml"), format!(r#"<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Part {c}</title></head><body><h1>Part {c}</h1>{text}</body></html>"#));
+    }
+    let done = std::process::Command::new("zip").args(["-q", "-r"]).arg(std::path::absolute(file).unwrap()).arg(".").current_dir(&folder).status().unwrap();
+    assert!(done.success());
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+/// The importer, which the workspace builds beside the app.
+pub fn tool() -> PathBuf {
+    let here = std::env::current_exe().unwrap();
+    // Cargo has moved its tests about before, so look upwards.
+    here.ancestors().map(|folder| folder.join("asteria-book")).find(|tool| tool.is_file()).expect("build the importer first: cargo build")
+}
+
+/// Waits up to ten seconds for something to come true.
+pub fn until(what: &str, mut is: impl FnMut() -> bool) {
+    let start = std::time::Instant::now();
+    while !is() {
+        assert!(start.elapsed().as_secs() < 10, "waited ten seconds for: {what}");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}

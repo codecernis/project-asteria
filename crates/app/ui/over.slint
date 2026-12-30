@@ -1,0 +1,160 @@
+import { Theme, Motion } from "theme.slint";
+import { Tile } from "reader.slint";
+
+export struct ChapterRow { row: int, title: string, number: string, current: bool, picked: bool }
+
+// What's over the reader. `crates/app/src/over.rs` fills it in.
+export global Over {
+    in property <bool> page-shown;
+    in-out property <length> page-width;
+    in-out property <length> page-height;
+    in property <[Tile]> tiles;
+    in property <length> page-offset;
+    in property <length> page-band-y;
+    in property <length> page-band-height;
+    in property <bool> more-above;
+    in property <bool> more-below;
+    callback page-scrolled(length);
+    callback page-picked(length, length);
+
+    in property <bool> list-shown;
+    in property <int> count;
+    in-out property <length> list-height;
+    in-out property <length> list-scroll;
+    in-out property <string> query;
+    in property <[ChapterRow]> rows;
+    callback searched(string);
+    callback chosen(int);
+    callback closed();
+    callback scrolled();
+}
+
+component Shadowed inherits Rectangle {
+    border-radius: 14px;
+    background: Theme.panel;
+    drop-shadow-color: #00000066;
+    drop-shadow-blur: 36px;
+    drop-shadow-offset-y: 6px;
+}
+
+export component PageView inherits Rectangle {
+    property <float> there: 0;
+    init => { there = 1; }
+    animate there { duration: Motion.settle; easing: cubic-bezier(0.2, 0.9, 0.3, 1.0); }
+    opacity: there;
+    background: #00000059;
+    Shadowed {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: Over.page-width;
+        height: Over.page-height;
+        Rectangle {
+            clip: true;
+            border-radius: 14px;
+            Rectangle { x: 0; y: Over.page-band-y - Over.page-offset; width: 100%; height: Over.page-band-height; background: Theme.raised; }
+            for tile in Over.tiles: Image {
+                x: 0; y: tile.y - Over.page-offset;
+                width: parent.width; height: tile.height;
+                source: tile.picture;
+                image-fit: fill;
+            }
+            // The text runs out softly where there's more of it, instead of through the middle of a line.
+            if Over.more-above: Rectangle { y: 0; height: 28px; background: @linear-gradient(180deg, Theme.panel, Theme.panel.with-alpha(0)); }
+            if Over.more-below: Rectangle { y: parent.height - 28px; height: 28px; background: @linear-gradient(0deg, Theme.panel, Theme.panel.with-alpha(0)); }
+        }
+        // On top, so a band reaching the edge doesn't cover it.
+        Rectangle { border-radius: 14px; border-width: 1px; border-color: Theme.raised; }
+        TouchArea {
+            mouse-cursor: default;
+            scroll-event(event) => { Over.page-scrolled(event.delta-y); return EventResult.accept; }
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) { Over.page-picked(self.mouse-x, self.mouse-y); }
+            }
+        }
+    }
+}
+
+export component ChapterPanel inherits Rectangle {
+    property <float> there: 0;
+    init => { there = 1; field.focus(); }
+    animate there { duration: Motion.settle; easing: cubic-bezier(0.2, 0.9, 0.3, 1.0); }
+    opacity: there;
+    // Dims the page, and a click outside closes the list.
+    background: #00000059;
+    TouchArea { mouse-cursor: default; clicked => { Over.closed(); } }
+    public function cut() { field.cut(); }
+    public function copy() { field.copy(); }
+    public function paste() { field.paste(); }
+    public function select-all() { field.select-all(); }
+    Shadowed {
+        x: (parent.width - self.width) / 2;
+        y: round(parent.height / 1px * 0.15) * 1px;
+        width: 440px;
+        height: Over.list-height;
+        TouchArea { }
+        Rectangle {
+            y: 0;
+            height: 48px;
+            Text {
+                x: 18px;
+                text: "Search chapters"; font-size: 15px; color: Theme.faint;
+                visible: field.text == "";
+                vertical-alignment: center; height: 100%;
+            }
+            field := TextInput {
+                x: 18px;
+                width: parent.width - 36px;
+                height: 100%;
+                single-line: true;
+                font-size: 15px;
+                color: Theme.text;
+                selection-background-color: Theme.system.with-alpha(0.35);
+                selection-foreground-color: Theme.text;
+                vertical-alignment: center;
+                text <=> Over.query;
+                accessible-role: text-input;
+                accessible-label: "Search chapters";
+                edited => { Over.searched(self.text); }
+            }
+        }
+        Rectangle { y: 48px; height: 1px; background: Theme.raised; }
+        if Over.count == 0: Text {
+            y: 49px; height: parent.height - 49px;
+            text: "No chapters match."; font-size: 12px; color: Theme.secondary;
+            horizontal-alignment: center; vertical-alignment: center;
+        }
+        if Over.count > 0: Flickable {
+            y: 49px;
+            width: 100%;
+            height: parent.height - 49px;
+            interactive: false;
+            content-height: Over.count * 30px + 12px;
+            content-y <=> Over.list-scroll;
+            changed content-y => { Over.scrolled(); }
+            for item in Over.rows: Rectangle {
+                x: 6px; y: 6px + item.row * 30px;
+                width: 428px; height: 30px;
+                border-radius: 6px;
+                background: item.picked ? Theme.raised : transparent;
+                accessible-role: list-item;
+                accessible-label: item.title;
+                accessible-item-selected: item.picked;
+                accessible-action-default => { Over.chosen(item.row); }
+                if item.current: Rectangle { x: 4px; width: 3px; height: 16px; border-radius: 1.5px; background: Theme.place; }
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 12px;
+                    Text {
+                        horizontal-stretch: 1;
+                        text: item.title; font-size: 14px; font-weight: item.current ? 600 : 400; color: Theme.text;
+                        vertical-alignment: center; overflow: elide;
+                    }
+                    Text { text: item.number; font-size: 12px; color: item.picked ? Theme.secondary : Theme.faint; vertical-alignment: center; }
+                }
+                TouchArea { mouse-cursor: default; clicked => { Over.chosen(item.row); } }
+            }
+        }
+        Rectangle { border-radius: 14px; border-width: 1px; border-color: Theme.raised; }
+    }
+}

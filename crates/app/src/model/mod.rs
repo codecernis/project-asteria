@@ -30,7 +30,6 @@ pub enum Effect {
     LeaveSearch,
     /// The colours or the typeface changed.
     Dress,
-    ChooseBooks,
     /// A book went from the library to its reader, or back: the cover that opens or closes.
     Opened,
     Closed,
@@ -38,8 +37,6 @@ pub enum Effect {
     Listed,
     /// The watched folder or its switch changed.
     Watch,
-    /// The library's folder is about to change, so imports begin again in the new one.
-    RestartImports,
 }
 
 /// The big page view, up while `m` is held.

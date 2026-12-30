@@ -10,13 +10,16 @@ name = "asteria_app"
 [dependencies]
 asteria-core = { path = "../core" }
 asteria-shell = { path = "../shell" }
+image = { version = "=0.25.10", default-features = false, features = ["jpeg"] }
 libc = "=0.2.192"
 slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "raw-window-handle-06", "unstable-winit-030"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+block2 = "=0.6.2"
+objc2-uniform-type-identifiers = { version = "=0.3.2", default-features = false, features = ["std", "UTType"] }
 objc2 = "=0.6.5"
-objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSCursor", "NSEvent", "NSGraphicsContext", "NSResponder", "NSScreen", "NSView", "NSWindow", "NSWorkspace", "NSAccessibility", "objc2-core-foundation", "objc2-quartz-core"] }
-objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSGeometry", "NSObject", "NSProcessInfo", "NSRunLoop", "NSString", "NSNotification", "objc2-core-foundation"] }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSCursor", "NSEvent", "NSGraphicsContext", "NSResponder", "NSScreen", "NSView", "NSWindow", "NSWorkspace", "NSAccessibility", "NSOpenPanel", "NSSavePanel", "NSPanel", "NSRunningApplication", "block2", "objc2-uniform-type-identifiers", "objc2-core-foundation", "objc2-quartz-core"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSGeometry", "NSObject", "NSProcessInfo", "NSRunLoop", "NSString", "NSNotification", "NSArray", "NSBundle", "NSDictionary", "NSError", "NSFileManager", "NSURL", "block2", "objc2-core-foundation"] }
 objc2-quartz-core = { version = "=0.3.2", default-features = false, features = ["std", "CADisplayLink", "CAFrameRateRange", "objc2-core-foundation"] }
 
 [build-dependencies]

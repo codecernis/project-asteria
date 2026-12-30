@@ -21,11 +21,12 @@ pub enum Family {
 
 pub const ALL: [Family; 3] = [Family::Serif, Family::Sans, Family::Rounded];
 
-/// Regular is for text on a page, medium for the one big word.
+/// Regular is for text on a page, medium for the one big word and headings, semibold for a cover made from a title.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Weight {
     Regular,
     Medium,
+    Semibold,
 }
 
 /// The system's font, or the bundled one that stands in for it.
@@ -42,11 +43,20 @@ pub fn system(family: Family, weight: Weight) -> Option<Face> {
         Family::Sans => ("SFNS.ttf", 510.0),
         Family::Rounded => ("SFNSRounded.ttf", 508.0),
     };
-    let weight = if weight == Weight::Medium { medium } else { 400.0 };
+    let weight = match weight {
+        Weight::Regular => 400.0,
+        Weight::Medium => medium,
+        Weight::Semibold => 590.0,
+    };
     Face::open(&Path::new("/System/Library/Fonts").join(file), weight)
 }
 
 pub fn bundled(family: Family, weight: Weight) -> Face {
     let bytes = if family == Family::Serif { LITERATA } else { NUNITO };
-    Face::from_bytes(bytes, 0, if weight == Weight::Medium { 500.0 } else { 400.0 }).expect("a bundled font opens")
+    let weight = match weight {
+        Weight::Regular => 400.0,
+        Weight::Medium => 500.0,
+        Weight::Semibold => 600.0,
+    };
+    Face::from_bytes(bytes, 0, weight).expect("a bundled font opens")
 }

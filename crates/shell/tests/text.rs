@@ -45,3 +45,28 @@ fn it_draws_ink_and_the_mark_behind() {
     assert!(has(&|p| p == [0, 255, 0, 255]) && has(&|p| p == [77, 0, 0, 77]) && has(&|p| p[0] == 255 && p[1] > 200 && p[3] == 255));
     assert!(Paragraphs::new(&face, &[], 15.0, 100.0, 0.0).draw(1.0).is_some_and(|p| p.pixels.iter().all(|&b| b == 0)));
 }
+
+#[test]
+fn long_text_is_cut_with_dots() {
+    let face = face();
+    let long = "The Extraordinary Beyonder Pathways of a Forgotten Age and Other Stories";
+    let page = Paragraphs::new(&face, &plain(long), 14.0, 150.0, 0.0);
+    assert!(page.lines() > 2);
+    let cut = page.at_most(&face, 2);
+    assert_eq!((cut.lines(), cut.height), (2, 2.0 * face.line(14.0).1));
+    assert!(!cut.spills());
+    let short = Paragraphs::new(&face, &plain("One"), 14.0, 150.0, 0.0).at_most(&face, 2);
+    assert_eq!(short.lines(), 1);
+}
+
+#[test]
+fn centred_lines_are_in_the_middle() {
+    let face = face();
+    let picture = Paragraphs::new(&face, &plain("one\ntwelve"), 20.0, 200.0, 0.0).centred().draw(1.0).unwrap();
+    let half = picture.height as usize / 2;
+    for rows in [0..half, half..picture.height as usize] {
+        let inked = |x: usize| rows.clone().any(|y| picture.pixels[(y * 200 + x) * 4 + 3] > 100);
+        let (first, last) = ((0..200).find(|&x| inked(x)).unwrap(), (0..200).rfind(|&x| inked(x)).unwrap());
+        assert!((first + last).abs_diff(200) <= 4, "{first} {last}");
+    }
+}
