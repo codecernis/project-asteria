@@ -1,0 +1,7 @@
+  ok   with no key pressed it stops at the chapter's end
+  ok   and says why: "No key for a while, so reading stopped here. b goes back to the last one."
+  ok   with the place saved there
+  ok   and lets the screen sleep
+  ok   b goes back to where the last key was: (0, 30), pressed at (0, 30)
+  ok   a key in time reads on into the next chapter
+PASS nodoff

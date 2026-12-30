@@ -1,0 +1,10 @@
+60 words through the window, 47 different, Serif at 1, 2 pixels to a point: furthest 0.017 pt (smelled); read off the screen's own blurred edges, 0.014
+60 words through the window, 47 different, Serif at 0.6, 2 pixels to a point: furthest 0.015 pt (smelled); read off the screen's own blurred edges, 0.049
+60 words through the window, 47 different, Serif at 1.6, 2 pixels to a point: furthest 0.016 pt (smelled); read off the screen's own blurred edges, 0.190
+60 words through the window, 47 different, Sans at 1, 2 pixels to a point: furthest 0.016 pt (bigger); read off the screen's own blurred edges, 0.008
+60 words through the window, 47 different, Sans at 0.6, 2 pixels to a point: furthest 0.062 pt (at); read off the screen's own blurred edges, 0.017
+60 words through the window, 47 different, Sans at 1.6, 2 pixels to a point: furthest 0.009 pt (bigger); read off the screen's own blurred edges, 0.008
+60 words through the window, 47 different, Rounded at 1, 2 pixels to a point: furthest 0.062 pt (something.); read off the screen's own blurred edges, 0.008
+60 words through the window, 47 different, Rounded at 0.6, 2 pixels to a point: furthest 0.062 pt (dusk); read off the screen's own blurred edges, 0.011
+60 words through the window, 47 different, Rounded at 1.6, 2 pixels to a point: furthest 0.062 pt (at); read off the screen's own blurred edges, 0.008
+PASS anchor

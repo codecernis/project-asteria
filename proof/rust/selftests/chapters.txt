@@ -1,0 +1,21 @@
+  ok   t opens the list and pauses
+  ok   with every chapter, the current one picked
+  ok   and its row is on screen, marked
+  ok   typing 12 fills the box: "12"
+  ok   and puts chapter 12 first: "Chapter 12"
+  ok   Return goes to it, paused, first word: (13, 0)
+  ok   down moves the pick
+  ok   up moves it back
+  ok   the screen shows the same row
+  ok   Return goes to the picked one
+  ok   Esc closes it and nothing moves
+  ok   t in the empty box is typed: "t"
+  ok   so "the" can be typed, and h doesn't act as a key: "the"
+  ok   a search that finds nothing says so
+  ok   Return with nothing found stays put
+  ok   a held t types nothing: ""
+  ok   a key straight after Return closes the list is never lost: 10 of 10
+  ok   nor after Esc: 10 of 10
+  ok   a click on a row goes there
+  ok   a click outside closes the list
+PASS chapters

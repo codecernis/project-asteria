@@ -1,0 +1,14 @@
+  ok   a status window comes up and reading goes on by itself
+  ok   with its title: "[Level Up!]"
+  ok   after its time the words come again
+  ok   Space, tapped, skips it
+  ok   Space held keeps it open past its time, saying "held"
+  ok   letting go doesn't snatch it away
+  ok   and then it goes on
+  ok   Return pauses on it: "paused"
+  ok   and Return again plays
+  ok   set to wait: a status window comes up
+  ok   the screen may sleep while it waits
+  ok   it stays after its time, saying "space to go on"
+  ok   Space goes on, and the screen is kept awake again
+PASS cards

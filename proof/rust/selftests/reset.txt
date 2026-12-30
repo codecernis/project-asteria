@@ -1,0 +1,7 @@
+  ok   Reset Book asks: Go back to the start of “Selftest a”?
+  ok   Space doesn't answer it
+  ok   Esc keeps the place
+  ok   (reset chapter) goes to the chapter's start and keeps the speed
+  ok   Return resets the book
+  ok   saved
+PASS reset

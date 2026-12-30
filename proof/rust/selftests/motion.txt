@@ -1,0 +1,13 @@
+  ok   Return opens the book with its cover flying
+  ok   the cover doesn't flash up at full size where it's going
+  ok   and it lands by itself
+  ok   the closing cover isn't there twice
+  ok   Space in the middle of opening ends it and reads
+  ok   an arrow in the middle of closing ends it and moves
+  ok   l in the middle of opening is heard, and ends it
+  ok   t in the middle of opening is heard, and ends it
+  ok   m in the middle of opening is heard, and ends it
+  ok   Return, Esc, Return, Esc, Return in a quarter of a second: the book is open
+  ok   and nothing is left over it
+  ok   Esc and Space together: opened again and not lost
+PASS motion

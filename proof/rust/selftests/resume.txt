@@ -1,0 +1,282 @@
+  ok   the book opens at the start
+  ok   it reads
+at 2:1 a2w0x1
+at 2:2 a2w0x2
+at 2:3 a2w0x3
+at 2:4 a2w0x4
+at 2:5 a2w0x5
+at 2:6 a2w0x6
+at 2:7 a2w0x7
+at 2:8 a2w0x8
+at 2:9 a2w0x9
+at 2:10 a2w0x10
+at 2:11 a2w0x11
+at 2:12 a2w0x12
+at 2:13 a2w0x13
+at 2:14 a2w0x14
+at 2:15 a2w0x15
+at 2:16 a2w0x16
+at 2:17 a2w0x17
+at 2:18 a2w0x18
+at 2:19 a2w0x19
+at 2:20 a2w0x20
+at 2:21 a2w0x21
+at 2:22 a2w0x22
+at 2:23 a2w0x23
+at 2:24 a2w0x24
+at 2:25 a2w0x25
+at 2:26 a2w0x26
+at 2:27 a2w0x27
+at 2:28 a2w0x28
+at 2:29 a2w0x29
+at 2:30 a2w0x30
+at 2:31 a2w0x31
+at 2:32 a2w0x32
+at 2:33 a2w0x33
+at 2:34 a2w0x34
+at 2:35 a2w0x35
+  ok   still reading when it quits
+PASS resume
+  reopened at 2:35 a2w0x35; reading had got to 2:35 a2w0x35
+  ok   quit and reopened: the same word
+  ok   and Space starts that sentence again
+PASS resume
+  ok   the book opens at the start
+  ok   it reads
+at 2:1 a2w0x1
+at 2:2 a2w0x2
+at 2:3 a2w0x3
+at 2:4 a2w0x4
+at 2:5 a2w0x5
+at 2:6 a2w0x6
+at 2:7 a2w0x7
+at 2:8 a2w0x8
+at 2:9 a2w0x9
+at 2:10 a2w0x10
+at 2:11 a2w0x11
+at 2:12 a2w0x12
+at 2:13 a2w0x13
+at 2:14 a2w0x14
+at 2:15 a2w0x15
+at 2:16 a2w0x16
+at 2:17 a2w0x17
+at 2:18 a2w0x18
+at 2:19 a2w0x19
+at 2:20 a2w0x20
+at 2:21 a2w0x21
+at 2:22 a2w0x22
+at 2:23 a2w0x23
+at 2:24 a2w0x24
+at 2:25 a2w0x25
+at 2:26 a2w0x26
+at 2:27 a2w0x27
+at 2:28 a2w0x28
+at 2:29 a2w0x29
+at 2:30 a2w0x30
+at 2:31 a2w0x31
+at 2:32 a2w0x32
+at 2:33 a2w0x33
+at 2:34 a2w0x34
+at 2:35 a2w0x35
+at 2:36 a2w0x36
+at 2:37 a2w0x37
+at 2:38 a2w0x38
+at 2:39 a2w0x39
+at 2:40 a2w1x0
+at 2:41 a2w1x1
+at 2:42 a2w1x2
+at 2:43 a2w1x3
+at 2:44 a2w1x4
+at 2:45 a2w1x5
+at 2:46 a2w1x6
+at 2:47 a2w1x7
+at 2:48 a2w1x8
+killed 9.7 s into the reading
+  reopened at 2:39 a2w0x39; reading had got to 2:48 a2w1x8
+  ok   killed while reading: 1.8 s lost
+  ok   and Space starts that sentence again
+PASS resume
+  ok   the book opens at the start
+  ok   it reads
+at 2:1 a2w0x1
+at 2:2 a2w0x2
+at 2:3 a2w0x3
+at 2:4 a2w0x4
+at 2:5 a2w0x5
+at 2:6 a2w0x6
+at 2:7 a2w0x7
+at 2:8 a2w0x8
+at 2:9 a2w0x9
+at 2:10 a2w0x10
+at 2:11 a2w0x11
+at 2:12 a2w0x12
+at 2:13 a2w0x13
+at 2:14 a2w0x14
+at 2:15 a2w0x15
+at 2:16 a2w0x16
+at 2:17 a2w0x17
+at 2:18 a2w0x18
+at 2:19 a2w0x19
+at 2:20 a2w0x20
+at 2:21 a2w0x21
+at 2:22 a2w0x22
+at 2:23 a2w0x23
+at 2:24 a2w0x24
+at 2:25 a2w0x25
+at 2:26 a2w0x26
+at 2:27 a2w0x27
+at 2:28 a2w0x28
+at 2:29 a2w0x29
+at 2:30 a2w0x30
+at 2:31 a2w0x31
+at 2:32 a2w0x32
+at 2:33 a2w0x33
+at 2:34 a2w0x34
+at 2:35 a2w0x35
+at 2:36 a2w0x36
+at 2:37 a2w0x37
+at 2:38 a2w0x38
+at 2:39 a2w0x39
+at 2:40 a2w1x0
+at 2:41 a2w1x1
+at 2:42 a2w1x2
+at 2:43 a2w1x3
+at 2:44 a2w1x4
+at 2:45 a2w1x5
+at 2:46 a2w1x6
+at 2:47 a2w1x7
+at 2:48 a2w1x8
+at 2:49 a2w1x9
+at 2:50 a2w1x10
+at 2:51 a2w1x11
+at 2:52 a2w1x12
+at 2:53 a2w1x13
+at 2:54 a2w1x14
+at 2:55 a2w1x15
+at 2:56 a2w1x16
+at 2:57 a2w1x17
+at 2:58 a2w1x18
+at 2:59 a2w1x19
+at 2:60 a2w1x20
+at 2:61 a2w1x21
+at 2:62 a2w1x22
+at 2:63 a2w1x23
+at 2:64 a2w1x24
+at 2:65 a2w1x25
+at 2:66 a2w1x26
+at 2:67 a2w1x27
+at 2:68 a2w1x28
+at 2:69 a2w1x29
+at 2:70 a2w1x30
+at 2:71 a2w1x31
+at 2:72 a2w1x32
+at 2:73 a2w1x33
+killed 14.6 s into the reading
+  reopened at 2:60 a2w1x20; reading had got to 2:73 a2w1x33
+  ok   killed while reading: 2.6 s lost
+  ok   and Space starts that sentence again
+PASS resume
+  ok   the book opens at the start
+  ok   it reads
+at 2:1 a2w0x1
+at 2:2 a2w0x2
+at 2:3 a2w0x3
+at 2:4 a2w0x4
+at 2:5 a2w0x5
+at 2:6 a2w0x6
+at 2:7 a2w0x7
+at 2:8 a2w0x8
+at 2:9 a2w0x9
+at 2:10 a2w0x10
+at 2:11 a2w0x11
+at 2:12 a2w0x12
+at 2:13 a2w0x13
+at 2:14 a2w0x14
+at 2:15 a2w0x15
+at 2:16 a2w0x16
+at 2:17 a2w0x17
+at 2:18 a2w0x18
+at 2:19 a2w0x19
+at 2:20 a2w0x20
+at 2:21 a2w0x21
+at 2:22 a2w0x22
+at 2:23 a2w0x23
+at 2:24 a2w0x24
+at 2:25 a2w0x25
+at 2:26 a2w0x26
+at 2:27 a2w0x27
+at 2:28 a2w0x28
+at 2:29 a2w0x29
+at 2:30 a2w0x30
+at 2:31 a2w0x31
+at 2:32 a2w0x32
+at 2:33 a2w0x33
+at 2:34 a2w0x34
+at 2:35 a2w0x35
+at 2:36 a2w0x36
+at 2:37 a2w0x37
+at 2:38 a2w0x38
+at 2:39 a2w0x39
+at 2:40 a2w1x0
+at 2:41 a2w1x1
+at 2:42 a2w1x2
+at 2:43 a2w1x3
+at 2:44 a2w1x4
+at 2:45 a2w1x5
+at 2:46 a2w1x6
+at 2:47 a2w1x7
+at 2:48 a2w1x8
+at 2:49 a2w1x9
+at 2:50 a2w1x10
+at 2:51 a2w1x11
+at 2:52 a2w1x12
+at 2:53 a2w1x13
+at 2:54 a2w1x14
+at 2:55 a2w1x15
+at 2:56 a2w1x16
+at 2:57 a2w1x17
+at 2:58 a2w1x18
+at 2:59 a2w1x19
+at 2:60 a2w1x20
+at 2:61 a2w1x21
+at 2:62 a2w1x22
+at 2:63 a2w1x23
+at 2:64 a2w1x24
+at 2:65 a2w1x25
+at 2:66 a2w1x26
+at 2:67 a2w1x27
+at 2:68 a2w1x28
+at 2:69 a2w1x29
+at 2:70 a2w1x30
+at 2:71 a2w1x31
+at 2:72 a2w1x32
+at 2:73 a2w1x33
+at 2:74 a2w1x34
+at 2:75 a2w1x35
+at 2:76 a2w1x36
+at 2:77 a2w1x37
+at 2:78 a2w1x38
+at 2:79 a2w1x39
+at 2:80 a2w2x0
+at 2:81 a2w2x1
+at 2:82 a2w2x2
+at 2:83 a2w2x3
+at 2:84 a2w2x4
+at 2:85 a2w2x5
+at 2:86 a2w2x6
+at 2:87 a2w2x7
+at 2:88 a2w2x8
+at 2:89 a2w2x9
+at 2:90 a2w2x10
+at 2:91 a2w2x11
+at 2:92 a2w2x12
+at 2:93 a2w2x13
+at 2:94 a2w2x14
+at 2:95 a2w2x15
+at 2:96 a2w2x16
+at 2:97 a2w2x17
+killed 19.5 s into the reading
+  reopened at 2:81 a2w2x1; reading had got to 2:97 a2w2x17
+  ok   killed while reading: 3.2 s lost
+  ok   and Space starts that sentence again
+PASS resume

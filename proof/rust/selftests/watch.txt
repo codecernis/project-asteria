@@ -1,0 +1,16 @@
+  ok   choosing a folder switches watching on
+  ok   what was already there is ignored
+  ok   a new file is imported
+  ok   once
+  ok   a folder that's gone is said
+  ok   and found again
+  ok   the library folder is refused: Some("That's your library folder. Choose another one.")
+PASS watch
+  ok   armed, and what was there is seen, not imported
+  ok   five files are handed over
+  ok   quitting with 5 unfinished, none saved as seen
+PASS watch
+  ok   the launch picks up the file added while closed, and the five a quit cut short
+  ok   not the one that was there before: ["Selftest Watch Closed", "Selftest Watch Quit 1", "Selftest Watch Quit 2", "Selftest Watch Quit 3", "Selftest Watch Quit 4", "Selftest Watch Quit 5"]
+  ok   now they're all seen
+PASS watch

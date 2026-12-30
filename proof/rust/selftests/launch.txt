@@ -1,0 +1,5 @@
+launch_ms=577
+covers_ms=818
+  ok   the first frame with 55 books: 577 ms after the process began
+  ok   and every cover ready: 818 ms
+PASS launch

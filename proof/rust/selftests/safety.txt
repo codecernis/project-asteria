@@ -1,0 +1,24 @@
+  ok   a second copy on this library says so and quits: "Asteria is already open on this library."
+  ok   the text under the word starts 22 pt below the guide line
+  ok   at 640 by 440 the paused text still holds the word "Part"
+  ok   and keeps clear of the line: 22 pt
+  ok   (the page view is up)
+  ok   the open book is the new edition: 443 words, then 883
+  ok   and the strip shows it
+  ok   and the page view on the old text is closed
+  ok   the new edition has a prologue: 3 chapters
+  ok   Reset Chapter finds the chapter by its text: Some(2)
+  ok   an import is under way
+  ok   all three books are in the new folder
+  ok   and the old one has only what it had: 1 thing
+  ok   no row says it failed
+  ok   a read-only library folder says so
+  ok   ⌘⌫ does nothing there
+  ok   a book still opens
+  ok   a missing folder is the reason an import gives
+    it says: Can't find the library folder HOME/scratch/safety/Other Library.
+  ok   the library says it can't find it
+  ok   and it isn't made again
+  ok   back to the default folder
+  ok   a 900,000 letter title doesn't freeze the library: 0.06 s
+PASS safety
