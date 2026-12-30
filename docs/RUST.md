@@ -23,13 +23,15 @@ Plan: draw the word in `crates/shell`, prove the red letter, then `crates/app`: 
 - [x] Letters sit where macOS puts them: `scripts/compare-words HOME`, 7,270 real words, three fonts, five sizes
 - [x] The reading screen: word, guides, play, hold, speed, jumps, blink, status windows, nod-off, ramp: `scripts/prove-rust keys chapters minimap resume blink cards nodoff chapterend`, all pass with posted key and mouse events. Killed while reading: 1.8, 2.6 and 3.2 s lost. Quit and reopened: the same word
 - [x] The red letter on screen, through Slint: `--selftest anchor --words 1000`, three fonts, three sizes, Retina and ordinary pixels (`SLINT_SCALE_FACTOR=1`), 1,000 words each, 553 of them different. At most 0.062 pt off. With the word nudged one pixel it fails. On ordinary pixels the window was 1920 by 1200 points, so its usual size there is only covered by the test of the word above
-- [ ] The clock: drift and late words beside Swift's. `scripts/compare-timing HOME`, two minutes each, minimap on, on battery, 2026-12-30 14:40. Drift passes; 400 wpm needs another go, with the Mac plugged in and quiet:
+- [x] The clock: drift and late words beside Swift's. `scripts/compare-timing HOME`, two minutes each, minimap on, one after the other, plugged in, nothing else running, 2026-12-30 17:55. Never more late words than Swift:
 
   | wpm | Swift drift | Rust drift | Swift late | Rust late | Swift work per word | Rust work per word |
   | --- | --- | --- | --- | --- | --- | --- |
-  | 300 | 0.0017% | 0.0011% | 2 | 2 | 3.15 ms | 2.52 ms |
-  | 400 | 0.0043% | 0.0034% | 0 | 2 | 2.91 ms | 2.50 ms |
-  | 600 | 0.0061% | 0.0050% | 5 | 4 | 3.01 ms | 2.65 ms |
+  | 300 | 0.0018% | 0.0011% | 3 | 3 | 3.20 ms | 2.67 ms |
+  | 400 | 0.0049% | 0.0036% | 4 | 2 | 3.01 ms | 2.81 ms |
+  | 600 | 0.0026% | 0.0020% | 5 | 5 | 3.21 ms | 2.76 ms |
+
+  An earlier run on battery had Rust two behind at 400 (2 against 0) and one ahead at 600, so a difference of one or two is chance. "Late" is when the app finished drawing. Slint then hands the picture over, which was still going when the word was due for 35 to 60 words a run; Swift's test has no such figure to compare
 
 ## Part 3: the library
 
@@ -39,7 +41,7 @@ Plan: an importer, a folder watcher and a cover store that never wait (threads s
 - [x] The watched folder: `cargo test -p asteria-app --test watching`, 6 pass, with real files
 - [x] Grid, covers, ring, menu, delete, reset: `scripts/prove-rust import delete reset menu watch safety damage`, all pass. Dropping a file from Finder is tried by hand only
 - [x] 55 books: first frame 583 ms after the process begins, every cover ready at 820 ms: `scripts/prove-rust launch`
-- [ ] Scrolling them drops no more frames than Swift. Real wheel events, 40 ways: 0, 0 and 1 of 2,441 late in three runs with a Linux build running beside it; Swift's `stressgrid` 0 of 1,432. Again on a quiet Mac
+- [x] Scrolling them drops no more frames than Swift. Real wheel events, by turns with Swift's `stressgrid`, three times each on a quiet Mac: Rust 0 of 7,323; Swift 1 of 4,646. With other work running, Rust dropped up to 19 in one run
 
 ## Part 4: the rest
 

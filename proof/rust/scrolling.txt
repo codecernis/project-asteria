@@ -1,0 +1,30 @@
+rust 1
+  ok   frames dropped while scrolling: 0 of 2441 (longest 8.3 ms); standing still: 0 of 240
+swift 1
+  cold down: 259 events, 382 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 7.2 ms
+  cold back up: 259 events, 388 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 7.1 ms
+  ok   cold: no frame dropped by the app
+  warm down: 259 events, 389 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 7.0 ms
+  warm back up: 259 events, 389 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 7.5 ms
+  ok   warm: no frame dropped by the app
+  control, 12 s with no scrolling: 1533 frames, 0 gaps over 1.5 frames
+rust 2
+  ok   frames dropped while scrolling: 0 of 2441 (longest 8.3 ms); standing still: 0 of 240
+swift 2
+  cold down: 259 events, 383 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 8.3 ms
+  cold back up: 259 events, 392 frames, refresh 8.33 ms, longest gap 16.7 ms, 1 gaps over 1.5 frames (12.5 ms), 1 of them the app's; its longest stretch of work 9.5 ms
+  FAIL cold: no frame dropped by the app
+  warm down: 259 events, 384 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 6.8 ms
+  warm back up: 259 events, 387 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 7.7 ms
+  ok   warm: no frame dropped by the app
+  control, 12 s with no scrolling: 1525 frames, 0 gaps over 1.5 frames
+rust 3
+  ok   frames dropped while scrolling: 0 of 2441 (longest 8.3 ms); standing still: 0 of 240
+swift 3
+  cold down: 259 events, 387 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 7.2 ms
+  cold back up: 259 events, 388 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 7.4 ms
+  ok   cold: no frame dropped by the app
+  warm down: 259 events, 388 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 7.1 ms
+  warm back up: 259 events, 389 frames, refresh 8.33 ms, longest gap 8.3 ms, 0 gaps over 1.5 frames (12.5 ms), 0 of them the app's; its longest stretch of work 8.5 ms
+  ok   warm: no frame dropped by the app
+  control, 12 s with no scrolling: 1506 frames, 0 gaps over 1.5 frames
