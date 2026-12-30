@@ -191,6 +191,13 @@ pub fn launch(app: &Rc<App>) {
 }
 
 /// Seconds since the system started this process.
+#[cfg(target_os = "linux")]
+fn since_start() -> f64 {
+    crate::platform::since_start()
+}
+
+/// Seconds since the system started this process.
+#[cfg(target_os = "macos")]
 fn since_start() -> f64 {
     // SAFETY: it fills in the struct it's given, whose size it's told.
     let began = unsafe {
