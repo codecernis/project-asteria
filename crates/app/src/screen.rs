@@ -128,6 +128,11 @@ impl Screen {
     }
 
     /// New colours or a new typeface: everything drawn by hand is drawn again.
+    /// How wide interface text comes out.
+    pub fn plain_width(&self, text: &str, size: f32) -> f32 {
+        self.plain.width(text, size)
+    }
+
     pub fn dress(&mut self, model: &Model, ui: &Book) {
         let family = family(model.settings().font);
         self.big = faces::open(family, Weight::Medium, &self.others);
