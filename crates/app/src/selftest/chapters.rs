@@ -15,7 +15,7 @@ pub async fn run(app: &Rc<App>) -> bool {
     let mut names = vec!["Prologue".to_string(), "Foreword".to_string()];
     names.extend((1..=40).map(|c| format!("Chapter {c}")));
     let chapters: Vec<_> = names.iter().enumerate().map(|(i, n)| (n.as_str(), plain(&format!("c{i}w"), 2, 20))).collect();
-    pack(&app.library().books_folder().to_path_buf(), "a", "Selftest chapters", &chapters, 5);
+    pack(app.library().books_folder(), "a", "Selftest chapters", &chapters, 5);
     t.reload();
     t.open_id("a").await;
     t.reader(|r| {

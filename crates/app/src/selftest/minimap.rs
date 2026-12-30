@@ -19,7 +19,7 @@ const TOP: f64 = 28.0;
 pub async fn run(app: &Rc<App>) -> bool {
     let t = T::new(app);
     // Long enough that the strip scrolls.
-    pack(&app.library().books_folder().to_path_buf(), "a", "Selftest map", &[("Chapter 1", plain("w", 150, 40))], 8);
+    pack(app.library().books_folder(), "a", "Selftest map", &[("Chapter 1", plain("w", 150, 40))], 8);
     t.reload();
     t.open_id("a").await;
     t.reader(|r| {

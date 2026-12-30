@@ -88,7 +88,7 @@ pub async fn run(app: &Rc<App>) -> bool {
     t.check(format!("the new edition has a prologue: {chapters} chapters"), chapters == 3);
     if let Some(edition) = edition {
         app.model.borrow_mut().reset_chapter(&edition);
-        let chapter = app.model.borrow().progress.places.get(&book.id).map(|p| p.position.chapter as i64);
+        let chapter = app.model.borrow().progress.places.get(&book.id).map(|p| p.position.chapter);
         t.check(format!("Reset Chapter finds the chapter by its text: {chapter:?}"), chapter == Some(2));
     }
 

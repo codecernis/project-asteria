@@ -33,7 +33,7 @@ pub async fn blink(app: &Rc<App>) -> bool {
     // Five alike in a row, then sentences of twelve.
     let mut text = words("one two three four five six the the the the the");
     text.extend((0..80).map(|i| words(&format!("w{i}")).remove(0)));
-    pack(&app.library().books_folder().to_path_buf(), "a", "Selftest blink", &[("Chapter 1", vec![text])], 12);
+    pack(app.library().books_folder(), "a", "Selftest blink", &[("Chapter 1", vec![text])], 12);
     t.reload();
     t.open_id("a").await;
     t.reader(|r| {
@@ -91,7 +91,7 @@ pub async fn cards(app: &Rc<App>) -> bool {
     let mut chapter = words("before the window comes up here");
     chapter.extend(card("[Level Up!]\nName: Dave\nClass: Accountant\nStrength: 4", 8.0));
     chapter.extend((0..200).map(|i| words(&format!("w{i}")).remove(0)));
-    pack(&app.library().books_folder().to_path_buf(), "a", "Selftest cards", &[("Chapter 1", vec![chapter])], 6);
+    pack(app.library().books_folder(), "a", "Selftest cards", &[("Chapter 1", vec![chapter])], 6);
     t.reload();
     t.open_id("a").await;
     let card_at = 6;
