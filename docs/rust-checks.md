@@ -70,6 +70,6 @@ This table says which check covers what. It doesn't say the check passes: run it
 | Contents pages, stray "!" pages, footnote markers, status cards and tables, `<pre>`, adverts, translator notes, lone marks, HTML entities and encodings, hostile or damaged EPUBs, huge covers, `[brackets]` in names, terminal control codes, path escapes | The importer's own tests (`tests/`, `src/`), and the importer is the same |
 | The rebrand move from the old name, its lock files, linked folders, `scripts/prove-migration`, `scripts/rebrand` | Migration, not ported |
 | GTK heavy shadows, GTK menu lifetime, `linux/build`, the Linux installer and menu entry, WebP covers in the GTK app, letter off after a shrunk word on Linux | GTK and Linux packaging. The Linux Rust build (part 6) isn't made yet |
-| `scripts/build-app` kept yesterday's app, or deleted the installed one; panic paths named the home folder | The Swift build script. **`scripts/build-rust` (part 5) doesn't exist yet and needs the same three guards** |
+| `scripts/build-app` kept yesterday's app, or deleted the installed one; panic paths named the home folder | The Swift build script. **`scripts/build-rust` needs the same three guards; nothing here checks that it has them** |
 | `scripts/scan` misses, a home path in a plan, a stale cargo build after restoring a file | The repo's own scripts and habits, unchanged |
 | The test film recorder crashed; the soak test stopped at 22 minutes | Swift test tooling. The Rust timing test turns nod-off off |
