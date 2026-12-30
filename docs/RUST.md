@@ -60,6 +60,13 @@ Plan: the page view drawn in pieces as they come into view, a chapter list that 
 
 ## Part 6: Linux
 
+Plan: the same app, with `platform/linux.rs` for what only a desktop can do: D-Bus portals, the keep-awake call, X11 and Wayland. Built in Docker against an old glibc, tried on hidden screens. A Sonnet built it; the last fixes were made after merging.
+
+- [x] `linux/build-rust arm64` builds it, and needs glibc 2.35 or newer
+- [x] `linux/try-rust arm64 all`: every self-test passes on X11
+- [ ] On Wayland all but scrolling pass: see Stuck
+- [x] Found and fixed: Settings had no Ctrl+W, Ctrl+Q or Ctrl+M; its sample could play on after closing; Ctrl and + failed where + needs Shift; the pointer didn't hide on Wayland; Sans wasn't the desktop's own font
+
 ## Part 7: compare
 
 Plan: the Swift app's own picture tests (`stills`, `themes`, `readlook`) beside `--selftest look`, then the same words measured in both.
@@ -78,4 +85,4 @@ Differences left, for Kyle:
 
 ## Stuck
 
-Nothing.
+- Scrolling 55 books on Wayland drops one frame of 2,241, 50 ms long, in two runs of three. On X11 it's none in three, and one in an earlier run. It's a virtual machine that draws without a graphics card, so a real screen has to say whether it matters.

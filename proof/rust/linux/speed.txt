@@ -1,0 +1,61 @@
+== x11, drawn by femtovg, scale 1
+-- library
+  ok   55 books listed: 55
+  ok   every cover is decoded: 45 of 45
+  ok   right moves one, the ring with it (5 columns)
+  ok   down moves a row
+  ok   up and left come back
+  ok   up from the top row stays
+  ok   right goes on to the next row, without gliding across
+  ok   down to the last row and no further: 50
+  ok   with the picked book scrolled into view
+  ok   Return opens the picked book
+  ok   five clicks open the covers clicked: [true, true, true, true, true]
+    late: frame 954, 33.3 ms
+  ok   scrolled 3115 pt there and back, 40 of 40 ways, in 20.4 s, 1235 frames drawn
+  FAIL frames dropped while scrolling: 1 of 1223 (longest 33.3 ms); standing still: 0 of 120
+  ok   scrolling decodes nothing again: 45 then 45
+FAIL library
+-- launch
+launch_ms=246
+covers_ms=250
+  ok   the first frame with 55 books: 246 ms after the process began
+  ok   and every cover ready: 250 ms
+PASS launch
+-- timing --seconds 60
+300 wpm: 240 words in 58.700 s, formula says 58.700 s, drift 0.0000%, worst single word 10.0 ms off
+  typically begun 4.94 ms into the frame, 0.65 ms before Slint draws
+  minimap visible; work per word 6.78 ms typical, 86.50 ms worst; 16 late for their frame, 46 still swapping when due, 0 never drawn; 1 of 3596 frames skipped
+PASS timing
+== x11 passed: launch timing
+== x11 failed: library
+== weston, drawn by femtovg, scale 1
+-- library
+  ok   55 books listed: 55
+  ok   every cover is decoded: 45 of 45
+  ok   right moves one, the ring with it (5 columns)
+  ok   down moves a row
+  ok   up and left come back
+  ok   up from the top row stays
+  ok   right goes on to the next row, without gliding across
+  ok   down to the last row and no further: 50
+  ok   with the picked book scrolled into view
+  ok   Return opens the picked book
+  ok   five clicks open the covers clicked: [true, true, true, true, true]
+  FAIL scrolled 3115 pt there and back, 26 of 40 ways, in -1948.2 s, 1104 frames drawn
+  ok   frames dropped while scrolling: 0 of 1500 (longest 16.7 ms); standing still: 0 of 121
+  ok   scrolling decodes nothing again: 45 then 45
+FAIL library
+-- launch
+launch_ms=238
+covers_ms=244
+  ok   the first frame with 55 books: 238 ms after the process began
+  ok   and every cover ready: 244 ms
+PASS launch
+-- timing --seconds 60
+300 wpm: 240 words in 58.700 s, formula says 58.700 s, drift 0.0000%, worst single word 6.7 ms off
+  typically begun 5.07 ms into the frame, 0.41 ms before Slint draws
+  minimap visible; work per word 6.53 ms typical, 85.75 ms worst; 24 late for their frame, 51 still swapping when due, 0 never drawn; 1 of 3596 frames skipped
+PASS timing
+== weston passed: launch timing
+== weston failed: library

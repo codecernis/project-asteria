@@ -2,6 +2,29 @@
 
 `proof/` and `proof/stress/` are from 1.1.0, run on 2026-12-23 at commit `c454667` on `feat/premium`, apart from the 30-minute read, which is from `aa50d60`. All on kyle-osx (macOS 27.3). `scripts/prove` (about 14 minutes) and `scripts/stress` (about 45) run it all again. Raw output is in `proof/` and `proof/stress/`.
 
+## Rust, 2026-12-30 (on `claude/rust-rebuild-a95e93`, not merged)
+
+The whole app written again in Rust with Slint. Raw output is in `proof/rust/`; the job is in [the handover](docs/superpowers/specs/2026-12-30-rust-handover.md). To run it again: `scripts/test`, `scripts/build-rust`, `scripts/prove-rust`, `scripts/compare-homes`, `scripts/compare-timing HOME`, and for Linux `linux/build-rust`, then `linux/try-rust arm64 all`. All on kyle-osx, macOS 27.3, on copies of Kyle's five books or made-up ones.
+
+- [x] **Every reading rule's test has a Rust twin,** 142 of 142, checked by `scripts/test-twins`. Moving a pre-Asteria library is left out, as the handover says.
+- [x] **The reading rules agree with Swift over the five books,** 8,321,804 words: every time, red letter, blink, pause, map and saved place. A rule changed by a thousandth of a word made the comparison fail.
+- [x] **The red letter stays within 0.062 pt** over 1,000 words (553 different), in three fonts at three sizes, on Retina and on ordinary pixels: 18 runs, limit 0.1. That's the middle of the letter's solid pixels. A second, rougher reading that counts the blurred edges too gives up to 0.19 on Retina and 0.31 on ordinary pixels. [anchor.txt](proof/rust/anchor.txt)
+- [x] **300, 400 and 600 wpm, two minutes each, minimap showing:** drift at most 0.0036%. Late words 3, 2 and 5; Swift, by turns with it, 3, 4 and 5. An earlier run on battery had Rust 2 and Swift 0 at 400, so a difference this size is chance. [timing.txt](proof/rust/timing.txt)
+- [x] **A 30-minute read at 600 wpm:** memory 114.1 MB early and 118.7 MB at the end, drift 0.0001%, 16 of 14,447 words late. Other work was running. [long-read.txt](proof/rust/long-read.txt)
+- [x] **Every key in the README,** as key events sent to the window: [keys.txt](proof/rust/selftests/keys.txt), [chapters.txt](proof/rust/selftests/chapters.txt), [minimap.txt](proof/rust/selftests/minimap.txt)
+- [x] **Killed while reading: 1.8, 2.6 and 3.2 s lost.** Quit and opened again: the same word. [resume.txt](proof/rust/selftests/resume.txt)
+- [x] **One library, both apps.** Each opens the other's at the same word, with the same settings and order, and neither opens a library the other has open: 49 checks. [homes.txt](proof/rust/homes.txt)
+- [x] **Imports are byte for byte the released importer's:** the five books, 61 made-up ones and 55 broken or hostile EPUBs, with the same messages. [packs-hostile.txt](proof/rust/packs-hostile.txt)
+- [x] **55 books: the first frame 577 ms after launch,** every cover at 818 ms. Scrolling dropped 0 of 7,323 frames in three runs; Swift, by turns with it, 1 of 4,646. With other work running, Rust has dropped up to 19 in a run. [launch.txt](proof/rust/selftests/launch.txt), [scrolling.txt](proof/rust/scrolling.txt)
+- [x] **Every fault in `CHECKS.md`** that isn't about Swift, GTK or the old library has a check: [rust-checks.md](docs/rust-checks.md).
+- [x] **Every screen looked at beside Swift's,** in all four themes. What differs is listed in [RUST.md](docs/RUST.md).
+- [ ] **Linux, on hidden screens in a virtual machine, ARM.** On X11 every self-test passes. On Wayland all but one do: scrolling 55 books drops one frame of 2,241 in two runs of three, with no graphics card to draw it. The red letter there is checked at one size. [linux/](proof/rust/linux/)
+- [ ] **Kyle:** whether it feels as good to read in. A real Linux screen. VoiceOver.
+
+Not shown: a book dragged in from Finder, a real hand on the keyboard, wheel or trackpad, the right-click menu as macOS draws it, a Russian or Greek keyboard, logging out, and the screen going to sleep. On Linux: a real desktop, its file window and dragging, the pointer hiding, and any graphics card. "Late" is when the app has finished drawing; for 35 to 60 words a run Slint was still handing the picture over when the word was due, and Swift's test has no such figure.
+
+**A mistake to know about:** at 16:59 an unfinished Rust build was started by hand without a test folder and had Kyle's real library open for about two minutes. Nothing changed: same checksums, no newer file. A build in Cargo's folder now refuses to start that way.
+
 ## Linux, 2026-12-25 (on `feat/linux`, not merged)
 
 All of it ran on hidden screens in a virtual machine, on Ubuntu 24.04. Raw output is in `proof/linux/`. To run it again: `linux/build`, then `linux/try NAME`, with `ASTERIA_SCREEN=wayland` for Wayland.

@@ -18,14 +18,14 @@ Before that: **v1.0.0**, the first public release: `main` and the tag `v1.0.0` a
 
 Before that: **v1.3 is done: the app is called Asteria.** It's installed in `~/Applications`, on `main`, and on GitHub as the public repo `codecernis/project-asteria`. Kyle's library, places and settings moved across, and every file was checked.
 
-**Being rebuilt in Rust and Slint** on the branch `feat/rust` since 2026-12-30, on Kyle's word. Progress: [RUST.md](RUST.md). [Handover](superpowers/specs/2026-12-30-rust-handover.md), [loop](../LOOP.md). The Swift app stays the one in use.
+**Rebuilt in Rust and Slint** on 2026-12-30, on Kyle's word, on the branch `claude/rust-rebuild-a95e93`: not merged, not pushed, not installed. The Swift app stays the one in use. Evidence: [PROOF.md](../PROOF.md). Progress and differences: [RUST.md](RUST.md). [Handover](superpowers/specs/2026-12-30-rust-handover.md).
 
-- Part 1, the reading rules, is done: `crates/core`, checked word for word against Swift over five books, 8.3 million words, no difference.
-- Parts 2 to 4, the reader, library, page view, chapter list and settings, work in a window and have been looked at in all four themes. Not yet proven with real key presses, and not compared screen by screen with Swift.
-- Three Sonnet helpers are on the Mac app, the Linux build and the key tests. Their work is on local branches named `worktree-agent-…`, not merged into this one yet.
-- Not proven: late words at 400 wpm (Swift 0, Rust 2 in the one run so far), the 30-minute read. Both need the Mac plugged in, awake and quiet.
-- Every Swift rule test has a Rust twin, and `scripts/test-twins` fails if one goes missing.
-- Known difference: a title starting with `…` or a Roman-numeral sign may sort in another place.
+- **Works on the Mac:** everything the Swift app does, on the same library. The red letter stays within 0.062 pt, no more words are late than in Swift, a 30-minute read keeps its memory flat, and imports are byte for byte the same.
+- **Works on Linux, on hidden screens only:** the same app, one file with an installer. Nobody has seen it on a real desktop.
+- **Doesn't, or not shown:** scrolling a full library on Wayland drops a frame now and then in the virtual machine. Dragging a book in, VoiceOver and a real Linux screen haven't been tried by anyone.
+- **Kyle, try first:** open `dist/Asteria Rust.app`, the one with the blue star, with the usual Asteria closed. It opens the real library, so it's the same books and places, and going back is just opening the old app. Read a chapter at the usual speed, then drag a book in.
+- Then: merge or not, and whether it replaces the Swift app. Friends' Linux files would come from here too.
+- Known difference: a title starting with `…` or a Roman-numeral sign may sort in another place. The rest are in RUST.md.
 
 ## Open
 
