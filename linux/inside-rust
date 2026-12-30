@@ -24,6 +24,11 @@ book() { # name title
     echo "<html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>$c</title></head><body>$text</body></html>" > "$to/c$c.xhtml"
     items+="<item id=\"c$c\" href=\"c$c.xhtml\" media-type=\"application/xhtml+xml\"/>"; spine+="<itemref idref=\"c$c\"/>"
   done
+  # A real picture for one cover, so the app's own shrinking is seen to work.
+  if [ "$1" = one ]; then
+    convert -size 600x900 gradient:navy-orange "$to/cover.png"
+    items+='<item id="cover" href="cover.png" media-type="image/png" properties="cover-image"/>'
+  fi
   echo "<?xml version=\"1.0\"?><package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"id\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:identifier id=\"id\">$2</dc:identifier><dc:title>$2</dc:title><dc:creator>A Writer</dc:creator><dc:language>en</dc:language></metadata><manifest>$items</manifest><spine>$spine</spine></package>" > "$to/book.opf"
   (cd "$to" && zip -qr "../$1.epub" .) && /app/asteria-book import "/tmp/books/$1.epub" >/dev/null
 }
