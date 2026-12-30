@@ -240,14 +240,10 @@ pub async fn run(app: &Rc<App>) -> bool {
     t.command((31, "o")).await;
     t.check("⌘O asks for books", ASKED.load(Ordering::Relaxed) == 1);
     app.stand_in.set(None);
-    // What the real Delete key sends.
-    t.command((51, "\u{7f}")).await;
+    // The Delete key as the keyboard sends it: its letter isn't the one the menu item is registered with.
+    crate::platform::post_command(51);
     wait(0.5).await;
-    if !t.check(format!("⌘⌫ asks before deleting: {}", t.asks()), t.asking() && t.asks().contains("Trash")) {
-        // What the menu item is registered with, so the rest can still be checked.
-        t.command((51, "\u{8}")).await;
-        wait(0.5).await;
-    }
+    t.check(format!("⌘⌫ asks before deleting: {}", t.asks()), t.asking() && t.asks().contains("Trash"));
     let books = t.books();
     for key in [RIGHT, LEFT, SPACE, L, T_KEY] {
         t.key(key).await;

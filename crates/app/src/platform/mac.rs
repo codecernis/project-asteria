@@ -218,6 +218,19 @@ pub fn post_key_with(window: &Window, down: bool, code: u16, typed: &str, held: 
     }
 }
 
+/// For self-tests: ⌘ with a key exactly as a keyboard sends it, with the letters macOS itself gives that key.
+pub fn post_command(code: u16) {
+    use objc2_core_graphics::{CGEvent, CGEventFlags};
+    let Some(main) = MainThreadMarker::new() else { return };
+    for down in [true, false] {
+        let made = CGEvent::new_keyboard_event(None, code, down);
+        CGEvent::set_flags(made.as_deref(), CGEventFlags::MaskCommand);
+        if let Some(event) = made.and_then(|made| NSEvent::eventWithCGEvent(&made)) {
+            NSApplication::sharedApplication(main).postEvent_atStart(&event, false);
+        }
+    }
+}
+
 /// What a self-test does with the mouse.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mouse {

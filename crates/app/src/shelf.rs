@@ -156,7 +156,7 @@ impl Shelf {
                     Cover::None => made,
                     Cover::Unknown => Image::default(),
                 },
-                label: wording::progress(fraction).into(), fraction: fraction as f32, name: book.title.as_str().into(),
+                label: wording::progress(fraction).into(), fraction: fraction as f32, name: start(&book.title).into(),
             };
             match self.cells.row_data(i) {
                 Some(was) if was == cell => {}
@@ -174,11 +174,12 @@ impl Shelf {
 
     /// The title under a cover, two lines of it, and the cover to use if the book has none.
     fn drawn(&mut self, book: &BookInfo, colours: &Palette) -> (Drawn, Image) {
-        let key = format!("{}\n{}", book.id, book.title);
+        let words = start(&book.title);
+        let key = format!("{}\n{words}", book.id);
         if let Some(known) = self.titles.get(&key) {
             return known.clone();
         }
-        let piece = |ink| [Piece { text: book.title.clone(), ink, behind: None }];
+        let piece = |ink| [Piece { text: start(&book.title).into(), ink, behind: None }];
         let title = Paragraphs::new(&self.title, &piece(colours.text), 14.0, covers::SIZE.0, 0.0).at_most(&self.title, 2);
         let title = drawn(&title, self.density);
         let made = if matches!(self.covers.of(&book.id), Cover::None) { image(&self.made_cover(book, colours)) } else { Image::default() };
@@ -198,7 +199,7 @@ impl Shelf {
         let mut pixels = [r, g, b, 255].repeat((width * height) as usize);
         let (wide, tall) = (covers::SIZE.0 - 36.0, covers::SIZE.1 - 36.0);
         let lay = |size: f32| {
-            Paragraphs::new(&self.bold, &[Piece { text: book.title.clone(), ink: colours.page, behind: None }], size, wide, 0.0)
+            Paragraphs::new(&self.bold, &[Piece { text: start(&book.title).into(), ink: colours.page, behind: None }], size, wide, 0.0)
         };
         // Smaller until it fits, down to half.
         let page = (11..=22).rev().map(|size| lay(size as f32)).find(|p| p.height <= tall && !p.spills()).unwrap_or_else(|| lay(11.0));
@@ -251,6 +252,11 @@ impl Shelf {
         let width = self.title.width("Asteria", 13.0).ceil() + 2.0;
         drawn(&Paragraphs::new(&self.title, &[Piece { text: "Asteria".into(), ink: colours.secondary, behind: None }], 13.0, width, 0.0), self.density)
     }
+}
+
+/// No cover or question shows more of a title than this, and laying out a title of a million letters takes seconds.
+pub fn start(title: &str) -> &str {
+    title.char_indices().nth(400).map_or(title, |(end, _)| &title[..end])
 }
 
 fn drawn(page: &Paragraphs, density: f32) -> Drawn {

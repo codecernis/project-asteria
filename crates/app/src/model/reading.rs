@@ -17,6 +17,9 @@ pub enum Changed {
     Countdown,
 }
 
+/// While reading. A place is lost only if the app's killed, and then under 5 seconds of it, with room for a slow word.
+const SAVE_SECONDS: f64 = 4.0;
+
 impl Model {
     /// A frame will be on screen at `shown_at`, and the next one `length` later.
     pub fn frame(&mut self, shown_at: f64, length: f64) -> Changed {
@@ -29,7 +32,7 @@ impl Model {
         if !playing && !reader.at_end() && reader.stop().is_none() {
             self.chapter_lost();
         }
-        if !playing || shown_at - self.saved_at > 5.0 {
+        if !playing || shown_at - self.saved_at > SAVE_SECONDS {
             self.save(shown_at);
         }
         self.settle();
