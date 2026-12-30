@@ -23,7 +23,8 @@ export component Book inherits BookWindow {
         KeyBinding { keys: @keys(Control + W); activated => { Menus.chosen("close"); } }
         KeyBinding { keys: @keys(Control + M); activated => { Menus.chosen("minimize"); } }
         KeyBinding { keys: @keys(F11); activated => { Menus.chosen("full"); } }
-        KeyBinding { keys: @keys(Control + "+"); activated => { Menus.chosen("bigger"); } }
+        // Shift is what types + on many keyboards, and is let by.
+        KeyBinding { keys: @keys(Control + Shift? + "+"); activated => { Menus.chosen("bigger"); } }
         KeyBinding { keys: @keys(Control + "="); activated => { Menus.chosen("bigger"); } }
         KeyBinding { keys: @keys(Control + "-"); activated => { Menus.chosen("smaller"); } }
     }

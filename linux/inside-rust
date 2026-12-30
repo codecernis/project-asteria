@@ -62,8 +62,12 @@ shelf55() {
 fresh() { home="/home/reader/homes/$1"; chmod -R u+rwX "$home" 2>/dev/null; rm -rf "$home"; mkdir -p "$home/books"; }
 # One run of a self-test on $home. It passes only if it says so: an app that quits part way through leaves with no error.
 one() {
+  # With no window manager, the window is given the keyboard before the first key, or that key is lost.
+  local nudger=""
+  if [ "$SCREEN" = x11 ]; then timeout 30 xdotool search --sync --onlyvisible --class asteria windowfocus >/dev/null 2>&1 & nudger=$!; fi
   ASTERIA_HOME="$home" timeout 900 dbus-run-session -- /app/asteria --selftest "$@" 2>&1 | grep -v '^dbus-daemon\|^ *$' | tee /tmp/out
   local ended="${PIPESTATUS[0]}"
+  [ -z "$nudger" ] || { kill "$nudger" 2>/dev/null; wait "$nudger" 2>/dev/null; }
   [ "$ended" = 0 ] && ! grep -q '^  FAIL' /tmp/out && { [ "$1" = resume ] || [ "$(tail -1 /tmp/out)" = "PASS $1" ]; }
 }
 # What each test is given, as scripts/prove-rust gives it.
