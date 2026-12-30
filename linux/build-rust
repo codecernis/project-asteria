@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Builds the Rust version in Docker, into dist/linux-rust-ARCH. Usage: linux/build-rust [arm64|x86_64]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+arch="${1:-arm64}"
+case "$arch" in arm64) platform=arm64 target=aarch64 ;; x86_64) platform=amd64 target=x86_64 ;; *) echo "arm64 or x86_64" >&2; exit 2 ;; esac
+# Named after what's in the Dockerfile, so a change to it makes a new image.
+image="asteria-rust-linux:$platform-$(cksum < linux/Dockerfile-rust | cut -d' ' -f1)"
+docker image inspect "$image" >/dev/null 2>&1 || docker build --platform "linux/$platform" -t "$image" - < linux/Dockerfile-rust
+out="dist/linux-rust-$arch"
+rm -rf "$out"; mkdir -p "$out/fonts"
+cp linux/fonts/* "$out/fonts/"
+upper="$(echo "$target" | tr a-z A-Z)"
+# Downloads and built pieces stay in a volume, so the next build is quick.
+docker run --rm --platform "linux/$platform" -v "$PWD:/src:ro" -v "$PWD/$out:/out" -v "asteria-rust-$platform:/work" \
+  -e "CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4}" -e CARGO_HOME=/work/cargo -e CARGO_TARGET_DIR=/work/target \
+  -e "RUSTFLAGS=--remap-path-prefix=/work/cargo=cargo" -e "CARGO_TARGET_${upper}_UNKNOWN_LINUX_MUSL_LINKER=rust-lld" \
+  "$image" bash -euc "
+  export PATH=\"\$(rustc --print sysroot)/lib/rustlib/$target-unknown-linux-gnu/bin:\$PATH\"
+  cd /src
+  # The importer needs nothing from the system it runs on.
+  cargo build --release --locked -p asteria --bin asteria-book --target $target-unknown-linux-musl
+  cargo build --release --locked -p asteria-app
+  strip -o /out/asteria-book /work/target/$target-unknown-linux-musl/release/asteria-book
+  # Named as the Swift app was: the importer looks beside itself for \`asteria\` to shrink covers.
+  strip -o /out/asteria /work/target/release/asteria-app
+  echo \"needs glibc \$(objdump -T /out/asteria | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1 | cut -d_ -f2) or newer\""
+echo "Built $out"
