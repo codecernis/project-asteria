@@ -1,4 +1,4 @@
-  ok   delete asks: Move “Selftest selftest-del-55373-b” to the Trash?
+  ok   delete asks: Move “Selftest selftest-del-89547-b” to the Trash?
   ok   other keys do nothing
   ok   Esc cancels, and the book stays
   ok   a click on Cancel keeps it too

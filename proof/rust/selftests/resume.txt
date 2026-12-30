@@ -170,10 +170,9 @@ at 2:69 a2w1x29
 at 2:70 a2w1x30
 at 2:71 a2w1x31
 at 2:72 a2w1x32
-at 2:73 a2w1x33
 killed 14.6 s into the reading
-  reopened at 2:60 a2w1x20; reading had got to 2:73 a2w1x33
-  ok   killed while reading: 2.6 s lost
+  reopened at 2:60 a2w1x20; reading had got to 2:72 a2w1x32
+  ok   killed while reading: 2.4 s lost
   ok   and Space starts that sentence again
 PASS resume
   ok   the book opens at the start

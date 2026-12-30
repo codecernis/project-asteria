@@ -21,7 +21,7 @@ Plan: draw the word in `crates/shell`, prove the red letter, then `crates/app`: 
 
 - [x] The word: shaped by harfrust, outlines by skrifa, drawn by tiny-skia. `cargo test -p asteria-shell --test word`: 1,000 words, five fonts, three sizes, at most 0.073 pt off on ordinary pixels, 0.029 on Retina. A word takes 0.8 ms
 - [x] Letters sit where macOS puts them: `scripts/compare-words HOME`, 7,270 real words, three fonts, five sizes
-- [x] The reading screen: word, guides, play, hold, speed, jumps, blink, status windows, nod-off, ramp: `scripts/prove-rust keys chapters minimap resume blink cards nodoff chapterend`, all pass with posted key and mouse events. Killed while reading: 1.8, 2.6 and 3.2 s lost. Quit and reopened: the same word
+- [x] The reading screen: word, guides, play, hold, speed, jumps, blink, status windows, nod-off, ramp: `scripts/prove-rust keys chapters minimap resume blink cards nodoff chapterend`, all pass with posted key and mouse events. Killed while reading: 1.8, 2.4 and 3.2 s lost. Quit and reopened: the same word
 - [x] The red letter on screen, through Slint: `--selftest anchor --words 1000`, three fonts, three sizes, Retina and ordinary pixels (`SLINT_SCALE_FACTOR=1`), 1,000 words each, 553 of them different. At most 0.062 pt off. With the word nudged one pixel it fails. On ordinary pixels the window was 1920 by 1200 points, so its usual size there is only covered by the test of the word above
 - [x] The clock: drift and late words beside Swift's. `scripts/compare-timing HOME`, two minutes each, minimap on, one after the other, plugged in, nothing else running, 2026-12-30 17:55. Never more late words than Swift:
 
@@ -40,8 +40,8 @@ Plan: an importer, a folder watcher and a cover store that never wait (threads s
 - [x] Imports: queue, progress, ask, replace, cancel, quit, a changed library folder: `cargo test -p asteria-app --test importing`, 9 pass, against the real compiler
 - [x] The watched folder: `cargo test -p asteria-app --test watching`, 6 pass, with real files
 - [x] Grid, covers, ring, menu, delete, reset: `scripts/prove-rust import delete reset menu watch safety damage`, all pass. Dropping a file from Finder is tried by hand only
-- [x] 55 books: first frame 583 ms after the process begins, every cover ready at 820 ms: `scripts/prove-rust launch`
-- [x] Scrolling them drops no more frames than Swift. Real wheel events, by turns with Swift's `stressgrid`, three times each on a quiet Mac: Rust 0 of 7,323; Swift 1 of 4,646. With other work running, Rust dropped up to 19 in one run
+- [x] 55 books: first frame 571 ms after the process begins, every cover ready at 792 ms: `scripts/prove-rust launch`
+- [x] Scrolling them drops no more frames than Swift. Real wheel events, by turns with Swift's `stressgrid`, three times each on a quiet Mac: Rust 0 of 7,323; Swift 1 of 4,646. `scripts/prove-rust library` once dropped 19 to 26 in a run: it brought the window forward every second, and each time the library reads its folder again. Now it does so once
 
 ## Part 4: the rest
 

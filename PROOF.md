@@ -12,10 +12,12 @@ The whole app written again in Rust with Slint. Raw output is in `proof/rust/`; 
 - [x] **300, 400 and 600 wpm, two minutes each, minimap showing:** drift at most 0.0036%. Late words 3, 2 and 5; Swift, by turns with it, 3, 4 and 5. An earlier run on battery had Rust 2 and Swift 0 at 400, so a difference this size is chance. [timing.txt](proof/rust/timing.txt)
 - [x] **A 30-minute read at 600 wpm:** memory 114.1 MB early and 118.7 MB at the end, drift 0.0001%, 16 of 14,447 words late. Other work was running. [long-read.txt](proof/rust/long-read.txt)
 - [x] **Every key in the README,** as key events sent to the window: [keys.txt](proof/rust/selftests/keys.txt), [chapters.txt](proof/rust/selftests/chapters.txt), [minimap.txt](proof/rust/selftests/minimap.txt)
-- [x] **Killed while reading: 1.8, 2.6 and 3.2 s lost.** Quit and opened again: the same word. [resume.txt](proof/rust/selftests/resume.txt)
+- [x] **Killed while reading: 1.8, 2.4 and 3.2 s lost.** Quit and opened again: the same word. [resume.txt](proof/rust/selftests/resume.txt)
 - [x] **One library, both apps.** Each opens the other's at the same word, with the same settings and order, and neither opens a library the other has open: 49 checks. [homes.txt](proof/rust/homes.txt)
 - [x] **Imports are byte for byte the released importer's:** the five books, 61 made-up ones and 55 broken or hostile EPUBs, with the same messages. [packs-hostile.txt](proof/rust/packs-hostile.txt)
-- [x] **55 books: the first frame 577 ms after launch,** every cover at 818 ms. Scrolling dropped 0 of 7,323 frames in three runs; Swift, by turns with it, 1 of 4,646. With other work running, Rust has dropped up to 19 in a run. [launch.txt](proof/rust/selftests/launch.txt), [scrolling.txt](proof/rust/scrolling.txt)
+- [x] **55 books: the first frame 571 ms after launch,** every cover at 792 ms. Scrolling dropped 0 of 7,323 frames in three runs; Swift, by turns with it, 1 of 4,646. Coming back to the front while scrolling costs a frame or two, as the library reads its folder again. [launch.txt](proof/rust/selftests/launch.txt), [scrolling.txt](proof/rust/scrolling.txt)
+- [x] **`scripts/test` passes:** 284 Rust and 181 Swift tests. `scripts/scan` is clean, and the Swift app still builds. [test.txt](proof/rust/test.txt)
+- [x] **Kyle's own library is as it was:** `progress.json` and `settings.json` had the same SHA-1 at 13:52 and at the end.
 - [x] **Every fault in `CHECKS.md`** that isn't about Swift, GTK or the old library has a check: [rust-checks.md](docs/rust-checks.md).
 - [x] **Every screen looked at beside Swift's,** in all four themes. What differs is listed in [RUST.md](docs/RUST.md).
 - [ ] **Linux, on hidden screens in a virtual machine, ARM.** On X11 every self-test passes. On Wayland all but one do: scrolling 55 books drops one frame of 2,241 in two runs of three, with no graphics card to draw it. The red letter there is checked at one size. [linux/](proof/rust/linux/)

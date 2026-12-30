@@ -1,4 +1,4 @@
-  ok   five alike in a row blink four times, of [44.0, 50.0, 48.0, 50.0] ms
+  ok   five alike in a row blink four times, of [52.0, 50.0, 50.0, 50.0] ms
   ok   nothing red is on screen during a blink: Some(0) pixels
   ok   and the word comes back with its red letter
   ok   stopped 6 words into a sentence for 1 s: carried on 6 words in

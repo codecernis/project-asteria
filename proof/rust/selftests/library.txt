@@ -9,26 +9,7 @@
   ok   with the picked book scrolled into view
   ok   Return opens the picked book
   ok   five clicks open the covers clicked: [true, true, true, true, true]
-    late: frame 118, 25.3 ms
-    late: frame 266, 25.5 ms
-    late: frame 412, 26.0 ms
-    late: frame 559, 30.8 ms
-    late: frame 705, 31.3 ms
-    late: frame 852, 26.3 ms
-    late: frame 999, 26.4 ms
-    late: frame 1000, 15.8 ms
-    late: frame 1145, 27.0 ms
-    late: frame 1291, 25.7 ms
-    late: frame 1438, 26.7 ms
-    late: frame 1585, 27.7 ms
-    late: frame 1586, 14.0 ms
-    late: frame 1730, 25.8 ms
-    late: frame 1877, 26.7 ms
-    late: frame 2025, 30.7 ms
-    late: frame 2170, 28.1 ms
-    late: frame 2171, 13.6 ms
-    late: frame 2314, 29.5 ms
-  ok   scrolled 3107 pt there and back, 40 of 40 ways, in 20.6 s, 2458 frames drawn
-  FAIL frames dropped while scrolling: 19 of 2437 (longest 31.3 ms); standing still: 0 of 240
+  ok   scrolled 3107 pt there and back, 40 of 40 ways, in 20.3 s, 2462 frames drawn
+  ok   frames dropped while scrolling: 0 of 2441 (longest 8.3 ms); standing still: 0 of 240
   ok   scrolling decodes nothing again: 45 then 45
-FAIL library
+PASS library

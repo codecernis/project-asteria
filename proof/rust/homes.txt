@@ -50,11 +50,10 @@ ok    Swift app's own place: it reopens there
 ok    Swift app's own place: Rust opens at the same word
 ok    Rust app's place (chapter 3): the Swift app opens at the same word
 == quit from outside while reading (Dock, log out, shut down)
-ok    swift app, asked to quit 7s in: saved as it went (last save -0.04s before the request; below 0 is during the quit)
+ok    swift app, asked to quit 7s in: saved as it went (last save -0.07s before the request; below 0 is during the quit)
 ok    swift app, asked to quit 9s in: saved as it went (last save -0.05s before the request; below 0 is during the quit)
-ok    swift app, asked to quit 11s in: saved as it went (last save -0.05s before the request; below 0 is during the quit)
-ok    rust app, asked to quit 7s in: saved as it went (last save -0.05s before the request; below 0 is during the quit)
-ok    rust app, asked to quit 9s in: saved as it went (last save -0.05s before the request; below 0 is during the quit)
-ok    rust app, asked to quit 11s in: saved as it went (last save -0.05s before the request; below 0 is during the quit)
+ok    swift app, asked to quit 11s in: saved as it went (last save -0.06s before the request; below 0 is during the quit)
+ok    rust app, asked to quit 7s in: saved as it went (last save -0.08s before the request; below 0 is during the quit)
+ok    rust app, asked to quit 9s in: saved as it went (last save -0.07s before the request; below 0 is during the quit)
+ok    rust app, asked to quit 11s in: saved as it went (last save -0.06s before the request; below 0 is during the quit)
 all checks passed
-exit 0

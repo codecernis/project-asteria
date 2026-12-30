@@ -62,6 +62,6 @@
   ok   with the book in front it stands still
   ok   in front again, it plays
   ok   ⌘W closes Settings, not the app
-  ok   closed, it does nothing
+  ok   closed, it does nothing: 0 new words, 4 themes
   ok   a book not opened before opens at the chosen speed: 325
 PASS settings

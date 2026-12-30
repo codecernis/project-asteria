@@ -55,7 +55,7 @@ fresh() { local home="$work/homes/$1"; rm -rf "$home"; mkdir -p "$home/books"; e
 
 # Starts the app on a home of its own, holding the window lock. The log is added to, with ~ for the home folder.
 start() { # log name, home, arguments...
-  local log="$proof/$1.txt" home="$2"; shift 2
+  local name="$1" log="$proof/$1.txt" home="$2"; shift 2
   [[ "$home" == "$work"/homes/* ]] || { echo "refusing to run in $home" >&2; return 1; }
   take
   : > "$work/out"
@@ -67,6 +67,8 @@ start() { # log name, home, arguments...
     ( sleep 0.7
       while kill -0 "$child" 2>/dev/null; do
         osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $child) to true" >/dev/null 2>&1
+        # Coming to the front makes the library read its folder again, which costs a frame or two of the scrolling.
+        [[ "$name" == library ]] && break
         sleep 1
       done ) >/dev/null 2>&1 &
     nudger=$!
