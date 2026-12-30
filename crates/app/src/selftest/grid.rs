@@ -89,16 +89,18 @@ pub async fn library(app: &Rc<App>) -> bool {
     // Clicks open the right cover, near the top and after scrolling.
     let cover_at = |i: usize| app.shelf.borrow().cover_in_window(i, &app.ui);
     let mut right = Vec::new();
-    for (scroll_to, offset) in [(0.0f32, 0usize), (0.0, 3), (0.0, columns + 1), (-900.0, 2 * columns + 2), (-2000.0, 4 * columns)] {
+    // Which of the covers wholly on screen, so it works at any window size and place in the list.
+    for (scroll_to, offset) in [(0.0f32, 0usize), (0.0, 3), (0.0, usize::MAX), (-900.0, 2), (-2000.0, usize::MAX)] {
         shelf.set_scroll(scroll_to);
         wait(0.3).await;
         let now = t.books();
-        let first_row = (0..55).find(|&i| cover_at(i).is_some()).unwrap_or(0);
-        let i = if scroll_to == 0.0 { offset } else { first_row + 2 };
-        let Some([x, y, w, h]) = cover_at(i) else {
+        let seen: Vec<usize> = (0..55).filter(|&i| cover_at(i).is_some()).collect();
+        let Some(&i) = seen.get(offset.min(seen.len().saturating_sub(1))) else {
+            println!("    no cover in view at scroll {scroll_to}");
             right.push(false);
             continue;
         };
+        let [x, y, w, h] = cover_at(i).unwrap_or_default();
         t.click(f64::from(x + w / 2.0), f64::from(y + h / 2.0)).await;
         wait(0.6).await;
         let opened = app.model.borrow().reader.as_ref().map(|r| r.book().id.clone());

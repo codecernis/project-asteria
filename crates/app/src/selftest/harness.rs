@@ -228,8 +228,11 @@ pub async fn click(window: &slint::Window, x: f64, y: f64) {
 /// The screen reader's tree is built when first asked for, so ask a few times.
 pub async fn find(window: &slint::Window, label: &str) -> Option<Control> {
     for _ in 0..20 {
-        if let Some(found) = controls(window).into_iter().find(|c| c.label == label || c.value == label) {
-            return Some(found);
+        // A row's words and its switch carry the same name, and only the switch takes a click.
+        let mut found: Vec<Control> = controls(window).into_iter().filter(|c| c.label == label || c.value == label).collect();
+        found.sort_by_key(|c| c.role == "AXStaticText");
+        if let Some(first) = found.into_iter().next() {
+            return Some(first);
         }
         wait(0.05).await;
     }
